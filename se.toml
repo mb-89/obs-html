@@ -24,8 +24,6 @@ command = ["uv", "run", "pytest", "-q"]
 # Measured once on 22 Nov 2026: CI's Suite step 409 s, a 4-core cloud session 421 s.
 target_seconds = 420
 limit_seconds = 480
-# Hosts differ by minutes for the same tree, so an overrun warns rather than refuses a landing.
-over_limit = "warn"
 
 [components.se]
 version = "^21.0"
