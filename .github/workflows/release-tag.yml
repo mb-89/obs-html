@@ -1,4 +1,6 @@
 # Tags each release on main through release.yml, obs-html's own file.
+# The prove job runs first: scripts/release_check.py compares the public surface and required
+# components with the last tag and runs SE's suite against the candidate (docs/maintaining.md "Release").
 name: release-tag
 
 on:
@@ -9,5 +11,19 @@ permissions:
   contents: write
 
 jobs:
+  prove:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/SE
+          path: SE
+      - uses: astral-sh/setup-uv@v7
+      - name: Prove the release
+        run: uv run --no-project python scripts/release_check.py --se SE
   release:
+    needs: prove
     uses: ./.github/workflows/release.yml
