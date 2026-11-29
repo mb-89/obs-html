@@ -8,7 +8,6 @@ import base64
 import inspect
 import json
 import re
-import subprocess
 import sys
 from importlib.resources import files
 
@@ -16,6 +15,7 @@ from conftest import PIXEL, built_once
 from obs_html.artifact_data import decode_artifact_data
 from obs_html.config import load_config
 from obs_html.render import render
+import command_line
 
 
 CONFIG = load_config()
@@ -37,9 +37,9 @@ def _vault_document(folder, core_root) -> None:
     (vault / "extra.md").write_text(  # A note no chapter includes: a record-only note.
         '---\nrelated: "see [[chapter]]"\nbadge: "![Mark](media/pixel.png)"\n---\nExtra.\n', encoding="utf-8")
     run = [sys.executable, "-m"]
-    subprocess.run([*run, "obs.capabilities", "--notes", str(core_root / "spec" / "capabilities"),
+    command_line.run([*run, "obs.capabilities", "--notes", str(core_root / "spec" / "capabilities"),
                     "--output", str(folder / "capabilities.json")], check=True)
-    subprocess.run([*run, "obs.document", "--source", str(vault / "manifest.md"),
+    command_line.run([*run, "obs.document", "--source", str(vault / "manifest.md"),
                     "--document", str(folder / "document.json"),
                     "--capability-reference", str(folder / "capabilities.json")], check=True)
 

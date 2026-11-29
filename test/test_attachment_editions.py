@@ -10,7 +10,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 
 import pytest
@@ -18,6 +17,7 @@ import pytest
 from conftest import built_once
 from obs_html import cli
 from obs_html.artifact_data import decode_artifact_data
+import command_line
 
 
 REPORT = b"%PDF-1.4\n% obs attachment edition fixture\n" + bytes(range(256)) * 5 + b"\n%%EOF\n"
@@ -33,9 +33,9 @@ def _vault_document(folder, core_root) -> None:
     (vault / "manifest.md").write_text("---\ntitle: Editions\n---\n- [[chapter]]\n", encoding="utf-8")
     (vault / "chapter.md").write_text("# Chapter\n\nSee ![the report](input/report.pdf).\n", encoding="utf-8")
     run = [sys.executable, "-m"]
-    subprocess.run([*run, "obs.capabilities", "--notes", str(core_root / "spec" / "capabilities"),
+    command_line.run([*run, "obs.capabilities", "--notes", str(core_root / "spec" / "capabilities"),
                     "--output", str(folder / "capabilities.json")], check=True)
-    subprocess.run([*run, "obs.document", "--source", str(vault / "manifest.md"),
+    command_line.run([*run, "obs.document", "--source", str(vault / "manifest.md"),
                     "--document", str(folder / "document.json"),
                     "--capability-reference", str(folder / "capabilities.json")], check=True)
     shutil.rmtree(vault)
@@ -118,7 +118,7 @@ def test_the_one_call_build_through_the_core_with_the_option_yields_the_evidence
     (vault / "chapter.md").write_text("# Chapter\n\nSee ![the report](input/report.pdf).\n", encoding="utf-8")
     destination = tmp_path / "evidence.html"
 
-    completed = subprocess.run(
+    completed = command_line.run(
         [sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"), "--adapter", "obs-html",
          "--destination", str(destination),
          "--adapter-option", "embed-attachments=true"],

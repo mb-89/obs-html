@@ -5,7 +5,6 @@ application or vendor. The test builds the Document with the core and renders it
 artifact file directly, where the clipboard is not limited (Claude's viewer blocks it).
 """
 import re
-import subprocess
 import sys
 from importlib.resources import files
 from pathlib import Path
@@ -16,6 +15,7 @@ from browser.viewer import with_stand_in
 from conftest import CORE_ROOT, built_once
 
 from obs_html.cli import main as obs_html
+import command_line
 
 VENDOR_WORDS = re.compile(r"\bsap\b", re.IGNORECASE)
 """Vendor words no field name may contain; a framework never names an application or vendor."""
@@ -36,9 +36,9 @@ def numbered_artifact(tmp_path_factory) -> Path:
             "---\ntitle: Numbered\ndocument number: X-1\ntemplate: T-7\n---\n- [[one]]\n", encoding="utf-8")
         (vault / "one.md").write_text("# One\n\nText.\n", encoding="utf-8")
         built, capabilities = folder / "document.json", folder / "capabilities.json"
-        subprocess.run([sys.executable, "-m", "obs.capabilities", "--notes",
+        command_line.run([sys.executable, "-m", "obs.capabilities", "--notes",
                         str(CORE_ROOT / "spec" / "capabilities"), "--output", str(capabilities)], check=True)
-        subprocess.run([sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"),
+        command_line.run([sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"),
                         "--document", str(built), "--capability-reference", str(capabilities)], check=True)
         assert obs_html([str(built), str(folder / "artifact.html")]) == 0
 

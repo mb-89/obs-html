@@ -3,8 +3,8 @@ core prints the warning once, and the artifact never carries it."""
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
+import command_line
 
 
 def test_a_one_call_build_warns_once_per_long_paragraph_and_keeps_it_out_of_the_html(tmp_path, core_root) -> None:
@@ -15,7 +15,7 @@ def test_a_one_call_build_warns_once_per_long_paragraph_and_keeps_it_out_of_the_
                                       encoding="utf-8")
     destination = tmp_path / "long.html"
 
-    completed = subprocess.run(
+    completed = command_line.run(
         [sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"), "--adapter", "obs-html",
          "--destination", str(destination)],
         capture_output=True, text=True, env={**os.environ, "UV_OFFLINE": "1"}, check=False)

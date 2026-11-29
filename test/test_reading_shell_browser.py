@@ -10,7 +10,6 @@ each from the recording of its state (test/browser/expectations.yaml) at desktop
 no frames, so the artifact is the top-level page, as it is in the viewer's frame.
 """
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -23,6 +22,7 @@ from conftest import CORE_ROOT, ROOT
 from documents import chapter, document, heading, paragraph
 
 from obs_html.cli import main as obs_html
+import command_line
 
 LONG = "A chapter title long enough to need more room than a narrow top band has"
 WIDTHS = {"desktop": 1100, "narrow": 390}
@@ -210,9 +210,9 @@ def commented_manifest_artifact() -> str:
     for name in ("one", "one-a", "one-b", "two"):
         (vault / f"{name}.md").write_text(f"{name} body.\n", encoding="utf-8")
     built, capabilities = folder / "document.json", folder / "capabilities.json"
-    subprocess.run([sys.executable, "-m", "obs.capabilities", "--notes",
+    command_line.run([sys.executable, "-m", "obs.capabilities", "--notes",
                     str(CORE_ROOT / "spec" / "capabilities"), "--output", str(capabilities)], check=True)
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"),
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"),
                     "--document", str(built), "--capability-reference", str(capabilities)], check=True)
     assert obs_html([str(built), str(folder / "commented.html")]) == 0
     return (folder / "commented.html").read_text(encoding="utf-8")

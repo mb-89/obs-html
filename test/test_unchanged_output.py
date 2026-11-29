@@ -5,6 +5,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+import command_line
 import conftest
 import unchanged_output
 from artifacts import artifact_html
@@ -15,6 +16,12 @@ from unchanged_output import (CORE, SIDE, BuildError, Page, build, check, core_f
 
 # This checkout's root, as test/unchanged_output.py takes a side's root.
 CHECKOUT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def _builds_in_process(monkeypatch):
+    """A side's build runs through the command-line door's fake (test/command_line.py)."""
+    monkeypatch.setattr(unchanged_output, "RUN", command_line.run)
 FIXTURES = unchanged_output.DOCUMENTS
 DECK = unchanged_output.CORE_DECKS["bless-deck"]
 

@@ -16,6 +16,7 @@ from filelock import FileLock
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+import command_line
 import library_fakes
 import network_guard
 import style_component
@@ -101,6 +102,14 @@ def pytest_addoption(parser, pluginmanager):
                      help="the hot tests that record write the browser door's recordings, "
                           "test/browser/recordings/<state>.yaml (test/browser/browser-door.md, Recording and replay); "
                           "run as `uv run pytest -m hot --record`")
+
+
+@pytest.fixture(autouse=True)
+def _command_line_in_process():
+    """The command-line door's fake (test/command_line.py) for every test: the core's adapter call
+    and obs-html's call of the core run in the test's process."""
+    with command_line.installed():
+        yield
 
 
 @pytest.fixture

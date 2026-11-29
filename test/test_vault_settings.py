@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 import sys
 
 import pytest
@@ -16,6 +15,7 @@ import pytest
 from conftest import FIXTURE
 from obs_html import cli
 from obs_html.artifact_data import decode_artifact_data
+import command_line
 
 
 PRESETS = [{"label": "Chapters only", "expression": "depth: /^1$/"}]
@@ -30,7 +30,7 @@ def test_a_vault_cfg_json_sets_the_filter_presets_of_a_one_call_build(tmp_path, 
                                     encoding="utf-8")
     destination = tmp_path / "a.html"
 
-    completed = subprocess.run(
+    completed = command_line.run(
         [sys.executable, "-m", "obs.document", "--source", str(vault), "--adapter", "obs-html",
          "--destination", str(destination)],
         capture_output=True, text=True, env={**os.environ, "UV_OFFLINE": "1"}, check=False)

@@ -11,7 +11,6 @@ labels starts with an acronym, another with a code span. The logic tests open it
 at its recorded states, a desktop (1280 by 720) and a phone (390 by 844); the hot tests in the real
 browser, a desktop reader (1200 px) or an emulated phone (390 px, conftest.py, PHONE_CONTEXT).
 """
-import subprocess
 import sys
 from pathlib import Path
 
@@ -20,6 +19,7 @@ import pytest
 from browser import door
 from conftest import ROOT
 from obs_html import cli
+import command_line
 
 DECK = ROOT / "test" / "fixtures" / "phone-deck" / "manifest.md"
 THREE, FIVE = "three--figure-1", "five--figure-1"
@@ -35,7 +35,7 @@ STEPS = {(DESKTOP, "three"): 1, (DESKTOP, "five"): 2, (PHONE, "three"): 1}
 
 def phone_deck() -> str:
     """The artifact of both states: the phone deck, built through the core in the current folder."""
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", "deck.json"], check=True)
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", "deck.json"], check=True)
     assert cli.main(["deck.json", "deck.html"]) == 0
     return Path("deck.html").read_text(encoding="utf-8")
 

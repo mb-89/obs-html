@@ -980,7 +980,7 @@ from obs import capabilities, document, vault
 def fetch(url):
     raise SystemExit(f"test/fixtures/build_documents.py: a vault embeds the remote image {url}, which a "
                      "fixture build never fetches. Remedy: save the image into the vault and embed it locally.")
-vault.fetch_remote = fetch
+fetch_remote, vault.fetch_remote = vault.fetch_remote, fetch
 
 def run(main, arguments):
     output = io.StringIO()
@@ -1001,6 +1001,7 @@ results = {"capabilities": run(capabilities.main, jobs["capabilities"])}
 if not results["capabilities"]["code"]:
     results |= {name: run(document.main, arguments) for name, arguments in jobs["documents"].items()}
 open(sys.argv[2], "w", encoding="utf-8").write(json.dumps(results))
+vault.fetch_remote = fetch_remote  # Put back for the process that runs this in-process (test/command_line.py).
 """
 
 
