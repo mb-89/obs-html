@@ -1,0 +1,371 @@
+# The browser door's recording of the state pugh-others-desktop (test/browser/expectations.yaml),
+# written by `uv run pytest -m hot --record` (test/browser/door.py); never edited by hand.
+state: pugh-others-desktop
+artifact: test/test_pugh_solutions_browser.py::others_deck
+context:
+  viewport: [1280, 720]
+  scale: 1
+  touch: false
+  scheme: light
+  motion: no-preference
+  media: screen
+  frame: top
+steps:
+- open: page
+- open: chapter
+  id: others
+artifactDigest: sha256:0c7dd7d30d6a80ffe613e45d1b1a8c40891f1598af2b895542a2c91eb1a98bda
+chromium: 156.0.8078.4 (Playwright 1.64.0)
+answers:
+- step: 0
+  asked:
+    box:
+    - '#others--figure-1'
+    - '#others--figure-2'
+    - '#others--what-others-do > table:1'
+    - '#others--what-others-do > table:1 > tbody:1 > tr:1'
+    - '#others--what-others-do > table:1 > tbody:1 > tr:2'
+    - html:1 > body:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > div:2
+    - html:1 > body:1 > div:1 > div:3
+    - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4
+    cascade:
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingRight
+    - html:1|fontSize
+    image-size:
+    - '#others--figure-1 > button:1 > span:1 > img:1'
+    - '#others--figure-1 > img:1'
+    - '#others--figure-2 > button:1 > span:1 > img:1'
+    - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
+    media:
+    - '(max-width: 30rem)'
+    - '(max-width: 42rem)'
+    - '(max-width: 44rem)'
+    - '(pointer: coarse)'
+    - '(prefers-reduced-motion: reduce)'
+    - print
+    - screen
+    resize:
+    - '#others--figure-1'
+    - '#others--figure-2'
+    - '#others--what-others-do > table:1'
+    - html:1 > body:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > div:2
+    - html:1 > body:1 > div:1 > div:3
+    - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4
+    sizes:
+    - '#others--figure-2'
+    - '#others--what-others-do > table:1 > tbody:1 > tr:1 > td:1 > div:1'
+    - '#others--what-others-do > table:1 > tbody:1 > tr:1 > td:2 > div:1'
+    - '#others--what-others-do > table:1 > tbody:1 > tr:1 > td:3 > div:1'
+    - '#others--what-others-do > table:1 > tbody:1 > tr:2 > td:1 > div:1'
+    - '#others--what-others-do > table:1 > tbody:1 > tr:2 > td:2 > div:1'
+    - '#others--what-others-do > table:1 > tbody:1 > tr:2 > td:3 > div:1'
+  box:
+    '#others--figure-1':
+      border: [56.5, 252.66, 1152, 89]
+      rects: [[56.5, 252.66, 1152, 89]]
+    '#others--figure-2':
+      border: [56.5, 394.42, 1152, 137.8]
+      rects: [[56.5, 394.42, 1152, 137.8]]
+    '#others--what-others-do > table:1':
+      border: [0, 0, 0, 0]
+      rects: []
+    '#others--what-others-do > table:1 > tbody:1 > tr:1':
+      border: [0, 0, 0, 0]
+      rects: []
+    '#others--what-others-do > table:1 > tbody:1 > tr:2':
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > div:1:
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > div:2:
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > div:3:
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > div:4:
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > main:1 > div:1:
+      border: [0, 64, 1280, 656]
+      rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 1265, 736.16]
+      rects: [[0, 64, 1265, 736.16]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4:
+      border: [28, 394.42, 1209, 137.8]
+      rects: [[28, 394.42, 1209, 137.8]]
+  sizes:
+    window:
+      innerWidth: 1280
+      innerHeight: 720
+    '#others--figure-2':
+      clientWidth: 1152
+      clientHeight: 136
+      scrollWidth: 1152
+      scrollHeight: 136
+      offsetWidth: 1152
+      offsetHeight: 138
+      offsetLeft: 57
+      offsetTop: 330
+      clientLeft: 0
+      clientTop: 1
+      scrollTop: 0
+      scrollLeft: 0
+    '#others--what-others-do > table:1 > tbody:1 > tr:1 > td:1 > div:1':
+      clientWidth: 0
+      clientHeight: 0
+      scrollWidth: 0
+      scrollHeight: 0
+      offsetWidth: 0
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    '#others--what-others-do > table:1 > tbody:1 > tr:1 > td:2 > div:1':
+      clientWidth: 0
+      clientHeight: 0
+      scrollWidth: 0
+      scrollHeight: 0
+      offsetWidth: 0
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    '#others--what-others-do > table:1 > tbody:1 > tr:1 > td:3 > div:1':
+      clientWidth: 0
+      clientHeight: 0
+      scrollWidth: 0
+      scrollHeight: 0
+      offsetWidth: 0
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    '#others--what-others-do > table:1 > tbody:1 > tr:2 > td:1 > div:1':
+      clientWidth: 0
+      clientHeight: 0
+      scrollWidth: 0
+      scrollHeight: 0
+      offsetWidth: 0
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    '#others--what-others-do > table:1 > tbody:1 > tr:2 > td:2 > div:1':
+      clientWidth: 0
+      clientHeight: 0
+      scrollWidth: 0
+      scrollHeight: 0
+      offsetWidth: 0
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    '#others--what-others-do > table:1 > tbody:1 > tr:2 > td:3 > div:1':
+      clientWidth: 0
+      clientHeight: 0
+      scrollWidth: 0
+      scrollHeight: 0
+      offsetWidth: 0
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+  resize:
+    '#others--figure-1':
+      content: [1152, 63]
+      border: [1152, 89]
+    '#others--figure-2':
+      content: [1152, 111.8]
+      border: [1152, 137.8]
+    '#others--what-others-do > table:1':
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > div:1:
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > div:2:
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > div:3:
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > div:4:
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1209, 688.16]
+      border: [1265, 736.16]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4:
+      content: [1209, 137.8]
+      border: [1209, 137.8]
+  scroll-into-view: {}
+  text-width: {}
+  image-size:
+    '#others--figure-1 > button:1 > span:1 > img:1': [150, 150]
+    '#others--figure-1 > img:1': [437, 63]
+    '#others--figure-2 > button:1 > span:1 > img:1': [150, 150]
+    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
+    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  fonts:
+    status: loaded
+  cascade:
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingRight: 0px
+    html:1|fontSize: 16px
+  media:
+    '(max-width: 30rem)': false
+    '(max-width: 42rem)': false
+    '(max-width: 44rem)': false
+    '(pointer: coarse)': false
+    '(prefers-reduced-motion: reduce)': false
+    print: false
+    screen: true
+  events:
+  - button:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:true
+  - label:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:false
+  - summary:click
+  - open:true
+  focus:
+    button: button:0
+    input: input:1
+    disabled: input:1
+    tabindex: span:3
+    plain: span:3
+    dialog: button:7
+    closed: span:3
+  popover:
+    shown: true
+    another:
+    - false
+    - true
+    - true
+    hidden: false
+    toggled:
+    - true
+    - true
+  frames:
+  - first
+  - second
+  - nested
+  storage:
+    local: kept
+    session: kept
+- step: 1
+  asked:
+    cascade: []
+    image-size:
+    - '#others--figure-1 > button:1 > span:1 > img:1'
+    - '#others--figure-1 > img:1'
+    - '#others--figure-2 > button:1 > span:1 > img:1'
+    - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
+    media:
+    - '(max-width: 30rem)'
+    - '(max-width: 42rem)'
+    - '(max-width: 44rem)'
+    - '(pointer: coarse)'
+    - '(prefers-reduced-motion: reduce)'
+    - print
+    - screen
+  box: {}
+  sizes:
+    window:
+      innerWidth: 1280
+      innerHeight: 720
+  resize: {}
+  scroll-into-view: {}
+  text-width: {}
+  image-size:
+    '#others--figure-1 > button:1 > span:1 > img:1': [150, 150]
+    '#others--figure-1 > img:1': [437, 63]
+    '#others--figure-2 > button:1 > span:1 > img:1': [150, 150]
+    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
+    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  fonts:
+    status: loaded
+  cascade: {}
+  media:
+    '(max-width: 30rem)': false
+    '(max-width: 42rem)': false
+    '(max-width: 44rem)': false
+    '(pointer: coarse)': false
+    '(prefers-reduced-motion: reduce)': false
+    print: false
+    screen: true
+  events:
+  - button:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:true
+  - label:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:false
+  - summary:click
+  - open:true
+  focus:
+    button: button:0
+    input: input:1
+    disabled: input:1
+    tabindex: span:3
+    plain: span:3
+    dialog: button:7
+    closed: span:3
+  popover:
+    shown: true
+    another:
+    - false
+    - true
+    - true
+    hidden: false
+    toggled:
+    - true
+    - true
+  frames:
+  - first
+  - second
+  - nested
+  storage:
+    local: kept
+    session: kept
+  print: beforeprint

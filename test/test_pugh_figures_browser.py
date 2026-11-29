@@ -182,7 +182,7 @@ class Reader:
         }""", anchor)
 
     def bottom(self, anchor: str) -> list[list]:
-        """The computed verdict's lines in the figure's Proposed winner box: each line's part, option and text."""
+        """The computed verdict's lines in the figure's bottom line: each line's part, option and text."""
         return self.page.evaluate("""anchor => [...document.getElementById(anchor).querySelectorAll('.pugh-bottom')]
             .map(line => [line.dataset.pughPart, line.dataset.pughFor ?? null, line.textContent])""", anchor)
 
@@ -239,10 +239,10 @@ def test_the_page_decides_the_upstream_test_vectors_and_the_matrix_tab_shows_the
     assert view["columns"] == ["A", "B", "C", "D"] and view["marked"] == ["C"]
     assert view["verdict"] == expected["verdict"]
     assert view["criteria"] == ["err", "speed", "cost"] and view["texts"] == ["wins", "losses"]
-    # Top to bottom: the options, one line each and closed; the Proposed winner box; the tabs (artifact-ui.md,
-    # Decision figures). Two decision figures in one chapter each hold their own box and tabs.
-    assert view["order"][:3] == ["options", "proposed", "tabs"] and set(view["order"][3:]) == {"panel"}
-    assert view["options"] == [[letter, False] for letter in "ABCD"]
+    # Top to bottom: the options, one line each and only the winner expanded; the tabs, with no Proposed
+    # winner box (artifact-ui.md, Decision figures). Two decision figures in one chapter each hold their own tabs.
+    assert view["order"][:2] == ["options", "tabs"] and set(view["order"][2:]) == {"panel"}
+    assert view["options"] == [[letter, letter == "C"] for letter in "ABCD"]
     # Wins and losses are counts in the matrix, their texts on hover or tap.
     assert view["counts"] == {"wins": {"A": "1", "C": "1"}, "losses": {"B": "2"}}
     # The badges replace the Raised list: the failed checklist item (it names no option, so no Checklist
@@ -388,7 +388,7 @@ def test_a_print_reads_the_readers_view_and_never_writes_it(fake_page, door_arti
     after = reader.view(OPTION), page.evaluate("obsPugh.readerState()")
 
     assert printed == {"options": 4, "speed": "9", "note": 1}
-    assert [option for option, shown in after[0]["options"] if shown] == ["B"]
+    assert [option for option, shown in after[0]["options"] if shown] == ["B", "C"]
     assert after == before and after[0]["tabs"][1][:2] == ["checklist", "true"]
     reader.clean()
 

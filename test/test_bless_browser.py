@@ -64,7 +64,8 @@ def _answers(versions: dict[str, str]) -> dict:
         {"chapter": "record", "version": versions["record"], "verdict": "pick", "comment": "C needs no second place.",
          "pick": {"figure": FIGURE, "option": "C"},
          "figures": {FIGURE: {"weights": {"places": 1}, "marks": {}, "rulings": {}, "winner": "B"}}},
-        {"chapter": "swipe", "version": versions["swipe"], "verdict": "bless"}]}
+        {"chapter": "swipe", "version": versions["swipe"], "verdict": "bless",
+         "figures": {"swipe--figure-1": {"winner": "B"}}}]}
 
 
 def _build(folder: Path) -> None:
@@ -571,7 +572,9 @@ def test_a_verdict_never_walks_and_a_second_press_clears_it(door_artifact, fake_
     expect(pill).to_have_text(PENDING)
     expect(entry).to_be_hidden()
     assert page.evaluate(f"obsBless.picked('{FIGURE}')") is None
-    expect(page.locator(f'#{FIGURE} [data-pugh-pick]:checked')).to_have_count(0)
+    # Cleared, the radios show the winner again, its visual default, which records no verdict.
+    winner = page.locator(f"#{FIGURE}").get_attribute("data-pugh-winner")
+    expect(page.locator(f'#{FIGURE} [data-pugh-pick]:checked')).to_have_attribute("data-pugh-pick", winner)
     page.evaluate(f"obsBless.pick('{FIGURE}', 'C')")
     expect(pill).to_have_text("Picked C · Answers file alone")  # The comment given before is kept.
     page.evaluate(f"obsBless.pick('{FIGURE}', 'C')")
@@ -752,7 +755,8 @@ def test_a_comment_with_no_verdict_is_sent_and_a_confirmed_send_clears_the_draft
     versions = _versions(built)
     assert payload == {"verdicts": [
         {"chapter": "record", "version": versions["record"], "comment": "Only a thought."},
-        {"chapter": "swipe", "version": versions["swipe"], "verdict": "bless", "comment": "Reads well."}]}
+        {"chapter": "swipe", "version": versions["swipe"], "verdict": "bless", "comment": "Reads well.",
+         "figures": {"swipe--figure-1": {"winner": "B"}}}]}
     notice = page.locator('[data-notice="bless-send"]')
     expect(notice.locator("[data-notice-details]")).to_have_text("1 verdict and 2 comments sent.", use_inner_text=False)
     assert "answers.json" not in notice.text_content() and "obs-html serve" not in notice.text_content()

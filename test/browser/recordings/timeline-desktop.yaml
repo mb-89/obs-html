@@ -16,7 +16,7 @@ steps:
   id: plan
 - open: chapter
   id: empty
-artifactDigest: sha256:031991ca0cda0be07ba0c609a2961f139ea9c7040e5206ba952491ec766e7d1d
+artifactDigest: sha256:128ab91be4249f429c8e5db72c217e6cccf49f469b6240678bf1528b285b3b50
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -229,11 +229,11 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
   box:
     '#plan--figure-1':
-      border: [341.23, 428.97, 582.5, 1520.81]
-      rects: [[341.23, 428.97, 582.5, 1520.81]]
+      border: [341.23, -864.03, 582.5, 1520.81]
+      rects: [[341.23, -864.03, 582.5, 1520.81]]
     '#plan--figure-1 > div:1 > div:1 > details:31':
-      border: [341.23, 1664.25, 582.5, 42.39]
-      rects: [[341.23, 1664.25, 582.5, 42.39]]
+      border: [341.23, 371.25, 582.5, 42.39]
+      rects: [[341.23, 371.25, 582.5, 42.39]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
