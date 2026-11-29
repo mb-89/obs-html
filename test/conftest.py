@@ -1030,7 +1030,7 @@ def overlay_scrollbar_browser(overlay_scrollbar_pool):
 
 
 # The fake browser (test/browser/browser-door.md, The fake browser): one Node process per test
-# process hosts happy-dom, started on the first ``fake_page``; pytest_sessionfinish ends it.
+# process hosts happy-dom, started by the session fixture ``fake_browser``; pytest_sessionfinish ends it.
 from browser.fake_page import FakeBrowser  # noqa: E402
 
 FAKE_BROWSER = FakeBrowser()
