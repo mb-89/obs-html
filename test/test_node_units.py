@@ -1,7 +1,5 @@
-"""Runs the standalone Node unit tests (``test/*.test.js`` and ``test/*.test.mjs``) and syntax-checks every runtime ``.js``."""
-import os
-import shutil
-import subprocess
+"""Runs the standalone Node unit tests (``test/*.test.js`` and ``test/*.test.mjs``) and syntax-checks every runtime ``.js``,
+in the test process's one Node.js (test/node_host.py)."""
 from pathlib import Path
 
 import pytest
@@ -13,13 +11,6 @@ NODE_TESTS = sorted([*TEST_ROOT.glob("*.test.js"), *TEST_ROOT.glob("*.test.mjs")
 PACKAGE_ROOT = TEST_ROOT.parent / "src" / "obs_html"
 RUNTIME_SCRIPTS = sorted(PACKAGE_ROOT.rglob("*.js"))
 pytestmark = pytest.mark.dom
-
-
-def _node() -> str:
-    node = shutil.which("node")
-    if node is None:
-        pytest.fail("Node.js is required for the runtime tests.")
-    return node
 
 
 def test_node_unit_tests_are_present():
@@ -40,13 +31,12 @@ def test_runtime_scripts_include_bar_and_storage_runtimes():
 
 @pytest.mark.parametrize("script", RUNTIME_SCRIPTS,
                          ids=lambda path: path.relative_to(PACKAGE_ROOT).as_posix())
-def test_runtime_script_syntax(script: Path):
-    result = subprocess.run([_node(), "--check", str(script)], capture_output=True, text=True)
+def test_runtime_script_syntax(script: Path, node_host):
+    result = node_host.check(script)
     assert result.returncode == 0, result.stdout + result.stderr
 
 
 @pytest.mark.parametrize("script", NODE_TESTS, ids=lambda path: path.name)
-def test_node_unit(script: Path):
-    result = subprocess.run([_node(), str(script)], cwd=TEST_ROOT.parent, capture_output=True, text=True,
-                            env={**os.environ, "OBS_CORE_ROOT": str(CORE_ROOT)})
+def test_node_unit(script: Path, node_host):
+    result = node_host.run(script, env={"OBS_CORE_ROOT": str(CORE_ROOT)})
     assert result.returncode == 0, result.stdout + result.stderr

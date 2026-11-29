@@ -9,7 +9,7 @@ from obs_html.render import render
 from test_artifact_harness import run_harness
 
 
-pytestmark = pytest.mark.dom
+pytestmark = [pytest.mark.dom, pytest.mark.usefixtures("node_host")]
 
 
 def record(identifier: str, path: str, ignored: bool = False, **fields: object) -> dict:

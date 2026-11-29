@@ -20,7 +20,6 @@ TECHNICAL's words.
 """
 import json
 import re
-import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -220,12 +219,14 @@ def test_an_html_whose_embedded_data_is_damaged_says_so_and_how_to_recover(
     assert "Rebuild it with obs-html or open the original file." in message, message
 
 
-def test_no_live_table_text_names_how_the_page_is_made() -> None:
+def test_no_live_table_text_names_how_the_page_is_made(node_host) -> None:
     """Every value of READER_TEXT, as the page loads live-data.js, is reader words."""
     script = ("const vm = require('node:vm'); const fs = require('node:fs');"
               f"vm.runInThisContext(fs.readFileSync({json.dumps(str(RUNTIME / 'live-data.js'))}, 'utf8'));"
               "process.stdout.write(JSON.stringify(globalThis.obsLiveData.READER_TEXT));")
-    texts = json.loads(subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True).stdout)
+    texts = node_host.eval(script)
+    assert texts.returncode == 0, texts.stderr
+    texts = json.loads(texts.stdout)
     assert len(texts) >= 12
     assert {name: technical_words(text) for name, text in texts.items() if technical_words(text)} == {}
     assert technical_words("Showing the cached JSON file") == ["cache", "JSON", "file"]
