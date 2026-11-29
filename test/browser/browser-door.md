@@ -66,7 +66,7 @@ tests go. The reason names each test that goes the other way.
 | `test_fake_browser.py` | logic | added by `fake-browser-door` | The fake browser's own contract: the facade's refusals, the stand-ins, the page's clock, the default answers in the report and the blocked network. |
 | `test_feature_layout_browser.py` | hot | recorded by `hot-tests-record` | The faults the feature fixture's card group found at their widths: buttons apart, clear of the arrow, scrolled into view. Except `test_the_home_chooser_closes_on_a_click_on_the_menu_or_a_docked_bar`, which moves to the fake. |
 | `test_features_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | What each canary says about a refusing host, from the viewer frame's recorded refusals, address, windows and permissions policy. Except `test_a_host_stand_in_is_in_place_before_the_artifacts_first_script`, which is the order of scripts in a srcdoc frame and stays hot. |
-| `test_figure_frame.py` | hot | recorded by `hot-tests-record` | A legend moved back inside after a resize is layout: its subject is where real Plotly lays the legend out after a relayout and a resize within one step, which no recording answers. Except the one frame and caption position for every kind, a border token, a legend correction that converges and the options menu, which move to the fake and read the recorded state `figures-scrolling-desktop`. |
+| `test_figure_frame.py` | logic | moved by `hot-tests-record` | One frame and caption position for every kind, a border token, a legend correction that converges and the options menu read the recorded state `figures-scrolling-desktop`; a legend moved back inside after a resize reads the boxes real Plotly laid out, recorded in the state `figures-legend-real`, whose steps relayout the legend and narrow the reader's column. |
 | `test_figure_links.py` | logic | moved by `layout-logic-to-fake-browser` | A link inside a figure shows its hover card and navigates: the card's place comes from recorded boxes, its content and the navigation are runtime logic. |
 | `test_file_offers_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | Every offer saves through the host's save path, or is hidden with its warning: runtime logic against the viewer frame's recorded refusals, at 1100 and 390 px. |
 | `test_images_from_assets.py` | logic | moved by `viewer-logic-to-fake-browser` | An image renders from its asset's bytes and a failed one shows its label. The decoded size is the recorded state `remote-images-viewer-frame`'s. |
@@ -97,7 +97,7 @@ tests go. The reason names each test that goes the other way.
 | `test_table_headers_browser.py` | logic | moved by `more-logic-to-fake-browser` | Headers sort on click, shift-click, Enter and a tap, and show no card: events and DOM. Except `test_on_a_phone_a_tap_on_a_header_sorts_and_opens_no_card`, which stays on the real browser's emulated phone: it taps with a coarse pointer, and the fake emulates no touch device. |
 | `test_table_rows_one_line_browser.py` | hot | recorded by `hot-tests-record` | One line per row at 390 px, cut cells and the print book's full cells are text layout. |
 | `test_theme_choice_browser.py` | logic | moved by `layout-logic-to-fake-browser` | The offered themes, restyling, re-measured sheets and columns, session-only choice, a saved copy and the guided card's window are runtime logic; a re-measure shows as the texts measured again in the theme's fonts, from recorded text widths per font, and the blocks measured again. Except `test_the_theme_select_is_as_wide_as_its_options_as_the_appearance_select_is` and `test_export_to_pdf_prints_the_chosen_theme_in_light`, which stay hot. |
-| `test_timeline_figure_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Rows in order, the drill-down, the filter and print's rows are runtime logic; a phone's width with every row open reads the recorded states `timeline-phone-light` and `timeline-phone-dark`. Except `test_the_today_row_is_in_view_when_the_chapter_opens_and_a_block_link_wins`, which stays hot: the runtime scrolls by the boxes it reads before its own scroll, and a step's recording holds only the boxes after it; it also holds each row's height of at least 2.4rem, which the rows' test measured before. |
+| `test_timeline_figure_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Rows in order, the drill-down, the filter and print's rows are runtime logic; a phone's width with every row open reads the recorded states `timeline-phone-light` and `timeline-phone-dark`; the anchor row centred on opening, each row's height of at least 2.4rem and a block link's landing read the state `timeline-anchor`, whose recording holds the box the runtime reads before it scrolls and where the link scrolled. |
 
 That makes 35 logic files with 299 collected tests and 17 hot files with 188. Of the named
 exceptions, 37 collected tests of logic files stay on the real browser and 19 of hot files move to
@@ -489,9 +489,15 @@ rule below meets that. The recordings are committed: every landing reads them wi
 from then on the fake answers every supplied call for a key from the latest step reached that
 recorded it: boxes and client rects, sizes and offsets, the window's inner size, the observers'
 entries, text widths by font and text, decoded image sizes, `document.fonts` and where
-`scrollIntoView` scrolls the document. It keeps no call order: a logic test asserts no layout, so it
-needs answers that send the runtime down the real browser's branches, not a replay of one run. A
-recorded scroll position is not replayed: the runtime sets its own.
+`scrollIntoView` scrolls the document. It keeps no call order but one: in a state that names
+`within: true`, within a step after the opened page, the recorder logs in Chromium each box `getBoundingClientRect` answered, by key in the
+order the page asked, and the scrollers each `scrollIntoView` moved (door.py, `take_step`). Where a
+key's logged boxes differ from its box after the step, as a box the runtime reads before it scrolls
+does, the recording holds them as `box-sequence`, and the fake answers that key's calls in that order
+before it answers the step's box; it sets the scroll positions of `scrolled` on a `scrollIntoView`
+of that element. An observed element whose recorded resize answer a newly reached step changes is
+reported again a frame later. Otherwise a recorded scroll position is not replayed: the runtime sets
+its own. The contract test holds `box-sequence` and `scrolled` to Chromium as it holds the answers.
 
 A key with no recorded answer gets the door's default: an empty box for an element whose computed
 display is `none` or that is not in the document, else a box of 384 by 24 pixels at the viewport's
