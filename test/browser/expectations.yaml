@@ -31,7 +31,15 @@
 # within each step after the first, the box each
 # getBoundingClientRect call answered in Chromium, where it differs from the step's last box, and
 # the scroll positions a scrollIntoView left, are recorded in the order the page asked
-# (`box-sequence`, `scrolled`), and the fake answers them in that order. A state's `reads` (`<selector>|<property>`) are
+# (`box-sequence`, `scrolled`), and the fake answers them in that order. With `within: hits` the
+# client rects, checkVisibility answers, the scroll offsets the page read and every hit test
+# (`elementFromPoint`, by its point) within each step are recorded too (`rects-sequence`,
+# `visible-sequence`, `scroll-sequence`, `hit-sequence`). A `script` step runs a
+# script file's page function (or a page function) on the root element with `arg`. A state's steps
+# may be `<module>.py::<function>`, a function of the state's name that returns them. A context's
+# `scrollbars: hidden` records with scrollbars that take no room. A state's `unasked` names
+# expectations it does not ask. A `within: hits` state's recording is compact (door.py, compact):
+# each step's keys and keyed answers only where they changed, each long string once. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
 # computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
 # and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. A hot test names the states it visits
@@ -652,6 +660,100 @@ states:
     reads:
       - '#hosts > div > div|width'
       - '#hosts > div > div|height'
+  # test_parity_browser.py: the reading walk in each preview frame (interaction_steps).
+  reading-walk-null-origin:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
+    steps: test/test_parity_browser.py::interaction_steps
+    within: hits
+    unasked: [cascade]
+    # The figure reference's anchor and the chapter's scroll area, which the walk reads after its click.
+    boxes:
+      - '#figures--block-plot-figure'
+      - '[data-chapter-scroll]'
+  reading-walk-same-origin:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps: test/test_parity_browser.py::interaction_steps
+    within: hits
+    unasked: [cascade]
+    # The figure reference's anchor and the chapter's scroll area, which the walk reads after its click.
+    boxes:
+      - '#figures--block-plot-figure'
+      - '[data-chapter-scroll]'
+  # test_parity_browser.py: the covered-control sweep, one check per step (coverage_steps).
+  coverage-features-null-origin-360:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-contents-state:
+    artifact: test/test_parity_browser.py::nested_document
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-covered-control:
+    artifact: test/test_parity_browser.py::one_chapter
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-self-link:
+    artifact: test/test_parity_browser.py::self_link
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-scrolled-control:
+    artifact: test/test_parity_browser.py::one_chapter
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
 
 expectations:
   - name: box

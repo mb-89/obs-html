@@ -58,13 +58,31 @@ def chromium_opener(name: str, artifact: Path, folder: Path, browser, phone_brow
     context = door.states()[name]["context"]
     width, height = context["viewport"]
 
+    # ``scrollbars: hidden`` gives scrollbars that take no room (conftest.hide_scrollbars), as a
+    # test of what lies over what in the preview frames reads them.
+    hidden = context.get("scrollbars") == "hidden"
+
     def open_chromium():
         if context["frame"] == "viewer":
-            return open_preview(folder, browser, [], artifact.read_text(encoding="utf-8"), "null-origin",
-                                width=width, height=height)
+            if not hidden:
+                return open_preview(folder, browser, [], artifact.read_text(encoding="utf-8"), "null-origin",
+                                    width=width, height=height)
+            from preview import READY, SANDBOXES, preview_wrapper
+
+            wrapper = folder / "preview-hidden-scrollbars.html"
+            wrapper.write_text(preview_wrapper(artifact.read_text(encoding="utf-8"), SANDBOXES["null-origin"],
+                                               width, height), encoding="utf-8")
+            page = browser.new_page(viewport={"width": 1200 if width <= 1100 else width + 100, "height": 800})
+            conftest.hide_scrollbars(page)
+            page.goto(wrapper.as_uri())
+            frame = page.locator("#artifact").element_handle().content_frame()
+            frame.evaluate(READY)
+            return page, frame
         phone = conftest.PHONE_CONTEXT if context["touch"] and phone_browser is browser else {}
         page = (phone_browser if context["touch"] else browser).new_page(
             viewport={"width": width, "height": height}, color_scheme=context["scheme"], **phone)
+        if hidden:
+            conftest.hide_scrollbars(page)
         page.emulate_media(media=context["media"], reduced_motion=context["motion"])
         page.goto(artifact.as_uri())
         return page, page

@@ -87,7 +87,14 @@ BOXES = """(door) => door.asked.flatMap((selector) => [...document.querySelector
 
 @functools.cache
 def _loaded() -> dict:
-    return yaml.safe_load(EXPECTATIONS.read_text(encoding="utf-8"))
+    loaded = yaml.safe_load(EXPECTATIONS.read_text(encoding="utf-8"))
+    # A state's steps may be ``<module>.py::<function>``: a function of a test module that returns
+    # them for the state's name, where they follow from a test's own matrix.
+    for name, state in loaded["states"].items():
+        if isinstance(state.get("steps"), str):
+            module, function = state["steps"].split("::")
+            state["steps"] = getattr(importlib.import_module(Path(module).stem), function)(name)
+    return loaded
 
 
 def states() -> dict[str, dict]:
@@ -110,8 +117,11 @@ def given(expectation: dict, state: dict, step: int | None = None) -> bool:
 
 def asked_in(state: dict, kind: str | None = None, step: int | None = None) -> list[dict]:
     """The expectations the state asks (after ``step``, where given), of one kind where ``kind`` is
-    given, in the file's order."""
-    return [each for each in expectations() if given(each, state, step) and kind in (None, each["kind"])]
+    given, in the file's order; none the state names in ``unasked`` (a state whose many steps read
+    their answers in order within each step, whose computed reads other states hold the fake to)."""
+    unasked = set(state.get("unasked") or [])
+    return [each for each in expectations() if given(each, state, step) and kind in (None, each["kind"])
+            and each["name"] not in unasked]
 
 
 # ---- Artifacts
@@ -232,12 +242,159 @@ def recording_path(name: str) -> Path:
 
 def load_recording(name: str) -> dict | None:
     path = recording_path(name)
-    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
+    recording = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
+    return expand(recording) if recording and recording.get("compact") else recording
+
+
+# The step answers a compact recording writes once: each list of keys a step asked, as the keys it
+# adds to and drops from the nearest such list of the NEAREST steps before it, and each answer by
+# key of an expectation the step asked by key, where it differs from that key's answer at an
+# earlier step.
+NEAREST = 8
+
+
+def compact(recording: dict) -> dict:
+    """The recording as a state with many steps writes it (``within: hits``): each step's asked keys
+    and keyed answers only where they changed since an earlier step; ``expand`` gives it back."""
+    asked: dict[str, list] = {}
+    last: dict[str, dict] = {}
+    answers = []
+    for answer in recording["answers"]:
+        kept = {}
+        for kind, value in answer.items():
+            if kind == "asked":
+                kept["asked"] = {}
+                for name, keys in value.items():
+                    # Against the earlier step whose list of this name is nearest (a check and the
+                    # arrangement before it alternate): which step, what this one adds and drops.
+                    history = asked.setdefault(name, [])
+                    nearest = min(((len(set(keys) ^ set(earlier)), step) for step, earlier in history[-NEAREST:]),
+                                  default=None)
+                    if nearest is not None and nearest[0] < len(keys) and keys == sorted(keys):
+                        earlier = dict(history)[nearest[1]]
+                        kept["asked"][name] = {"from": nearest[1], "add": sorted(set(keys) - set(earlier)),
+                                               "drop": sorted(set(earlier) - set(keys))}
+                    else:
+                        kept["asked"][name] = keys
+                    history.append((answer["step"], keys))
+            elif kind in answer.get("asked", {}) and isinstance(value, dict):
+                known = last.setdefault(kind, {})
+                listed = set(answer["asked"][kind])
+                kept[kind] = {key: each for key, each in value.items()
+                              if key not in listed or key not in known or known[key] != each}
+                # A key the step asked that has no answer now, though it had one before: null.
+                kept[kind] |= {key: None for key in answer["asked"][kind] if key not in value and key in known}
+                for key in answer["asked"][kind]:
+                    if key not in value:
+                        known.pop(key, None)
+                known.update(value)
+            else:
+                kept[kind] = value
+        answers.append(kept)
+    return {**recording, "compact": True, **_interned(answers)}
+
+
+# A compact recording writes each long string it repeats (an element's key, mostly) once, in its
+# ``strings``, and "@<index>" in its place: a string of at least INTERNED characters.
+INTERNED = 16
+
+
+def _interned(answers: list) -> dict:
+    counts: dict[str, int] = {}
+
+    def count(value) -> None:
+        if isinstance(value, str):
+            counts[value] = counts.get(value, 0) + 1
+        elif isinstance(value, dict):
+            for key, each in value.items():
+                count(key)
+                count(each)
+        elif isinstance(value, list):
+            for each in value:
+                count(each)
+
+    for answer in answers:
+        for kind, value in answer.items():
+            if kind == "asked":
+                for keys in value.values():
+                    count(keys)
+            else:
+                count(value)
+    assert not any(text.startswith("@") for text in counts), f"{OWNER}: a recorded string starts with @"
+    strings = sorted(text for text, times in counts.items() if times > 1 and len(text) >= INTERNED)
+    index = {text: f"@{number}" for number, text in enumerate(strings)}
+
+    def put(value):
+        if isinstance(value, str):
+            return index.get(value, value)
+        if isinstance(value, dict):
+            return {put(key): put(each) for key, each in value.items()}
+        if isinstance(value, list):
+            return [put(each) for each in value]
+        return value
+
+    return {"strings": strings, "answers": [
+        {kind: ({name: put(keys) for name, keys in value.items()} if kind == "asked" else put(value))
+         for kind, value in answer.items()} for answer in answers]}
+
+
+def _restored(recording: dict) -> list:
+    strings = recording.get("strings") or []
+
+    def get(value):
+        if isinstance(value, str):
+            return strings[int(value[1:])] if value.startswith("@") else value
+        if isinstance(value, dict):
+            return {get(key): get(each) for key, each in value.items()}
+        if isinstance(value, list):
+            return [get(each) for each in value]
+        return value
+
+    return [{kind: ({name: get(keys) for name, keys in value.items()} if kind == "asked" else get(value))
+             for kind, value in answer.items()} for answer in recording["answers"]]
+
+
+def expand(recording: dict) -> dict:
+    """The compact recording's every step as the recorder took it (compact)."""
+    asked: dict[str, dict] = {}
+    last: dict[str, dict] = {}
+    answers = []
+    for answer in _restored(recording):
+        full = {}
+        for name, keys in (answer.get("asked") or {}).items():
+            history = asked.setdefault(name, {})
+            if isinstance(keys, dict):
+                history[answer["step"]] = sorted((set(history[keys["from"]]) - set(keys["drop"])) | set(keys["add"]))
+            else:
+                history[answer["step"]] = keys
+        if "asked" in answer:
+            full["asked"] = {name: asked[name][answer["step"]] for name in answer["asked"]}
+        for kind, value in answer.items():
+            if kind == "asked":
+                continue
+            if kind in full.get("asked", {}) and isinstance(value, dict):
+                known = last.setdefault(kind, {})
+                for key, each in value.items():
+                    if each is None:
+                        known.pop(key, None)
+                    else:
+                        known[key] = each
+                full[kind] = {key: known[key] for key in full["asked"][kind] if key in known} | {
+                    key: each for key, each in value.items() if each is not None}
+            else:
+                full[kind] = value
+        answers.append(full)
+    expanded = {**recording, "answers": answers}
+    expanded.pop("compact")
+    expanded.pop("strings", None)
+    return expanded
 
 
 def write_recording(recording: dict) -> Path:
     path = recording_path(recording["state"])
     path.parent.mkdir(exist_ok=True)
+    if states().get(recording["state"], {}).get("within") == "hits":
+        recording = compact(recording)
     header = (f"{MARKER}\n# The browser door's recording of the state {recording['state']}, written by `{REMEDY}`.\n")
     path.write_text(header + yaml.dump(recording, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=120),
                     encoding="utf-8")
@@ -258,9 +415,23 @@ DRAG = """([selector, nth, [dx, dy]]) => {
 }"""
 
 
+# Where a ``point`` step clicks: the element scrolled into view, the centre of its box or first line
+# box, and what lies over that point (its owning control's label), "" where the element is on top.
+POINT = """([selector, first]) => {
+    const element = document.querySelector(selector);
+    element.scrollIntoView({block: "nearest"});
+    const box = first ? element.getClientRects()[0] : element.getBoundingClientRect();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    const top = document.elementFromPoint(x, y);
+    const owner = top && !element.contains(top)
+        ? (top.closest("[data-step], [data-bar], button, a, summary") || top) : null;
+    return {x, y, covered: owner ? (owner.getAttribute("aria-label") || owner.className || owner.tagName) : ""};
+}"""
+
+
 # ---- Steps, in either engine: a Playwright Page or Frame, or a FakePage
 
-def run_step(target, step: dict) -> None:
+def run_step(target, step: dict):
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
     a chapter by its address, open a reader bar (``bar``, ``side``), lay the print book out as the
     PDF path prints it (``print: book``), set inline styles on an
@@ -269,7 +440,10 @@ def run_step(target, step: dict) -> None:
     (``dblclick``, ``nth``), set properties on every element a selector finds (``assign``, ``set``),
     click an element (``click``), resize the open page's viewport (``viewport``), scroll one into the middle of its scroller (``reveal``), call and
     await a page global by its dotted name (``call``, ``args``, where ``{element: selector}`` is that
-    element) or wait until a page function holds (``wait``)."""
+    element), wait until a page function holds (``wait``) or run a script file's page function
+    (``script``: a path from the checkout's root, or a page function's source) as Playwright runs one
+    on the root element, with ``arg``. A ``wait`` or ``script`` step answers its page function's value
+    on the fake browser, which the test that takes the step reads."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -284,7 +458,8 @@ def run_step(target, step: dict) -> None:
         target.wait_for_function("() => document.querySelector('.print-book .paper-sheet') !== null")
     elif "bar" in step:
         # Open a reader bar, as a reader opens the comments bar to review.
-        target.evaluate("([bar, side]) => obsArtifact.openBar(bar, side)", [step["bar"], step.get("side")])
+        target.evaluate("([bar, side]) => side == null ? obsArtifact.openBar(bar) : obsArtifact.openBar(bar, side)",
+                        [step["bar"], step.get("side")])
     elif "style" in step:
         # Set inline styles on the element the selector finds, as a test narrows a reader's column.
         target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
@@ -344,13 +519,42 @@ def run_step(target, step: dict) -> None:
         (target.resize if hasattr(target, "resize") else target.set_viewport_size)({"width": width, "height": height})
     elif "wait" in step:
         # Wait until the page function holds, as a test waits for the page's own work.
-        target.wait_for_function(step["wait"])
+        return target.wait_for_function(step["wait"])
+    elif "point" in step:
+        # Click by pointer where the element the selector finds is shown, at the centre of its box (or,
+        # with ``line: first``, of its first line box), as a reader points: the real mouse at that
+        # point of the page, in a frame offset by the frame's place. Answers the point and what covers
+        # it there ({x, y, covered}: "" where nothing does).
+        spot = target.evaluate(POINT, [step["point"], step.get("line") == "first"])
+        if type(target).__name__ == "FakePage":
+            target.mouse.click(spot["x"], spot["y"])
+        else:
+            frame = target.frame_element().bounding_box() if hasattr(target, "frame_element") else {"x": 0, "y": 0}
+            mouse = target.page.mouse if hasattr(target, "frame_element") else target.mouse
+            mouse.click(frame["x"] + spot["x"], frame["y"] + spot["y"])
+        return spot
+    elif "key" in step:
+        # Focus the element the selector finds (``focus``, where given) and press a key on the real
+        # keyboard, as a reader does.
+        if step.get("focus"):
+            target.locator(step["focus"]).first.focus()
+        keyboard = target.page.keyboard if hasattr(target, "frame_element") else target.keyboard
+        keyboard.press(step["key"])
+    elif "fill" in step:
+        # Type a value into the field the selector finds, as a reader fills it.
+        target.locator(step["fill"]).first.fill(step["value"])
+    elif "script" in step:
+        # Run a script file's page function, or a page function, on the root element with ``arg``.
+        source = step["script"]
+        if source.endswith(".js") and (ROOT / source).is_file():
+            source = (ROOT / source).read_text(encoding="utf-8")
+        return target.evaluate(f"(arg) => ({source.strip()})(document.documentElement, arg)", step.get("arg"))
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
                          "bar: a reader bar with its side, print: book, style: a selector with set: its inline styles, "
                          "select: a select's selector with its value, drag/press/dblclick: a selector with nth (and "
                          "by or key), assign: a selector with set: the properties of every element it finds, click, "
-                         "reveal, call with args, or wait); "
+                         "reveal, call with args, wait or script); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 
@@ -371,13 +575,46 @@ def probe_function(expectation: dict) -> str:
 # the page asked, and the scrollers each scrollIntoView moved, which the fake answers in that order.
 WITHIN_INSTALL = """(door) => {
     const round = (value) => Math.round(value * 100) / 100;
-    const within = globalThis.__doorWithin = {boxes: {}, revealed: {}, box: Element.prototype.getBoundingClientRect,
-                                              reveal: Element.prototype.scrollIntoView};
+    // With hits, every box is kept unrounded too, as the rects are.
+    const exact = door.asked === "hits";
+    // With hits, each answer is kept with its scroll epoch, how many scrollIntoView calls the page
+    // made before it in the step: [epoch, answer].
+    const at = (value) => exact ? [within.epoch, value] : value;
+    const within = globalThis.__doorWithin = {boxes: {}, rects: {}, hits: {}, scroll: {}, visible: {}, revealed: {},
+        box: Element.prototype.getBoundingClientRect, lines: Element.prototype.getClientRects,
+        hit: document.elementFromPoint, reveal: Element.prototype.scrollIntoView, shown: Element.prototype.checkVisibility,
+        top: Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop"),
+        left: Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft"), epoch: 0};
     Element.prototype.getBoundingClientRect = function () {
         const box = within.box.call(this);
-        (within.boxes[door.key(this)] ||= []).push([box.x, box.y, box.width, box.height].map(round));
+        (within.boxes[door.key(this)] ||= []).push(at([box.x, box.y, box.width, box.height].map(exact ? Number : round)));
         return box;
     };
+    Element.prototype.getClientRects = function () {
+        const rects = within.lines.call(this);
+        // Unrounded, so that a point the page computes from them is the point Chromium hit-tested.
+        (within.rects[door.key(this)] ||= []).push(at([...rects].map((box) => [box.x, box.y, box.width, box.height])));
+        return rects;
+    };
+    Element.prototype.checkVisibility = function (...options) {
+        const shown = within.shown.apply(this, options);
+        (within.visible[door.key(this)] ||= []).push(at(shown));
+        return shown;
+    };
+    document.elementFromPoint = function (...point) {
+        const found = within.hit.apply(document, point);
+        (within.hits[point.map(round).join(",")] ||= []).push(at(found ? door.key(found) : null));
+        return found;
+    };
+    for (const side of ["top", "left"]) {
+        Object.defineProperty(Element.prototype, side === "top" ? "scrollTop" : "scrollLeft", {configurable: true,
+            get() {
+                const value = within[side].get.call(this);
+                (within.scroll[`${door.key(this)}|${side}`] ||= []).push(at(value));
+                return value;
+            },
+            set(value) { within[side].set.call(this, value); }});
+    }
     Element.prototype.scrollIntoView = function (...args) {
         const scrollers = [];
         for (let element = this.parentElement; element; element = element.parentElement) {
@@ -386,19 +623,34 @@ WITHIN_INSTALL = """(door) => {
                 && /auto|scroll|hidden/.test(style.overflowY + style.overflowX)) scrollers.push(element);
         }
         within.revealed[door.key(this)] = scrollers;
-        return within.reveal.apply(this, args);
+        const revealed = within.reveal.apply(this, args);
+        within.epoch += 1;
+        return revealed;
     };
 }"""
 WITHIN_COLLECT = """(door) => {
     const within = globalThis.__doorWithin;
     if (!within) return {};
     Element.prototype.getBoundingClientRect = within.box;
+    Element.prototype.getClientRects = within.lines;
+    Element.prototype.checkVisibility = within.shown;
     Element.prototype.scrollIntoView = within.reveal;
+    document.elementFromPoint = within.hit;
+    Object.defineProperty(Element.prototype, "scrollTop", within.top);
+    Object.defineProperty(Element.prototype, "scrollLeft", within.left);
     delete globalThis.__doorWithin;
     const scrolled = Object.fromEntries(Object.entries(within.revealed).map(([key, scrollers]) => [key,
         Object.fromEntries(scrollers.map((element) => [door.key(element), [element.scrollTop, element.scrollLeft]]))]));
-    return {boxes: within.boxes, scrolled};
+    return {boxes: within.boxes, rects: within.rects, hits: within.hits, scroll: within.scroll, visible: within.visible, scrolled};
 }"""
+
+
+def _flatten(value):
+    if isinstance(value, (list, tuple)):
+        for each in value:
+            yield from _flatten(each)
+    else:
+        yield value
 
 
 def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
@@ -408,18 +660,45 @@ def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
     positions each scrollIntoView left its scrollers at)."""
     logged = bool(index and state.get("within"))
     if logged:
-        target.evaluate(page_function(WITHIN_INSTALL), {})
+        target.evaluate(page_function(WITHIN_INSTALL), state.get("within"))
     run_step(target, step)
     target.evaluate(SETTLED)
     within = target.evaluate(page_function(WITHIN_COLLECT), {}) if logged else {}
     answer = {"step": index, "asked": asked, **measure(target, state, index, asked)}
     after = {key: each.get("border") for key, each in (answer.get("box") or {}).items()}
-    sequence = {key: boxes for key, boxes in sorted((within.get("boxes") or {}).items())
-                if key in after and any(box != after[key] for box in boxes)}
+    lines = {key: each.get("rects") for key, each in (answer.get("box") or {}).items()}
+    hits = state.get("within") == "hits"
+
+    def moved(key: str, entries: list, known: dict) -> bool:
+        """Whether the key's answers within the step are other than its answer after it: with hits,
+        each entry is [epoch, answer], unrounded, and an answer within rounding of it is the same."""
+        if key not in known:
+            return hits
+        if not hits:
+            return any(entry != known[key] for entry in entries)
+        flat = lambda value: list(_flatten(value))
+        return any(len(flat(entry[1])) != len(flat(known[key])) or any(
+            abs(one - other) > 0.006 for one, other in zip(flat(entry[1]), flat(known[key]))) for entry in entries)
+
+    sequence = {key: boxes for key, boxes in sorted((within.get("boxes") or {}).items()) if moved(key, boxes, after)}
     if sequence:
         answer["box-sequence"] = sequence
     if within.get("scrolled"):
         answer["scrolled"] = dict(sorted(within["scrolled"].items()))
+    # The hit tests, client rects, checkVisibility answers and scroll offsets within the step, in the order the page asked,
+    # where the state names ``within: hits``: what a check that scrolls and hit-tests in one page
+    # function (test/browser/control-coverage.js) reads.
+    if state.get("within") == "hits":
+        answer["sequence-epochs"] = True
+        if within.get("hits"):
+            answer["hit-sequence"] = dict(sorted(within["hits"].items()))
+        rects = {key: each for key, each in sorted((within.get("rects") or {}).items()) if moved(key, each, lines)}
+        if rects:
+            answer["rects-sequence"] = rects
+        if within.get("visible"):
+            answer["visible-sequence"] = dict(sorted(within["visible"].items()))
+        if within.get("scroll"):
+            answer["scroll-sequence"] = dict(sorted(within["scroll"].items()))
     return answer
 
 
@@ -439,12 +718,15 @@ def fake_context(fake_page, state: dict) -> None:
 
 
 def open_state(fake_page, name: str, artifact: Path, recording: dict | None, through: int | None = None,
-               after_step=None, url: str | None = None) -> None:
+               after_step=None, url: str | None = None, answers: dict | None = None) -> list:
     """Open the state in the fake page with ``recording`` (None: the door's defaults) and take its
     steps up to ``through`` (every step where None). Each step is reached as it begins, so the page
     answers it from that step's recording; ``after_step(index)`` runs once each step has ended. ``url``,
-    where given, is the address the page opens in place of the artifact's file."""
+    where given, is the address the page opens in place of the artifact's file. Returns each step's
+    answer (run_step), by index: a ``wait``, ``script`` or ``point`` step's value, which ``answers``,
+    where given, also holds by index as each step ends, before ``after_step`` runs."""
     state = states()[name]
+    taken = []
     fake_page.replay(recording)
     fake_context(fake_page, state)
     steps = state["steps"] if through is None else state["steps"][:through + 1]
@@ -452,9 +734,12 @@ def open_state(fake_page, name: str, artifact: Path, recording: dict | None, thr
         fake_page.reach(index)
         if index == 0:
             fake_page.goto(url or artifact.as_uri())
-        run_step(fake_page, step)
+        taken.append(run_step(fake_page, step))
+        if answers is not None:
+            answers[index] = taken[-1]
         if after_step is not None:
             after_step(index)
+    return taken
 
 
 def frame_answers(name: str) -> dict:
@@ -560,7 +845,9 @@ def _record_once(name: str, artifact: Path, fake_page, open_chromium, previous: 
     page, target = open_chromium()
     answers = []
     for index, step in enumerate(state["steps"]):
-        answers.append(take_step(target, state, index, step, asked.get(index, {})))
+        unasked = set(state.get("unasked") or [])
+        step_asked = {kind: keys for kind, keys in asked.get(index, {}).items() if kind not in unasked}
+        answers.append(take_step(target, state, index, step, step_asked))
     recording = {
         "state": name,
         "artifact": state["artifact"],

@@ -772,19 +772,52 @@ class FakePage {
         // Within a step: how many of a key's recorded box-sequence answers the page took, by key,
         // and the resize observers' elements with the answer they last reported.
         this.taken = new Map();
+        // Within a step: how many scrollIntoView calls the page made in it, the epoch its answers are of.
+        this.epoch = 0;
         this.observed = new Set();
     }
 
     // The next of the boxes Chromium answered `key` within the step reached, in the order the page
     // asked (`box-sequence`), or undefined once the page has taken them all.
     nextBox(key) {
+        return this.next("box-sequence", key);
+    }
+
+    // The next answer Chromium gave within the step reached to a call of `kind` for `key`, in the
+    // order the page asked: `box-sequence` (getBoundingClientRect), `rects-sequence`
+    // (getClientRects), `hit-sequence` (elementFromPoint, under the key "document") and
+    // `visible-sequence` (checkVisibility), `scroll-sequence` (a read of scrollTop or scrollLeft, under "<key>|top" or "<key>|left");
+    // undefined once the page has taken them all, or where none is recorded.
+    // Where the step's answers carry their scroll epoch (`sequence-epochs`: [epoch, answer]), the
+    // next answer of the page's current epoch, else the last one of an earlier epoch: the page may
+    // ask a key more or less often than Chromium did between two scrolls, and still gets Chromium's
+    // answer for where the page then stood.
+    next(kind, key) {
         const answer = (this.recording?.answers || []).find((each) => each.step === this.reached);
-        const sequence = answer?.["box-sequence"]?.[key];
+        const sequence = answer?.[kind]?.[key];
         if (!sequence) return undefined;
-        const taken = this.taken.get(key) || 0;
+        const counter = `${kind} ${key}`;
+        if (answer["sequence-epochs"]) {
+            const taken = this.taken.get(counter) || 0;
+            let index = sequence.findIndex(([epoch], position) => position >= taken && epoch === this.epoch);
+            if (index < 0) {
+                index = -1;
+                sequence.forEach(([epoch], position) => { if (epoch <= this.epoch) index = position; });
+                if (index < 0) return undefined;
+            } else {
+                this.taken.set(counter, index + 1);
+            }
+            return sequence[index][1];
+        }
+        const taken = this.taken.get(counter) || 0;
         if (taken >= sequence.length) return undefined;
-        this.taken.set(key, taken + 1);
+        this.taken.set(counter, taken + 1);
         return sequence[taken];
+    }
+
+    // The answers of `kind` recorded within the step reached, where any.
+    recordedAt(kind) {
+        return (this.recording?.answers || []).find((each) => each.step === this.reached)?.[kind];
     }
 
     // Where a scrollIntoView of `key` within the step reached left each scroller (`scrolled`).
@@ -1277,7 +1310,24 @@ function install(window, page) {
     };
     // A fragment navigation fires popstate and then hashchange, as Chromium fires them; happy-dom
     // fires only hashchange. The runtime opens a chapter on popstate.
-    window.addEventListener("hashchange", () => {
+    // history.pushState and replaceState fire neither in Chromium; happy-dom fires hashchange for
+    // them, a task later, which the fake stops here.
+    const quiet = [];
+    for (const name of ["pushState", "replaceState"]) {
+        const own = window.history[name].bind(window.history);
+        window.history[name] = (...args) => {
+            const before = window.location.href;
+            own(...args);
+            if (window.location.href !== before) quiet.push(window.location.href);
+        };
+    }
+    window.addEventListener("hashchange", (event) => {
+        const index = quiet.indexOf(event.newURL);
+        if (index >= 0) {
+            quiet.splice(0, index + 1);
+            event.stopImmediatePropagation();
+            return;
+        }
         window.dispatchEvent(new window.PopStateEvent("popstate", {state: window.history.state}));
     }, true);
     window.addEventListener("error", (event) => {
@@ -1474,6 +1524,7 @@ function installRecorded(window, page) {
             const element = doorElement(scrollerKey, window.document);
             if (element) Object.assign(element, {scrollTop: top, scrollLeft: left});
         }
+        page.epoch += 1;
     };
     const fonts = page.recorded("fonts");
     if (fonts) {
@@ -1666,6 +1717,8 @@ function installLayout(window, page) {
     const prototypes = [window.Element.prototype, window.HTMLElement.prototype];
     window.Element.prototype.getBoundingClientRect = function () { return rect(box(this, "getBoundingClientRect")); };
     window.Element.prototype.getClientRects = function () {
+        const next = page.next("rects-sequence", doorKey(this));
+        if (next) return next.map(([x, y, width, height]) => rect({x, y, width, height}));
         const answer = box(this, "getClientRects");
         const recorded = page.recorded("box", doorKey(this));
         if (recorded) return recorded.rects.map(([x, y, width, height]) => rect({x, y, width, height}));
@@ -1707,7 +1760,39 @@ function installLayout(window, page) {
             get: () => page.recorded("sizes", "window")?.[name] ?? page.viewport[index]});
     }
     // The point under the pointer: the last shown element whose box holds it.
-    window.document.elementFromPoint = (x, y) => window.document.elementsFromPoint(x, y)[0] || null;
+    // Within a step that recorded Chromium's hit tests at the point, in order (`hit-sequence`), the next of them.
+    window.document.elementFromPoint = (x, y) => {
+        const round = (value) => Math.round(value * 100) / 100;
+        // At the recorded point, or one within rounding of it: a box replayed after its step is
+        // rounded to hundredths, so the point the page computes from it may be off by as much.
+        const points = Object.keys(page.recordedAt("hit-sequence") || {});
+        const near = points.find((point) => {
+            const [px, py] = point.split(",").map(Number);
+            return Math.abs(px - x) <= 0.015 && Math.abs(py - y) <= 0.015;
+        });
+        const exact = `${round(x)},${round(y)}`;
+        const next = page.next("hit-sequence", points.includes(exact) ? exact : near ?? exact);
+        if (next !== undefined) return next === null ? null : doorElement(next, window.document);
+        if (page.recordedAt("hit-sequence")) page.gave("elementFromPoint", null, `no recorded hit at ${round(x)},${round(y)}`);
+        return window.document.elementsFromPoint(x, y)[0] || null;
+    };
+    // Within a step that recorded Chromium's checkVisibility answers in order (`visible-sequence`), the next of them.
+    const checkVisibility = window.Element.prototype.checkVisibility;
+    window.Element.prototype.checkVisibility = function (...options) {
+        const next = page.next("visible-sequence", doorKey(this));
+        return next !== undefined ? next : checkVisibility.apply(this, options);
+    };
+    // Within a step that recorded Chromium's scroll offsets in the order the page read them
+    // (`scroll-sequence`), the next of them; else the offset happy-dom holds.
+    for (const [name, side] of [["scrollTop", "top"], ["scrollLeft", "left"]]) {
+        const own = Object.getOwnPropertyDescriptor(window.Element.prototype, name);
+        Object.defineProperty(window.Element.prototype, name, {configurable: true,
+            get() {
+                const next = page.next("scroll-sequence", `${doorKey(this)}|${side}`);
+                return next !== undefined ? next : own.get.call(this);
+            },
+            set(value) { own.set.call(this, value); }});
+    }
     window.document.elementsFromPoint = (x, y) => {
         const found = [];
         for (const element of [...window.document.querySelectorAll("body *")].reverse()) {
@@ -2680,6 +2765,7 @@ const OPERATIONS = {
     async reach(page, request) {
         page.reached = request.step;
         page.taken.clear();
+        page.epoch = 0;
         // An observed element whose recorded resize answer the new step changes is reported again.
         for (const each of page.observed) each.again();
     },
