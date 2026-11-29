@@ -13,17 +13,17 @@ context:
   scrollbars: hidden
 steps:
 - open: page
-- script: "() => {\n    const box = document.querySelector(\".chapter-home-link\").getBoundingClientRect();\n    const cover\
+- run: "() => {\n    const box = document.querySelector(\".chapter-home-link\").getBoundingClientRect();\n    const cover\
     \ = document.createElement(\"div\");\n    cover.className = \"cover\";\n    cover.setAttribute(\"aria-label\", \"Cover\"\
     );\n    Object.assign(cover.style, {position: \"fixed\", left: `${box.left}px`, top: `${box.top}px`,\n        width: `${box.width}px`,\
     \ height: `${box.height}px`, zIndex: \"2147483647\"});\n    document.body.append(cover);\n}"
-- script: test/browser/control-coverage.js
+- run: test/browser/control-coverage.js
   arg:
     arrange:
       layout: null
       paged: true
       chapter: one
-- script: test/browser/control-coverage.js
+- run: test/browser/control-coverage.js
   arg:
     check: true
 artifactDigest: sha256:b411e0bc6eddc92e83b8464acf48587b30f465731a7246c17e7a24b05e58872c
@@ -57,89 +57,34 @@ answers:
     - '@13'
     - '@14'
     - '@18'
+    text-rects:
+    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:1
   box:
-    '@6':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@7':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@8':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@9':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@10':
-      border: [0, 64, 1100, 636]
-      rects: [[0, 64, 1100, 636]]
-    '@11':
-      border: [0, 80, 1085, 1592.64]
-      rects: [[0, 80, 1085, 1592.64]]
+    '@6': {border: [0, 0, 0, 0], rects: []}
+    '@7': {border: [0, 0, 0, 0], rects: []}
+    '@8': {border: [0, 0, 0, 0], rects: []}
+    '@9': {border: [0, 0, 0, 0], rects: []}
+    '@10': {border: [0, 64, 1100, 636], rects: [[0, 64, 1100, 636]]}
+    '@11': {border: [0, 80, 1085, 1592.64], rects: [[0, 80, 1085, 1592.64]]}
+  text-rects: {}
   sizes:
-    window:
-      innerWidth: 1100
-      innerHeight: 700
-    '@12':
-      clientWidth: 608
-      clientHeight: 70
-      scrollWidth: 608
-      scrollHeight: 70
-      offsetWidth: 608
-      offsetHeight: 70
-      offsetLeft: 93
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '@13':
-      clientWidth: 608
-      clientHeight: 50
-      scrollWidth: 608
-      scrollHeight: 50
-      offsetWidth: 608
-      offsetHeight: 50
-      offsetLeft: 93
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '@14':
-      clientWidth: 608
-      clientHeight: 86
-      scrollWidth: 608
-      scrollHeight: 86
-      offsetWidth: 608
-      offsetHeight: 86
-      offsetLeft: 93
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1100, innerHeight: 700}
+    '@12': {clientWidth: 608, clientHeight: 70, scrollWidth: 608, scrollHeight: 70, offsetWidth: 608, offsetHeight: 70, offsetLeft: 93,
+      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '@13': {clientWidth: 608, clientHeight: 50, scrollWidth: 608, scrollHeight: 50, offsetWidth: 608, offsetHeight: 50, offsetLeft: 93,
+      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '@14': {clientWidth: 608, clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93,
+      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    '@6':
-      content: [0, 0]
-      border: [0, 0]
-    '@7':
-      content: [0, 0]
-      border: [0, 0]
-    '@8':
-      content: [0, 0]
-      border: [0, 0]
-    '@9':
-      content: [0, 0]
-      border: [0, 0]
-    '@11':
-      content: [1085, 1592.64]
-      border: [1085, 1592.64]
+    '@6': {content: [0, 0], border: [0, 0]}
+    '@7': {content: [0, 0], border: [0, 0]}
+    '@8': {content: [0, 0], border: [0, 0]}
+    '@9': {content: [0, 0], border: [0, 0]}
+    '@11': {content: [1085, 1592.64], border: [1085, 1592.64]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '@17': [150, 150]
-    '@26': [150, 150]
+  image-size: {'@17': [150, 150], '@26': [150, 150]}
   fonts:
     status: loaded
   viewer-frame:
@@ -149,16 +94,12 @@ answers:
       throws: SecurityError
     document.cookie:
       throws: SecurityError
-    window.open():
-      returns: null
-    window.alert():
-      returns: null
+    window.open(): {returns: null}
+    window.alert(): {returns: null}
     '@28':
       returns: false
-    window.prompt():
-      returns: null
-    window.print():
-      returns: null
+    window.prompt(): {returns: null}
+    window.print(): {returns: null}
     '@27':
       rejects: NotAllowedError
     location.href:
@@ -167,10 +108,8 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@29':
-      returns: null
-    '@4':
-      returns: null
+    '@29': {returns: null}
+    '@4': {returns: null}
     '@3':
       returns: false
     '@5':
@@ -220,24 +159,16 @@ answers:
   asked:
     box:
     - '@20'
-    image-size:
-      from: 0
-      add: []
-      drop: []
-    media:
-      from: 0
-      add: []
-      drop: []
+    image-size: {from: 0, add: [], drop: []}
+    media: {from: 0, add: [], drop: []}
   box:
-    '@20':
-      border: [16, 16, 38.39, 38.39]
-      rects: [[16, 16, 38.39, 38.39]]
+    '@20': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1100
-      innerHeight: 700
+    window: {innerWidth: 1100, innerHeight: 700}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {}
   fonts:
@@ -249,16 +180,12 @@ answers:
       throws: SecurityError
     document.cookie:
       throws: SecurityError
-    window.open():
-      returns: null
-    window.alert():
-      returns: null
+    window.open(): {returns: null}
+    window.alert(): {returns: null}
     '@28':
       returns: false
-    window.prompt():
-      returns: null
-    window.print():
-      returns: null
+    window.prompt(): {returns: null}
+    window.print(): {returns: null}
     '@27':
       rejects: NotAllowedError
     location.href:
@@ -267,10 +194,8 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@29':
-      returns: null
-    '@4':
-      returns: null
+    '@29': {returns: null}
+    '@4': {returns: null}
     '@3':
       returns: false
     '@5':
@@ -316,41 +241,24 @@ answers:
   asked:
     box:
     - '@10'
-    image-size:
-      from: 0
-      add: []
-      drop: []
-    media:
-      from: 0
-      add: []
-      drop: []
+    image-size: {from: 0, add: [], drop: []}
+    media: {from: 0, add: [], drop: []}
     sizes:
       from: 0
       add: []
       drop:
       - '@18'
   box: {}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1100
-      innerHeight: 700
-    '@12':
-      clientWidth: 608
-      clientHeight: 86
-      scrollWidth: 608
-      scrollHeight: 86
-      offsetWidth: 608
-      offsetHeight: 86
-      offsetLeft: 93
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1100, innerHeight: 700}
+    '@12': {clientWidth: 608, clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93,
+      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     '@13': null
     '@14': null
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {}
   fonts:
@@ -362,16 +270,12 @@ answers:
       throws: SecurityError
     document.cookie:
       throws: SecurityError
-    window.open():
-      returns: null
-    window.alert():
-      returns: null
+    window.open(): {returns: null}
+    window.alert(): {returns: null}
     '@28':
       returns: false
-    window.prompt():
-      returns: null
-    window.print():
-      returns: null
+    window.prompt(): {returns: null}
+    window.print(): {returns: null}
     '@27':
       rejects: NotAllowedError
     location.href:
@@ -380,10 +284,8 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@29':
-      returns: null
-    '@4':
-      returns: null
+    '@29': {returns: null}
+    '@4': {returns: null}
     '@3':
       returns: false
     '@5':
@@ -437,14 +339,8 @@ answers:
       - '@23'
       - '@24'
       drop: []
-    image-size:
-      from: 0
-      add: []
-      drop: []
-    media:
-      from: 0
-      add: []
-      drop: []
+    image-size: {from: 0, add: [], drop: []}
+    media: {from: 0, add: [], drop: []}
     scroll-into-view:
     - '@15'
     - '@16'
@@ -454,51 +350,25 @@ answers:
     - '@23'
     - '@24'
   box:
-    '@15':
-      border: [0, 64, 77, 636]
-      rects: [[0, 64, 77, 636]]
-    '@16':
-      border: [1007, 64, 77, 636]
-      rects: [[1007, 64, 77, 636]]
-    '@21':
-      border: [71.16, 28.19, 23.66, 14]
-      rects: [[71.16, 28.19, 23.66, 14]]
-    '@22':
-      border: [63.06, 48.58, 148.41, 25.19]
-      rects: [[63.06, 48.58, 148.41, 25.19]]
-    '@23':
-      border: [57.27, 29.98, 11.02, 10.41]
-      rects: [[57.27, 29.98, 11.02, 10.41]]
-    '@24':
-      border: [1045.61, 16, 38.39, 38.39]
-      rects: [[1045.61, 16, 38.39, 38.39]]
+    '@15': {border: [0, 64, 77, 636], rects: [[0, 64, 77, 636]]}
+    '@16': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
+    '@21': {border: [71.16, 28.19, 23.66, 14], rects: [[71.16, 28.19, 23.66, 14]]}
+    '@22': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
+    '@23': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
+    '@24': {border: [1045.61, 16, 38.39, 38.39], rects: [[1045.61, 16, 38.39, 38.39]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1100
-      innerHeight: 700
+    window: {innerWidth: 1100, innerHeight: 700}
   resize: {}
   scroll-into-view:
-    '@15':
-      top: 64
-      scrollTop: 0
-    '@16':
-      top: 64
-      scrollTop: 0
-    '@20':
-      top: 16
-      scrollTop: 0
-    '@21':
-      top: 28.19
-      scrollTop: 0
-    '@22':
-      top: 48.58
-      scrollTop: 0
-    '@23':
-      top: 29.98
-      scrollTop: 0
-    '@24':
-      top: 16
-      scrollTop: 0
+    '@15': {top: 64, scrollTop: 0}
+    '@16': {top: 64, scrollTop: 0}
+    '@20': {top: 16, scrollTop: 0}
+    '@21': {top: 28.19, scrollTop: 0}
+    '@22': {top: 48.58, scrollTop: 0}
+    '@23': {top: 29.98, scrollTop: 0}
+    '@24': {top: 16, scrollTop: 0}
+  hit: null
   text-width: {}
   image-size: {}
   fonts:
@@ -510,16 +380,12 @@ answers:
       throws: SecurityError
     document.cookie:
       throws: SecurityError
-    window.open():
-      returns: null
-    window.alert():
-      returns: null
+    window.open(): {returns: null}
+    window.alert(): {returns: null}
     '@28':
       returns: false
-    window.prompt():
-      returns: null
-    window.print():
-      returns: null
+    window.prompt(): {returns: null}
+    window.print(): {returns: null}
     '@27':
       rejects: NotAllowedError
     location.href:
@@ -528,10 +394,8 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@29':
-      returns: null
-    '@4':
-      returns: null
+    '@29': {returns: null}
+    '@4': {returns: null}
     '@3':
       returns: false
     '@5':
@@ -815,17 +679,11 @@ answers:
     html:1 > body:1 > section:1 > div:5 > div:1 > button:4:
     - - 0
       - false
-  scroll-sequence:
-    html:1 > body:1 > header:1 > div:1 > nav:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1 > header:1 > div:1 > nav:1|top: [[0, 0], [1, 0]]
-    html:1 > body:1 > header:1 > div:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1 > header:1 > div:1|top: [[0, 0], [1, 0]]
-    html:1 > body:1 > header:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1 > header:1|top: [[0, 0], [1, 0]]
-    html:1 > body:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1|top: [[0, 0], [1, 0]]
-    html:1|left: [[0, 0], [1, 0]]
-    html:1|top: [[0, 0], [1, 0]]
+  scroll-sequence: {'html:1 > body:1 > header:1 > div:1 > nav:1|left': [[0, 0], [1, 0]], 'html:1 > body:1 > header:1 > div:1 > nav:1|top': [
+      [0, 0], [1, 0]], 'html:1 > body:1 > header:1 > div:1|left': [[0, 0], [1, 0]], 'html:1 > body:1 > header:1 > div:1|top': [
+      [0, 0], [1, 0]], 'html:1 > body:1 > header:1|left': [[0, 0], [1, 0]], 'html:1 > body:1 > header:1|top': [[0, 0], [1,
+        0]], 'html:1 > body:1|left': [[0, 0], [1, 0]], 'html:1 > body:1|top': [[0, 0], [1, 0]], 'html:1|left': [[0, 0], [
+        1, 0]], 'html:1|top': [[0, 0], [1, 0]]}
 compact: true
 strings:
 - '(max-width: 30rem)'

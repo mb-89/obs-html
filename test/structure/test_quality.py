@@ -68,7 +68,6 @@ EVERY_TEST = "every test"
 FULL_CHROMIUM_TESTS = {
     # The browser door's one contract test: the one Chromium is full Chromium, and the PDF path prints with it.
     "test_browser_contract.py": EVERY_TEST,
-    "test_notice_center_browser.py": {"test_icon_opens_its_list_an_entry_expands_and_escape_closes"},
     # The viewer fixture's sandboxed frame: what a scripts-only, out-of-process frame limits, when a
     # stand-in in it runs, and its print.
     "test_features_browser.py": {"test_a_host_stand_in_is_in_place_before_the_artifacts_first_script"},

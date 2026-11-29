@@ -188,7 +188,7 @@ def interaction_plan(name: str = "") -> tuple[list[dict], list[tuple[int, str, s
         steps.append(SETTLE_STEP)
 
     def key(name: str, label: str = "", focus: str | None = None) -> None:
-        steps.append({"key": name, **({"focus": focus} if focus else {})})
+        steps.append({"press": focus, "key": name, "keyboard": True})
         steps.append(SETTLE_STEP)
         marks.append((len(steps) - 1, "settled", label))
 
@@ -229,7 +229,7 @@ def interaction_plan(name: str = "") -> tuple[list[dict], list[tuple[int, str, s
     read("view selected")
     steps += [{"call": "obsArtifact.setViewSelection", "args": ["parity", [], ["a", "b"]]}, SETTLE_STEP]
     source, href, anchor = FIGURE_REFERENCE
-    steps.append({"script": f"(_, slug) => ({OPEN_CHAPTER})(slug)", "arg": source})
+    steps.append({"run": OPEN_CHAPTER, "arg": source})
     pointer(f'[data-chapter-body] a[href="{href}"]', "figure reference by pointer", "first")
     read("figure reference")
     return steps, marks
@@ -556,7 +556,7 @@ def coverage_sweep(name: str) -> tuple[list[dict], dict[int, tuple]]:
     plan = coverage_plan(name)
     steps: list[dict] = [{"open": "page"}]
     if plan.get("prepare"):
-        steps.append({"script": plan["prepare"]})
+        steps.append({"run": plan["prepare"]})
     checks: dict[int, tuple] = {}
     opened = None
     for view in plan["views"]:
@@ -569,9 +569,9 @@ def coverage_sweep(name: str) -> tuple[list[dict], dict[int, tuple]]:
                     arrange["paged"] = view == "pages"
                 if not number:
                     arrange["chapter"] = chapter
-                steps.append({"script": COVERAGE_SCRIPT, "arg": {"arrange": arrange}})
+                steps.append({"run": COVERAGE_SCRIPT, "arg": {"arrange": arrange}})
                 checks[len(steps)] = (view, layout, chapter)
-                steps.append({"script": COVERAGE_SCRIPT, "arg": {"check": True}})
+                steps.append({"run": COVERAGE_SCRIPT, "arg": {"check": True}})
                 opened = layout[0] if layout else None
     return steps, checks
 

@@ -83,6 +83,22 @@ READS = """(door) => door.asked.flatMap((read) => {
 # A state's own boxes (expectations.yaml, ``boxes``): the keys of every element each selector finds
 # now, so the recording answers the boxes and sizes (client and scroll) its tests read on the fake.
 BOXES = """(door) => door.asked.flatMap((selector) => [...document.querySelectorAll(selector)].map(door.key))"""
+# The key of the element a scroll step with ``hit: true`` scrolls into view (``[selector, nth]``).
+HIT = """(door) => { const element = document.querySelectorAll(door.asked[0])[door.asked[1]];
+    return element ? door.key(element) : null; }"""
+# A state's own ranges (expectations.yaml, ``ranges``): the text keys (``<element key>|text:<n>``, the
+# element's nth text child) of every text node inside each element each selector finds now, and the
+# keys of the elements inside it, so the recording answers what a Range over its text reports.
+RANGES = """(door) => door.asked.flatMap((selector) => [...document.querySelectorAll(selector)].flatMap((element) => {
+    const keys = [door.key(element)];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.nodeType === 1) { keys.push(door.key(node)); continue; }
+        const texts = [...node.parentNode.childNodes].filter((child) => child.nodeType === 3);
+        keys.push(`${door.key(node.parentNode)}|text:${texts.indexOf(node) + 1}`);
+    }
+    return keys;
+}))"""
 
 
 @functools.cache
@@ -199,7 +215,8 @@ def digest(path: Path) -> str:
 # ---- Recordings
 
 class _Dumper(yaml.SafeDumper):
-    """Lists of numbers on one line, so a box reads as [x, y, width, height]; keys one per line."""
+    """Lists of numbers on one line, so a box reads as [x, y, width, height], and mappings of them
+    (a box, an element's sizes) too; other keys one per line."""
 
 
 def _numbers(value) -> bool:
@@ -212,7 +229,20 @@ def _list(dumper: yaml.SafeDumper, value: list):
     return dumper.represent_sequence("tag:yaml.org,2002:seq", value, flow_style=flow)
 
 
+def _flat(value) -> bool:
+    return _numbers(value) or isinstance(value, str) or value is None or (
+        isinstance(value, list) and all(_numbers(each) or (isinstance(each, list) and all(map(_numbers, each))) for each in value))
+
+
+def _dict(dumper: yaml.SafeDumper, value: dict):
+    """A mapping of numbers and lists of them (an element's box or sizes) on one line, so a recording
+    stays short; any other mapping a key per line."""
+    flow = bool(value) and all(isinstance(key, str) and _flat(each) and not isinstance(each, str) for key, each in value.items())
+    return dumper.represent_mapping("tag:yaml.org,2002:map", value, flow_style=flow)
+
+
 _Dumper.add_representer(list, _list)
+_Dumper.add_representer(dict, _dict)
 
 
 # The fixture Document's printed PDF, the supplied answer of the print expectation that
@@ -431,19 +461,43 @@ POINT = """([selector, first]) => {
 
 # ---- Steps, in either engine: a Playwright Page or Frame, or a FakePage
 
+def wait(target, until: str):
+    """Wait until ``until`` holds: a page function (an arrow or a function) until it returns a truthy
+    value, else a selector until it finds an element."""
+    if "=>" in until or until.lstrip().startswith(("function", "async")):
+        return target.wait_for_function(until)
+    else:
+        target.wait_for_selector(until, state="attached")
+
+
 def run_step(target, step: dict):
+    """Take a state's step (_take_step); a step that also names ``wait`` then waits for it (``wait``),
+    so that what the step started has drawn before the step ends."""
+    answer = _take_step(target, step)
+    if "wait" in step and set(step) != {"wait"}:
+        wait(target, step["wait"])
+    return answer
+
+
+def _take_step(target, step: dict):
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
     a chapter by its address, open a reader bar (``bar``, ``side``), lay the print book out as the
     PDF path prints it (``print: book``), set inline styles on an
     element (``style``, ``set``), choose a select's value (``select``, ``value``), drag an element
-    (``drag``, ``nth``, ``by``), press a key on one (``press``, ``nth``, ``key``), double-click one
-    (``dblclick``, ``nth``), set properties on every element a selector finds (``assign``, ``set``),
-    click an element (``click``), resize the open page's viewport (``viewport``), scroll one into the middle of its scroller (``reveal``), call and
-    await a page global by its dotted name (``call``, ``args``, where ``{element: selector}`` is that
-    element), wait until a page function holds (``wait``) or run a script file's page function
-    (``script``: a path from the checkout's root, or a page function's source) as Playwright runs one
-    on the root element, with ``arg``. A ``wait`` or ``script`` step answers its page function's value
-    on the fake browser, which the test that takes the step reads."""
+    (``drag``, ``nth``, ``by``), press a key (``press``: a selector or null for the focused element,
+    ``nth``, ``key``), double-click one (``dblclick``, ``nth``), set properties on every element a
+    selector finds (``assign``, ``set``), click or tap an element (``click`` or ``tap``: its ``nth``
+    match, or the first that holds ``text``, and ``until``, a page function the click's work ends in),
+    scroll an element into view or its content (``scroll``, with ``nth``, ``into`` or ``to``, and
+    ``hit``), resize the open page's viewport (``viewport``), scroll one into the middle of its
+    scroller (``reveal``), call and await a page global by its dotted name (``call``, ``args``, where
+    ``{element: selector}`` is that element), run a page function with its argument and await it
+    (``run``, ``arg``; a path from the checkout's root names a script file's page function, which runs
+    as Playwright runs one on the root element), wait (``wait``: a selector, until it finds an element,
+    or a page function, until it holds) or click by pointer where an element is shown (``point``,
+    ``line``). Pressing a key on the real keyboard (``press`` with ``keyboard: true``) focuses the
+    element first. A ``wait``, ``run`` or ``point`` step answers its value on the fake browser, which the
+    test that takes the step reads."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -464,6 +518,27 @@ def run_step(target, step: dict):
         # Set inline styles on the element the selector finds, as a test narrows a reader's column.
         target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
                         [step["style"], step["set"]])
+    elif "click" in step or "tap" in step:
+        # Click or tap the element the selector finds (its ``nth`` match, the first where none is
+        # given, or the first that holds ``text``), as a reader follows a link or presses a menu's
+        # button, and wait until the page function ``until`` holds, where given.
+        action = "click" if "click" in step else "tap"
+        found = target.locator(step[action])
+        found = found.filter(has_text=step["text"]).first if "text" in step else found.nth(step.get("nth", 0))
+        getattr(found, action)()
+        if step.get("until"):
+            target.wait_for_function(step["until"])
+    elif "scroll" in step:
+        # Scroll the nth element the selector finds (``nth``, the first where not given) into view
+        # (``into``: start, center or end), or scroll its own content to ``to`` ([left, top], which
+        # the browser clamps to its scroll range). With ``hit: true`` the recording holds, after the
+        # step, that element's box and what lies at its centre (the hit expectation).
+        if "to" in step:
+            target.evaluate("([selector, nth, [left, top]]) => document.querySelectorAll(selector)[nth].scrollTo(left, top)",
+                            [step["scroll"], step.get("nth", 0), step["to"]])
+        else:
+            target.evaluate("([selector, nth, block]) => document.querySelectorAll(selector)[nth].scrollIntoView({block})",
+                            [step["scroll"], step.get("nth", 0), step.get("into", "start")])
     elif "drag" in step:
         # Drag the nth element the selector finds by ``by`` pixels from its centre in three moves, as a
         # reader drags a divider: Chromium's mouse, whose pointer the element can capture, or in the
@@ -478,9 +553,17 @@ def run_step(target, step: dict):
             target.mouse.down()
             target.mouse.move(x + step["by"][0], y + step["by"][1], steps=3)
             target.mouse.up()
+    elif "press" in step and step.get("keyboard"):
+        # Focus the element the selector finds (the focused one with null) and press the key on the
+        # real keyboard, as a reader presses Enter on a link: its default action follows.
+        if step["press"] is not None:
+            target.locator(step["press"]).nth(step.get("nth", 0)).focus()
+        (target.page.keyboard if hasattr(target, "frame_element") else target.keyboard).press(step["key"])
     elif "press" in step:
-        # Press a key on the nth element the selector finds, as a reader does with it focused.
-        target.evaluate("""([selector, nth, key]) => document.querySelectorAll(selector)[nth]
+        # Press a key on the nth element the selector finds, as a reader does with it focused; with no
+        # selector (null), on the focused element, as a reader presses Escape to close a menu.
+        target.evaluate("""([selector, nth, key]) => (selector === null
+                ? document.activeElement || document.body : document.querySelectorAll(selector)[nth])
             .dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))""",
                         [step["press"], step.get("nth", 0), step["key"]])
     elif "dblclick" in step:
@@ -499,9 +582,6 @@ def run_step(target, step: dict):
         # Set properties on every element the selector finds, as a test opens every details element.
         target.evaluate("""([selector, values]) => document.querySelectorAll(selector)
             .forEach((element) => Object.assign(element, values))""", [step["assign"], step["set"]])
-    elif "click" in step:
-        # Click the element the selector finds, as a reader follows a link.
-        target.locator(step["click"]).first.click()
     elif "reveal" in step:
         # Scroll the element the selector finds into the middle of its scroller.
         target.evaluate("(selector) => document.querySelector(selector).scrollIntoView({block: 'center'})", step["reveal"])
@@ -513,13 +593,21 @@ def run_step(target, step: dict):
                 && typeof value.element === 'string' ? document.querySelector(value.element) : value);
             await owner[path.at(-1)](...values);
         }""", [step["call"], step.get("args", [])])
+    elif "run" in step:
+        # Run a page function with its ``arg`` and await it, as a test swipes with touch events; a script
+        # file's runs on the root element with ``arg``, as Playwright runs one on an element.
+        source = step["run"]
+        if source.endswith(".js") and (ROOT / source).is_file():
+            source = f"(arg) => ({(ROOT / source).read_text(encoding='utf-8').strip()})(document.documentElement, arg)"
+        return target.evaluate(source, step.get("arg"))
     elif "viewport" in step:
         # Resize the open page's viewport, as a reader resizes the window: the page is not reloaded.
         width, height = step["viewport"]
         (target.resize if hasattr(target, "resize") else target.set_viewport_size)({"width": width, "height": height})
-    elif "wait" in step:
-        # Wait until the page function holds, as a test waits for the page's own work.
-        return target.wait_for_function(step["wait"])
+    elif set(step) == {"wait"}:
+        # Wait until the selector finds an element or the page function holds, as a test waits for a
+        # figure the page draws after the step before it ended, or for the page's own work.
+        return wait(target, step["wait"])
     elif "point" in step:
         # Click by pointer where the element the selector finds is shown, at the centre of its box (or,
         # with ``line: first``, of its first line box), as a reader points: the real mouse at that
@@ -533,28 +621,16 @@ def run_step(target, step: dict):
             mouse = target.page.mouse if hasattr(target, "frame_element") else target.mouse
             mouse.click(frame["x"] + spot["x"], frame["y"] + spot["y"])
         return spot
-    elif "key" in step:
-        # Focus the element the selector finds (``focus``, where given) and press a key on the real
-        # keyboard, as a reader does.
-        if step.get("focus"):
-            target.locator(step["focus"]).first.focus()
-        keyboard = target.page.keyboard if hasattr(target, "frame_element") else target.keyboard
-        keyboard.press(step["key"])
     elif "fill" in step:
         # Type a value into the field the selector finds, as a reader fills it.
         target.locator(step["fill"]).first.fill(step["value"])
-    elif "script" in step:
-        # Run a script file's page function, or a page function, on the root element with ``arg``.
-        source = step["script"]
-        if source.endswith(".js") and (ROOT / source).is_file():
-            source = (ROOT / source).read_text(encoding="utf-8")
-        return target.evaluate(f"(arg) => ({source.strip()})(document.documentElement, arg)", step.get("arg"))
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
                          "bar: a reader bar with its side, print: book, style: a selector with set: its inline styles, "
                          "select: a select's selector with its value, drag/press/dblclick: a selector with nth (and "
-                         "by or key), assign: a selector with set: the properties of every element it finds, click, "
-                         "reveal, call with args, wait or script); "
+                         "by or key), assign: a selector with set: the properties of every element it finds, click "
+                         "or tap with nth, text and until, scroll with nth, into or to, reveal, call with args, run "
+                         "with arg, wait, point or fill); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 
@@ -781,15 +857,36 @@ def listed(fake_page, name: str, artifact: Path, previous: dict | None) -> tuple
     own reads (``reads``: ``<selector>|<property>``, the computed values its hot tests check, such
     as an appearance's painted colours), each as the cascade read of the first element the
     selector finds at that step; and the boxes of every element each of its ``boxes`` selectors finds,
-    with their sizes: the geometry its tests read on the fake. Also whether the fake took every step on the last answers it had."""
+    with their sizes: the geometry its tests read on the fake; for every element each of its ``hits``
+    selectors finds, and the element a scroll step with ``hit: true`` scrolls into view, its box and
+    the element on top at its centre; and the client rects of every text node inside each element of
+    its ``ranges`` selectors, with its elements' boxes, which a Range over the text reports. Also
+    whether the fake took every step on the last answers it had."""
     union: dict[int, dict[str, set[str]]] = {}
     reads = states()[name].get("reads") or []
     boxes = states()[name].get("boxes") or []
+    hits = states()[name].get("hits") or []
+    ranges = states()[name].get("ranges") or []
 
     def collect(index: int) -> None:
+        step = states()[name]["steps"][index]
+        if step.get("hit"):
+            key = fake_page.evaluate(page_function(HIT), [step["scroll"], step.get("nth", 0)])
+            if key:
+                for kind in ("box", "hit"):
+                    union.setdefault(index, {}).setdefault(kind, set()).add(key)
+        if ranges:
+            keys = fake_page.evaluate(page_function(RANGES), ranges)
+            union.setdefault(index, {}).setdefault("text-rects", set()).update(key for key in keys if "|text:" in key)
+            union[index].setdefault("box", set()).update(key for key in keys if "|text:" not in key)
         if boxes:
             keys = fake_page.evaluate(page_function(BOXES), boxes)
             for kind in ("box", "sizes"):
+                union.setdefault(index, {}).setdefault(kind, set()).update(keys)
+        if hits:
+            # What lies on top at each element's centre: the hit test its tests ask on the fake.
+            keys = fake_page.evaluate(page_function(BOXES), hits)
+            for kind in ("box", "hit"):
                 union.setdefault(index, {}).setdefault(kind, set()).update(keys)
         union.setdefault(index, {}).setdefault("media", set()).update(fake_page.evaluate(MEDIA_RULES))
         images = fake_page.evaluate(page_function(IMAGES), {})

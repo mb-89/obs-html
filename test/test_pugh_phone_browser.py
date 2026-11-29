@@ -5,18 +5,15 @@ Reader: whoever changes how a decision figure is laid out at a narrow width, or 
 
 The artifact is the phone deck (fixtures/phone-deck), built through the core once per run: a
 chapter whose figure has three options and two ``##`` sections after it, and one of five
-options. The pages are phones in Playwright's emulation (touch, a mobile viewport, a phone's device
-scale; conftest.py, PHONE_CONTEXT) at 360 and 390 px.
+options. Every test opens it on the fake browser at recorded states of Chromium: phones in
+Playwright's emulation (touch, a mobile viewport, a phone's device scale; conftest.py,
+PHONE_CONTEXT) at 360, 390 and 1200 px, and a desktop reader at 1100 and 1200 px.
 """
-import subprocess
-import sys
-from pathlib import Path
 
 import pytest
 
 from browser import door
-from conftest import ROOT, built_once
-from obs_html import cli
+from conftest import ROOT
 
 DECK = ROOT / "test" / "fixtures" / "phone-deck" / "manifest.md"
 THREE, FIVE = "three--figure-1", "five--figure-1"
@@ -33,25 +30,19 @@ def details(anchor: str) -> str:
     return f'[data-pugh-details="{anchor}"]'
 
 
-@pytest.fixture(scope="module")
-def deck(tmp_path_factory) -> Path:
-    def build(folder: Path) -> None:
-        subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK),
-                        "--document", str(folder / "deck.json")], check=True)
-        assert cli.main([str(folder / "deck.json"), str(folder / "deck.html")]) == 0
-
-    return built_once(tmp_path_factory, "phone-deck", build) / "deck.html"
-
-
-def _open(browser, deck: Path, width: int, chapter: str):
-    page = browser.new_page(viewport={"width": width, "height": 780})
+def _steps(fake_page, door_artifact, state: str, read) -> list[str]:
+    """Open the state on the fake browser with its recording, calling ``read(index)`` after each step
+    once the chapter's decision figure has drawn; the page's errors."""
     errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(deck.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate(f"obsArtifact.activateChapter('{chapter}')")
-    page.wait_for_selector(f"#{chapter}--figure-1.figure-pugh-ready")
-    return page, errors
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def after(index: int) -> None:
+        if index:
+            fake_page.wait_for_selector("[data-active-chapter] [data-figure-kind='pugh'].figure-pugh-ready")
+        read(index)
+
+    door.open_state(fake_page, state, door_artifact(state), door.load_recording(state), after_step=after)
+    return errors
 
 
 def _recorded(fake_page, door_artifact, state: str, chapter: str):
@@ -95,14 +86,51 @@ LAYOUT = """anchor => {
 }"""
 
 
-@pytest.mark.hot("pugh-solutions-phone")
-@pytest.mark.browser
+# Whether the nth key of a decision figure and its Details is covered once it is scrolled to the
+# centre: the name LAYOUT gives it where what lies at its centre is neither it nor inside it, else
+# null (and null for a key not shown).
+COVERED = """([selector, nth]) => {
+    const key = document.querySelectorAll(selector)[nth];
+    if (!key.getClientRects().length) return null;
+    key.scrollIntoView({block: 'center', inline: 'nearest'});
+    const box = key.getBoundingClientRect(), hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return hit && (hit === key || key.contains(hit)) ? null
+        : key.dataset.pughMark || key.dataset.pughStep || key.dataset.pughTab || key.className || key.tagName;
+}"""
+
+
+def _covered(fake_page, door_artifact, width: int, anchor: str) -> list[str]:
+    """The keys of ``anchor``'s figure and Details that something covers once each is scrolled to the
+    centre, read from the state pugh-phone-cover-<width>, whose scroll steps record, after each, the
+    key's box and what Chromium's hit test finds at its centre."""
+    state = f"pugh-phone-cover-{width}"
+    keys = f':is(#{anchor}, [data-pugh-details="{anchor}"]) :is(button, input)'
+    steps = door.states()[state]["steps"]
+    covered: list[str] = []
+
+    def read(index: int) -> None:
+        step = steps[index]
+        if step.get("hit") and step["scroll"] == keys:
+            found = fake_page.evaluate(COVERED, [keys, step["nth"]])
+            if found:
+                covered.append(found)
+
+    door.open_state(fake_page, state, door_artifact(state), door.load_recording(state), after_step=read)
+    return covered
+
+
+@pytest.mark.dom
 @pytest.mark.parametrize("width", WIDTHS)
 @pytest.mark.parametrize("anchor", [THREE, FIVE])
-def test_on_a_phone_the_matrix_is_rows_of_letters_and_nothing_scrolls_sideways(phone_browser, deck, width, anchor):
-    page, errors = _open(phone_browser, deck, width, anchor.split("--")[0])
-
-    layout = page.evaluate(LAYOUT, anchor)
+def test_on_a_phone_the_matrix_is_rows_of_letters_and_nothing_scrolls_sideways(fake_page, door_artifact, width, anchor):
+    """The boxes are Chromium's, recorded on an emulated phone in the state pugh-phone-<width>, which
+    opens "three" (step 1) and then "five" (step 3); whether a key is covered once scrolled to the
+    centre is read from the state pugh-phone-cover-<width>, which scrolls to each key in turn."""
+    taken: dict[int, dict] = {}
+    at = 1 if anchor == THREE else 3
+    errors = _steps(fake_page, door_artifact, f"pugh-phone-{width}",
+                    lambda index: taken.update({index: fake_page.evaluate(LAYOUT, anchor)}) if index == at else None)
+    layout = {**taken[at], "covered": _covered(fake_page, door_artifact, width, anchor)}
     letters = ["A", "B", "C"] if anchor == THREE else ["A", "B", "C", "D", "E"]
 
     assert layout["mobile"]
@@ -140,20 +168,26 @@ TAB = """anchor => {
 }"""
 
 
-@pytest.mark.hot("pugh-solutions-phone")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", WIDTHS)
-def test_on_a_phone_the_sensitivity_grid_is_a_block_per_option_and_both_tabs_fit(phone_browser, deck, width):
-    page, errors = _open(phone_browser, deck, width, "five")
-    figure = page.locator(details(FIVE))
-    criteria = figure.locator("[data-pugh-form] [data-pugh-criterion]").count()
+def test_on_a_phone_the_sensitivity_grid_is_a_block_per_option_and_both_tabs_fit(fake_page, door_artifact, width):
+    """The boxes are Chromium's, recorded on an emulated phone in the state pugh-phone-tabs-<width>,
+    whose steps tap the Sensitivity tab, its first cell and the Pareto tab."""
+    figure = fake_page.locator(details(FIVE))
+    taken: dict[int, object] = {}
 
-    figure.locator('[data-pugh-tab="sensitivity"]').tap()
-    sensitivity = page.evaluate(TAB, FIVE)
-    figure.locator('[data-pugh-cell]').first.tap()
-    ruling = figure.locator("[data-pugh-ruling-for]").count()
-    figure.locator('[data-pugh-tab="pareto"]').tap()
-    pareto = page.evaluate(TAB, FIVE)
+    def read(index: int) -> None:
+        if index == 1:
+            taken["criteria"] = figure.locator("[data-pugh-form] [data-pugh-criterion]").count()
+        elif index == 2:
+            taken["sensitivity"] = fake_page.evaluate(TAB, FIVE)
+        elif index == 3:
+            taken["ruling"] = figure.locator("[data-pugh-ruling-for]").count()
+        elif index == 4:
+            taken["pareto"] = fake_page.evaluate(TAB, FIVE)
+
+    errors = _steps(fake_page, door_artifact, f"pugh-phone-tabs-{width}", read)
+    criteria, sensitivity, ruling, pareto = (taken[key] for key in ("criteria", "sensitivity", "ruling", "pareto"))
 
     for tab in (sensitivity, pareto):
         assert tab["page"] <= width and tab["outside"] == [] and tab["sideways"] == 0
@@ -194,22 +228,32 @@ def test_on_a_phone_a_mark_a_weight_and_a_pick_take_one_tap_each(fake_page, door
     assert errors == []
 
 
-@pytest.mark.hot("pugh-solutions-phone", "pugh-solutions-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", WIDTHS)
-def test_a_chapters_sections_after_the_figure_are_its_tabs(phone_browser, deck, width):
-    page, errors = _open(phone_browser, deck, width, "three")
-    figure = page.locator(details(THREE))
-
-    tabs = figure.locator("[data-pugh-tab]").evaluate_all("tabs => tabs.map(tab => tab.querySelector('.tab-label').textContent)")
-    below = page.evaluate("""anchor => [...document.querySelector('[data-active-chapter] .chapter-body, .chapter-body').querySelectorAll('*')]
+def test_a_chapters_sections_after_the_figure_are_its_tabs(fake_page, door_artifact, width):
+    """The boxes are Chromium's, recorded on an emulated phone in the state pugh-phone-<width>, whose
+    second step taps the tab "The record". The wide reader is the figure's redraw at a root font size
+    that puts it above its rows width, as the fake gives a resize (RESIZED)."""
+    figure = fake_page.locator(details(THREE))
+    taken: dict[str, object] = {}
+    below_js = """anchor => [...document.querySelector('[data-active-chapter] .chapter-body, .chapter-body').querySelectorAll('*')]
         .filter(node => !node.closest(`#${anchor}, [data-pugh-details="${anchor}"]`) && node.childElementCount === 0 && /record of earlier verdicts/.test(node.textContent))
-        .length""", THREE)
-    figure.locator('[data-pugh-tab="extra-1"]').tap()
-    shown = figure.locator('[role="tabpanel"]:not([hidden])').inner_text()
-    layout = page.evaluate(LAYOUT, THREE)
-    page.set_viewport_size({"width": 1200, "height": 900})
-    wide = figure.locator('[role="tabpanel"]:not([hidden])').inner_text()
+        .length"""
+
+    def read(index: int) -> None:
+        if index == 1:
+            taken["tabs"] = figure.locator("[data-pugh-tab]").evaluate_all(
+                "tabs => tabs.map(tab => tab.querySelector('.tab-label').textContent)")
+            taken["below"] = fake_page.evaluate(below_js, THREE)
+        elif index == 2:
+            taken["shown"] = figure.locator('[role="tabpanel"]:not([hidden])').inner_text()
+            taken["layout"] = fake_page.evaluate(LAYOUT, THREE)
+            fake_page.evaluate(RESIZED, [THREE, "4px"])
+            fake_page.wait_for_function(f"document.querySelector('{details(THREE)} [data-pugh-form]').dataset.pughForm === 'table'")
+            taken["wide"] = figure.locator('[role="tabpanel"]:not([hidden])').inner_text()
+
+    errors = _steps(fake_page, door_artifact, f"pugh-phone-{width}", read)
+    tabs, below, shown, layout, wide = (taken[key] for key in ("tabs", "below", "shown", "layout", "wide"))
 
     assert tabs == ["Matrix", "Checklist", "Sensitivity", "Pareto", "The record", "Earlier attempts"]
     assert below == 0
@@ -238,20 +282,26 @@ def test_a_link_to_a_section_in_a_tab_opens_the_tab_at_it_and_the_contents_lists
     assert errors == []
 
 
-@pytest.mark.hot("pugh-solutions-phone")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", WIDTHS)
-def test_on_a_phone_tapping_a_letter_shows_the_options_name_and_sentence(phone_browser, deck, width):
-    page, errors = _open(phone_browser, deck, width, "three")
+def test_on_a_phone_tapping_a_letter_shows_the_options_name_and_sentence(fake_page, door_artifact, width):
+    """The card's box is Chromium's, recorded on an emulated phone in the state pugh-phone-letter-<width>,
+    whose last step taps the letter."""
+    page = fake_page
     head = page.locator(f'{details(THREE)} [data-pugh-mark="B:places"] [data-pugh-head]')
     card = "#hover-card"
     shown = f"(() => {{ const node = document.querySelector('{card}'); return Boolean(node && !node.hidden && node.getClientRects().length); }})()"
+    taken: dict[str, object] = {}
 
-    head.tap()
-    page.wait_for_selector(f"{card}:not([hidden])")
-    text = page.locator(card).inner_text()
-    described = head.evaluate("node => node.getAttribute('aria-describedby')")
-    box, viewport = page.locator(card).bounding_box(), page.viewport_size
+    def read(index: int) -> None:
+        if index == 2:
+            page.wait_for_selector(f"{card}:not([hidden])")
+            taken["text"] = page.locator(card).inner_text()
+            taken["described"] = head.evaluate("node => node.getAttribute('aria-describedby')")
+            taken["box"] = page.locator(card).bounding_box()
+
+    errors = _steps(page, door_artifact, f"pugh-phone-letter-{width}", read)
+    text, described, box, viewport = taken["text"], taken["described"], taken["box"], page.viewport_size
     page.locator("[data-chapter-body] h1").tap()
     elsewhere = page.evaluate(shown)
 
@@ -265,21 +315,26 @@ def test_on_a_phone_tapping_a_letter_shows_the_options_name_and_sentence(phone_b
     assert errors == []
 
 
-@pytest.mark.hot("pugh-solutions-desktop")
-@pytest.mark.browser
-def test_where_there_is_room_an_option_reads_as_its_letter_and_short_name(phone_browser, deck):
-    page, errors = _open(phone_browser, deck, 1200, "three")
+@pytest.mark.dom
+def test_where_there_is_room_an_option_reads_as_its_letter_and_short_name(fake_page, door_artifact):
+    """On an emulated phone at 1200 px, the state pugh-phone-wide, which opens "three" and then "five"."""
+    page = fake_page
     figure, matrix = page.locator(f"#{THREE}"), page.locator(details(THREE))
+    heads_js = "cells => cells.map(cell => cell.querySelector('.pugh-column-name')?.textContent ?? '')"
+    taken: dict[str, object] = {}
 
-    heads = matrix.locator("thead [data-pugh-option]").evaluate_all(
-        "cells => cells.map(cell => cell.querySelector('.pugh-column-name')?.textContent ?? '')")
-    listed = figure.locator(".pugh-option-list summary").first.inner_text()
-    matrix.locator('[data-pugh-tab="sensitivity"]').click()
-    share = matrix.locator("[data-pugh-share]").inner_text()
-    page.evaluate("obsArtifact.activateChapter('five')")
-    page.wait_for_selector(f"#{FIVE}.figure-pugh-ready")
-    five = page.locator(f"{details(FIVE)} thead [data-pugh-option]").evaluate_all(
-        "cells => cells.map(cell => cell.querySelector('.pugh-column-name')?.textContent ?? '')")
+    def read(index: int) -> None:
+        if index == 1:
+            taken["heads"] = matrix.locator("thead [data-pugh-option]").evaluate_all(heads_js)
+            taken["listed"] = figure.locator(".pugh-option-list summary").first.inner_text()
+            matrix.locator('[data-pugh-tab="sensitivity"]').click()
+            taken["share"] = matrix.locator("[data-pugh-share]").inner_text()
+        elif index == 2:
+            page.wait_for_selector(f"#{FIVE}.figure-pugh-ready")
+            taken["five"] = page.locator(f"{details(FIVE)} thead [data-pugh-option]").evaluate_all(heads_js)
+
+    errors = _steps(page, door_artifact, "pugh-phone-wide", read)
+    heads, listed, share, five = (taken[key] for key in ("heads", "listed", "share", "five"))
 
     # A short name is the fence's short, else a label of at most 5 words; a longer label leaves the letter alone.
     assert heads == ["Comment export", "Artifact", "Answers file alone"]
@@ -305,10 +360,10 @@ MATRIX = """anchor => {
 }"""
 
 
-@pytest.mark.hot("pugh-solutions-desktop")
-@pytest.mark.browser
-def test_at_1100_px_criteria_read_in_full_options_are_narrow_and_every_row_is_one_line(reader_browser, deck):
-    page, errors = _open(reader_browser, deck, 1100, "three")
+@pytest.mark.dom
+def test_at_1100_px_criteria_read_in_full_options_are_narrow_and_every_row_is_one_line(fake_page, door_artifact):
+    """The boxes and the text's line rects are Chromium's, recorded at 1100 px in the state pugh-phone-matrix-1100."""
+    page, errors = _recorded(fake_page, door_artifact, "pugh-phone-matrix-1100", "three")
 
     matrix = page.evaluate(MATRIX, THREE)
 
@@ -381,28 +436,41 @@ UNDER_ARROWS = """() => {
 }"""
 
 
-@pytest.mark.hot("pugh-solutions-phone")
-@pytest.mark.browser
-def test_in_screens_on_a_phone_no_walk_arrow_lies_over_the_screen(phone_browser, deck):
-    page, errors = _open(phone_browser, deck, 390, "three")
+@pytest.mark.dom
+def test_in_screens_on_a_phone_no_walk_arrow_lies_over_the_screen(fake_page, door_artifact):
+    """The boxes are Chromium's, recorded on an emulated phone at 390 px in the state
+    pugh-phone-screens, whose steps after the chapter's scroll it down by 600 px each, as far as it goes."""
+    page = fake_page
     scroll = "document.querySelector('[data-active-chapter] .chapter-body').closest('[data-chapter-scroll]')"
-    covered = []
-    for top in range(0, page.evaluate(f"{scroll}.scrollHeight"), 600):
-        page.evaluate(f"{scroll}.scrollTo(0, {top})")
-        covered += page.evaluate(UNDER_ARROWS)
-    margins = page.evaluate("getComputedStyle(document.querySelector('[data-active-chapter] .chapter-body')).paddingInline")
+    covered: list[str] = []
+    taken: dict[str, object] = {}
+    tops = [0] + [step["to"][1] for step in door.states()["pugh-phone-screens"]["steps"][2:]]
 
-    assert page.evaluate("document.documentElement.classList.contains('screens-mode')")
+    def read(index: int) -> None:
+        if index == 1:
+            taken["height"] = page.evaluate(f"{scroll}.scrollHeight")
+        if index and tops[index - 1] < taken["height"]:
+            covered.extend(page.evaluate(UNDER_ARROWS))
+        if index == 1:
+            taken["margins"] = page.evaluate(
+                "getComputedStyle(document.querySelector('[data-active-chapter] .chapter-body')).paddingInline")
+            taken["screens"] = page.evaluate("document.documentElement.classList.contains('screens-mode')")
+
+    errors = _steps(page, door_artifact, "pugh-phone-screens", read)
+
+    assert tops[-1] >= taken["height"] - 600, "the state pugh-phone-screens stops before the chapter's end"
+    assert taken["screens"]
     assert covered == []
     # The gutter the arrows held goes to the content: a text margin is left on each side.
-    assert margins == "12px"
+    assert taken["margins"] == "12px"
     assert errors == []
 
 
-@pytest.mark.hot("pugh-solutions-desktop")
-@pytest.mark.browser
-def test_with_a_mouse_the_walk_arrows_stay_in_screens(reader_browser, deck):
-    page, errors = _open(reader_browser, deck, 1200, "three")
+@pytest.mark.dom
+def test_with_a_mouse_the_walk_arrows_stay_in_screens(fake_page, door_artifact):
+    """The arrows' boxes are Chromium's, recorded with a mouse at 1200 px in the state pugh-phone-mouse."""
+    page = fake_page
+    errors = _steps(page, door_artifact, "pugh-phone-mouse", lambda index: None)
     zones = page.evaluate("""() => [...document.querySelectorAll('.chapter-nav-zone')]
         .map(zone => Math.round(zone.getBoundingClientRect().width))""")
     margins = page.evaluate("getComputedStyle(document.querySelector('[data-active-chapter] .chapter-body')).paddingInline")

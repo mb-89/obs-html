@@ -13,8 +13,8 @@ context:
   scrollbars: hidden
 steps:
 - open: page
-- script: "() => {\n    const open = obsArtifact.activateChapter;\n    obsArtifact.activateChapter = async (...request) =>\
-    \ {\n        const opened = await open(...request);\n        document.querySelector(\"[data-chapter-body]\").insertAdjacentHTML(\"\
+- run: "() => {\n    const open = obsArtifact.activateChapter;\n    obsArtifact.activateChapter = async (...request) => {\n\
+    \        const opened = await open(...request);\n        document.querySelector(\"[data-chapter-body]\").insertAdjacentHTML(\"\
     beforeend\",\n            '<div style=\"height:2000px\"></div>' +\n            '<button style=\"display:block;width:120px\"\
     \ aria-label=\"E\">E</button>' +\n            `<div style=\"height:${innerHeight * 0.3}px\"></div>` +\n            '<div\
     \ style=\"position:relative;height:24px\"><div style=\"position:absolute;top:0;left:0\">' +\n            '<button style=\"\
@@ -25,13 +25,13 @@ steps:
     , left: `${box.left - 4}px`,\n                top: `${innerHeight / 2 - 60}px`, width: `${box.width + 8}px`, height: \"\
     120px\",\n                zIndex: \"2147483647\"});\n            document.body.append(cover);\n        }\n        return\
     \ opened;\n    };\n}"
-- script: test/browser/control-coverage.js
+- run: test/browser/control-coverage.js
   arg:
     arrange:
       layout: null
       paged: false
       chapter: one
-- script: test/browser/control-coverage.js
+- run: test/browser/control-coverage.js
   arg:
     check: true
 artifactDigest: sha256:b411e0bc6eddc92e83b8464acf48587b30f465731a7246c17e7a24b05e58872c
@@ -40,134 +40,75 @@ answers:
 - step: 0
   asked:
     box:
+    - '@6'
+    - '@7'
     - '@8'
     - '@9'
     - '@10'
     - '@11'
-    - '@12'
-    - '@13'
     image-size:
-    - '@21'
-    - '@27'
+    - '@19'
+    - '@26'
     media:
+    - '@0'
+    - '@1'
     - '@2'
-    - '@3'
-    - '@4'
     - print
     resize:
+    - '@6'
+    - '@7'
     - '@8'
     - '@9'
-    - '@10'
     - '@11'
-    - '@13'
     sizes:
+    - '@13'
+    - '@14'
     - '@15'
-    - '@16'
-    - '@17'
     - html:1 > body:1 > div:3 > section:1 > div:1
+    text-rects:
+    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:1
   box:
-    '@8':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@9':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@10':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@11':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@12':
-      border: [0, 64, 1100, 636]
-      rects: [[0, 64, 1100, 636]]
-    '@13':
-      border: [0, 80, 1085, 1592.64]
-      rects: [[0, 80, 1085, 1592.64]]
+    '@6': {border: [0, 0, 0, 0], rects: []}
+    '@7': {border: [0, 0, 0, 0], rects: []}
+    '@8': {border: [0, 0, 0, 0], rects: []}
+    '@9': {border: [0, 0, 0, 0], rects: []}
+    '@10': {border: [0, 64, 1100, 636], rects: [[0, 64, 1100, 636]]}
+    '@11': {border: [0, 80, 1085, 1592.64], rects: [[0, 80, 1085, 1592.64]]}
+  text-rects: {}
   sizes:
-    window:
-      innerWidth: 1100
-      innerHeight: 700
-    '@15':
-      clientWidth: 608
-      clientHeight: 70
-      scrollWidth: 608
-      scrollHeight: 70
-      offsetWidth: 608
-      offsetHeight: 70
-      offsetLeft: 93
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '@16':
-      clientWidth: 608
-      clientHeight: 50
-      scrollWidth: 608
-      scrollHeight: 50
-      offsetWidth: 608
-      offsetHeight: 50
-      offsetLeft: 93
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '@17':
-      clientWidth: 608
-      clientHeight: 86
-      scrollWidth: 608
-      scrollHeight: 86
-      offsetWidth: 608
-      offsetHeight: 86
-      offsetLeft: 93
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1100, innerHeight: 700}
+    '@13': {clientWidth: 608, clientHeight: 70, scrollWidth: 608, scrollHeight: 70, offsetWidth: 608, offsetHeight: 70, offsetLeft: 93,
+      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '@14': {clientWidth: 608, clientHeight: 50, scrollWidth: 608, scrollHeight: 50, offsetWidth: 608, offsetHeight: 50, offsetLeft: 93,
+      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '@15': {clientWidth: 608, clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93,
+      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    '@8':
-      content: [0, 0]
-      border: [0, 0]
-    '@9':
-      content: [0, 0]
-      border: [0, 0]
-    '@10':
-      content: [0, 0]
-      border: [0, 0]
-    '@11':
-      content: [0, 0]
-      border: [0, 0]
-    '@13':
-      content: [1085, 1592.64]
-      border: [1085, 1592.64]
+    '@6': {content: [0, 0], border: [0, 0]}
+    '@7': {content: [0, 0], border: [0, 0]}
+    '@8': {content: [0, 0], border: [0, 0]}
+    '@9': {content: [0, 0], border: [0, 0]}
+    '@11': {content: [1085, 1592.64], border: [1085, 1592.64]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '@21': [150, 150]
-    '@27': [150, 150]
+  image-size: {'@19': [150, 150], '@26': [150, 150]}
   fonts:
     status: loaded
   viewer-frame:
-    '@31':
+    '@30':
       throws: SecurityError
-    '@32':
+    '@31':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
-    window.open():
-      returns: null
-    window.alert():
-      returns: null
-    '@29':
-      returns: false
-    window.prompt():
-      returns: null
-    window.print():
-      returns: null
+    window.open(): {returns: null}
+    window.alert(): {returns: null}
     '@28':
+      returns: false
+    window.prompt(): {returns: null}
+    window.print(): {returns: null}
+    '@27':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -175,18 +116,16 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@30':
-      returns: null
-    '@6':
-      returns: null
-    '@5':
+    '@29': {returns: null}
+    '@4': {returns: null}
+    '@3':
       returns: false
-    '@7':
+    '@5':
       throws: SecurityError
   media:
+    '@0': false
+    '@1': false
     '@2': false
-    '@3': false
-    '@4': false
     print: false
   events:
   - button:click
@@ -226,43 +165,33 @@ answers:
   sequence-epochs: true
 - step: 1
   asked:
-    image-size:
-      from: 0
-      add: []
-      drop: []
-    media:
-      from: 0
-      add: []
-      drop: []
+    image-size: {from: 0, add: [], drop: []}
+    media: {from: 0, add: [], drop: []}
   box: {}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1100
-      innerHeight: 700
+    window: {innerWidth: 1100, innerHeight: 700}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {}
   fonts:
     status: loaded
   viewer-frame:
-    '@31':
+    '@30':
       throws: SecurityError
-    '@32':
+    '@31':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
-    window.open():
-      returns: null
-    window.alert():
-      returns: null
-    '@29':
-      returns: false
-    window.prompt():
-      returns: null
-    window.print():
-      returns: null
+    window.open(): {returns: null}
+    window.alert(): {returns: null}
     '@28':
+      returns: false
+    window.prompt(): {returns: null}
+    window.print(): {returns: null}
+    '@27':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -270,13 +199,11 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@30':
-      returns: null
-    '@6':
-      returns: null
-    '@5':
+    '@29': {returns: null}
+    '@4': {returns: null}
+    '@3':
       returns: false
-    '@7':
+    '@5':
       throws: SecurityError
   media: {}
   events:
@@ -318,48 +245,36 @@ answers:
 - step: 2
   asked:
     box:
+    - '@10'
     - '@12'
-    - '@14'
-    image-size:
-      from: 0
-      add: []
-      drop: []
-    media:
-      from: 0
-      add: []
-      drop: []
+    image-size: {from: 0, add: [], drop: []}
+    media: {from: 0, add: [], drop: []}
   box:
-    '@14':
-      border: [235.5, 2212.75, 120, 33.44]
-      rects: [[235.5, 2212.75, 120, 33.44]]
+    '@12': {border: [235.5, 2212.75, 120, 33.44], rects: [[235.5, 2212.75, 120, 33.44]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1100
-      innerHeight: 700
+    window: {innerWidth: 1100, innerHeight: 700}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {}
   fonts:
     status: loaded
   viewer-frame:
-    '@31':
+    '@30':
       throws: SecurityError
-    '@32':
+    '@31':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
-    window.open():
-      returns: null
-    window.alert():
-      returns: null
-    '@29':
-      returns: false
-    window.prompt():
-      returns: null
-    window.print():
-      returns: null
+    window.open(): {returns: null}
+    window.alert(): {returns: null}
     '@28':
+      returns: false
+    window.prompt(): {returns: null}
+    window.print(): {returns: null}
+    '@27':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -367,13 +282,11 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@30':
-      returns: null
-    '@6':
-      returns: null
-    '@5':
+    '@29': {returns: null}
+    '@4': {returns: null}
+    '@3':
       returns: false
-    '@7':
+    '@5':
       throws: SecurityError
   media: {}
   events:
@@ -415,124 +328,72 @@ answers:
 - step: 3
   asked:
     box:
-    - '#comment-filter'
-    - '@0'
-    - '@1'
-    - '@14'
+    - '@12'
+    - '@16'
+    - '@17'
     - '@18'
-    - '@19'
     - '@20'
+    - '@21'
     - '@22'
     - '@23'
     - '@24'
     - '@25'
-    - '@26'
-    image-size:
-      from: 0
-      add: []
-      drop: []
-    media:
-      from: 0
-      add: []
-      drop: []
+    image-size: {from: 0, add: [], drop: []}
+    media: {from: 0, add: [], drop: []}
     scroll-into-view:
-    - '@14'
+    - '@12'
+    - '@16'
+    - '@17'
     - '@18'
-    - '@19'
     - '@20'
+    - '@21'
     - '@22'
     - '@23'
     - '@24'
-    - '@25'
   box:
-    '#comment-filter':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@0':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@1':
-      border: [0, 0, 0, 0]
-      rects: []
-    '@14':
-      border: [235.5, 365.75, 120, 33.44]
-      rects: [[235.5, 365.75, 120, 33.44]]
-    '@18':
-      border: [235.5, 609.19, 120, 33.44]
-      rects: [[235.5, 609.19, 120, 33.44]]
-    '@19':
-      border: [0, 64, 77, 636]
-      rects: [[0, 64, 77, 636]]
-    '@20':
-      border: [1007, 64, 77, 636]
-      rects: [[1007, 64, 77, 636]]
-    '@22':
-      border: [16, 16, 38.39, 38.39]
-      rects: [[16, 16, 38.39, 38.39]]
-    '@23':
-      border: [71.16, 28.19, 23.66, 14]
-      rects: [[71.16, 28.19, 23.66, 14]]
-    '@24':
-      border: [57.27, 29.98, 11.02, 10.41]
-      rects: [[57.27, 29.98, 11.02, 10.41]]
-    '@25':
-      border: [1045.61, 16, 38.39, 38.39]
-      rects: [[1045.61, 16, 38.39, 38.39]]
-    '@26':
-      border: [999.22, 16, 38.39, 38.39]
-      rects: [[999.22, 16, 38.39, 38.39]]
+    '@12': {border: [235.5, 365.75, 120, 33.44], rects: [[235.5, 365.75, 120, 33.44]]}
+    '@16': {border: [235.5, 609.19, 120, 33.44], rects: [[235.5, 609.19, 120, 33.44]]}
+    '@17': {border: [0, 64, 77, 636], rects: [[0, 64, 77, 636]]}
+    '@18': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
+    '@20': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
+    '@21': {border: [71.16, 28.19, 23.66, 14], rects: [[71.16, 28.19, 23.66, 14]]}
+    '@22': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
+    '@23': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
+    '@24': {border: [1045.61, 16, 38.39, 38.39], rects: [[1045.61, 16, 38.39, 38.39]]}
+    '@25': {border: [999.22, 16, 38.39, 38.39], rects: [[999.22, 16, 38.39, 38.39]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1100
-      innerHeight: 700
+    window: {innerWidth: 1100, innerHeight: 700}
   resize: {}
   scroll-into-view:
-    '@14':
-      top: 63.75
-      scrollTop: 0
-    '@18':
-      top: 64.19
-      scrollTop: 0
-    '@19':
-      top: 64
-      scrollTop: 0
-    '@20':
-      top: 64
-      scrollTop: 0
-    '@22':
-      top: 16
-      scrollTop: 0
-    '@23':
-      top: 28.19
-      scrollTop: 0
-    '@24':
-      top: 29.98
-      scrollTop: 0
-    '@25':
-      top: 16
-      scrollTop: 0
+    '@12': {top: 63.75, scrollTop: 0}
+    '@16': {top: 64.19, scrollTop: 0}
+    '@17': {top: 64, scrollTop: 0}
+    '@18': {top: 64, scrollTop: 0}
+    '@20': {top: 16, scrollTop: 0}
+    '@21': {top: 28.19, scrollTop: 0}
+    '@22': {top: 48.58, scrollTop: 0}
+    '@23': {top: 29.98, scrollTop: 0}
+    '@24': {top: 16, scrollTop: 0}
+  hit: null
   text-width: {}
   image-size: {}
   fonts:
     status: loaded
   viewer-frame:
-    '@31':
+    '@30':
       throws: SecurityError
-    '@32':
+    '@31':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
-    window.open():
-      returns: null
-    window.alert():
-      returns: null
-    '@29':
-      returns: false
-    window.prompt():
-      returns: null
-    window.print():
-      returns: null
+    window.open(): {returns: null}
+    window.alert(): {returns: null}
     '@28':
+      returns: false
+    window.prompt(): {returns: null}
+    window.print(): {returns: null}
+    '@27':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -540,13 +401,11 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@30':
-      returns: null
-    '@6':
-      returns: null
-    '@5':
+    '@29': {returns: null}
+    '@4': {returns: null}
+    '@3':
       returns: false
-    '@7':
+    '@5':
       throws: SecurityError
   media: {}
   events:
@@ -603,7 +462,7 @@ answers:
       - [0, 0, 1100, 700]
     - - 1
       - [0, 0, 1100, 700]
-    '@12':
+    '@10':
     - - 1
       - [0, 64, 1100, 636]
     - - 1
@@ -611,8 +470,7 @@ answers:
     - - 1
       - [0, 64, 1100, 636]
   scrolled:
-    '@14':
-      '@12': [1847, 0]
+    '@12': {'@10': [1847, 0]}
   sequence-epochs: true
   hit-sequence:
     1018.41,35.2:
@@ -629,7 +487,7 @@ answers:
       - html:1 > body:1 > div:4
     295.5,625.91:
     - - 1
-      - '@18'
+      - '@16'
     35.2,35.2:
     - - 0
       - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1 > span:1
@@ -638,19 +496,19 @@ answers:
       - html:1 > body:1 > div:1 > main:1 > div:2 > button:1 > span:1
     62.77,35.19:
     - - 0
-      - '@24'
+      - '@23'
     82.98,35.19:
     - - 0
-      - '@23'
+      - '@21'
   rects-sequence:
-    '@14':
+    '@12':
     - - 0
       - [[235.5, 2212.75, 120, 33.4375]]
     - - 0
       - [[235.5, 2212.75, 120, 33.4375]]
     - - 1
       - [[235.5, 365.75, 120, 33.4375]]
-    '@18':
+    '@16':
     - - 0
       - [[235.5, 2456.1875, 120, 33.4375]]
     - - 0
@@ -667,7 +525,7 @@ answers:
     '#comment-filter':
     - - 0
       - false
-    '@0':
+    '#comment-reviewer':
     - - 0
       - false
     '#obs-notice-list-warning > li:1 > button:1':
@@ -679,19 +537,19 @@ answers:
     '#obs-notice-list-warning > li:3 > button:1':
     - - 0
       - false
-    '@1':
+    '#storage-warning-reviewer > button:1':
     - - 0
       - false
-    '@14':
+    '@12':
+    - - 0
+      - true
+    '@16':
+    - - 0
+      - true
+    '@17':
     - - 0
       - true
     '@18':
-    - - 0
-      - true
-    '@19':
-    - - 0
-      - true
-    '@20':
     - - 0
       - true
     html:1 > body:1 > div:2 > aside:1 > div:1 > nav:1 > ol:1 > li:1 > div:1 > a:1:
@@ -778,25 +636,25 @@ answers:
     html:1 > body:1 > div:2 > aside:5 > header:1 > button:1:
     - - 0
       - false
-    '@22':
+    '@20':
     - - 0
       - true
+    '@21':
+    - - 0
+      - true
+    '@22':
+    - - 0
+      - false
     '@23':
     - - 0
       - true
-    html:1 > body:1 > header:1 > div:1 > nav:1 > details:1 > span:1 > a:1:
-    - - 0
-      - false
     '@24':
-    - - 0
-      - true
-    '@25':
     - - 0
       - true
     html:1 > body:1 > header:1 > div:2 > div:1 > div:1 > button:1:
     - - 0
       - false
-    '@26':
+    '@25':
     - - 0
       - true
     html:1 > body:1 > header:1 > div:2 > div:1 > div:3 > button:1:
@@ -862,25 +720,15 @@ answers:
     html:1 > body:1 > section:1 > div:5 > div:1 > button:4:
     - - 0
       - false
-  scroll-sequence:
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|top: [[0, 0], [1, 0]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1|top: [[0, 0], [1, 0]]
-    html:1 > body:1 > div:1 > main:1 > div:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1 > div:1 > main:1 > div:1|top: [[0, 0], [1, 1847], [1, 1847], [1, 1847]]
-    html:1 > body:1 > div:1 > main:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1 > div:1 > main:1|top: [[0, 0], [1, 0]]
-    html:1 > body:1 > div:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1 > div:1|top: [[0, 0], [1, 0]]
-    html:1 > body:1|left: [[0, 0], [1, 0]]
-    html:1 > body:1|top: [[0, 0], [1, 0]]
-    html:1|left: [[0, 0], [1, 0]]
-    html:1|top: [[0, 0], [1, 0]]
+  scroll-sequence: {'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|left': [[0, 0], [1, 0]], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|top': [
+      [0, 0], [1, 0]], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|left': [[0, 0], [1, 0]], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|top': [
+      [0, 0], [1, 0]], 'html:1 > body:1 > div:1 > main:1 > div:1|left': [[0, 0], [1, 0]], 'html:1 > body:1 > div:1 > main:1 > div:1|top': [
+      [0, 0], [1, 1847], [1, 1847], [1, 1847]], 'html:1 > body:1 > div:1 > main:1|left': [[0, 0], [1, 0]], 'html:1 > body:1 > div:1 > main:1|top': [
+      [0, 0], [1, 0]], 'html:1 > body:1 > div:1|left': [[0, 0], [1, 0]], 'html:1 > body:1 > div:1|top': [[0, 0], [1, 0]],
+    'html:1 > body:1|left': [[0, 0], [1, 0]], 'html:1 > body:1|top': [[0, 0], [1, 0]], 'html:1|left': [[0, 0], [1, 0]], 'html:1|top': [
+      [0, 0], [1, 0]]}
 compact: true
 strings:
-- '#comment-reviewer'
-- '#storage-warning-reviewer > button:1'
 - '(max-width: 30rem)'
 - '(max-width: 44rem)'
 - '(prefers-reduced-motion: reduce)'
@@ -903,6 +751,7 @@ strings:
 - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:2
+- html:1 > body:1 > header:1 > div:1 > nav:1 > details:1 > span:1 > a:1
 - html:1 > body:1 > header:1 > div:1 > nav:1 > details:1 > summary:1
 - html:1 > body:1 > header:1 > div:2 > button:1
 - html:1 > body:1 > header:1 > div:2 > div:1 > div:2 > button:1

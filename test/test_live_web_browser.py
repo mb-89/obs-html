@@ -1,9 +1,10 @@
-"""Browser tier: a live table's web route on a served page, a page opened from disk and in Claude's
+"""On the fake browser: a live table's web route on a served page, a page opened from disk and in Claude's
 artifact viewer (generic-tables.md, Current data: Reading, The web route).
 
 Reader: whoever changes how the tables feature's live-source part reads a web route.
 
-No test reaches the network: Playwright's routing serves the page from the made-up host
+No test reaches the network: the fake page's routing (browser/fake_page.py, route), which holds each
+answer to CORS, the redirect mode and the page's Content Security Policy, serves the page from the made-up host
 ``pages.example.test`` and answers the declared endpoint ``api.example.test`` (``Endpoint``), or
 aborts it. The tracker is live_viewer.py's, whose Base declares the capability note's example: a
 connector route and then a web route. On a served page the web route reads, both pages a readable
@@ -23,10 +24,9 @@ import time
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from playwright.sync_api import expect
 
 from artifacts import artifact_html
-from browser import fake_page as fake
+from browser.fake_page import expect
 from browser.viewer import open_fake_viewer
 from live_viewer import LINE, SHOW, stand_in, tracker
 
@@ -109,6 +109,11 @@ def _serve(page, artifact: str, endpoint: Endpoint, headers: dict | None = None)
     return others
 
 
+def _page(fake_page):
+    fake_page.set_viewport_size({"width": 1280, "height": 900})
+    return fake_page
+
+
 def _open(page, url: str = PAGE):
     page.goto(url)
     expect(page.locator("html")).to_have_attribute("data-artifact-status", "ready")
@@ -128,12 +133,11 @@ def _first_page(next_url: str = SECOND) -> dict:
     return {"body": FIRST, "headers": {"Link": f'<{next_url}>; rel="next"'}}
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("expose", [EXPOSED, "x-ratelimit-remaining"], ids=["link-exposed", "link-hidden"])
 def test_both_pages_a_readable_link_names_are_laid_over_the_table_and_without_it_only_the_first(
-        artifact, reader_browser, expose) -> None:
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+        artifact, fake_page, expose) -> None:
+    page = _page(fake_page)
     errors: list[str] = []
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
     endpoint = Endpoint(_first_page(), {"body": LATER}, expose=expose)
@@ -151,8 +155,7 @@ def test_both_pages_a_readable_link_names_are_laid_over_the_table_and_without_it
     assert errors == []
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("answer, expected", [
     (_first_page(ELSEWHERE + "issues?page=2"), "Showing current data · showing the first 1 changes"),
     ({"status": 302, "headers": {"Location": ELSEWHERE + "issues"}}, "Could not check for updates now"),
@@ -160,8 +163,8 @@ def test_both_pages_a_readable_link_names_are_laid_over_the_table_and_without_it
     ({"body": "[]", "type": "text/html"}, "Could not check for updates now"),
 ], ids=["foreign-next", "foreign-redirect", "over-8-mib", "not-json"])
 def test_another_origin_is_never_followed_and_an_oversized_or_non_json_answer_is_a_failed_read(
-        artifact, reader_browser, answer, expected) -> None:
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+        artifact, fake_page, answer, expected) -> None:
+    page = _page(fake_page)
     endpoint = Endpoint(answer, {"body": LATER})
     others = _serve(page, artifact, endpoint)
     _open(page)
@@ -172,11 +175,10 @@ def test_another_origin_is_never_followed_and_an_oversized_or_non_json_answer_is
     assert _rows(page)["widgets-3"].startswith(f"widgets-3 {status}")
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 def test_the_request_asks_since_an_hour_before_the_generation_timestamp_with_no_credentials(
-        artifact, reader_browser) -> None:
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+        artifact, fake_page) -> None:
+    page = _page(fake_page)
     page.context.add_cookies([{"name": "session", "value": "secret", "url": API}])
     endpoint = Endpoint({"body": []})
     _serve(page, artifact, endpoint)
@@ -194,11 +196,10 @@ def test_the_request_asks_since_an_hour_before_the_generation_timestamp_with_no_
     assert not {"cookie", "referer", "authorization"} & set(request["headers"])
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 def test_a_rate_limit_says_to_wait_without_a_time_and_a_reopen_before_its_reset_asks_nothing(
-        artifact, reader_browser) -> None:
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+        artifact, fake_page) -> None:
+    page = _page(fake_page)
     reset = "4102444800"  # 1 Jan 2100: a reset time no run of this test reaches.
     endpoint = Endpoint({"status": 403, "body": {"message": "API rate limit exceeded"},
                          "headers": {"x-ratelimit-remaining": "0", "x-ratelimit-reset": reset}})
@@ -212,10 +213,9 @@ def test_a_rate_limit_says_to_wait_without_a_time_and_a_reopen_before_its_reset_
     expect(_line(page)).not_to_have_text(re.compile(TIME))
 
 
-@pytest.mark.hot
-@pytest.mark.browser
-def test_a_reopen_within_refresh_minutes_applies_the_kept_result_and_asks_nothing(artifact, reader_browser) -> None:
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+@pytest.mark.dom
+def test_a_reopen_within_refresh_minutes_applies_the_kept_result_and_asks_nothing(artifact, fake_page) -> None:
+    page = _page(fake_page)
     endpoint = Endpoint(_first_page(), {"body": LATER})
     _serve(page, artifact, endpoint)
     _open(page)
@@ -228,10 +228,9 @@ def test_a_reopen_within_refresh_minutes_applies_the_kept_result_and_asks_nothin
     assert len(endpoint.requests) == 2
 
 
-@pytest.mark.hot
-@pytest.mark.browser
-def test_the_kept_entry_holds_no_value_the_declaration_does_not_map(artifact, reader_browser) -> None:
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+@pytest.mark.dom
+def test_the_kept_entry_holds_no_value_the_declaration_does_not_map(artifact, fake_page) -> None:
+    page = _page(fake_page)
     _serve(page, artifact, Endpoint(_first_page(), {"body": LATER}))
     _open(page)
     expect(_line(page)).to_have_text("Showing current data")
@@ -247,11 +246,10 @@ def test_the_kept_entry_holds_no_value_the_declaration_does_not_map(artifact, re
         assert absent not in value
 
 
-@pytest.mark.hot
-@pytest.mark.browser
-def test_with_storage_blocked_the_page_still_reads_and_shows_the_rows(artifact, reader_browser) -> None:
+@pytest.mark.dom
+def test_with_storage_blocked_the_page_still_reads_and_shows_the_rows(artifact, fake_page) -> None:
     """A sandboxed page has an opaque origin, whose storage throws on every access."""
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+    page = _page(fake_page)
     endpoint = Endpoint({"body": FIRST})
     _serve(page, artifact, endpoint, {"Content-Security-Policy": "sandbox allow-scripts"})
     _open(page)
@@ -263,13 +261,12 @@ def test_with_storage_blocked_the_page_still_reads_and_shows_the_rows(artifact, 
     assert len(endpoint.requests) == 2
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 def test_a_page_opened_from_disk_uses_only_the_web_route_and_says_when_it_could_not_check(
-        artifact, reader_browser, tmp_path) -> None:
+        artifact, fake_page, tmp_path) -> None:
     path = tmp_path / "tracker.html"
     path.write_text(artifact, encoding="utf-8")
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+    page = _page(fake_page)
     requests: list[str] = []
     page.on("request", lambda request: requests.append(request.url) if not request.url.startswith(
         (path.as_uri(), "blob:", "data:")) else None)
@@ -290,17 +287,16 @@ def test_in_the_viewer_a_base_with_a_web_route_only_asks_nothing_and_says_so(
     fake_page.on("request", lambda request: requests.append(request.url))
     page, frame = open_fake_viewer(fake_page, tmp_path, errors, web_only, init_script=stand_in())
     frame.evaluate(SHOW, "live")
-    fake.expect(frame.locator(LINE)).to_have_text("Newer updates cannot be shown here")
+    expect(frame.locator(LINE)).to_have_text("Newer updates cannot be shown here")
     assert frame.evaluate("fakeClaude.calls") == []
     assert [url for url in requests if not url.startswith(("blob:", "data:", "about:"))] == []
     assert errors == []
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 def test_a_policy_that_refuses_the_origin_says_so_and_posts_one_notice_in_reader_words(
-        artifact, reader_browser) -> None:
-    page = reader_browser.new_page(viewport={"width": 1280, "height": 900})
+        artifact, fake_page) -> None:
+    page = _page(fake_page)
     endpoint = Endpoint({"body": FIRST})
     _serve(page, artifact, endpoint, {"Content-Security-Policy": "connect-src 'self' blob: data:"})
     _open(page)

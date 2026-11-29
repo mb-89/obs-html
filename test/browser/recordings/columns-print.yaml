@@ -13,7 +13,7 @@ context:
 steps:
 - open: page
 - print: book
-artifactDigest: sha256:3cbf42c96c85346a26837c18e3bb617ad7dd4039410edfbdcd38d9046f465682
+artifactDigest: sha256:96fb796514425049064acea10e6bf3c768e791ab092ae63786ea4acd01cba0e2
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -141,18 +141,6 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:3 > td:1 > div:1 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:2 > table:1
@@ -166,12 +154,12 @@ answers:
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-1
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-2
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-3
-    - 14.6091px / 21.9137px Georgia, "Times New Roman", serif|1
-    - 14.6091px / 21.9137px Georgia, "Times New Roman", serif|2
-    - 14.6091px / 21.9137px Georgia, "Times New Roman", serif|3
-    - 14.6091px / 21.9137px Georgia, "Times New Roman", serif|item-1
-    - 14.6091px / 21.9137px Georgia, "Times New Roman", serif|item-2
-    - 14.6091px / 21.9137px Georgia, "Times New Roman", serif|item-3
+    - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|1
+    - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|2
+    - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|3
+    - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-1
+    - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-2
+    - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-3
     - 16px Georgia, "Times New Roman", serif|1
     - 16px Georgia, "Times New Roman", serif|2
     - 16px Georgia, "Times New Roman", serif|3
@@ -182,8 +170,8 @@ answers:
     - 16px Georgia, "Times New Roman", serif|rank
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|rank
-    - 700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|file.name
-    - 700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|rank
+    - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name
+    - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|rank
   box:
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
@@ -279,90 +267,6 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1 > div:1
-    : clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1
-    : clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1 > div:1
-    : clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1
-    : clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:3 > td:1 > div:1 > div:1
-    : clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1
-    : clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
       clientWidth: 0
       clientHeight: 0
@@ -400,12 +304,12 @@ answers:
     13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-1: 37.77
     13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-2: 37.77
     13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-3: 37.77
-    14.6091px / 21.9137px Georgia, "Times New Roman", serif|1: 7.3
-    14.6091px / 21.9137px Georgia, "Times New Roman", serif|2: 7.3
-    14.6091px / 21.9137px Georgia, "Times New Roman", serif|3: 7.3
-    14.6091px / 21.9137px Georgia, "Times New Roman", serif|item-1: 38.09
-    14.6091px / 21.9137px Georgia, "Times New Roman", serif|item-2: 38.09
-    14.6091px / 21.9137px Georgia, "Times New Roman", serif|item-3: 38.09
+    14.6667px / 22.0001px Georgia, "Times New Roman", serif|1: 7.33
+    14.6667px / 22.0001px Georgia, "Times New Roman", serif|2: 7.33
+    14.6667px / 22.0001px Georgia, "Times New Roman", serif|3: 7.33
+    14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-1: 38.26
+    14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-2: 38.26
+    14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-3: 38.26
     16px Georgia, "Times New Roman", serif|1: 8
     16px Georgia, "Times New Roman", serif|2: 8
     16px Georgia, "Times New Roman", serif|3: 8
@@ -416,8 +320,8 @@ answers:
     16px Georgia, "Times New Roman", serif|rank: 28.43
     700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name: 58.93
     700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|rank: 28.71
-    700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|file.name: 57.14
-    700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|rank: 30.01
+    700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name: 57.39
+    700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|rank: 30.14
   image-size:
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > aside:1 > span:1 > span:1 > img:1
@@ -728,12 +632,12 @@ answers:
     - html:1 > body:1 > div:3 > section:5 > div:1
     - section:1 > div:1
     text-width:
-    - 11.9529px / 17.9294px Georgia, "Times New Roman", serif|1
-    - 11.9529px / 17.9294px Georgia, "Times New Roman", serif|2
-    - 11.9529px / 17.9294px Georgia, "Times New Roman", serif|3
-    - 11.9529px / 17.9294px Georgia, "Times New Roman", serif|item-1
-    - 11.9529px / 17.9294px Georgia, "Times New Roman", serif|item-2
-    - 11.9529px / 17.9294px Georgia, "Times New Roman", serif|item-3
+    - 12px / 18px Georgia, "Times New Roman", serif|1
+    - 12px / 18px Georgia, "Times New Roman", serif|2
+    - 12px / 18px Georgia, "Times New Roman", serif|3
+    - 12px / 18px Georgia, "Times New Roman", serif|item-1
+    - 12px / 18px Georgia, "Times New Roman", serif|item-2
+    - 12px / 18px Georgia, "Times New Roman", serif|item-3
     - 16px Georgia, "Times New Roman", serif|1
     - 16px Georgia, "Times New Roman", serif|2
     - 16px Georgia, "Times New Roman", serif|3
@@ -742,10 +646,8 @@ answers:
     - 16px Georgia, "Times New Roman", serif|item-2
     - 16px Georgia, "Times New Roman", serif|item-3
     - 16px Georgia, "Times New Roman", serif|rank
-    - 700 11.9529px / 17.9294px Georgia, "Times New Roman", serif|file.name
-    - 700 11.9529px / 17.9294px Georgia, "Times New Roman", serif|rank
-    - 700 16px / 24px Georgia, "Times New Roman", serif|file.name
-    - 700 16px / 24px Georgia, "Times New Roman", serif|rank
+    - 700 12px / 18px Georgia, "Times New Roman", serif|file.name
+    - 700 12px / 18px Georgia, "Times New Roman", serif|rank
   box:
     '#pdf-@abstract':
       border: [0, 1122.52, 793.69, 1122.52]
@@ -1655,12 +1557,12 @@ answers:
   resize: {}
   scroll-into-view: {}
   text-width:
-    11.9529px / 17.9294px Georgia, "Times New Roman", serif|1: 5.97
-    11.9529px / 17.9294px Georgia, "Times New Roman", serif|2: 5.97
-    11.9529px / 17.9294px Georgia, "Times New Roman", serif|3: 5.97
-    11.9529px / 17.9294px Georgia, "Times New Roman", serif|item-1: 31.16
-    11.9529px / 17.9294px Georgia, "Times New Roman", serif|item-2: 31.16
-    11.9529px / 17.9294px Georgia, "Times New Roman", serif|item-3: 31.16
+    12px / 18px Georgia, "Times New Roman", serif|1: 6
+    12px / 18px Georgia, "Times New Roman", serif|2: 6
+    12px / 18px Georgia, "Times New Roman", serif|3: 6
+    12px / 18px Georgia, "Times New Roman", serif|item-1: 31.32
+    12px / 18px Georgia, "Times New Roman", serif|item-2: 31.32
+    12px / 18px Georgia, "Times New Roman", serif|item-3: 31.32
     16px Georgia, "Times New Roman", serif|1: 8
     16px Georgia, "Times New Roman", serif|2: 8
     16px Georgia, "Times New Roman", serif|3: 8
@@ -1669,10 +1571,8 @@ answers:
     16px Georgia, "Times New Roman", serif|item-2: 41.77
     16px Georgia, "Times New Roman", serif|item-3: 41.77
     16px Georgia, "Times New Roman", serif|rank: 28.43
-    700 11.9529px / 17.9294px Georgia, "Times New Roman", serif|file.name: 46.74
-    700 11.9529px / 17.9294px Georgia, "Times New Roman", serif|rank: 24.55
-    700 16px / 24px Georgia, "Times New Roman", serif|file.name: 62.65
-    700 16px / 24px Georgia, "Times New Roman", serif|rank: 32.9
+    700 12px / 18px Georgia, "Times New Roman", serif|file.name: 46.99
+    700 12px / 18px Georgia, "Times New Roman", serif|rank: 24.67
   image-size:
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > aside:1 > span:1 > span:1 > img:1
