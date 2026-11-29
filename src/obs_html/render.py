@@ -11,7 +11,6 @@ from __future__ import annotations
 import base64
 import json
 import re
-import subprocess
 import tomllib
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -32,6 +31,7 @@ from latex2mathml.converter import convert as mathml
 
 from obs_html.base_rules import FILE_PROPERTIES, first_breach, unsupported_property
 from obs_html.bars import BarDefinition, discover_bars
+from obs_html import git_door
 from obs_html.config import Config, paper
 from obs_html.errors import DOCUMENT_OF, InputError, field_path, schema_error, warn
 from obs_html import build_time, libraries, source_files
@@ -1579,15 +1579,8 @@ def _document_identity(manifest: dict[str, object]) -> str:
 
 
 def _git_output(directory: Path, *arguments: str) -> str | None:
-    """Run a bounded read-only Git query; unavailable Git or a non-checkout resolves to None."""
-    try:
-        result = subprocess.run(["git", "-C", str(directory), *arguments], capture_output=True, text=True,
-                                encoding="utf-8", check=False)
-    except FileNotFoundError:
-        return None
-    if result.returncode:
-        return None
-    return result.stdout.strip() or None
+    """A bounded read-only Git query through the git door; unavailable Git or a non-checkout is None."""
+    return git_door.output(directory, *arguments)
 
 
 def _project_name(path: Path) -> str | None:

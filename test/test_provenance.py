@@ -17,7 +17,7 @@ import pytest
 from artifacts import artifact_html
 from conftest import CORE_ROOT, ROOT
 from documents import chapter, document, heading, paragraph
-from obs_html import artifact_data, cli, exposure, provenance, render as renderer
+from obs_html import artifact_data, cli, exposure, git_door, provenance, render as renderer
 from obs_html.errors import InputError
 from obs_html.provenance import CheckException, excepted, findings, local_list, local_terms, reported
 
@@ -183,10 +183,10 @@ def test_git_output_observes_a_new_head_on_the_next_query(tmp_path: Path, monkey
         calls.append(command)
         return SimpleNamespace(returncode=0, stdout=next(commits))
 
-    monkeypatch.setattr(renderer.subprocess, "run", run)
+    monkeypatch.setattr(git_door.subprocess, "run", run)
 
-    assert renderer._git_output(tmp_path, "rev-parse", "HEAD") == "first-commit"
-    assert renderer._git_output(tmp_path, "rev-parse", "HEAD") == "second-commit"
+    assert git_door.real(tmp_path, "rev-parse", "HEAD") == "first-commit"
+    assert git_door.real(tmp_path, "rev-parse", "HEAD") == "second-commit"
     assert len(calls) == 2
 
 
