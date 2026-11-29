@@ -1,19 +1,19 @@
 """DOM tier: the embedded artifact runtime, run in Node on the fake browser (test/browser/browser-door.md)."""
 import shutil
-import subprocess
 from importlib.resources import files
 from pathlib import Path
 
 import pytest
 
-from conftest import ROOT
+from conftest import NODE_HOST, ROOT
 from documents import chapter, document, heading, node, paragraph
 from core_calls import with_ids
 from obs_html.config import load_config
 from obs_html.render import render
 
 
-pytestmark = pytest.mark.dom
+# The runner runs in the test process's one Node.js (test/node_host.py), started by its fixture.
+pytestmark = [pytest.mark.dom, pytest.mark.usefixtures("node_host")]
 CONFIG = load_config()
 RUNNER = ROOT / "test" / "browser" / "artifact-ui.cjs"
 
@@ -30,10 +30,7 @@ def run_artifact_dom_contract(artifact: Path, mode: str, *runtimes: Path, argume
         pytest.fail("The DOM tier needs Node and the fake browser: npm --prefix test/browser ci")
     paths = [str(path) for path in runtimes]
     paths.extend([""] * (3 - len(paths)))
-    result = subprocess.run(
-        [node, str(RUNNER), str(artifact), *paths, *([mode] if mode else []), *arguments],
-        text=True, encoding="utf-8", capture_output=True, cwd=ROOT, timeout=60,
-    )
+    result = NODE_HOST.run(RUNNER, str(artifact), *paths, *([mode] if mode else []), *arguments)
     assert result.returncode == 0, result.stdout + result.stderr
     return result.stdout
 

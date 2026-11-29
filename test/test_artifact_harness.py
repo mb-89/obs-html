@@ -2,19 +2,19 @@
 fake browser (test/browser/browser-door.md)."""
 import json
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
 
 from browser import door
-from conftest import ROOT
+from conftest import NODE_HOST, ROOT
 from documents import chapter, document, heading, node, paragraph
 from obs_html.config import load_config
 from obs_html.render import render
 
 
-pytestmark = pytest.mark.dom
+# The harness runs in the test process's one Node.js (test/node_host.py), started by its fixture.
+pytestmark = [pytest.mark.dom, pytest.mark.usefixtures("node_host")]
 HARNESS = ROOT / "test" / "browser" / "artifact-harness.cjs"
 TABLE = "items-base-1"
 LETTER = {"widthMillimeters": 215.9, "heightMillimeters": 279.4, "marginMillimeters": 15}
@@ -55,8 +55,7 @@ def run_harness(artifact: Path, tmp_path: Path, *steps: dict, check: bool = True
     if recording is not None:
         replayed = [tmp_path / "recording.json"]
         replayed[0].write_text(json.dumps(recording), encoding="utf-8")
-    result = subprocess.run([node_program, str(HARNESS), str(artifact), str(script), *map(str, replayed)],
-                            text=True, encoding="utf-8", capture_output=True, cwd=ROOT, timeout=60)
+    result = NODE_HOST.run(HARNESS, str(artifact), str(script), *map(str, replayed))
     if not check:
         assert result.returncode == 1, result.stdout
         return result.stderr

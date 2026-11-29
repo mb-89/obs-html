@@ -288,6 +288,7 @@ def pytest_sessionfinish(session):
     POOLS.clear()
     PROCESS_POOLS.clear()
     FAKE_BROWSER.close()
+    NODE_HOST.close()
     if process_playwright.cache_info().currsize:
         process_playwright().stop()
         process_playwright.cache_clear()
@@ -1033,14 +1034,32 @@ def overlay_scrollbar_browser(overlay_scrollbar_pool):
 from browser.fake_page import FakeBrowser  # noqa: E402
 
 FAKE_BROWSER = FakeBrowser()
+# The test process's one Node.js for the tests that run a Node script (test/node_host.py).
+from node_host import NodeHost  # noqa: E402
+
+NODE_HOST = NodeHost()
 # The fake pages of the running test, whose default answers its report lists (fake_defaults).
 FAKE_PAGES: list = []
 # The report section that lists them.
 FAKE_DEFAULTS_SECTION = "fake browser: default answers"
 
 
+@pytest.fixture(scope="session")
+def fake_browser():
+    """The fake browser's Node process, started once per test process, so no test starts it."""
+    FAKE_BROWSER._start()
+    return FAKE_BROWSER
+
+
+@pytest.fixture(scope="session")
+def node_host():
+    """The test process's one Node.js (test/node_host.py), started once, so no test starts it."""
+    NODE_HOST.start()
+    return NODE_HOST
+
+
 @pytest.fixture
-def fake_page():
+def fake_page(fake_browser):
     """A page of the fake browser, happy-dom in Node, at Playwright's default viewport; a logic test
     takes it in place of ``reader_browser`` (browser-door.md, Classification). It starts no Chromium."""
     page = FAKE_BROWSER.new_page()

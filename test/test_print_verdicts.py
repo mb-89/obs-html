@@ -63,6 +63,7 @@ def _fake(answer: list[dict] | None):
 
 
 @pytest.mark.dom
+@pytest.mark.spawns("contract: node, verdicts.py run_node runs the real Node.js as its fakes assume")
 def test_the_print_states_what_the_page_draws_and_two_runs_give_the_same_bytes(capsys) -> None:
     """The real door: the lines equal the page's, the JSON holds the same lines with the engine's
     data, and two runs of each format print the same bytes."""
