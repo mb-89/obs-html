@@ -5,6 +5,10 @@ name: test
 on:
   push:
   pull_request:
+  # Nightly: the hot tests against main, so a drift of the installed browser shows before a landing
+  # meets it (test/browser/browser-door.md, When hot tests run).
+  schedule:
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
@@ -59,3 +63,57 @@ jobs:
       - name: First chapter, median of five runs alone
         working-directory: obs-html
         run: uv run python test/first_chapter.py
+  # The hot tests in the one Chromium (test/browser/browser-door.md, When hot tests run): on a landing
+  # whose recordings or Playwright pin changed, the suite's staleness check having made the worker
+  # record them, and nightly against main. It records every state anew and fails naming each
+  # expectation whose answer is not the committed one (test/browser/answers_changed.py).
+  hot:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: obs-html
+          fetch-depth: 0
+      - name: Whether the recordings or the browser changed
+        id: changed
+        working-directory: obs-html
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=$(git rev-parse HEAD~1); fi
+          paths=$(git diff --name-only "$BASE" HEAD -- test/browser/recordings test/browser/expectations.yaml uv.lock)
+          echo "changed since $BASE: ${paths:-nothing}"
+          if [ -n "$paths" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: astral-sh/setup-uv@v7
+        if: steps.changed.outputs.run == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version: 22
+      - name: Check out the pinned core beside
+        if: steps.changed.outputs.run == 'true'
+        env:
+          CORE_URL: ${{ github.server_url }}/${{ github.repository_owner }}/obs.git
+        run: |
+          tag=$(python3 -c 'import tomllib; print(tomllib.load(open("obs-html/pyproject.toml", "rb"))["tool"]["uv"]["sources"]["obs"]["tag"])')
+          git clone --quiet --depth 1 --branch "$tag" "$CORE_URL" obs
+      - name: Set up the core's test packages and browser
+        if: steps.changed.outputs.run == 'true'
+        working-directory: obs
+        run: uv run python test/suite.py --setup
+      - name: Hot tests, recording every state
+        if: steps.changed.outputs.run == 'true'
+        working-directory: obs-html
+        run: uv run pytest -m hot --record
+      - name: The committed answers are the ones Chromium gives
+        if: steps.changed.outputs.run == 'true'
+        working-directory: obs-html
+        run: uv run python test/browser/answers_changed.py
+      - name: The hot tests whose browser is their own
+        if: steps.changed.outputs.run == 'true'
+        working-directory: obs-html
+        run: uv run pytest -m hot
