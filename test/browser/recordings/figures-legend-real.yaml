@@ -1034,6 +1034,7 @@ answers:
 - step: 6
   asked:
     box:
+    - '#gallery--block-equations-figure > div:1 > div:2'
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
     - '#js-plotly-tester > g:1'
@@ -1073,6 +1074,9 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
+    '#gallery--block-equations-figure > div:1 > div:2':
+      border: [71, 390.31, 727, 450]
+      rects: [[71, 390.31, 727, 450]]
     '#gallery--block-plot-figure > div:1 > div:1':
       border: [71, -461.86, 727, 450]
       rects: [[71, -461.86, 727, 450]]

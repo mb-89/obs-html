@@ -1411,6 +1411,8 @@ function installRecorded(window, page) {
         // where no box is recorded it stays as happy-dom computes it.
         const used = (camel, value) => {
             if ((camel !== "width" && camel !== "height") || (value !== "" && value !== "auto" && !/%$/.test(value))) return null;
+            // The box it resolves from is listed, so the recorder records it at every step that reads it.
+            page.ask("box", key);
             const recorded = page.recorded("box", key);
             if (!recorded) return null;
             const sides = camel === "width" ? ["Left", "Right"] : ["Top", "Bottom"];
