@@ -78,7 +78,6 @@ tests go. The reason names each test that goes the other way.
 | `test_live_web_browser.py` | hot | recorded by `hot-tests-on-change` | The web route's requests, kept results and rate limits over a served page and in the viewer. Its hot tests rest on the browser's own network rules, a header CORS does not expose, a redirect a `redirect: "error"` request refuses, credentials left out, and a Content Security Policy's sandbox and `connect-src`, which the fake neither computes nor has a recording of: the fake has no request routing (Playwright's `page.route`, fulfil and abort). `test_in_the_viewer_a_base_with_a_web_route_only_asks_nothing_and_says_so` asks nothing of the network and runs on the fake's recorded viewer frame. |
 | `test_local_themes_browser.py` | hot | recorded by `hot-tests-record` | A theme's painted colours in each appearance, and a themed page that prints light: the browser's cascade and print. Its states `local-theme-light`, `local-theme-dark` and `local-theme-print` read those colours. |
 | `test_notice_center_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Icons, counts, lists, the changed-HTML and filter entries and the passing line's text, replacement and print are runtime state, from the recorded preview, artifact-change and sent-deck states. Except `test_icon_opens_its_list_an_entry_expands_and_escape_closes` (full Chromium's named set), `test_a_confirmed_send_shows_the_sinks_name_under_the_band_and_the_line_goes` and `test_in_a_figure_overlay_the_line_shows_with_the_notice_icons`, which place the line on the screen and stay hot. |
-| `test_page_pool_browser.py` | hot | `browser-door-recorder` | It tests the door's own pool: a real browser's reuse, crash and hang. |
 | `test_parity_browser.py` | hot | recorded by `hot-tests-record` | The reading rows and the covered-control sweep in preview frames at their widths, with overlay scrollbars: what lies over what is layout. Under `--record` its scrollbars are hidden in a context of the one Chromium. |
 | `test_property_editors_browser.py` | logic | moved by `more-logic-to-fake-browser` | Canonical edits that survive a reviewed copy: runtime state and the copy's markup. |
 | `test_pugh_figures_browser.py` | logic | moved by `layout-logic-to-fake-browser` | The decision engine's verdicts, weights, marks, vetoes, tabs and the printed verdict are runtime logic. Except `test_at_phone_width_the_matrix_is_rows_and_a_wide_table_scrolls_with_its_criteria_held`, which stays hot. |
@@ -404,7 +403,7 @@ element, not every property of it.
 | `popover` | `showPopover` opens a popover and `:popover-open` matches it, an `auto` popover closes when another opens and a `manual` one stays, and `hidePopover` and `togglePopover` close and open it. | computed (stand-in) | `filter-fields.js`, `hover-card.js`, `options-menu.js` |
 | `frames` | `requestAnimationFrame` callbacks run once each, in order, a nested one in a later frame, and a cancelled one never. | computed | `artifact.js`, `pages.js`, `figures.js`, `artifact-data.js` |
 | `storage` | `localStorage` and `sessionStorage` keep a value of the page's origin. | computed | `storage.js`, `bless.js`, `tables.js` |
-| `print` | `window.print()` fires `beforeprint` first. The printed PDF of a state is a supplied answer that `test_pdf.py` records. | computed | `pages.js`, `figures.js`, `hover-card.js` |
+| `print` | `window.print()` fires `beforeprint` first. The fixture's printed PDF is a supplied answer that `test/browser/record.py` records, and the contract test holds the fake's print to Chromium's. | computed | `pages.js`, `figures.js`, `hover-card.js` |
 
 A probe asks only what a page function can: the light dismiss of a popover on Escape or a
 pointerdown outside it, Tab's order and Enter or Space on a button need trusted input, which a page
@@ -413,9 +412,8 @@ page's first `print()` only and never `afterprint`: the `print` probe runs once,
 last step, and ends the print with an `afterprint` of its own, so the runtime leaves its print
 preparation.
 
-Two kinds of hot check record nothing the fake replays: paint timing (`test_startup_browser.py`)
-and the page pool's own behaviour (`test_page_pool_browser.py`). They stay hot because only a real
-browser shows them, and carry the `hot` mark.
+The page pool's own tests, which crashed and stopped a real browser to show its reuse, crash and
+hang handling, went with `spawn-free-browser-tests`: the pool serves the one contract test alone.
 
 ## Recording and replay
 

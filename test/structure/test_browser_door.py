@@ -49,7 +49,6 @@ RECORDINGS = TESTS / "browser" / "recordings"
 # browser shows of them is no answer the fake replays (browser-door.md, The browser door's expectations).
 RECORDS_NOTHING = {
     "test_startup_browser.py": "real paint timing, which no fake has",
-    "test_page_pool_browser.py": "the door's own pool: a real browser's reuse, crash and hang",
     "test_chapter_sweep_browser.py": "its answer is that every chapter of every fixture Document opens and "
                                      "scrolls with no page error and no locked step, which no fake replays",
     # The real-browser tests hot-tests-on-change marked hot, as their rows say why no state records them.
