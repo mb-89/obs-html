@@ -15,6 +15,7 @@ from obs_html.comments import OWNER, extract_comments
 from obs_html.config import load_config
 from obs_html.errors import InputError
 from obs_html.render import render
+import command_line
 
 ISLAND = re.compile(r'<script id="obs-comments" type="application/json" data-comment-island>(.*?)</script>', re.S)
 EMPTY = {"version": 1, "files": [], "comments": [], "decisions": []}
@@ -165,7 +166,7 @@ def _run_printed(printed: str, manifest: Path, document: Path) -> subprocess.Com
     words = {"MANIFEST": str(manifest), "DOCUMENT": str(document)}
     program, *arguments = (words.get(word, word) for word in line.removeprefix("import: ").split())
     assert program == "obs-document", line
-    return subprocess.run([sys.executable, "-m", "obs.document", *arguments], capture_output=True, text=True,
+    return command_line.run([sys.executable, "-m", "obs.document", *arguments], capture_output=True, text=True,
                           encoding="utf-8")
 
 

@@ -23,6 +23,7 @@ from obs_html.config import load_config
 from obs_html.errors import InputError
 from obs_html.live_source import live_publish, origin, web_origins
 from obs_html.render import render
+import command_line
 
 
 CONFIG = load_config()
@@ -277,7 +278,7 @@ def test_the_capability_notes_authoring_example_builds_without_warnings_even_ref
                 f"---\n{yaml.safe_dump(item, sort_keys=False)}---\n", encoding="utf-8")
 
     monkeypatch.setitem(build_documents.VAULTS, "live-data", vault)
-    refused = build_documents.build(CORE_ROOT, ["live-data"], tmp_path)
+    refused = build_documents.build(CORE_ROOT, ["live-data"], tmp_path, run=command_line.run)
     assert refused == {}
     document = json.loads((tmp_path / "live-data.json").read_text(encoding="utf-8"))
     assert document["diagnostics"] == []

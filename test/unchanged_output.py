@@ -192,8 +192,12 @@ def _environment(root: Path, machine: Path) -> dict[str, str]:
     return environment
 
 
+# How a side's build step runs: a process here; the tests run it in theirs (test/command_line.py).
+RUN = subprocess.run
+
+
 def _run(command: list[str], cwd: Path, root: Path, machine: Path, page: Page, side: str) -> None:
-    result = subprocess.run(command, cwd=cwd, env=_environment(root, machine), text=True, encoding="utf-8",
+    result = RUN(command, cwd=cwd, env=_environment(root, machine), text=True, encoding="utf-8",
                             errors="replace", capture_output=True)
     if result.returncode:
         lines = [line.strip() for line in (result.stderr or result.stdout).splitlines() if line.strip()]

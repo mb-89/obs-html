@@ -8,7 +8,6 @@ chapter whose figure has three options and two ``##`` sections after it, and one
 options. The pages are phones in Playwright's emulation (touch, a mobile viewport, a phone's device
 scale; conftest.py, PHONE_CONTEXT) at 360 and 390 px.
 """
-import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +16,7 @@ import pytest
 from browser import door
 from conftest import ROOT, built_once
 from obs_html import cli
+import command_line
 
 DECK = ROOT / "test" / "fixtures" / "phone-deck" / "manifest.md"
 THREE, FIVE = "three--figure-1", "five--figure-1"
@@ -36,7 +36,7 @@ def details(anchor: str) -> str:
 @pytest.fixture(scope="module")
 def deck(tmp_path_factory) -> Path:
     def build(folder: Path) -> None:
-        subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK),
+        command_line.run([sys.executable, "-m", "obs.document", "--source", str(DECK),
                         "--document", str(folder / "deck.json")], check=True)
         assert cli.main([str(folder / "deck.json"), str(folder / "deck.html")]) == 0
 

@@ -11,6 +11,7 @@ from conftest import FIXTURE
 from obs_html import build_time, cli
 from obs_html.artifact_data import decode_artifact_data, same_artifact_content
 from obs_html.errors import InputError
+import command_line
 
 VARIABLE = "SOURCE_DATE_EPOCH"
 INSTANT = "2023-11-14T22:13:20+00:00"
@@ -113,7 +114,7 @@ def _one_call_build(tmp_path, core_root, value: str) -> subprocess.CompletedProc
     vault.mkdir(exist_ok=True)
     (vault / "manifest.md").write_text("---\ntitle: Dated\n---\n- [[chapter]]\n", encoding="utf-8")
     (vault / "chapter.md").write_text("# Chapter\n\nText.\n", encoding="utf-8")
-    return subprocess.run(
+    return command_line.run(
         [sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"), "--adapter", "obs-html",
          "--destination", str(tmp_path / "dated.html")],
         capture_output=True, text=True, env={**os.environ, "UV_OFFLINE": "1", VARIABLE: value}, check=False)

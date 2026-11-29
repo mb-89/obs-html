@@ -9,19 +9,19 @@ artifact whose startup, print and archive its tests measure (test/library_fakes.
 """
 import os
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
 
+import command_line
 import library_fakes
-from conftest import CORE_ROOT, built_once, spec_build
+from conftest import built_once, spec_build
 from obs_html.cli import main as obs_html
 
 def run(command: list[str], cwd: Path, what: str) -> None:
     """Run a build step; on failure name the step, its command and its output."""
     environment = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
-    result = subprocess.run(command, cwd=cwd, env=environment, text=True, encoding="utf-8",
+    result = command_line.run(command, cwd=cwd, env=environment, text=True, encoding="utf-8",
                             capture_output=True, timeout=900)
     if result.returncode:
         pytest.fail(f"test/spec_artifact.py: {what} failed: {' '.join(command)} (in {cwd})\n"

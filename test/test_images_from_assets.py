@@ -6,7 +6,6 @@ asset (obs architecture, Asset bytes); an image whose asset has no bytes shows i
 import re
 import base64
 import shutil
-import subprocess
 import sys
 
 import pytest
@@ -18,6 +17,7 @@ from obs_html.artifact_data import decode_artifact_data
 from obs_html.config import load_config
 from obs_html.errors import InputError
 from obs_html.render import render
+import command_line
 
 
 CONFIG = load_config()
@@ -44,9 +44,9 @@ def _vault_document(folder, core_root) -> None:
         "# Chapter\n\nAn image ![Pixel](media/pixel.png), an embed ![[pixel.png]] and "
         "![the data](input/data.csv).\n", encoding="utf-8")
     run = [sys.executable, "-m"]
-    subprocess.run([*run, "obs.capabilities", "--notes", str(core_root / "spec" / "capabilities"),
+    command_line.run([*run, "obs.capabilities", "--notes", str(core_root / "spec" / "capabilities"),
                     "--output", str(folder / "capabilities.json")], check=True)
-    subprocess.run([*run, "obs.document", "--source", str(vault / "manifest.md"),
+    command_line.run([*run, "obs.document", "--source", str(vault / "manifest.md"),
                     "--document", str(folder / "document.json"),
                     "--capability-reference", str(folder / "capabilities.json")], check=True)
     shutil.rmtree(vault)
