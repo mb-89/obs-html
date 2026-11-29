@@ -267,7 +267,9 @@ def run_step(target, step: dict) -> None:
     element (``style``, ``set``), choose a select's value (``select``, ``value``), drag an element
     (``drag``, ``nth``, ``by``), press a key on one (``press``, ``nth``, ``key``), double-click one
     (``dblclick``, ``nth``), set properties on every element a selector finds (``assign``, ``set``),
-    click an element (``click``), resize the open page's viewport (``viewport``), scroll one into the middle of its scroller (``reveal``), call and
+    click an element (``click``, its ``nth`` match and ``until``, a page function the click's work
+    ends in), resize the open page's viewport (``viewport``), scroll one into the middle of its
+    scroller (``reveal``), call and
     await a page global by its dotted name (``call``, ``args``, where ``{element: selector}`` is that
     element) or wait until a page function holds (``wait``)."""
     if step.get("open") == "page":
@@ -325,8 +327,12 @@ def run_step(target, step: dict) -> None:
         target.evaluate("""([selector, values]) => document.querySelectorAll(selector)
             .forEach((element) => Object.assign(element, values))""", [step["assign"], step["set"]])
     elif "click" in step:
-        # Click the element the selector finds, as a reader follows a link.
-        target.locator(step["click"]).first.click()
+        # Click the element the selector finds (its ``nth`` match, the first where none is given), as a
+        # reader follows a link or clicks a card, and wait until the page function ``until`` holds,
+        # where given.
+        target.locator(step["click"]).nth(step.get("nth", 0)).click()
+        if step.get("until"):
+            target.wait_for_function(step["until"])
     elif "reveal" in step:
         # Scroll the element the selector finds into the middle of its scroller.
         target.evaluate("(selector) => document.querySelector(selector).scrollIntoView({block: 'center'})", step["reveal"])
@@ -349,7 +355,7 @@ def run_step(target, step: dict) -> None:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
                          "bar: a reader bar with its side, print: book, style: a selector with set: its inline styles, "
                          "select: a select's selector with its value, drag/press/dblclick: a selector with nth (and "
-                         "by or key), assign: a selector with set: the properties of every element it finds, click, "
+                         "by or key), assign: a selector with set: the properties of every element it finds, click with nth and until, "
                          "reveal, call with args, or wait); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
@@ -496,15 +502,22 @@ def listed(fake_page, name: str, artifact: Path, previous: dict | None) -> tuple
     own reads (``reads``: ``<selector>|<property>``, the computed values its hot tests check, such
     as an appearance's painted colours), each as the cascade read of the first element the
     selector finds at that step; and the boxes of every element each of its ``boxes`` selectors finds,
-    with their sizes: the geometry its tests read on the fake. Also whether the fake took every step on the last answers it had."""
+    with their sizes: the geometry its tests read on the fake; and, for every element each of its
+    ``hits`` selectors finds, its box and the element on top at its centre. Also whether the fake took every step on the last answers it had."""
     union: dict[int, dict[str, set[str]]] = {}
     reads = states()[name].get("reads") or []
     boxes = states()[name].get("boxes") or []
+    hits = states()[name].get("hits") or []
 
     def collect(index: int) -> None:
         if boxes:
             keys = fake_page.evaluate(page_function(BOXES), boxes)
             for kind in ("box", "sizes"):
+                union.setdefault(index, {}).setdefault(kind, set()).update(keys)
+        if hits:
+            # What lies on top at each element's centre: the hit test its tests ask on the fake.
+            keys = fake_page.evaluate(page_function(BOXES), hits)
+            for kind in ("box", "hit"):
                 union.setdefault(index, {}).setdefault(kind, set()).update(keys)
         union.setdefault(index, {}).setdefault("media", set()).update(fake_page.evaluate(MEDIA_RULES))
         images = fake_page.evaluate(page_function(IMAGES), {})
