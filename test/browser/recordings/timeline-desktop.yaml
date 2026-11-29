@@ -28,6 +28,7 @@ answers:
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:1
     cascade:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display
@@ -60,89 +61,41 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1
+    text-rects:
+    - '#plan--block-closing|text:1'
+    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:1|text:1
+    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:2
   box:
-    html:1 > body:1 > div:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:2:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:4:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1280, 656]
-      rects: [[0, 64, 1280, 656]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 1265, 1614.64]
-      rects: [[0, 80, 1265, 1614.64]]
+    html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:4: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1280, 656], rects: [[0, 64, 1280, 656]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 1265, 1614.64], rects: [[0, 80, 1265, 1614.64]]}
+  text-rects: {}
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 583
-      clientHeight: 70
-      scrollWidth: 583
-      scrollHeight: 70
-      offsetWidth: 583
-      offsetHeight: 70
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
-      clientWidth: 583
-      clientHeight: 50
-      scrollWidth: 583
-      scrollHeight: 50
-      offsetWidth: 583
-      offsetHeight: 50
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
-      clientWidth: 583
-      clientHeight: 108
-      scrollWidth: 583
-      scrollHeight: 108
-      offsetWidth: 583
-      offsetHeight: 108
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 583, clientHeight: 70,
+      scrollWidth: 583, scrollHeight: 70, offsetWidth: 583, offsetHeight: 70, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1: {clientWidth: 583, clientHeight: 50,
+      scrollWidth: 583, scrollHeight: 50, offsetWidth: 583, offsetHeight: 50, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1: {clientWidth: 583, clientHeight: 108,
+      scrollWidth: 583, scrollHeight: 108, offsetWidth: 583, offsetHeight: 108, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    html:1 > body:1 > div:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:2:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:3:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:4:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [1265, 1614.64]
-      border: [1265, 1614.64]
+    html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:3: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:4: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [1265, 1614.64], border: [1265, 1614.64]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -228,55 +181,25 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
   box:
-    '#plan--figure-1':
-      border: [341.23, -864.03, 582.5, 1520.81]
-      rects: [[341.23, -864.03, 582.5, 1520.81]]
-    '#plan--figure-1 > div:1 > div:1 > details:31':
-      border: [341.23, 371.25, 582.5, 42.39]
-      rects: [[341.23, 371.25, 582.5, 42.39]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1280, 656]
-      rects: [[0, 64, 1280, 656]]
+    '#plan--figure-1': {border: [341.23, -864.03, 582.5, 1520.81], rects: [[341.23, -864.03, 582.5, 1520.81]]}
+    '#plan--figure-1 > div:1 > div:1 > details:31': {border: [341.23, 371.25, 582.5, 42.39], rects: [[341.23, 371.25, 582.5,
+          42.39]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1280, 656], rects: [[0, 64, 1280, 656]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      clientWidth: 1265
-      clientHeight: 656
-      scrollWidth: 1265
-      scrollHeight: 2101
-      offsetWidth: 1280
-      offsetHeight: 656
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 1293
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 583
-      clientHeight: 86
-      scrollWidth: 583
-      scrollHeight: 86
-      offsetWidth: 583
-      offsetHeight: 86
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 1265, clientHeight: 656, scrollWidth: 1265, scrollHeight: 2101,
+      offsetWidth: 1280, offsetHeight: 656, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 1293, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 583, clientHeight: 86,
+      scrollWidth: 583, scrollHeight: 86, offsetWidth: 583, offsetHeight: 86, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    '#plan--figure-1':
-      content: [582.5, 1494.81]
-      border: [582.5, 1520.81]
+    '#plan--figure-1': {content: [582.5, 1494.81], border: [582.5, 1520.81]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#plan--figure-1 > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#plan--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -353,39 +276,21 @@ answers:
     sizes:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
   box:
-    '#empty--figure-1':
-      border: [341.23, 205.16, 582.5, 78.19]
-      rects: [[341.23, 205.16, 582.5, 78.19]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1280, 656]
-      rects: [[0, 64, 1280, 656]]
+    '#empty--figure-1': {border: [341.23, 205.16, 582.5, 78.19], rects: [[341.23, 205.16, 582.5, 78.19]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1280, 656], rects: [[0, 64, 1280, 656]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 583
-      clientHeight: 148
-      scrollWidth: 583
-      scrollHeight: 148
-      offsetWidth: 583
-      offsetHeight: 148
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 583, clientHeight: 148,
+      scrollWidth: 583, scrollHeight: 148, offsetWidth: 583, offsetHeight: 148, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    '#empty--figure-1':
-      content: [582.5, 52.19]
-      border: [582.5, 78.19]
+    '#empty--figure-1': {content: [582.5, 52.19], border: [582.5, 78.19]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#empty--figure-1 > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#empty--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:

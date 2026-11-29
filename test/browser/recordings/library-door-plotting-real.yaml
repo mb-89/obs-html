@@ -32,44 +32,18 @@ answers:
     - '#hosts > div:1'
     - '#hosts > div:1 > div:1'
   box:
-    '#hosts > div:1':
-      border: [0, 0, 600, 0]
-      rects: [[0, 0, 600, 0]]
-    '#hosts > div:1 > div:1':
-      border: [0, 0, 600, 0]
-      rects: [[0, 0, 600, 0]]
+    '#hosts > div:1': {border: [0, 0, 600, 0], rects: [[0, 0, 600, 0]]}
+    '#hosts > div:1 > div:1': {border: [0, 0, 600, 0], rects: [[0, 0, 600, 0]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    '#hosts > div:1':
-      clientWidth: 600
-      clientHeight: 0
-      scrollWidth: 600
-      scrollHeight: 0
-      offsetWidth: 600
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#hosts > div:1 > div:1':
-      clientWidth: 600
-      clientHeight: 0
-      scrollWidth: 600
-      scrollHeight: 0
-      offsetWidth: 600
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    '#hosts > div:1': {clientWidth: 600, clientHeight: 0, scrollWidth: 600, scrollHeight: 0, offsetWidth: 600, offsetHeight: 0,
+      offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#hosts > div:1 > div:1': {clientWidth: 600, clientHeight: 0, scrollWidth: 600, scrollHeight: 0, offsetWidth: 600, offsetHeight: 0,
+      offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {}
   fonts:
@@ -130,44 +104,18 @@ answers:
     - '#hosts > div:1'
     - '#hosts > div:1 > div:1'
   box:
-    '#hosts > div:1':
-      border: [0, 0, 400, 0]
-      rects: [[0, 0, 400, 0]]
-    '#hosts > div:1 > div:1':
-      border: [0, 0, 400, 0]
-      rects: [[0, 0, 400, 0]]
+    '#hosts > div:1': {border: [0, 0, 400, 0], rects: [[0, 0, 400, 0]]}
+    '#hosts > div:1 > div:1': {border: [0, 0, 400, 0], rects: [[0, 0, 400, 0]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    '#hosts > div:1':
-      clientWidth: 400
-      clientHeight: 0
-      scrollWidth: 400
-      scrollHeight: 0
-      offsetWidth: 400
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#hosts > div:1 > div:1':
-      clientWidth: 400
-      clientHeight: 0
-      scrollWidth: 400
-      scrollHeight: 0
-      offsetWidth: 400
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    '#hosts > div:1': {clientWidth: 400, clientHeight: 0, scrollWidth: 400, scrollHeight: 0, offsetWidth: 400, offsetHeight: 0,
+      offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#hosts > div:1 > div:1': {clientWidth: 400, clientHeight: 0, scrollWidth: 400, scrollHeight: 0, offsetWidth: 400, offsetHeight: 0,
+      offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {}
   fonts:

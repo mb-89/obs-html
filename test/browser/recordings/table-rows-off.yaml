@@ -17,7 +17,7 @@ steps:
 - wait: '[data-active-chapter] .data-table-shell'
 - run: async () => { await obsArtifact.activateChapter("pipes"); await obsArtifact.whenChapterReady(); }
 - wait: '[data-active-chapter] table[data-node-id=''table-long'']'
-artifactDigest: sha256:73761404661eae1496d35c6097cbf5a68927d29af1bf27fd00b6b588d1f9d4ca
+artifactDigest: sha256:d7dc93251e7ae348efd5f40de333420dc08135a6634bb01785559fc14bb7cdb8
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -180,176 +180,71 @@ answers:
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|summary
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|title
   box:
-    html:1 > body:1 > div:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:2:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:4:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 390, 780]
-      rects: [[0, 64, 390, 780]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 375, 1776.11]
-      rects: [[0, 80, 375, 1776.11]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      border: [0, 80, 375, 1776.11]
-      rects: [[0, 80, 375, 1776.11]]
+    html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:4: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 390, 780], rects: [[0, 64, 390, 780]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 375, 1776.11], rects: [[0, 80, 375, 1776.11]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {border: [0, 80, 375, 1776.11], rects: [[0, 80,
+          375, 1776.11]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 390
-      innerHeight: 844
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      clientWidth: 375
-      clientHeight: 780
-      scrollWidth: 375
-      scrollHeight: 1808
-      offsetWidth: 390
-      offsetHeight: 780
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1776
-      scrollWidth: 375
-      scrollHeight: 1776
-      offsetWidth: 375
-      offsetHeight: 1776
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1776
-      scrollWidth: 375
-      scrollHeight: 1776
-      offsetWidth: 375
-      offsetHeight: 1776
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 241
-      clientHeight: 73
-      scrollWidth: 241
-      scrollHeight: 73
-      offsetWidth: 241
-      offsetHeight: 73
-      offsetLeft: 67
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
-      clientWidth: 241
-      clientHeight: 53
-      scrollWidth: 241
-      scrollHeight: 53
-      offsetWidth: 241
-      offsetHeight: 53
-      offsetLeft: 67
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
-      clientWidth: 241
-      clientHeight: 266
-      scrollWidth: 241
-      scrollHeight: 266
-      offsetWidth: 241
-      offsetHeight: 266
-      offsetLeft: 67
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 390, innerHeight: 844}
+    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 375, clientHeight: 780, scrollWidth: 375, scrollHeight: 1808,
+      offsetWidth: 390, offsetHeight: 780, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {clientWidth: 375, clientHeight: 1776, scrollWidth: 375,
+      scrollHeight: 1776, offsetWidth: 375, offsetHeight: 1776, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {clientWidth: 375, clientHeight: 1776, scrollWidth: 375,
+      scrollHeight: 1776, offsetWidth: 375, offsetHeight: 1776, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 241, clientHeight: 73,
+      scrollWidth: 241, scrollHeight: 73, offsetWidth: 241, offsetHeight: 73, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1: {clientWidth: 241, clientHeight: 53,
+      scrollWidth: 241, scrollHeight: 53, offsetWidth: 241, offsetHeight: 53, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1: {clientWidth: 241, clientHeight: 266,
+      scrollWidth: 241, scrollHeight: 266, offsetWidth: 241, offsetHeight: 266, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    html:1 > body:1 > div:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:2:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:3:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:4:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [375, 1776.11]
-      border: [375, 1776.11]
+    html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:3: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:4: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [375, 1776.11], border: [375, 1776.11]}
   scroll-into-view: {}
-  text-width:
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|Child: 32.58
-    ? 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on
-      past any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule
-      of this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one
-      sentence that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..
-    : 2340.69
-    ? 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on
-      past any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule
-      of this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one
-      sentence that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..
-    : 2348.86
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|Fits.: 25.66
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|Parent: 37.44
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|ada: 20.34
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|bo: 14.66
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|c1: 13.83
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|r2: 12.21
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|t1: 11.4
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|—: 14.66
-    16px Georgia, "Times New Roman", serif|Child: 35.56
-    ? 16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone's
-      width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of this register
-      reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence that runs
-      on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..
-    : 2555.3
-    ? 16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone's
-      width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of this register
-      reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence that runs
-      on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..
-    : 2564.22
-    16px Georgia, "Times New Roman", serif|Fits.: 28.02
-    16px Georgia, "Times New Roman", serif|Lead: 31.98
-    16px Georgia, "Times New Roman", serif|Parent: 40.88
-    16px Georgia, "Times New Roman", serif|ada: 22.2
-    16px Georgia, "Times New Roman", serif|bo: 16
-    16px Georgia, "Times New Roman", serif|c1: 15.1
-    16px Georgia, "Times New Roman", serif|file.name: 59.97
-    16px Georgia, "Times New Roman", serif|r2: 13.33
-    16px Georgia, "Times New Roman", serif|summary: 59.55
-    16px Georgia, "Times New Roman", serif|t1: 12.45
-    16px Georgia, "Times New Roman", serif|title: 24.88
-    16px Georgia, "Times New Roman", serif|—: 16
-    700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Lead: 31.76
-    700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name: 57.39
-    700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|summary: 59.43
-    700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|title: 24.41
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  hit: null
+  text-width: {'14.6667px / 22.0001px Georgia, "Times New Roman", serif|Child': 32.58, ? '14.6667px / 22.0001px Georgia, "Times
+      New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of
+      this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence
+      that runs on past any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s
+      width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2340.69, ? '14.6667px / 22.0001px Georgia, "Times
+      New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of
+      this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence
+      that runs on past any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s
+      width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2348.86, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|Fits.': 25.66,
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|Parent': 37.44, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|ada': 20.34,
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|bo': 14.66, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|c1': 13.83,
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|r2': 12.21, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|t1': 11.4,
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|—': 14.66, '16px Georgia, "Times New Roman", serif|Child': 35.56,
+    ? '16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s
+      width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of this register
+      reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence that runs
+      on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2555.3, ? '16px Georgia, "Times
+      New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of
+      this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence
+      that runs on past any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s
+      width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2564.22, '16px Georgia, "Times New Roman", serif|Fits.': 28.02,
+    '16px Georgia, "Times New Roman", serif|Lead': 31.98, '16px Georgia, "Times New Roman", serif|Parent': 40.88, '16px Georgia, "Times New Roman", serif|ada': 22.2,
+    '16px Georgia, "Times New Roman", serif|bo': 16, '16px Georgia, "Times New Roman", serif|c1': 15.1, '16px Georgia, "Times New Roman", serif|file.name': 59.97,
+    '16px Georgia, "Times New Roman", serif|r2': 13.33, '16px Georgia, "Times New Roman", serif|summary': 59.55, '16px Georgia, "Times New Roman", serif|t1': 12.45,
+    '16px Georgia, "Times New Roman", serif|title': 24.88, '16px Georgia, "Times New Roman", serif|—': 16, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Lead': 31.76,
+    '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name': 57.39, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|summary': 59.43,
+    '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|title': 24.41}
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -440,103 +335,36 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
   box:
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 390, 780]
-      rects: [[0, 64, 390, 780]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 375, 1776.11]
-      rects: [[0, 80, 375, 1776.11]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      border: [0, 80, 375, 1776.11]
-      rects: [[0, 80, 375, 1776.11]]
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 390, 780], rects: [[0, 64, 390, 780]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 375, 1776.11], rects: [[0, 80, 375, 1776.11]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {border: [0, 80, 375, 1776.11], rects: [[0, 80,
+          375, 1776.11]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 390
-      innerHeight: 844
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      clientWidth: 375
-      clientHeight: 780
-      scrollWidth: 375
-      scrollHeight: 1808
-      offsetWidth: 390
-      offsetHeight: 780
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1776
-      scrollWidth: 375
-      scrollHeight: 1776
-      offsetWidth: 375
-      offsetHeight: 1776
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1776
-      scrollWidth: 375
-      scrollHeight: 1776
-      offsetWidth: 375
-      offsetHeight: 1776
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 241
-      clientHeight: 73
-      scrollWidth: 241
-      scrollHeight: 73
-      offsetWidth: 241
-      offsetHeight: 73
-      offsetLeft: 67
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
-      clientWidth: 241
-      clientHeight: 53
-      scrollWidth: 241
-      scrollHeight: 53
-      offsetWidth: 241
-      offsetHeight: 53
-      offsetLeft: 67
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
-      clientWidth: 241
-      clientHeight: 266
-      scrollWidth: 241
-      scrollHeight: 266
-      offsetWidth: 241
-      offsetHeight: 266
-      offsetLeft: 67
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 390, innerHeight: 844}
+    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 375, clientHeight: 780, scrollWidth: 375, scrollHeight: 1808,
+      offsetWidth: 390, offsetHeight: 780, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {clientWidth: 375, clientHeight: 1776, scrollWidth: 375,
+      scrollHeight: 1776, offsetWidth: 375, offsetHeight: 1776, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {clientWidth: 375, clientHeight: 1776, scrollWidth: 375,
+      scrollHeight: 1776, offsetWidth: 375, offsetHeight: 1776, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 241, clientHeight: 73,
+      scrollWidth: 241, scrollHeight: 73, offsetWidth: 241, offsetHeight: 73, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1: {clientWidth: 241, clientHeight: 53,
+      scrollWidth: 241, scrollHeight: 53, offsetWidth: 241, offsetHeight: 53, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1: {clientWidth: 241, clientHeight: 266,
+      scrollWidth: 241, scrollHeight: 266, offsetWidth: 241, offsetHeight: 266, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -709,287 +537,121 @@ answers:
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|summary
   box:
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all'
-    : border: [67.69, 240.38, 239.63, 95.77]
-      rects: [[67.69, 240.38, 239.63, 95.77]]
+    : {border: [67.69, 240.38, 239.63, 95.77], rects: [[67.69, 240.38, 239.63, 95.77]]}
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all
       > th:1 > button:1'
-    : border: [77.78, 245.67, 24, 24]
-      rects: [[77.78, 245.67, 24, 24]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 390, 780]
-      rects: [[0, 64, 390, 780]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 375, 1188.84]
-      rects: [[0, 80, 375, 1188.84]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      border: [0, 80, 375, 1188.84]
-      rects: [[0, 80, 375, 1188.84]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1:
-      border: [67.19, 208.89, 240.63, 958.38]
-      rects: [[67.19, 208.89, 240.63, 958.38]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1:
-      border: [67.19, 208.89, 240.63, 958.38]
-      rects: [[67.19, 208.89, 240.63, 958.38]]
+    : {border: [77.78, 245.67, 24, 24], rects: [[77.78, 245.67, 24, 24]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 390, 780], rects: [[0, 64, 390, 780]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 375, 1188.84], rects: [[0, 80, 375, 1188.84]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {border: [0, 80, 375, 1188.84], rects: [[0, 80,
+          375, 1188.84]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1: {border: [
+        67.19, 208.89, 240.63, 958.38], rects: [[67.19, 208.89, 240.63, 958.38]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1: {
+      border: [67.19, 208.89, 240.63, 958.38], rects: [[67.19, 208.89, 240.63, 958.38]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:c1
-    : border: [67.69, 336.14, 239.63, 398.02]
-      rects: [[67.69, 336.14, 239.63, 398.02]]
+    : {border: [67.69, 336.14, 239.63, 398.02], rects: [[67.69, 336.14, 239.63, 398.02]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2
-    : border: [67.69, 1132.17, 239.63, 34.59]
-      rects: [[67.69, 1132.17, 239.63, 34.59]]
+    : {border: [67.69, 1132.17, 239.63, 34.59], rects: [[67.69, 1132.17, 239.63, 34.59]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2 > td:1 > div:1 > button:1
-    : border: [76.19, 1137.47, 24, 24]
-      rects: [[76.19, 1137.47, 24, 24]]
+    : {border: [76.19, 1137.47, 24, 24], rects: [[76.19, 1137.47, 24, 24]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:t1
-    : border: [67.69, 734.16, 239.63, 398.02]
-      rects: [[67.69, 734.16, 239.63, 398.02]]
+    : {border: [67.69, 734.16, 239.63, 398.02], rects: [[67.69, 734.16, 239.63, 398.02]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:t1 > td:1 > div:1 > button:1
-    : border: [76.19, 739.45, 24, 24]
-      rects: [[76.19, 739.45, 24, 24]]
+    : {border: [76.19, 739.45, 24, 24], rects: [[76.19, 739.45, 24, 24]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1
-    : border: [67.69, 209.39, 239.63, 30.98]
-      rects: [[67.69, 209.39, 239.63, 30.98]]
+    : {border: [67.69, 209.39, 239.63, 30.98], rects: [[67.69, 209.39, 239.63, 30.98]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1 > th:2
-    : border: [144.69, 209.39, 162.63, 30.98]
-      rects: [[144.69, 209.39, 162.63, 30.98]]
+    : {border: [144.69, 209.39, 162.63, 30.98], rects: [[144.69, 209.39, 162.63, 30.98]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1 > th:2 > div:1
-    : border: [272.42, 213.68, 22.39, 22.39]
-      rects: [[272.42, 213.68, 22.39, 22.39]]
+    : {border: [272.42, 213.68, 22.39, 22.39], rects: [[272.42, 213.68, 22.39, 22.39]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1 > th:2 > span:2
-    : border: [297.22, 209.89, 9.59, 29.98]
-      rects: [[297.22, 209.89, 9.59, 29.98]]
+    : {border: [297.22, 209.89, 9.59, 29.98], rects: [[297.22, 209.89, 9.59, 29.98]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 390
-      innerHeight: 844
+    window: {innerWidth: 390, innerHeight: 844}
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all'
-    : clientWidth: 240
-      clientHeight: 96
-      scrollWidth: 240
-      scrollHeight: 96
-      offsetWidth: 240
-      offsetHeight: 96
-      offsetLeft: 0
-      offsetTop: 31
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 96, scrollWidth: 240, scrollHeight: 96, offsetWidth: 240, offsetHeight: 96, offsetLeft: 0,
+      offsetTop: 31, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all
       > th:1 > button:1'
-    : clientWidth: 24
-      clientHeight: 24
-      scrollWidth: 24
-      scrollHeight: 24
-      offsetWidth: 24
-      offsetHeight: 24
-      offsetLeft: 10
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      clientWidth: 375
-      clientHeight: 780
-      scrollWidth: 375
-      scrollHeight: 1221
-      offsetWidth: 390
-      offsetHeight: 780
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1189
-      scrollWidth: 375
-      scrollHeight: 1189
-      offsetWidth: 375
-      offsetHeight: 1189
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1189
-      scrollWidth: 375
-      scrollHeight: 1189
-      offsetWidth: 375
-      offsetHeight: 1189
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 241
-      clientHeight: 1038
-      scrollWidth: 241
-      scrollHeight: 1038
-      offsetWidth: 241
-      offsetHeight: 1038
-      offsetLeft: 67
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1:
-      clientWidth: 241
-      clientHeight: 958
-      scrollWidth: 241
-      scrollHeight: 958
-      offsetWidth: 241
-      offsetHeight: 958
-      offsetLeft: 67
-      offsetTop: 129
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 24, clientHeight: 24, scrollWidth: 24, scrollHeight: 24, offsetWidth: 24, offsetHeight: 24, offsetLeft: 10,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 375, clientHeight: 780, scrollWidth: 375, scrollHeight: 1221,
+      offsetWidth: 390, offsetHeight: 780, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {clientWidth: 375, clientHeight: 1189, scrollWidth: 375,
+      scrollHeight: 1189, offsetWidth: 375, offsetHeight: 1189, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {clientWidth: 375, clientHeight: 1189, scrollWidth: 375,
+      scrollHeight: 1189, offsetWidth: 375, offsetHeight: 1189, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 241, clientHeight: 1038,
+      scrollWidth: 241, scrollHeight: 1038, offsetWidth: 241, offsetHeight: 1038, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1: {clientWidth: 241,
+      clientHeight: 958, scrollWidth: 241, scrollHeight: 958, offsetWidth: 241, offsetHeight: 958, offsetLeft: 67, offsetTop: 129,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:c1
-    : clientWidth: 240
-      clientHeight: 398
-      scrollWidth: 240
-      scrollHeight: 398
-      offsetWidth: 240
-      offsetHeight: 398
-      offsetLeft: 0
-      offsetTop: 127
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 398, scrollWidth: 240, scrollHeight: 398, offsetWidth: 240, offsetHeight: 398, offsetLeft: 0,
+      offsetTop: 127, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2
-    : clientWidth: 240
-      clientHeight: 35
-      scrollWidth: 240
-      scrollHeight: 35
-      offsetWidth: 240
-      offsetHeight: 35
-      offsetLeft: 0
-      offsetTop: 923
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 35, scrollWidth: 240, scrollHeight: 35, offsetWidth: 240, offsetHeight: 35, offsetLeft: 0,
+      offsetTop: 923, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2 > td:1 > div:1 > button:1
-    : clientWidth: 24
-      clientHeight: 24
-      scrollWidth: 24
-      scrollHeight: 24
-      offsetWidth: 24
-      offsetHeight: 24
-      offsetLeft: 8
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 24, clientHeight: 24, scrollWidth: 24, scrollHeight: 24, offsetWidth: 24, offsetHeight: 24, offsetLeft: 8,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:t1
-    : clientWidth: 240
-      clientHeight: 398
-      scrollWidth: 240
-      scrollHeight: 398
-      offsetWidth: 240
-      offsetHeight: 398
-      offsetLeft: 0
-      offsetTop: 525
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 398, scrollWidth: 240, scrollHeight: 398, offsetWidth: 240, offsetHeight: 398, offsetLeft: 0,
+      offsetTop: 525, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:t1 > td:1 > div:1 > button:1
-    : clientWidth: 24
-      clientHeight: 24
-      scrollWidth: 24
-      scrollHeight: 24
-      offsetWidth: 24
-      offsetHeight: 24
-      offsetLeft: 8
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 24, clientHeight: 24, scrollWidth: 24, scrollHeight: 24, offsetWidth: 24, offsetHeight: 24, offsetLeft: 8,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1
-    : clientWidth: 240
-      clientHeight: 31
-      scrollWidth: 240
-      scrollHeight: 31
-      offsetWidth: 240
-      offsetHeight: 31
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 31, scrollWidth: 240, scrollHeight: 31, offsetWidth: 240, offsetHeight: 31, offsetLeft: 0,
+      offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
-  text-width:
-    ? 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Each rule of this register reads as one sentence that runs on past
-      any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of
-      this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence
-      that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..
-    : 2413.23
-    ? 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Each rule of this register reads as one sentence that runs on past
-      any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of
-      this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence
-      that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..
-    : 2419.27
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Fits.: 25.67
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|c1: 14.36
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r2: 12.09
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|t1: 11.34
-    ? 16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone's
-      width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of this register
-      reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence that runs
-      on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..
-    : 2555.3
-    ? 16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone's
-      width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of this register
-      reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence that runs
-      on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..
-    : 2564.22
-    16px Georgia, "Times New Roman", serif|Fits.: 28.02
-    16px Georgia, "Times New Roman", serif|c1: 15.1
-    16px Georgia, "Times New Roman", serif|file.name: 59.97
-    16px Georgia, "Times New Roman", serif|r2: 13.33
-    16px Georgia, "Times New Roman", serif|summary: 59.55
-    16px Georgia, "Times New Roman", serif|t1: 12.45
-    700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name: 58.93
-    700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|summary: 60.45
-  image-size:
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > aside:1 > span:1
-      > span:1 > img:1
-    : [150, 150]
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
-      > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
-    : [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  hit: null
+  text-width: {? '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Each rule of this register reads as one sentence that
+      runs on past any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width.
+      Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads
+      as one sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2413.23,
+    ? '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Each rule of this register reads as one sentence that runs on past
+      any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule
+      of this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one
+      sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2419.27,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Fits.': 25.67, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|c1': 14.36,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r2': 12.09, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|t1': 11.34,
+    ? '16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s
+      width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of this register
+      reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence that runs
+      on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2555.3, ? '16px Georgia, "Times
+      New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of
+      this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence
+      that runs on past any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s
+      width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2564.22, '16px Georgia, "Times New Roman", serif|Fits.': 28.02,
+    '16px Georgia, "Times New Roman", serif|c1': 15.1, '16px Georgia, "Times New Roman", serif|file.name': 59.97, '16px Georgia, "Times New Roman", serif|r2': 13.33,
+    '16px Georgia, "Times New Roman", serif|summary': 59.55, '16px Georgia, "Times New Roman", serif|t1': 12.45, '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name': 58.93,
+    '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|summary': 60.45}
+  image-size: {? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > aside:1
+      > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1
+      > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -1121,227 +783,87 @@ answers:
       > thead:1 > tr:1
   box:
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all'
-    : border: [67.69, 240.38, 239.63, 95.77]
-      rects: [[67.69, 240.38, 239.63, 95.77]]
+    : {border: [67.69, 240.38, 239.63, 95.77], rects: [[67.69, 240.38, 239.63, 95.77]]}
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all
       > th:1 > button:1'
-    : border: [77.78, 245.67, 24, 24]
-      rects: [[77.78, 245.67, 24, 24]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 390, 780]
-      rects: [[0, 64, 390, 780]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 375, 1188.84]
-      rects: [[0, 80, 375, 1188.84]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      border: [0, 80, 375, 1188.84]
-      rects: [[0, 80, 375, 1188.84]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1:
-      border: [67.19, 208.89, 240.63, 958.38]
-      rects: [[67.19, 208.89, 240.63, 958.38]]
+    : {border: [77.78, 245.67, 24, 24], rects: [[77.78, 245.67, 24, 24]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 390, 780], rects: [[0, 64, 390, 780]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 375, 1188.84], rects: [[0, 80, 375, 1188.84]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {border: [0, 80, 375, 1188.84], rects: [[0, 80,
+          375, 1188.84]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1: {border: [
+        67.19, 208.89, 240.63, 958.38], rects: [[67.19, 208.89, 240.63, 958.38]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:c1
-    : border: [67.69, 336.14, 239.63, 398.02]
-      rects: [[67.69, 336.14, 239.63, 398.02]]
+    : {border: [67.69, 336.14, 239.63, 398.02], rects: [[67.69, 336.14, 239.63, 398.02]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2
-    : border: [67.69, 1132.17, 239.63, 34.59]
-      rects: [[67.69, 1132.17, 239.63, 34.59]]
+    : {border: [67.69, 1132.17, 239.63, 34.59], rects: [[67.69, 1132.17, 239.63, 34.59]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2 > td:1 > div:1 > button:1
-    : border: [76.19, 1137.47, 24, 24]
-      rects: [[76.19, 1137.47, 24, 24]]
+    : {border: [76.19, 1137.47, 24, 24], rects: [[76.19, 1137.47, 24, 24]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:t1
-    : border: [67.69, 734.16, 239.63, 398.02]
-      rects: [[67.69, 734.16, 239.63, 398.02]]
+    : {border: [67.69, 734.16, 239.63, 398.02], rects: [[67.69, 734.16, 239.63, 398.02]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:t1 > td:1 > div:1 > button:1
-    : border: [76.19, 739.45, 24, 24]
-      rects: [[76.19, 739.45, 24, 24]]
+    : {border: [76.19, 739.45, 24, 24], rects: [[76.19, 739.45, 24, 24]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1
-    : border: [67.69, 209.39, 239.63, 30.98]
-      rects: [[67.69, 209.39, 239.63, 30.98]]
+    : {border: [67.69, 209.39, 239.63, 30.98], rects: [[67.69, 209.39, 239.63, 30.98]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 390
-      innerHeight: 844
+    window: {innerWidth: 390, innerHeight: 844}
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all'
-    : clientWidth: 240
-      clientHeight: 96
-      scrollWidth: 240
-      scrollHeight: 96
-      offsetWidth: 240
-      offsetHeight: 96
-      offsetLeft: 0
-      offsetTop: 31
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 96, scrollWidth: 240, scrollHeight: 96, offsetWidth: 240, offsetHeight: 96, offsetLeft: 0,
+      offsetTop: 31, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all
       > th:1 > button:1'
-    : clientWidth: 24
-      clientHeight: 24
-      scrollWidth: 24
-      scrollHeight: 24
-      offsetWidth: 24
-      offsetHeight: 24
-      offsetLeft: 10
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      clientWidth: 375
-      clientHeight: 780
-      scrollWidth: 375
-      scrollHeight: 1221
-      offsetWidth: 390
-      offsetHeight: 780
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1189
-      scrollWidth: 375
-      scrollHeight: 1189
-      offsetWidth: 375
-      offsetHeight: 1189
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1189
-      scrollWidth: 375
-      scrollHeight: 1189
-      offsetWidth: 375
-      offsetHeight: 1189
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1:
-      clientWidth: 241
-      clientHeight: 958
-      scrollWidth: 241
-      scrollHeight: 958
-      offsetWidth: 241
-      offsetHeight: 958
-      offsetLeft: 67
-      offsetTop: 129
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 24, clientHeight: 24, scrollWidth: 24, scrollHeight: 24, offsetWidth: 24, offsetHeight: 24, offsetLeft: 10,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 375, clientHeight: 780, scrollWidth: 375, scrollHeight: 1221,
+      offsetWidth: 390, offsetHeight: 780, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {clientWidth: 375, clientHeight: 1189, scrollWidth: 375,
+      scrollHeight: 1189, offsetWidth: 375, offsetHeight: 1189, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {clientWidth: 375, clientHeight: 1189, scrollWidth: 375,
+      scrollHeight: 1189, offsetWidth: 375, offsetHeight: 1189, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1: {clientWidth: 241,
+      clientHeight: 958, scrollWidth: 241, scrollHeight: 958, offsetWidth: 241, offsetHeight: 958, offsetLeft: 67, offsetTop: 129,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:c1
-    : clientWidth: 240
-      clientHeight: 398
-      scrollWidth: 240
-      scrollHeight: 398
-      offsetWidth: 240
-      offsetHeight: 398
-      offsetLeft: 0
-      offsetTop: 127
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 398, scrollWidth: 240, scrollHeight: 398, offsetWidth: 240, offsetHeight: 398, offsetLeft: 0,
+      offsetTop: 127, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2
-    : clientWidth: 240
-      clientHeight: 35
-      scrollWidth: 240
-      scrollHeight: 35
-      offsetWidth: 240
-      offsetHeight: 35
-      offsetLeft: 0
-      offsetTop: 923
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 35, scrollWidth: 240, scrollHeight: 35, offsetWidth: 240, offsetHeight: 35, offsetLeft: 0,
+      offsetTop: 923, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2 > td:1 > div:1 > button:1
-    : clientWidth: 24
-      clientHeight: 24
-      scrollWidth: 24
-      scrollHeight: 24
-      offsetWidth: 24
-      offsetHeight: 24
-      offsetLeft: 8
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 24, clientHeight: 24, scrollWidth: 24, scrollHeight: 24, offsetWidth: 24, offsetHeight: 24, offsetLeft: 8,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:t1
-    : clientWidth: 240
-      clientHeight: 398
-      scrollWidth: 240
-      scrollHeight: 398
-      offsetWidth: 240
-      offsetHeight: 398
-      offsetLeft: 0
-      offsetTop: 525
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 398, scrollWidth: 240, scrollHeight: 398, offsetWidth: 240, offsetHeight: 398, offsetLeft: 0,
+      offsetTop: 525, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:t1 > td:1 > div:1 > button:1
-    : clientWidth: 24
-      clientHeight: 24
-      scrollWidth: 24
-      scrollHeight: 24
-      offsetWidth: 24
-      offsetHeight: 24
-      offsetLeft: 8
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 24, clientHeight: 24, scrollWidth: 24, scrollHeight: 24, offsetWidth: 24, offsetHeight: 24, offsetLeft: 8,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1
-    : clientWidth: 240
-      clientHeight: 31
-      scrollWidth: 240
-      scrollHeight: 31
-      offsetWidth: 240
-      offsetHeight: 31
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 31, scrollWidth: 240, scrollHeight: 31, offsetWidth: 240, offsetHeight: 31, offsetLeft: 0,
+      offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > aside:1 > span:1
-      > span:1 > img:1
-    : [150, 150]
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
-      > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
-    : [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > aside:1
+      > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1
+      > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade: {}
@@ -1428,205 +950,70 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > tbody:1 > tr@node=five-one
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > thead:1 > tr@node=five-head
   box:
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 390, 780]
-      rects: [[0, 64, 390, 780]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 375, 1653.16]
-      rects: [[0, 80, 375, 1653.16]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      border: [0, 80, 375, 1653.16]
-      rects: [[0, 80, 375, 1653.16]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1:
-      border: [67.19, 208.89, 240.63, 716.13]
-      rects: [[67.19, 208.89, 240.63, 716.13]]
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 390, 780], rects: [[0, 64, 390, 780]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 375, 1653.16], rects: [[0, 80, 375, 1653.16]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {border: [0, 80, 375, 1653.16], rects: [[0, 80,
+          375, 1653.16]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1: {border: [67.19, 208.89,
+        240.63, 716.13], rects: [[67.19, 208.89, 240.63, 716.13]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-link
-    : border: [67.69, 786.95, 239.63, 101.78]
-      rects: [[67.69, 786.95, 239.63, 101.78]]
+    : {border: [67.69, 786.95, 239.63, 101.78], rects: [[67.69, 786.95, 239.63, 101.78]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-long
-    : border: [67.69, 245.17, 239.63, 541.78]
-      rects: [[67.69, 245.17, 239.63, 541.78]]
+    : {border: [67.69, 245.17, 239.63, 541.78], rects: [[67.69, 245.17, 239.63, 541.78]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-short
-    : border: [67.69, 888.73, 239.63, 35.78]
-      rects: [[67.69, 888.73, 239.63, 35.78]]
+    : {border: [67.69, 888.73, 239.63, 35.78], rects: [[67.69, 888.73, 239.63, 35.78]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr@node=row-head
-    : border: [67.69, 209.39, 239.63, 35.78]
-      rects: [[67.69, 209.39, 239.63, 35.78]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2:
-      border: [67.19, 925.02, 240.63, 732.56]
-      rects: [[67.19, 925.02, 240.63, 732.56]]
+    : {border: [67.69, 209.39, 239.63, 35.78], rects: [[67.69, 209.39, 239.63, 35.78]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2: {border: [67.19, 925.02,
+        240.63, 732.56], rects: [[67.19, 925.02, 240.63, 732.56]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > tbody:1 > tr@node=five-one
-    : border: [67.69, 983.3, 239.63, 673.78]
-      rects: [[67.69, 983.3, 239.63, 673.78]]
+    : {border: [67.69, 983.3, 239.63, 673.78], rects: [[67.69, 983.3, 239.63, 673.78]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > thead:1 > tr@node=five-head
-    : border: [67.69, 925.52, 239.63, 57.78]
-      rects: [[67.69, 925.52, 239.63, 57.78]]
+    : {border: [67.69, 925.52, 239.63, 57.78], rects: [[67.69, 925.52, 239.63, 57.78]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 390
-      innerHeight: 844
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      clientWidth: 375
-      clientHeight: 780
-      scrollWidth: 375
-      scrollHeight: 1685
-      offsetWidth: 390
-      offsetHeight: 780
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1653
-      scrollWidth: 375
-      scrollHeight: 1653
-      offsetWidth: 375
-      offsetHeight: 1653
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1653
-      scrollWidth: 375
-      scrollHeight: 1653
-      offsetWidth: 375
-      offsetHeight: 1653
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 241
-      clientHeight: 1502
-      scrollWidth: 241
-      scrollHeight: 1502
-      offsetWidth: 241
-      offsetHeight: 1502
-      offsetLeft: 67
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1:
-      clientWidth: 241
-      clientHeight: 716
-      scrollWidth: 240
-      scrollHeight: 716
-      offsetWidth: 241
-      offsetHeight: 716
-      offsetLeft: 67
-      offsetTop: 129
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 390, innerHeight: 844}
+    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 375, clientHeight: 780, scrollWidth: 375, scrollHeight: 1685,
+      offsetWidth: 390, offsetHeight: 780, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {clientWidth: 375, clientHeight: 1653, scrollWidth: 375,
+      scrollHeight: 1653, offsetWidth: 375, offsetHeight: 1653, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {clientWidth: 375, clientHeight: 1653, scrollWidth: 375,
+      scrollHeight: 1653, offsetWidth: 375, offsetHeight: 1653, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 241, clientHeight: 1502,
+      scrollWidth: 241, scrollHeight: 1502, offsetWidth: 241, offsetHeight: 1502, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1: {clientWidth: 241,
+      clientHeight: 716, scrollWidth: 240, scrollHeight: 716, offsetWidth: 241, offsetHeight: 716, offsetLeft: 67, offsetTop: 129,
+      clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-link
-    : clientWidth: 240
-      clientHeight: 102
-      scrollWidth: 240
-      scrollHeight: 102
-      offsetWidth: 240
-      offsetHeight: 102
-      offsetLeft: 0
-      offsetTop: 578
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 102, scrollWidth: 240, scrollHeight: 102, offsetWidth: 240, offsetHeight: 102, offsetLeft: 0,
+      offsetTop: 578, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-long
-    : clientWidth: 240
-      clientHeight: 542
-      scrollWidth: 240
-      scrollHeight: 542
-      offsetWidth: 240
-      offsetHeight: 542
-      offsetLeft: 0
-      offsetTop: 36
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 542, scrollWidth: 240, scrollHeight: 542, offsetWidth: 240, offsetHeight: 542, offsetLeft: 0,
+      offsetTop: 36, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-short
-    : clientWidth: 240
-      clientHeight: 36
-      scrollWidth: 240
-      scrollHeight: 36
-      offsetWidth: 240
-      offsetHeight: 36
-      offsetLeft: 0
-      offsetTop: 679
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 36, scrollWidth: 240, scrollHeight: 36, offsetWidth: 240, offsetHeight: 36, offsetLeft: 0,
+      offsetTop: 679, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr@node=row-head
-    : clientWidth: 240
-      clientHeight: 36
-      scrollWidth: 240
-      scrollHeight: 36
-      offsetWidth: 240
-      offsetHeight: 36
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2:
-      clientWidth: 241
-      clientHeight: 733
-      scrollWidth: 240
-      scrollHeight: 732
-      offsetWidth: 241
-      offsetHeight: 733
-      offsetLeft: 67
-      offsetTop: 845
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 36, scrollWidth: 240, scrollHeight: 36, offsetWidth: 240, offsetHeight: 36, offsetLeft: 0,
+      offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2: {clientWidth: 241,
+      clientHeight: 733, scrollWidth: 240, scrollHeight: 732, offsetWidth: 241, offsetHeight: 733, offsetLeft: 67, offsetTop: 845,
+      clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > tbody:1 > tr@node=five-one
-    : clientWidth: 240
-      clientHeight: 674
-      scrollWidth: 240
-      scrollHeight: 674
-      offsetWidth: 240
-      offsetHeight: 674
-      offsetLeft: 0
-      offsetTop: 58
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 674, scrollWidth: 240, scrollHeight: 674, offsetWidth: 240, offsetHeight: 674, offsetLeft: 0,
+      offsetTop: 58, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > thead:1 > tr@node=five-head
-    : clientWidth: 240
-      clientHeight: 58
-      scrollWidth: 240
-      scrollHeight: 58
-      offsetWidth: 240
-      offsetHeight: 58
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 58, scrollWidth: 240, scrollHeight: 58, offsetWidth: 240, offsetHeight: 58, offsetLeft: 0,
+      offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -1690,8 +1077,7 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > tbody:1 > tr@node=five-one
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > thead:1 > tr@node=five-head
-    cascade:
-    - html:1|fontSize
+    cascade: []
     image-size:
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
@@ -1713,196 +1099,70 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > tbody:1 > tr@node=five-one
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > thead:1 > tr@node=five-head
   box:
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 390, 780]
-      rects: [[0, 64, 390, 780]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 375, 1653.16]
-      rects: [[0, 80, 375, 1653.16]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      border: [0, 80, 375, 1653.16]
-      rects: [[0, 80, 375, 1653.16]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1:
-      border: [67.19, 208.89, 240.63, 716.13]
-      rects: [[67.19, 208.89, 240.63, 716.13]]
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 390, 780], rects: [[0, 64, 390, 780]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 375, 1653.16], rects: [[0, 80, 375, 1653.16]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {border: [0, 80, 375, 1653.16], rects: [[0, 80,
+          375, 1653.16]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1: {border: [67.19, 208.89,
+        240.63, 716.13], rects: [[67.19, 208.89, 240.63, 716.13]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-link
-    : border: [67.69, 786.95, 239.63, 101.78]
-      rects: [[67.69, 786.95, 239.63, 101.78]]
+    : {border: [67.69, 786.95, 239.63, 101.78], rects: [[67.69, 786.95, 239.63, 101.78]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-long
-    : border: [67.69, 245.17, 239.63, 541.78]
-      rects: [[67.69, 245.17, 239.63, 541.78]]
+    : {border: [67.69, 245.17, 239.63, 541.78], rects: [[67.69, 245.17, 239.63, 541.78]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-short
-    : border: [67.69, 888.73, 239.63, 35.78]
-      rects: [[67.69, 888.73, 239.63, 35.78]]
+    : {border: [67.69, 888.73, 239.63, 35.78], rects: [[67.69, 888.73, 239.63, 35.78]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr@node=row-head
-    : border: [67.69, 209.39, 239.63, 35.78]
-      rects: [[67.69, 209.39, 239.63, 35.78]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2:
-      border: [67.19, 925.02, 240.63, 732.56]
-      rects: [[67.19, 925.02, 240.63, 732.56]]
+    : {border: [67.69, 209.39, 239.63, 35.78], rects: [[67.69, 209.39, 239.63, 35.78]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2: {border: [67.19, 925.02,
+        240.63, 732.56], rects: [[67.19, 925.02, 240.63, 732.56]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > tbody:1 > tr@node=five-one
-    : border: [67.69, 983.3, 239.63, 673.78]
-      rects: [[67.69, 983.3, 239.63, 673.78]]
+    : {border: [67.69, 983.3, 239.63, 673.78], rects: [[67.69, 983.3, 239.63, 673.78]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > thead:1 > tr@node=five-head
-    : border: [67.69, 925.52, 239.63, 57.78]
-      rects: [[67.69, 925.52, 239.63, 57.78]]
+    : {border: [67.69, 925.52, 239.63, 57.78], rects: [[67.69, 925.52, 239.63, 57.78]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 390
-      innerHeight: 844
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      clientWidth: 375
-      clientHeight: 780
-      scrollWidth: 375
-      scrollHeight: 1685
-      offsetWidth: 390
-      offsetHeight: 780
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1653
-      scrollWidth: 375
-      scrollHeight: 1653
-      offsetWidth: 375
-      offsetHeight: 1653
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1:
-      clientWidth: 375
-      clientHeight: 1653
-      scrollWidth: 375
-      scrollHeight: 1653
-      offsetWidth: 375
-      offsetHeight: 1653
-      offsetLeft: 0
-      offsetTop: 16
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1:
-      clientWidth: 241
-      clientHeight: 716
-      scrollWidth: 240
-      scrollHeight: 716
-      offsetWidth: 241
-      offsetHeight: 716
-      offsetLeft: 67
-      offsetTop: 129
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 390, innerHeight: 844}
+    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 375, clientHeight: 780, scrollWidth: 375, scrollHeight: 1685,
+      offsetWidth: 390, offsetHeight: 780, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {clientWidth: 375, clientHeight: 1653, scrollWidth: 375,
+      scrollHeight: 1653, offsetWidth: 375, offsetHeight: 1653, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {clientWidth: 375, clientHeight: 1653, scrollWidth: 375,
+      scrollHeight: 1653, offsetWidth: 375, offsetHeight: 1653, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1: {clientWidth: 241,
+      clientHeight: 716, scrollWidth: 240, scrollHeight: 716, offsetWidth: 241, offsetHeight: 716, offsetLeft: 67, offsetTop: 129,
+      clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-link
-    : clientWidth: 240
-      clientHeight: 102
-      scrollWidth: 240
-      scrollHeight: 102
-      offsetWidth: 240
-      offsetHeight: 102
-      offsetLeft: 0
-      offsetTop: 578
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 102, scrollWidth: 240, scrollHeight: 102, offsetWidth: 240, offsetHeight: 102, offsetLeft: 0,
+      offsetTop: 578, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-long
-    : clientWidth: 240
-      clientHeight: 542
-      scrollWidth: 240
-      scrollHeight: 542
-      offsetWidth: 240
-      offsetHeight: 542
-      offsetLeft: 0
-      offsetTop: 36
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 542, scrollWidth: 240, scrollHeight: 542, offsetWidth: 240, offsetHeight: 542, offsetLeft: 0,
+      offsetTop: 36, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr@node=row-short
-    : clientWidth: 240
-      clientHeight: 36
-      scrollWidth: 240
-      scrollHeight: 36
-      offsetWidth: 240
-      offsetHeight: 36
-      offsetLeft: 0
-      offsetTop: 679
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 36, scrollWidth: 240, scrollHeight: 36, offsetWidth: 240, offsetHeight: 36, offsetLeft: 0,
+      offsetTop: 679, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr@node=row-head
-    : clientWidth: 240
-      clientHeight: 36
-      scrollWidth: 240
-      scrollHeight: 36
-      offsetWidth: 240
-      offsetHeight: 36
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2:
-      clientWidth: 241
-      clientHeight: 733
-      scrollWidth: 240
-      scrollHeight: 732
-      offsetWidth: 241
-      offsetHeight: 733
-      offsetLeft: 67
-      offsetTop: 845
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 36, scrollWidth: 240, scrollHeight: 36, offsetWidth: 240, offsetHeight: 36, offsetLeft: 0,
+      offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2: {clientWidth: 241,
+      clientHeight: 733, scrollWidth: 240, scrollHeight: 732, offsetWidth: 241, offsetHeight: 733, offsetLeft: 67, offsetTop: 845,
+      clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > tbody:1 > tr@node=five-one
-    : clientWidth: 240
-      clientHeight: 674
-      scrollWidth: 240
-      scrollHeight: 674
-      offsetWidth: 240
-      offsetHeight: 674
-      offsetLeft: 0
-      offsetTop: 58
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 674, scrollWidth: 240, scrollHeight: 674, offsetWidth: 240, offsetHeight: 674, offsetLeft: 0,
+      offsetTop: 58, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > table:2 > thead:1 > tr@node=five-head
-    : clientWidth: 240
-      clientHeight: 58
-      scrollWidth: 240
-      scrollHeight: 58
-      offsetWidth: 240
-      offsetHeight: 58
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 240, clientHeight: 58, scrollWidth: 240, scrollHeight: 58, offsetWidth: 240, offsetHeight: 58, offsetLeft: 0,
+      offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
-  cascade:
-    html:1|fontSize: 16px
+  cascade: {}
   media:
     '(max-width: 30rem)': true
     '(max-width: 44rem)': true

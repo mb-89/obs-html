@@ -1114,6 +1114,26 @@ def fake_page():
         page.close()
 
 
+@pytest.fixture
+def fake_pages():
+    """What gives a test as many fake pages as it opens, each ``fake_pages(viewport=size)`` a new page
+    of the fake browser, all closed at its end: a test that opens a fresh page after closing one, as
+    the chapter sweep does after a page locks. It starts no Chromium."""
+    opened = []
+
+    def new_page(viewport: dict | None = None):
+        page = FAKE_BROWSER.new_page(viewport=viewport)
+        FAKE_PAGES.append(page)
+        opened.append(page)
+        return page
+
+    try:
+        yield new_page
+    finally:
+        for page in opened:
+            page.close()
+
+
 def fake_defaults(report) -> None:
     """Add to a test phase's report the default answers its fake pages gave during that phase: each
     call, the element's key and the answer, with how often (browser-door.md, Recording and replay)."""

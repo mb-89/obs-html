@@ -1,4 +1,4 @@
-"""Native-browser tier: the faults the feature fixture's card group found, each at the widths it
+"""The faults the feature fixture's card group found, each at the widths it
 showed at, and the Home chooser's close on a click on the menu or a docked bar.
 
 Reader: whoever changes the card group's width, the review gutter or the breadcrumb choosers.
@@ -6,62 +6,76 @@ Reader: whoever changes the card group's width, the review gutter or the breadcr
 The design owners are spec/artifact-ui.md (card groups: within the reader and clear of the chapter
 controls; Comments: the review gutter; Reading shell: the breadcrumb choosers). The artifact is the
 feature fixture (test/fixtures/build_documents.py, features), whose last chapter, references, ends
-with the card group. The checks run the covered-control sweep (test/browser/control-coverage.js)
-on that chapter alone, in the continuous view, as test_parity_browser.py's sweep does on every
-chapter; that sweep found these faults first.
+with the card group. The checks apply the covered-control sweep's rule (test/browser/control-coverage.js),
+which found these faults first, to that chapter alone in the continuous view, on the fake browser
+(test/browser/browser-door.md): each control of a check's kind is scrolled to the centre, and what
+lies on top at its centre is Chromium's hit test, recorded in the states features-cover-*. The
+headings' left edges read the states features-edges-*.
 """
-from pathlib import Path
-
 import pytest
 
 from browser import door
-from preview import open_preview
 
-COVERAGE = Path(__file__).parent / "browser" / "control-coverage.js"
 CARDS = "references"
 
 
-@pytest.fixture(scope="module")
-def opened(tmp_path_factory, shared_reader_browser, feature_artifact: str):
-    """The feature fixture opened once in a null-origin preview frame for the module's checks,
-    each of which sets the width and the bars it checks; no page error may arise."""
+# A control scrolled to the centre of its scroller, and what lies on top at its centre: null where it
+# is the control, one of its descendants or its label (control-coverage.js's rule), else the fault
+# [control, covering] as the sweep names them.
+COVERED = """([selector, nth]) => {
+    const name = (element) => {
+        const text = (element.getAttribute("aria-label") || element.getAttribute("title") ||
+            element.textContent || element.getAttribute("placeholder") || "").trim().replace(/\\s+/g, " ").slice(0, 40);
+        const kind = element.tagName.toLowerCase() + (element.classList[0] ? `.${element.classList[0]}` : "");
+        return text ? `${kind} "${text}"` : kind;
+    };
+    const control = document.querySelectorAll(selector)[nth];
+    const box = control.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    const fine = hit && (hit === control || control.contains(hit) || hit.closest("label")?.contains(control));
+    return fine ? null : [name(control), hit ? name(hit) : "nothing"];
+}"""
+
+
+def faults(fake_page, door_artifact, case: str) -> list[tuple[str, str]]:
+    """Each control the state features-cover-<case> scrolls to the centre that something covers there,
+    and what covers it: the card group's chapter in the continuous view, with the case's bar, at its
+    width; what lies on top is Chromium's hit test, recorded after each scroll (hit: true)."""
+    state = f"features-cover-{case}"
+    steps = door.states()[state]["steps"]
+    found: list[tuple[str, str]] = []
     errors: list[str] = []
-    page, frame = open_preview(tmp_path_factory.mktemp("feature-layout"), shared_reader_browser, errors,
-                               feature_artifact, "null-origin")
-    yield page, frame
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def read(index: int) -> None:
+        step = steps[index]
+        if step.get("hit"):
+            fault = fake_page.evaluate(COVERED, [step["scroll"], step["nth"]])
+            if fault:
+                found.append(tuple(fault))
+
+    door.open_state(fake_page, state, door_artifact(state), door.load_recording(state), after_step=read)
     assert errors == []
+    return found
 
 
-def faults(opened, width: int, layouts: list) -> list[tuple[str, str]]:
-    """Each covered control of the card group's chapter at the width, and what covers it."""
-    page, frame = opened
-    page.evaluate("width => document.getElementById('artifact').style.width = width", f"{width}px")
-    results = frame.locator("html").evaluate(COVERAGE.read_text(encoding="utf-8"), {
-        "views": ["continuous"], "layouts": layouts, "firstChapterLayouts": [], "chapters": [CARDS]})
-    assert [result["chapter"] for result in results] == [CARDS] * len(layouts)
-    return [(fault["control"], fault["covering"]) for result in results for fault in result["faults"]]
-
-
-@pytest.mark.hot("features-cards-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", [1100, 1600])
-def test_cards_side_by_side_in_review_mode_keep_their_review_buttons_apart(opened, width: int) -> None:
-    found = faults(opened, width, [["comments", "right"]])
+def test_cards_side_by_side_in_review_mode_keep_their_review_buttons_apart(fake_page, door_artifact, width: int) -> None:
+    found = faults(fake_page, door_artifact, f"review-{width}")
     assert [fault for fault in found if fault[0].startswith("button.review-action")] == [], found
 
 
-@pytest.mark.hot("features-cards-phone")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", [360, 700])
-def test_a_card_metric_at_the_document_end_is_clear_of_the_next_chapter_arrow(opened, width: int) -> None:
-    found = faults(opened, width, [None])
+def test_a_card_metric_at_the_document_end_is_clear_of_the_next_chapter_arrow(fake_page, door_artifact, width: int) -> None:
+    found = faults(fake_page, door_artifact, f"metric-{width}")
     assert [fault for fault in found if fault[0].startswith("a.record-metric-value")] == [], found
 
 
-@pytest.mark.hot("features-cards-desktop")
-@pytest.mark.browser
-def test_a_card_quantity_link_scrolls_into_view_with_the_filter_bar_docked_aside(opened) -> None:
-    found = faults(opened, 1100, [["filter", "left"], ["filter", "right"]])
+@pytest.mark.dom
+def test_a_card_quantity_link_scrolls_into_view_with_the_filter_bar_docked_aside(fake_page, door_artifact) -> None:
+    found = faults(fake_page, door_artifact, "link-left") + faults(fake_page, door_artifact, "link-right")
     assert [fault for fault in found if fault[0].startswith("a.internal-link")] == [], found
 
 
@@ -119,24 +133,25 @@ EDGES = """() => {
 }"""
 
 
-@pytest.mark.hot("features-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("layout", ["screens", "scrolling"])
 @pytest.mark.parametrize("width", [390, 1100])
-def test_a_headings_text_starts_at_the_left_edge_of_the_body_under_it(opened, layout: str, width: int) -> None:
+def test_a_headings_text_starts_at_the_left_edge_of_the_body_under_it(fake_page, door_artifact, layout: str,
+                                                                      width: int) -> None:
     """A heading's text and the paragraphs, lists and tables under it share one left edge, in the
     screens and the scrolling layout (artifact-ui.md, Content sections), so no text reads as if it
     belonged to no heading. The layout is the root's screens-mode class (pages.js, reader-startup.js),
-    the only switch the stylesheets read; the feature fixture opens in screens."""
-    page, frame = opened
-    page.evaluate("width => document.getElementById('artifact').style.width = width", f"{width}px")
-    frame.evaluate("""screens => {
-        document.documentElement.classList.toggle('screens-mode', screens);
-        obsArtifact.activateChapter('prose');
-    }""", layout == "screens")
-    edges = frame.evaluate(EDGES)
+    the only switch the stylesheets read; the feature fixture opens in screens. The state
+    features-edges-<layout>-<width> takes that switch and opens prose; the blocks' boxes and the
+    headings' text rects are Chromium's."""
+    state = f"features-edges-{layout}-{width}"
+    errors: list[str] = []
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    door.open_recorded(fake_page, state, door_artifact(state))
+    edges = fake_page.evaluate(EDGES)
     assert {name.split()[0] for name, _ in edges["headings"]} >= {"H2"}, edges
     assert {name.split()[0] for name, _ in edges["blocks"]} >= {"P", "OL", "UL"}, edges
     body = {left for _, left in edges["blocks"]}
     assert len(body) == 1, edges
     assert [(name, left) for name, left in edges["headings"] if abs(left - next(iter(body))) > 0.5] == [], edges
+    assert errors == []

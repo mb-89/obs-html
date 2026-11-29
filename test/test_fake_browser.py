@@ -166,6 +166,27 @@ def test_the_page_runs_on_its_own_clock_and_a_wait_that_cannot_hold_ends_at_once
         == "two"
 
 
+def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    # A message posted on a channel's port is delivered to the other port as a task, after the script.
+    assert page.evaluate("""() => new Promise((resolve) => {
+        const order = [];
+        const channel = new MessageChannel();
+        channel.port1.onmessage = (event) => { order.push(event.data); resolve(order); };
+        channel.port2.postMessage("message");
+        order.push("script");
+    })""") == ["script", "message"]
+    # A task whose loop never ends is stopped at the fake's bound; every later wait on the page goes unanswered.
+    page.evaluate("""() => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => { for (;;) {} };
+        channel.port2.postMessage(null);
+        requestAnimationFrame(() => { window.after = true; });
+    }""")
+    with pytest.raises(FakeTimeoutError):
+        page.wait_for_function("window.after === true", timeout=60_000)
+
+
 def test_the_cascade_still_applies_every_rule_that_can_match(tmp_path, fake_page) -> None:
     """The host skips a style rule whose subject needs an id, class or tag the element lacks; each
     kind of selector below still applies where it matches, and only there."""
@@ -347,3 +368,56 @@ def test_a_table_section_lists_its_rows_and_enter_in_a_changed_field_fires_chang
     field.press("Enter")
     field.press("Enter")
     assert page.evaluate("() => changes") == ["1"]
+
+
+def test_a_library_script_and_a_drag_run_as_in_chromium(tmp_path, fake_page) -> None:
+    """What the equation and decision figures asked of the fake (browser-door.md, As built by
+    spawn-free-browser-tests): a script whose strings name `import(` runs as written, and a classic
+    script's `this` is its window, as a UMD library such as math.js takes it; a value the page
+    returns twice is serialized twice; `padding-inline` computes as its two sides; and the element
+    that captured the pointer receives its moves and its release, wherever the pointer is."""
+    page = _open(tmp_path, fake_page, '<div id="drag" style="padding-inline: 12px"></div><p id="away"></p>',
+                 """<script>var t = "import({a: f(x)=x^2})"; /x/.test(t); this.library = {ok: t.length};</script>""")
+    assert page.evaluate("[typeof window.library, window.library && window.library.ok]") == ["object", 21]
+    assert page.evaluate("() => { const shared = [1, 2]; return [shared, shared]; }") == [[1, 2], [1, 2]]
+    assert page.evaluate("getComputedStyle(document.getElementById('drag')).paddingInline") == "12px"
+    page.evaluate("""() => {
+        window.heard = [];
+        const drag = document.getElementById('drag');
+        for (const type of ['pointermove', 'pointerup', 'lostpointercapture']) {
+            drag.addEventListener(type, () => heard.push(type));
+        }
+    }""")
+    page.mouse.move(5, 5)
+    page.mouse.down()
+    page.locator("#drag").evaluate("node => node.setPointerCapture(1)")
+    page.mouse.move(900, 700)
+    page.mouse.up()
+    page.mouse.move(901, 701)
+    assert page.evaluate("heard.filter((type, index, all) => all.indexOf(type) === index)") == [
+        "pointermove", "pointerup", "lostpointercapture"]
+    assert page.evaluate("document.getElementById('drag').hasPointerCapture(1)") is False
+
+
+def test_a_range_reports_the_boxes_of_the_elements_it_holds_whole(tmp_path, fake_page) -> None:
+    """A Range's client rects (browser-door.md, As built by spawn-free-browser-tests): the border box
+    of each element it holds whole, and the recorded rects of its text nodes, which a page with no
+    recording has none of; its bounding rect is their union."""
+    page = _open(tmp_path, fake_page, '<p id="line">a <b>bold</b> word</p>')
+    assert page.evaluate("""() => { const range = document.createRange();
+        range.selectNodeContents(document.getElementById('line'));
+        const box = range.getBoundingClientRect();
+        return [range.getClientRects().length, box.width > 0]; }""") == [1, True]
+
+
+def test_a_resize_keeps_the_open_page_fires_resize_and_answers_media_queries_anew(tmp_path, fake_page) -> None:
+    """As Chromium resizes a window: the page is not reloaded, its inner size and media queries follow."""
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    page.evaluate("""() => {
+        globalThis.kept = true;
+        globalThis.resized = 0;
+        addEventListener("resize", () => globalThis.resized++);
+    }""")
+    page.resize({"width": 900, "height": 700})
+    assert page.evaluate("() => [globalThis.kept, globalThis.resized > 0, innerWidth, innerHeight, "
+                         "matchMedia('(max-width: 950px)').matches]") == [True, True, 900, 700, True]

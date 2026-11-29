@@ -77,9 +77,9 @@ def test_the_print_book_holds_every_front_page_and_chapter(artifact_page) -> Non
         assert expected in text
 
 
-@pytest.mark.hot("fixture-scrolling-desktop")
-@pytest.mark.browser
-def test_everything_on_the_title_page_is_centered(tmp_path, reader_browser) -> None:
+def title_page_fixture() -> dict:
+    """The fixture Document with a subtitle that holds a badge and a confidentiality: the artifact of the
+    browser door's state fixture-title-page."""
     import json
     document = json.loads(FIXTURE.read_text(encoding="utf-8"))
     document["manifest"]["metadata"]["subtitle"] = "Bridge ![A](https://badges.test/a.png)"
@@ -89,11 +89,14 @@ def test_everything_on_the_title_page_is_centered(tmp_path, reader_browser) -> N
     document["assets"].append({"id": "a", "href": "https://badges.test/a.png", "mediaType": "image/png",
                                "data": PIXEL})
     document["manifest"]["metadata"]["confidentiality"] = "Internal"
-    artifact = tmp_path / "artifact.html"
-    artifact.write_text(artifact_html(document), encoding="utf-8")
-    page = reader_browser.new_page(viewport={"width": 1200, "height": 1000})
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
+    return document
+
+
+@pytest.mark.dom
+def test_everything_on_the_title_page_is_centered(fake_page, door_artifact) -> None:
+    """The text's and the badge's boxes are Chromium's, recorded in the state fixture-title-page."""
+    door.open_recorded(fake_page, "fixture-title-page", door_artifact("fixture-title-page"))
+    page = fake_page
     offsets = page.evaluate("""() => {
         const heading = document.querySelector('[data-chapter-body] .document-heading');
         const sheet = heading.getBoundingClientRect();

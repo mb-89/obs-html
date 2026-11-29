@@ -5,7 +5,7 @@ Reader: whoever writes or moves a logic test onto the fake browser, or changes w
 test/conftest.py's ``fake_page`` fixture hands a test a :class:`FakePage`, served by the test
 worker's one Node process, test/browser/fake-browser.cjs. The facade has what the design lists:
 ``goto``, ``evaluate``, ``wait_for_function``, ``keyboard.press``, ``mouse``,
-``set_viewport_size`` (it reopens the page), ``emulate_media`` and ``set_java_script_enabled``; and ``locator`` with CSS
+``set_viewport_size`` (it reopens the page), ``resize`` (in place), ``emulate_media`` and ``set_java_script_enabled``; and ``locator`` with CSS
 selectors, its ``first``, ``nth`` and ``filter`` (``has_text``, ``has``), its actions and reads, and
 ``expect`` for its retried assertions; ``expect_download`` for a file the page downloads and
 ``expect_popup`` for a new page a link opens; and the browser door's ``replay``, ``reach`` and ``asked``,
@@ -83,10 +83,13 @@ class ConsoleMessage:
 
 
 class Request:
-    """A request the page made through happy-dom's fetch, as Playwright's ``request`` hands it over."""
+    """A request the page made through happy-dom's fetch, as Playwright's ``request`` hands it over:
+    its URL and, for a routed request, its method and the headers the fake sends (lower case)."""
 
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, method: str = "GET", headers: dict | None = None) -> None:
         self.url = url
+        self.method = method
+        self.headers = dict(headers or {})
 
     def __repr__(self) -> str:
         return f"Request({self.url!r})"
@@ -210,6 +213,14 @@ class FakeBrowser:
                 self._process.stdin.write(json.dumps(request) + "\n")
                 self._process.stdin.flush()
                 line = self._process.stdout.readline()
+                # A request the page makes to a routed URL comes first, while the call runs: its
+                # route's handler answers it, and the host goes on (FakePage.route).
+                while line.startswith('{"route":'):
+                    asked = json.loads(line)
+                    answer = self._pages[asked["page"]]._routed(asked)
+                    self._process.stdin.write(json.dumps({"routeReply": asked["route"], "answer": answer}) + "\n")
+                    self._process.stdin.flush()
+                    line = self._process.stdout.readline()
             except (BrokenPipeError, OSError):
                 line = ""
             if not line:
@@ -476,17 +487,60 @@ class FakeLocator:
         raise unsupported("locator", name)
 
 
-class _AbortProbe:
-    """The route a fake page's ``route`` hands its handler once: it notes whether it was aborted."""
+class Route:
+    """A routed request, as Playwright's ``Route`` hands it to a handler: the handler answers it once
+    with ``fulfill``, ``abort`` or ``continue_`` (FakePage.route)."""
 
-    def __init__(self) -> None:
-        self.aborted = False
+    def __init__(self, request: Request) -> None:
+        self.request = request
+        self.answer: dict | None = None
+
+    def _answer(self, answer: dict) -> None:
+        if self.answer is not None:
+            raise FakeBrowserError(f"{OWNER}: the route for {self.request.url} was answered twice")
+        self.answer = answer
+
+    def fulfill(self, status: int = 200, headers: dict | None = None, body=None, content_type: str | None = None,
+                json=None, path=None, **_) -> None:
+        if path is not None:
+            body = Path(path).read_bytes()
+        if json is not None:
+            import json as json_module
+            body = json_module.dumps(json)
+            content_type = content_type or "application/json"
+        headers = dict(headers or {})
+        if content_type and not any(name.lower() == "content-type" for name in headers):
+            headers["Content-Type"] = content_type
+        answer = {"action": "fulfill", "status": status, "headers": {str(k): str(v) for k, v in headers.items()}}
+        if isinstance(body, bytes):
+            answer["base64"] = base64.b64encode(body).decode("ascii")
+        else:
+            answer["body"] = "" if body is None else str(body)
+        self._answer(answer)
 
     def abort(self, error_code: str | None = None) -> None:
-        self.aborted = True
+        self._answer({"action": "abort"})
+
+    def continue_(self, **overrides) -> None:
+        if overrides:
+            raise unsupported("route", "continue_ with overrides")
+        self._answer({"action": "continue"})
 
     def __getattr__(self, name: str):
         raise unsupported("route", name)
+
+
+class FakeContext:
+    """The page's browser context, as far as the fake has one: its cookies."""
+
+    def __init__(self, page: FakePage) -> None:
+        self._page = page
+
+    def add_cookies(self, cookies: list[dict]) -> None:
+        self._page._call("add_cookies", cookies=list(cookies))
+
+    def __getattr__(self, name: str):
+        raise unsupported("context", name)
 
 
 class FakePage:
@@ -501,6 +555,7 @@ class FakePage:
         self._closed = False
         self.keyboard = Keyboard(self)
         self.mouse = Mouse(self)
+        self._handlers: list = []
 
     def _call(self, op: str, **fields):
         if self._closed:
@@ -554,16 +609,30 @@ class FakePage:
         self._call("add_init_script", script=script)
 
     def route(self, url, handler) -> None:
-        """A route whose handler aborts: requests whose URL matches the glob ``url`` fail from now on,
-        each a ``requestfailed`` event. The fake asks the handler once, when it is routed, so a
-        handler that does anything but abort is refused."""
+        """Route the requests whose URL matches the glob ``url`` to ``handler``, as Playwright does:
+        the host asks it for each one while the call that made it runs, handing it a :class:`Route`
+        to fulfil, abort or continue; a later route takes precedence. The fake applies the browser's
+        rules to the answer: CORS and its exposed headers, the request's redirect mode and
+        credentials, and the page's Content Security Policy (browser-door.md, The fake browser).
+        A handler must not call the page: the call that made the request is still running."""
         if not isinstance(url, str):
             raise unsupported("page", "route with a predicate (route by a URL glob)")
-        probe = _AbortProbe()
-        handler(probe)
-        if not probe.aborted:
-            raise unsupported("page", "route whose handler does not abort")
-        self._call("abort_route", url=url)
+        self._handlers.append(handler)
+        self._call("route", url=url, handler=len(self._handlers) - 1)
+
+    def _routed(self, asked: dict) -> dict:
+        """The answer of the handler of a routed request the host asks about."""
+        request = asked["request"]
+        route = Route(Request(request["url"], request["method"], request["headers"]))
+        self._handlers[asked["handler"]](route)
+        if route.answer is None:
+            raise FakeBrowserError(f"{OWNER}: the route for {request['url']} was neither fulfilled, aborted nor "
+                                   "continued; its handler must answer it")
+        return route.answer
+
+    @property
+    def context(self) -> FakeContext:
+        return FakeContext(self)
 
     def pdf(self, print_background: bool = False, prefer_css_page_size: bool = False, **_) -> bytes:
         """The page printed as test/browser/fake_pdf.py writes it from the page's print book."""
@@ -610,6 +679,12 @@ class FakePage:
         self._viewport = dict(viewport_size)
         self._call("set_viewport_size", viewport=[viewport_size["width"], viewport_size["height"]],
                    timeout=self._default_timeout)
+
+    def resize(self, viewport_size: dict) -> None:
+        """Resize the open page's viewport in place, as Chromium does: it fires resize and answers its
+        media queries anew, and nothing reloads (a state's ``viewport`` step)."""
+        self._viewport = dict(viewport_size)
+        self._call("resize", viewport=[viewport_size["width"], viewport_size["height"]], timeout=self._default_timeout)
 
     @property
     def viewport_size(self) -> dict:
@@ -665,7 +740,7 @@ class FakePage:
     def is_closed(self) -> bool:
         return self._closed
 
-    def close(self) -> None:
+    def close(self, run_before_unload: bool = False, **_) -> None:
         if not self._closed:
             self._call("close")
             self._closed = True

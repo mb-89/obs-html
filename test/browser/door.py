@@ -83,6 +83,22 @@ READS = """(door) => door.asked.flatMap((read) => {
 # A state's own boxes (expectations.yaml, ``boxes``): the keys of every element each selector finds
 # now, so the recording answers the boxes and sizes (client and scroll) its tests read on the fake.
 BOXES = """(door) => door.asked.flatMap((selector) => [...document.querySelectorAll(selector)].map(door.key))"""
+# The key of the element a scroll step with ``hit: true`` scrolls into view (``[selector, nth]``).
+HIT = """(door) => { const element = document.querySelectorAll(door.asked[0])[door.asked[1]];
+    return element ? door.key(element) : null; }"""
+# A state's own ranges (expectations.yaml, ``ranges``): the text keys (``<element key>|text:<n>``, the
+# element's nth text child) of every text node inside each element each selector finds now, and the
+# keys of the elements inside it, so the recording answers what a Range over its text reports.
+RANGES = """(door) => door.asked.flatMap((selector) => [...document.querySelectorAll(selector)].flatMap((element) => {
+    const keys = [door.key(element)];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.nodeType === 1) { keys.push(door.key(node)); continue; }
+        const texts = [...node.parentNode.childNodes].filter((child) => child.nodeType === 3);
+        keys.push(`${door.key(node.parentNode)}|text:${texts.indexOf(node) + 1}`);
+    }
+    return keys;
+}))"""
 
 
 @functools.cache
@@ -189,7 +205,8 @@ def digest(path: Path) -> str:
 # ---- Recordings
 
 class _Dumper(yaml.SafeDumper):
-    """Lists of numbers on one line, so a box reads as [x, y, width, height]; keys one per line."""
+    """Lists of numbers on one line, so a box reads as [x, y, width, height], and mappings of them
+    (a box, an element's sizes) too; other keys one per line."""
 
 
 def _numbers(value) -> bool:
@@ -202,7 +219,20 @@ def _list(dumper: yaml.SafeDumper, value: list):
     return dumper.represent_sequence("tag:yaml.org,2002:seq", value, flow_style=flow)
 
 
+def _flat(value) -> bool:
+    return _numbers(value) or isinstance(value, str) or value is None or (
+        isinstance(value, list) and all(_numbers(each) or (isinstance(each, list) and all(map(_numbers, each))) for each in value))
+
+
+def _dict(dumper: yaml.SafeDumper, value: dict):
+    """A mapping of numbers and lists of them (an element's box or sizes) on one line, so a recording
+    stays short; any other mapping a key per line."""
+    flow = bool(value) and all(isinstance(key, str) and _flat(each) and not isinstance(each, str) for key, each in value.items())
+    return dumper.represent_mapping("tag:yaml.org,2002:map", value, flow_style=flow)
+
+
 _Dumper.add_representer(list, _list)
+_Dumper.add_representer(dict, _dict)
 
 
 # The fixture Document's printed PDF, the supplied answer of the print expectation that
@@ -260,16 +290,38 @@ DRAG = """([selector, nth, [dx, dy]]) => {
 
 # ---- Steps, in either engine: a Playwright Page or Frame, or a FakePage
 
+def wait(target, until: str) -> None:
+    """Wait until ``until`` holds: a page function (an arrow or a function) until it returns a truthy
+    value, else a selector until it finds an element."""
+    if "=>" in until or until.lstrip().startswith(("function", "async")):
+        target.wait_for_function(until)
+    else:
+        target.wait_for_selector(until, state="attached")
+
+
 def run_step(target, step: dict) -> None:
+    """Take a state's step (_take_step); a step that also names ``wait`` then waits for it (``wait``),
+    so that what the step started has drawn before the step ends."""
+    _take_step(target, step)
+    if "wait" in step and set(step) != {"wait"}:
+        wait(target, step["wait"])
+
+
+def _take_step(target, step: dict) -> None:
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
     a chapter by its address, open a reader bar (``bar``, ``side``), lay the print book out as the
     PDF path prints it (``print: book``), set inline styles on an
-    element (``style``, ``set``), choose a select's value (``select``, ``value``), drag an element (``drag``, ``nth``, ``by``), press a
-    key on one (``press``, ``nth``, ``key``), double-click one (``dblclick``, ``nth``), set properties
-    on every element a selector finds (``assign``, ``set``), run a page function and await it (``run``, as
-    a test drives the runtime's API), click the first element a selector finds (``click``), give the
-    page a media type (``media``: print or screen), or wait until an element a selector finds shows
-    (``wait``)."""
+    element (``style``, ``set``), choose a select's value (``select``, ``value``), drag an element
+    (``drag``, ``nth``, ``by``), press a key (``press``: a selector or null for the focused element,
+    ``nth``, ``key``), double-click one (``dblclick``, ``nth``), set properties on every element a
+    selector finds (``assign``, ``set``), click or tap an element (``click`` or ``tap``: its ``nth``
+    match, or the first that holds ``text``, and ``until``, a page function the click's work ends in),
+    scroll an element into view or its content (``scroll``, with ``nth``, ``into`` or ``to``, and
+    ``hit``), resize the open page's viewport (``viewport``), scroll one into the middle of its
+    scroller (``reveal``), call and await a page global by its dotted name (``call``, ``args``, where
+    ``{element: selector}`` is that element), run a page function with its argument and await it
+    (``run``, ``arg``), give the page a media type (``media``: print or screen) or wait (``wait``: a
+    selector, until it finds an element, or a page function, until it holds)."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -289,6 +341,27 @@ def run_step(target, step: dict) -> None:
         # Set inline styles on the element the selector finds, as a test narrows a reader's column.
         target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
                         [step["style"], step["set"]])
+    elif "click" in step or "tap" in step:
+        # Click or tap the element the selector finds (its ``nth`` match, the first where none is
+        # given, or the first that holds ``text``), as a reader follows a link or presses a menu's
+        # button, and wait until the page function ``until`` holds, where given.
+        action = "click" if "click" in step else "tap"
+        found = target.locator(step[action])
+        found = found.filter(has_text=step["text"]).first if "text" in step else found.nth(step.get("nth", 0))
+        getattr(found, action)()
+        if step.get("until"):
+            target.wait_for_function(step["until"])
+    elif "scroll" in step:
+        # Scroll the nth element the selector finds (``nth``, the first where not given) into view
+        # (``into``: start, center or end), or scroll its own content to ``to`` ([left, top], which
+        # the browser clamps to its scroll range). With ``hit: true`` the recording holds, after the
+        # step, that element's box and what lies at its centre (the hit expectation).
+        if "to" in step:
+            target.evaluate("([selector, nth, [left, top]]) => document.querySelectorAll(selector)[nth].scrollTo(left, top)",
+                            [step["scroll"], step.get("nth", 0), step["to"]])
+        else:
+            target.evaluate("([selector, nth, block]) => document.querySelectorAll(selector)[nth].scrollIntoView({block})",
+                            [step["scroll"], step.get("nth", 0), step.get("into", "start")])
     elif "drag" in step:
         # Drag the nth element the selector finds by ``by`` pixels from its centre in three moves, as a
         # reader drags a divider: Chromium's mouse, whose pointer the element can capture, or in the
@@ -304,8 +377,10 @@ def run_step(target, step: dict) -> None:
             target.mouse.move(x + step["by"][0], y + step["by"][1], steps=3)
             target.mouse.up()
     elif "press" in step:
-        # Press a key on the nth element the selector finds, as a reader does with it focused.
-        target.evaluate("""([selector, nth, key]) => document.querySelectorAll(selector)[nth]
+        # Press a key on the nth element the selector finds, as a reader does with it focused; with no
+        # selector (null), on the focused element, as a reader presses Escape to close a menu.
+        target.evaluate("""([selector, nth, key]) => (selector === null
+                ? document.activeElement || document.body : document.querySelectorAll(selector)[nth])
             .dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))""",
                         [step["press"], step.get("nth", 0), step["key"]])
     elif "dblclick" in step:
@@ -324,19 +399,38 @@ def run_step(target, step: dict) -> None:
         # Set properties on every element the selector finds, as a test opens every details element.
         target.evaluate("""([selector, values]) => document.querySelectorAll(selector)
             .forEach((element) => Object.assign(element, values))""", [step["assign"], step["set"]])
+    elif "reveal" in step:
+        # Scroll the element the selector finds into the middle of its scroller.
+        target.evaluate("(selector) => document.querySelector(selector).scrollIntoView({block: 'center'})", step["reveal"])
+    elif "call" in step:
+        # Call a page global by its dotted name and await it; an argument {element: selector} is that element.
+        target.evaluate("""async ([name, args]) => {
+            const path = name.split('.'), owner = path.slice(0, -1).reduce((object, key) => object[key], globalThis);
+            const values = args.map((value) => value && typeof value === 'object' && Object.keys(value).length === 1
+                && typeof value.element === 'string' ? document.querySelector(value.element) : value);
+            await owner[path.at(-1)](...values);
+        }""", [step["call"], step.get("args", [])])
     elif "run" in step:
-        target.evaluate(step["run"])
-    elif "click" in step:
-        target.locator(step["click"]).first.click()
+        # Run a page function with its ``arg`` and await it, as a test swipes with touch events.
+        target.evaluate(step["run"], step.get("arg"))
+    elif "viewport" in step:
+        # Resize the open page's viewport, as a reader resizes the window: the page is not reloaded.
+        width, height = step["viewport"]
+        (target.resize if hasattr(target, "resize") else target.set_viewport_size)({"width": width, "height": height})
     elif "media" in step:
+        # Give the page a media type, print or screen, as a test prints with its own steps.
         target.emulate_media(media=step["media"])
-    elif "wait" in step:
-        target.wait_for_selector(step["wait"])
+    elif set(step) == {"wait"}:
+        # Wait until the selector finds an element or the page function holds, as a test waits for a
+        # figure the page draws after the step before it ended, or for the page's own work.
+        wait(target, step["wait"])
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
-                         "bar: a reader bar with its side, print: book, run: a page function, click or wait: a selector, media, style: a selector with set: its inline styles, "
-                         "select: a select's selector with its value, drag/press/dblclick: a selector with nth (and by or key), or assign: a selector with set: the "
-                         "properties of every element it finds); "
+                         "bar: a reader bar with its side, print: book, style: a selector with set: its inline styles, "
+                         "select: a select's selector with its value, drag/press/dblclick: a selector with nth (and "
+                         "by or key), assign: a selector with set: the properties of every element it finds, click "
+                         "or tap with nth, text and until, scroll with nth, into or to, reveal, call with args, run "
+                         "with arg, media, or wait); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 
@@ -351,6 +445,62 @@ def page_function(function: str) -> str:
 def probe_function(expectation: dict) -> str:
     """The page function that asks the expectation's probe."""
     return page_function(expectation["probe"])
+
+
+# Within a step (after the opened page): each box getBoundingClientRect answered, by key in the order
+# the page asked, and the scrollers each scrollIntoView moved, which the fake answers in that order.
+WITHIN_INSTALL = """(door) => {
+    const round = (value) => Math.round(value * 100) / 100;
+    const within = globalThis.__doorWithin = {boxes: {}, revealed: {}, box: Element.prototype.getBoundingClientRect,
+                                              reveal: Element.prototype.scrollIntoView};
+    Element.prototype.getBoundingClientRect = function () {
+        const box = within.box.call(this);
+        (within.boxes[door.key(this)] ||= []).push([box.x, box.y, box.width, box.height].map(round));
+        return box;
+    };
+    Element.prototype.scrollIntoView = function (...args) {
+        const scrollers = [];
+        for (let element = this.parentElement; element; element = element.parentElement) {
+            const style = getComputedStyle(element);
+            if ((element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth)
+                && /auto|scroll|hidden/.test(style.overflowY + style.overflowX)) scrollers.push(element);
+        }
+        within.revealed[door.key(this)] = scrollers;
+        return within.reveal.apply(this, args);
+    };
+}"""
+WITHIN_COLLECT = """(door) => {
+    const within = globalThis.__doorWithin;
+    if (!within) return {};
+    Element.prototype.getBoundingClientRect = within.box;
+    Element.prototype.scrollIntoView = within.reveal;
+    delete globalThis.__doorWithin;
+    const scrolled = Object.fromEntries(Object.entries(within.revealed).map(([key, scrollers]) => [key,
+        Object.fromEntries(scrollers.map((element) => [door.key(element), [element.scrollTop, element.scrollLeft]]))]));
+    return {boxes: within.boxes, scrolled};
+}"""
+
+
+def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
+    """Take the state's step ``index`` in Chromium and answer what the recording holds for it: every
+    expectation's answer after it, and, within it where the state names ``within: true``, ``box-sequence`` (each box the page asked of a key,
+    in order, where one differs from the key's box after the step) and ``scrolled`` (the scroll
+    positions each scrollIntoView left its scrollers at)."""
+    logged = bool(index and state.get("within"))
+    if logged:
+        target.evaluate(page_function(WITHIN_INSTALL), {})
+    run_step(target, step)
+    target.evaluate(SETTLED)
+    within = target.evaluate(page_function(WITHIN_COLLECT), {}) if logged else {}
+    answer = {"step": index, "asked": asked, **measure(target, state, index, asked)}
+    after = {key: each.get("border") for key, each in (answer.get("box") or {}).items()}
+    sequence = {key: boxes for key, boxes in sorted((within.get("boxes") or {}).items())
+                if key in after and any(box != after[key] for box in boxes)}
+    if sequence:
+        answer["box-sequence"] = sequence
+    if within.get("scrolled"):
+        answer["scrolled"] = dict(sorted(within["scrolled"].items()))
+    return answer
 
 
 def measure(target, state: dict, step: int, asked: dict, kind: str | None = None) -> dict:
@@ -426,15 +576,36 @@ def listed(fake_page, name: str, artifact: Path, previous: dict | None) -> tuple
     own reads (``reads``: ``<selector>|<property>``, the computed values its hot tests check, such
     as an appearance's painted colours), each as the cascade read of the first element the
     selector finds at that step; and the boxes of every element each of its ``boxes`` selectors finds,
-    with their sizes: the geometry its tests read on the fake. Also whether the fake took every step on the last answers it had."""
+    with their sizes: the geometry its tests read on the fake; for every element each of its ``hits``
+    selectors finds, and the element a scroll step with ``hit: true`` scrolls into view, its box and
+    the element on top at its centre; and the client rects of every text node inside each element of
+    its ``ranges`` selectors, with its elements' boxes, which a Range over the text reports. Also
+    whether the fake took every step on the last answers it had."""
     union: dict[int, dict[str, set[str]]] = {}
     reads = states()[name].get("reads") or []
     boxes = states()[name].get("boxes") or []
+    hits = states()[name].get("hits") or []
+    ranges = states()[name].get("ranges") or []
 
     def collect(index: int) -> None:
+        step = states()[name]["steps"][index]
+        if step.get("hit"):
+            key = fake_page.evaluate(page_function(HIT), [step["scroll"], step.get("nth", 0)])
+            if key:
+                for kind in ("box", "hit"):
+                    union.setdefault(index, {}).setdefault(kind, set()).add(key)
+        if ranges:
+            keys = fake_page.evaluate(page_function(RANGES), ranges)
+            union.setdefault(index, {}).setdefault("text-rects", set()).update(key for key in keys if "|text:" in key)
+            union[index].setdefault("box", set()).update(key for key in keys if "|text:" not in key)
         if boxes:
             keys = fake_page.evaluate(page_function(BOXES), boxes)
             for kind in ("box", "sizes"):
+                union.setdefault(index, {}).setdefault(kind, set()).update(keys)
+        if hits:
+            # What lies on top at each element's centre: the hit test its tests ask on the fake.
+            keys = fake_page.evaluate(page_function(BOXES), hits)
+            for kind in ("box", "hit"):
                 union.setdefault(index, {}).setdefault(kind, set()).update(keys)
         union.setdefault(index, {}).setdefault("media", set()).update(fake_page.evaluate(MEDIA_RULES))
         images = fake_page.evaluate(page_function(IMAGES), {})
@@ -490,10 +661,7 @@ def _record_once(name: str, artifact: Path, fake_page, open_chromium, previous: 
     page, target = open_chromium()
     answers = []
     for index, step in enumerate(state["steps"]):
-        run_step(target, step)
-        target.evaluate(SETTLED)
-        step_asked = asked.get(index, {})
-        answers.append({"step": index, "asked": step_asked, **measure(target, state, index, step_asked)})
+        answers.append(take_step(target, state, index, step, asked.get(index, {})))
     recording = {
         "state": name,
         "artifact": state["artifact"],

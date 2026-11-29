@@ -16,7 +16,7 @@ steps:
   side: right
 - drag: '[data-dock-region="right"] [data-dock-resize]'
   by: [-40, 0]
-artifactDigest: sha256:fdcc01113cb12211a56e6f35d309b327d6fd163a1c5a835996884a7a03342294
+artifactDigest: sha256:13d785bdf4775fc5ab2443b3c469e4b6a86276e605eb38f5fa3091a152a3b546
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -71,88 +71,34 @@ answers:
     - 16px Georgia, "Times New Roman", serif|gamma
     - 16px Georgia, "Times New Roman", serif|rank
   box:
-    html:1 > body:1 > div:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:2:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:4:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 700, 736]
-      rects: [[0, 64, 700, 736]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 64, 685, 399.58]
-      rects: [[0, 64, 685, 399.58]]
+    html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:4: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 700, 736], rects: [[0, 64, 700, 736]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 64, 685, 399.58], rects: [[0, 64, 685, 399.58]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 700
-      innerHeight: 800
-    html:1 > body:1 > div:1 > div:3:
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > div:3 > div:1:
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 700, innerHeight: 800}
+    html:1 > body:1 > div:1 > div:3: {clientWidth: 0, clientHeight: 0, scrollWidth: 0, scrollHeight: 0, offsetWidth: 0, offsetHeight: 0,
+      offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > div:3 > div:1: {clientWidth: 0, clientHeight: 0, scrollWidth: 0, scrollHeight: 0, offsetWidth: 0,
+      offsetHeight: 0, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    html:1 > body:1 > div:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:2:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:3:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:4:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [561.81, 303.58]
-      border: [685, 399.58]
+    html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:3: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:4: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [561.81, 303.58], border: [685, 399.58]}
   scroll-into-view: {}
-  text-width:
-    16px Georgia, "Times New Roman", serif|1: 8
-    16px Georgia, "Times New Roman", serif|2: 8
-    16px Georgia, "Times New Roman", serif|Alpha: 39.1
-    16px Georgia, "Times New Roman", serif|Beta: 29.32
-    16px Georgia, "Times New Roman", serif|Name: 38.2
-    16px Georgia, "Times New Roman", serif|alpha: 34.65
-    16px Georgia, "Times New Roman", serif|beta: 26.65
-    16px Georgia, "Times New Roman", serif|file.name: 59.97
-    16px Georgia, "Times New Roman", serif|gamma: 47.09
-    16px Georgia, "Times New Roman", serif|rank: 28.43
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  hit: null
+  text-width: {'16px Georgia, "Times New Roman", serif|1': 8, '16px Georgia, "Times New Roman", serif|2': 8, '16px Georgia, "Times New Roman", serif|Alpha': 39.1,
+    '16px Georgia, "Times New Roman", serif|Beta': 29.32, '16px Georgia, "Times New Roman", serif|Name': 38.2, '16px Georgia, "Times New Roman", serif|alpha': 34.65,
+    '16px Georgia, "Times New Roman", serif|beta': 26.65, '16px Georgia, "Times New Roman", serif|file.name': 59.97, '16px Georgia, "Times New Roman", serif|gamma': 47.09,
+    '16px Georgia, "Times New Roman", serif|rank': 28.43}
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -225,51 +171,22 @@ answers:
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:3 > div:1
   box:
-    html:1 > body:1 > div:1 > div:3:
-      border: [422.81, 64, 210, 736]
-      rects: [[422.81, 64, 210, 736]]
-    html:1 > body:1 > div:1 > div:3 > div:1:
-      border: [418.63, 64, 10.39, 736]
-      rects: [[418.63, 64, 10.39, 736]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 700, 736]
-      rects: [[0, 64, 700, 736]]
+    html:1 > body:1 > div:1 > div:3: {border: [422.81, 64, 210, 736], rects: [[422.81, 64, 210, 736]]}
+    html:1 > body:1 > div:1 > div:3 > div:1: {border: [418.63, 64, 10.39, 736], rects: [[418.63, 64, 10.39, 736]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 700, 736], rects: [[0, 64, 700, 736]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 700
-      innerHeight: 800
-    html:1 > body:1 > div:1 > div:3:
-      clientWidth: 209
-      clientHeight: 736
-      scrollWidth: 209
-      scrollHeight: 736
-      offsetWidth: 210
-      offsetHeight: 736
-      offsetLeft: 423
-      offsetTop: 64
-      clientLeft: 1
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > div:3 > div:1:
-      clientWidth: 10
-      clientHeight: 736
-      scrollWidth: 10
-      scrollHeight: 736
-      offsetWidth: 10
-      offsetHeight: 736
-      offsetLeft: -5
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 700, innerHeight: 800}
+    html:1 > body:1 > div:1 > div:3: {clientWidth: 209, clientHeight: 736, scrollWidth: 209, scrollHeight: 736, offsetWidth: 210,
+      offsetHeight: 736, offsetLeft: 423, offsetTop: 64, clientLeft: 1, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > div:3 > div:1: {clientWidth: 10, clientHeight: 736, scrollWidth: 10, scrollHeight: 736, offsetWidth: 10,
+      offsetHeight: 736, offsetLeft: -5, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:1 > div:3 > aside:1 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:1 > div:3 > aside:1 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -340,48 +257,21 @@ answers:
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:3 > div:1
   box:
-    html:1 > body:1 > div:1 > div:3:
-      border: [383.81, 64, 249, 736]
-      rects: [[383.81, 64, 249, 736]]
-    html:1 > body:1 > div:1 > div:3 > div:1:
-      border: [379.63, 64, 10.39, 736]
-      rects: [[379.63, 64, 10.39, 736]]
+    html:1 > body:1 > div:1 > div:3: {border: [383.81, 64, 249, 736], rects: [[383.81, 64, 249, 736]]}
+    html:1 > body:1 > div:1 > div:3 > div:1: {border: [379.63, 64, 10.39, 736], rects: [[379.63, 64, 10.39, 736]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 700
-      innerHeight: 800
-    html:1 > body:1 > div:1 > div:3:
-      clientWidth: 248
-      clientHeight: 736
-      scrollWidth: 248
-      scrollHeight: 736
-      offsetWidth: 249
-      offsetHeight: 736
-      offsetLeft: 384
-      offsetTop: 64
-      clientLeft: 1
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > div:3 > div:1:
-      clientWidth: 10
-      clientHeight: 736
-      scrollWidth: 10
-      scrollHeight: 736
-      offsetWidth: 10
-      offsetHeight: 736
-      offsetLeft: -5
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 700, innerHeight: 800}
+    html:1 > body:1 > div:1 > div:3: {clientWidth: 248, clientHeight: 736, scrollWidth: 248, scrollHeight: 736, offsetWidth: 249,
+      offsetHeight: 736, offsetLeft: 384, offsetTop: 64, clientLeft: 1, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > div:3 > div:1: {clientWidth: 10, clientHeight: 736, scrollWidth: 10, scrollHeight: 736, offsetWidth: 10,
+      offsetHeight: 736, offsetLeft: -5, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:1 > div:3 > aside:1 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:1 > div:3 > aside:1 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:

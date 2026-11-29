@@ -13,7 +13,7 @@ context:
 steps:
 - open: page
 - print: book
-artifactDigest: sha256:3cbf42c96c85346a26837c18e3bb617ad7dd4039410edfbdcd38d9046f465682
+artifactDigest: sha256:96fb796514425049064acea10e6bf3c768e791ab092ae63786ea4acd01cba0e2
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -42,6 +42,8 @@ answers:
       > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:1 > p:1 > code:1
+    - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:1 > p:1 > strong:1
     - section:1 > div:1
     cascade:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display
@@ -147,6 +149,12 @@ answers:
     - html:1 > body:1 > div:3 > section:1 > div:1 > pre:1
     - html:1 > body:1 > div:3 > section:1 > div:1 > pre:2
     - section:1 > div:1
+    text-rects:
+    - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:1 > p:1 > code:1|text:1
+    - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:1 > p:1 > strong:1|text:1
+    - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:1 > p:1|text:2
+    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:1
     text-width:
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|1
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|2
@@ -173,164 +181,76 @@ answers:
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|rank
   box:
-    html:1 > body:1 > div:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:2:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:4:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
+    html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:4: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 0, 0, 0], rects: []}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1
-    : border: [0, 0, 0, 0]
-      rects: []
+    : {border: [0, 0, 0, 0], rects: []}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1 > table:1
-    : border: [0, 0, 0, 0]
-      rects: []
+    : {border: [0, 0, 0, 0], rects: []}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1 > table:1 > tbody:1 > tr@note:item-1
-    : border: [0, 0, 0, 0]
-      rects: []
+    : {border: [0, 0, 0, 0], rects: []}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1 > table:1 > tbody:1 > tr@note:item-2
-    : border: [0, 0, 0, 0]
-      rects: []
+    : {border: [0, 0, 0, 0], rects: []}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1 > table:1 > tbody:1 > tr@note:item-3
-    : border: [0, 0, 0, 0]
-      rects: []
+    : {border: [0, 0, 0, 0], rects: []}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1 > table:1 > thead:1 > tr:1 > th:2
-    : border: [0, 0, 0, 0]
-      rects: []
+    : {border: [0, 0, 0, 0], rects: []}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
-    : border: [0, 0, 0, 0]
-      rects: []
+    : {border: [0, 0, 0, 0], rects: []}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
-    : border: [0, 0, 0, 0]
-      rects: []
+    : {border: [0, 0, 0, 0], rects: []}
+  text-rects: {}
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 900
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 900}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 0, clientHeight: 0,
+      scrollWidth: 0, scrollHeight: 0, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1: {clientWidth: 0, clientHeight: 0,
+      scrollWidth: 0, scrollHeight: 0, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
       > div:1
-    : clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 0
-      offsetHeight: 0
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 0, clientHeight: 0, scrollWidth: 0, scrollHeight: 0, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0, offsetTop: 0,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1: {clientWidth: 0, clientHeight: 0,
+      scrollWidth: 0, scrollHeight: 0, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
   resize:
-    html:1 > body:1 > div:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:2:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:3:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:4:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
+    html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:3: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:4: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [0, 0], border: [0, 0]}
   scroll-into-view: {}
-  text-width:
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|1: 7.56
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|2: 7.56
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|3: 7.56
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-1: 37.77
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-2: 37.77
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-3: 37.77
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|1: 7.33
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|2: 7.33
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|3: 7.33
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-1: 38.26
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-2: 38.26
-    14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-3: 38.26
-    16px Georgia, "Times New Roman", serif|1: 8
-    16px Georgia, "Times New Roman", serif|2: 8
-    16px Georgia, "Times New Roman", serif|3: 8
-    16px Georgia, "Times New Roman", serif|file.name: 59.97
-    16px Georgia, "Times New Roman", serif|item-1: 41.77
-    16px Georgia, "Times New Roman", serif|item-2: 41.77
-    16px Georgia, "Times New Roman", serif|item-3: 41.77
-    16px Georgia, "Times New Roman", serif|rank: 28.43
-    700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name: 58.93
-    700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|rank: 28.71
-    700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name: 57.39
-    700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|rank: 30.14
-  image-size:
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > aside:1 > span:1 > span:1 > img:1
-    : [150, 150]
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
-    : [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  hit: null
+  text-width: {'13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|1': 7.56, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|2': 7.56,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|3': 7.56, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-1': 37.77,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-2': 37.77, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|item-3': 37.77,
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|1': 7.33, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|2': 7.33,
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|3': 7.33, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-1': 38.26,
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-2': 38.26, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|item-3': 38.26,
+    '16px Georgia, "Times New Roman", serif|1': 8, '16px Georgia, "Times New Roman", serif|2': 8, '16px Georgia, "Times New Roman", serif|3': 8,
+    '16px Georgia, "Times New Roman", serif|file.name': 59.97, '16px Georgia, "Times New Roman", serif|item-1': 41.77, '16px Georgia, "Times New Roman", serif|item-2': 41.77,
+    '16px Georgia, "Times New Roman", serif|item-3': 41.77, '16px Georgia, "Times New Roman", serif|rank': 28.43, '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name': 58.93,
+    '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|rank': 28.71, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name': 57.39,
+    '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|rank': 30.14}
+  image-size: {? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2
+      > section:1 > aside:1 > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1
+      > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 >
+      button:1 > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -471,6 +391,8 @@ answers:
     - '#pdf-mark-columns-open-point-columns > span:2 > a:1'
     - '#pdf-mark-columns-open-point-columns > span:2 > a:1 > span:1'
     - '#pdf-more'
+    - html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:1 > p:1 > strong:1
+    - html:1 > body:1 > div:3 > section:5 > div:1 > div:1 > div:1 > p:1 > code:1
     - section:1 > div:1
     cascade:
     - html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1|borderInlineEndWidth
@@ -631,6 +553,14 @@ answers:
     - html:1 > body:1 > div:3 > section:4 > div:1 > pre:2
     - html:1 > body:1 > div:3 > section:5 > div:1
     - section:1 > div:1
+    text-rects:
+    - html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:1 > p:1 > strong:1|text:1
+    - html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:1 > p:1|text:2
+    - html:1 > body:1 > div:3 > section:4 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section:5 > div:1 > div:1 > div:1 > p:1 > code:1|text:1
+    - html:1 > body:1 > div:3 > section:5 > div:1 > div:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section:5 > div:1 > div:1 > div:1 > p:1|text:2
     text-width:
     - 12px / 18px Georgia, "Times New Roman", serif|1
     - 12px / 18px Georgia, "Times New Roman", serif|2
@@ -649,939 +579,270 @@ answers:
     - 700 12px / 18px Georgia, "Times New Roman", serif|file.name
     - 700 12px / 18px Georgia, "Times New Roman", serif|rank
   box:
-    '#pdf-@abstract':
-      border: [0, 1122.52, 793.69, 1122.52]
-      rects: [[0, 1122.52, 793.69, 1122.52]]
-    '#pdf-@contents':
-      border: [0, 2245.03, 793.69, 1122.52]
-      rects: [[0, 2245.03, 793.69, 1122.52]]
-    '#pdf-columns':
-      border: [0, 3367.55, 793.69, 1122.52]
-      rects: [[0, 3367.55, 793.69, 1122.52]]
-    '#pdf-columns > div:1 > div:1 > div:1':
-      border: [75.58, 3530.7, 203.52, 169.31]
-      rects: [[75.58, 3530.7, 203.52, 169.31]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1':
-      border: [75.58, 3530.7, 203.52, 169.31]
-      rects: [[75.58, 3530.7, 203.52, 169.31]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1':
-      border: [75.58, 3546.7, 203.52, 137.31]
-      rects: [[75.58, 3546.7, 203.52, 137.31]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1':
-      border: [84.58, 3595.7, 185.52, 24]
-      rects: [[84.58, 3595.7, 185.52, 24]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1':
-      border: [84.58, 3595.7, 185.52, 24]
-      rects: [[84.58, 3595.7, 185.52, 24]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:1':
-      border: [260.5, 3595.7, 9.59, 24]
-      rects: [[260.5, 3595.7, 9.59, 24]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:1 > strong:1':
-      border: [260.5, 3596.7, 9.59, 21]
-      rects: [[260.5, 3596.7, 9.59, 21]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:2':
-      border: [84.58, 3599.7, 167.92, 18.33]
-      rects: [[84.58, 3599.7, 167.92, 18.33]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > header:1':
-      border: [84.58, 3559.7, 185.52, 24]
-      rects: [[84.58, 3559.7, 185.52, 24]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > p:1':
-      border: [84.58, 3634.36, 185.52, 22]
-      rects: [[84.58, 3634.36, 185.52, 22]]
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > p:1 > a:1':
-      border: [109.41, 3637.36, 110.05, 16]
-      rects: [[109.41, 3637.36, 110.05, 16]]
-    '#pdf-columns > div:1 > div:1 > div:2':
-      border: [311.09, 3530.7, 407.02, 208.5]
-      rects: [[311.09, 3530.7, 407.02, 208.5]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1':
-      border: [311.09, 3611.08, 407.02, 128.13]
-      rects: [[311.09, 3611.08, 407.02, 128.13]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1':
-      border: [311.59, 3611.58, 406.02, 127.13]
-      rects: [[311.59, 3611.58, 406.02, 127.13]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1 > col:1':
-      border: [311.59, 3611.58, 63.84, 127.13]
-      rects: [[311.59, 3611.58, 63.84, 127.13]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1 > col:2':
-      border: [375.44, 3611.58, 342.17, 127.13]
-      rects: [[375.44, 3611.58, 342.17, 127.13]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1':
-      border: [311.59, 3643.36, 406.02, 95.34]
-      rects: [[311.59, 3643.36, 406.02, 95.34]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1':
-      border: [311.59, 3643.36, 406.02, 31.78]
-      rects: [[311.59, 3643.36, 406.02, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1':
-      border: [311.59, 3643.36, 63.84, 31.78]
-      rects: [[311.59, 3643.36, 63.84, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1 > div:1':
-      border: [318.48, 3650.25, 50.06, 18]
-      rects: [[318.48, 3650.25, 50.06, 18]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1 > div:1 > div:1':
-      border: [318.48, 3650.25, 31.33, 18]
-      rects: [[318.48, 3650.25, 31.33, 18]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:2':
-      border: [375.44, 3643.36, 342.17, 31.78]
-      rects: [[375.44, 3643.36, 342.17, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2':
-      border: [311.59, 3675.14, 406.02, 31.78]
-      rects: [[311.59, 3675.14, 406.02, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1':
-      border: [311.59, 3675.14, 63.84, 31.78]
-      rects: [[311.59, 3675.14, 63.84, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1 > div:1':
-      border: [318.48, 3682.03, 50.06, 18]
-      rects: [[318.48, 3682.03, 50.06, 18]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1 > div:1 > div:1':
-      border: [318.48, 3682.03, 31.33, 18]
-      rects: [[318.48, 3682.03, 31.33, 18]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:2':
-      border: [375.44, 3675.14, 342.17, 31.78]
-      rects: [[375.44, 3675.14, 342.17, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3':
-      border: [311.59, 3706.92, 406.02, 31.78]
-      rects: [[311.59, 3706.92, 406.02, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1':
-      border: [311.59, 3706.92, 63.84, 31.78]
-      rects: [[311.59, 3706.92, 63.84, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1 > div:1':
-      border: [318.48, 3713.81, 50.06, 18]
-      rects: [[318.48, 3713.81, 50.06, 18]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1 > div:1 > div:1':
-      border: [318.48, 3713.81, 31.33, 18]
-      rects: [[318.48, 3713.81, 31.33, 18]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:2':
-      border: [375.44, 3706.92, 342.17, 31.78]
-      rects: [[375.44, 3706.92, 342.17, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1':
-      border: [311.59, 3611.58, 406.02, 31.78]
-      rects: [[311.59, 3611.58, 406.02, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1':
-      border: [311.59, 3611.58, 406.02, 31.78]
-      rects: [[311.59, 3611.58, 406.02, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:1':
-      border: [311.59, 3611.58, 63.84, 31.78]
-      rects: [[311.59, 3611.58, 63.84, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:1 > span:1':
-      border: [318.48, 3620.47, 47, 14]
-      rects: [[318.48, 3620.47, 47, 14]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:2':
-      border: [375.44, 3611.58, 342.17, 31.78]
-      rects: [[375.44, 3611.58, 342.17, 31.78]]
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:2 > span:1':
-      border: [382.33, 3620.47, 24.69, 14]
-      rects: [[382.33, 3620.47, 24.69, 14]]
-    '#pdf-columns--details':
-      border: [311.09, 3530.7, 407.02, 28.8]
-      rects: [[311.09, 3530.7, 407.02, 28.8]]
-    '#pdf-home':
-      border: [0, 0, 793.69, 1122.52]
-      rects: [[0, 0, 793.69, 1122.52]]
-    '#pdf-mark-columns-open-point-columns':
-      border: [311.09, 3567.89, 407.02, 24]
-      rects: [[311.09, 3567.89, 407.02, 24]]
-    '#pdf-mark-columns-open-point-columns > span:1':
-      border: [311.09, 3567.89, 315.38, 22]
-      rects: [[311.09, 3567.89, 315.38, 22]]
-    '#pdf-mark-columns-open-point-columns > span:2':
-      border: [639.27, 3567.89, 78.84, 24]
-      rects: [[639.27, 3567.89, 78.84, 24]]
-    '#pdf-mark-columns-open-point-columns > span:2 > a:1':
-      border: [654.06, 3567.89, 24, 24]
-      rects: [[654.06, 3567.89, 24, 24]]
-    '#pdf-mark-columns-open-point-columns > span:2 > a:1 > span:1':
-      border: [658.06, 3571.89, 16, 16]
-      rects: [[658.06, 3571.89, 16, 16]]
-    '#pdf-more':
-      border: [0, 4490.06, 793.69, 1122.52]
-      rects: [[0, 4490.06, 793.69, 1122.52]]
+    '#pdf-@abstract': {border: [0, 1122.52, 793.69, 1122.52], rects: [[0, 1122.52, 793.69, 1122.52]]}
+    '#pdf-@contents': {border: [0, 2245.03, 793.69, 1122.52], rects: [[0, 2245.03, 793.69, 1122.52]]}
+    '#pdf-columns': {border: [0, 3367.55, 793.69, 1122.52], rects: [[0, 3367.55, 793.69, 1122.52]]}
+    '#pdf-columns > div:1 > div:1 > div:1': {border: [75.58, 3530.7, 203.52, 169.31], rects: [[75.58, 3530.7, 203.52, 169.31]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1': {border: [75.58, 3530.7, 203.52, 169.31], rects: [[75.58, 3530.7, 203.52,
+          169.31]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1': {border: [75.58, 3546.7, 203.52, 137.31], rects: [[75.58,
+          3546.7, 203.52, 137.31]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1': {border: [84.58, 3595.7, 185.52, 24], rects: [[84.58,
+          3595.7, 185.52, 24]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1': {border: [84.58, 3595.7, 185.52, 24], rects: [
+        [84.58, 3595.7, 185.52, 24]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:1': {border: [260.5, 3595.7, 9.59, 24],
+      rects: [[260.5, 3595.7, 9.59, 24]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:1 > strong:1': {border: [260.5, 3596.7,
+        9.59, 21], rects: [[260.5, 3596.7, 9.59, 21]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:2': {border: [84.58, 3599.7, 167.92,
+        18.33], rects: [[84.58, 3599.7, 167.92, 18.33]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > header:1': {border: [84.58, 3559.7, 185.52, 24], rects: [
+        [84.58, 3559.7, 185.52, 24]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > p:1': {border: [84.58, 3634.36, 185.52, 22], rects: [[84.58,
+          3634.36, 185.52, 22]]}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > p:1 > a:1': {border: [109.41, 3637.36, 110.05, 16], rects: [
+        [109.41, 3637.36, 110.05, 16]]}
+    '#pdf-columns > div:1 > div:1 > div:2': {border: [311.09, 3530.7, 407.02, 208.5], rects: [[311.09, 3530.7, 407.02, 208.5]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1': {border: [311.09, 3611.08, 407.02, 128.13], rects: [[311.09, 3611.08,
+          407.02, 128.13]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1': {border: [311.59, 3611.58, 406.02, 127.13], rects: [[311.59,
+          3611.58, 406.02, 127.13]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1 > col:1': {border: [311.59, 3611.58, 63.84, 127.13], rects: [
+        [311.59, 3611.58, 63.84, 127.13]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1 > col:2': {border: [375.44, 3611.58, 342.17, 127.13], rects: [
+        [375.44, 3611.58, 342.17, 127.13]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1': {border: [311.59, 3643.36, 406.02, 95.34], rects: [[311.59,
+          3643.36, 406.02, 95.34]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1': {border: [311.59, 3643.36, 406.02, 31.78],
+      rects: [[311.59, 3643.36, 406.02, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1': {border: [311.59, 3643.36, 63.84,
+        31.78], rects: [[311.59, 3643.36, 63.84, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1 > div:1': {border: [318.48, 3650.25,
+        50.06, 18], rects: [[318.48, 3650.25, 50.06, 18]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1 > div:1 > div:1': {border: [318.48,
+        3650.25, 31.33, 18], rects: [[318.48, 3650.25, 31.33, 18]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:2': {border: [375.44, 3643.36, 342.17,
+        31.78], rects: [[375.44, 3643.36, 342.17, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2': {border: [311.59, 3675.14, 406.02, 31.78],
+      rects: [[311.59, 3675.14, 406.02, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1': {border: [311.59, 3675.14, 63.84,
+        31.78], rects: [[311.59, 3675.14, 63.84, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1 > div:1': {border: [318.48, 3682.03,
+        50.06, 18], rects: [[318.48, 3682.03, 50.06, 18]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1 > div:1 > div:1': {border: [318.48,
+        3682.03, 31.33, 18], rects: [[318.48, 3682.03, 31.33, 18]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:2': {border: [375.44, 3675.14, 342.17,
+        31.78], rects: [[375.44, 3675.14, 342.17, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3': {border: [311.59, 3706.92, 406.02, 31.78],
+      rects: [[311.59, 3706.92, 406.02, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1': {border: [311.59, 3706.92, 63.84,
+        31.78], rects: [[311.59, 3706.92, 63.84, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1 > div:1': {border: [318.48, 3713.81,
+        50.06, 18], rects: [[318.48, 3713.81, 50.06, 18]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1 > div:1 > div:1': {border: [318.48,
+        3713.81, 31.33, 18], rects: [[318.48, 3713.81, 31.33, 18]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:2': {border: [375.44, 3706.92, 342.17,
+        31.78], rects: [[375.44, 3706.92, 342.17, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1': {border: [311.59, 3611.58, 406.02, 31.78], rects: [[311.59,
+          3611.58, 406.02, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1': {border: [311.59, 3611.58, 406.02, 31.78], rects: [
+        [311.59, 3611.58, 406.02, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:1': {border: [311.59, 3611.58, 63.84, 31.78], rects: [
+        [311.59, 3611.58, 63.84, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:1 > span:1': {border: [318.48, 3620.47, 47, 14],
+      rects: [[318.48, 3620.47, 47, 14]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:2': {border: [375.44, 3611.58, 342.17, 31.78], rects: [
+        [375.44, 3611.58, 342.17, 31.78]]}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:2 > span:1': {border: [382.33, 3620.47, 24.69, 14],
+      rects: [[382.33, 3620.47, 24.69, 14]]}
+    '#pdf-columns--details': {border: [311.09, 3530.7, 407.02, 28.8], rects: [[311.09, 3530.7, 407.02, 28.8]]}
+    '#pdf-home': {border: [0, 0, 793.69, 1122.52], rects: [[0, 0, 793.69, 1122.52]]}
+    '#pdf-mark-columns-open-point-columns': {border: [311.09, 3567.89, 407.02, 24], rects: [[311.09, 3567.89, 407.02, 24]]}
+    '#pdf-mark-columns-open-point-columns > span:1': {border: [311.09, 3567.89, 315.38, 22], rects: [[311.09, 3567.89, 315.38,
+          22]]}
+    '#pdf-mark-columns-open-point-columns > span:2': {border: [639.27, 3567.89, 78.84, 24], rects: [[639.27, 3567.89, 78.84,
+          24]]}
+    '#pdf-mark-columns-open-point-columns > span:2 > a:1': {border: [654.06, 3567.89, 24, 24], rects: [[654.06, 3567.89, 24,
+          24]]}
+    '#pdf-mark-columns-open-point-columns > span:2 > a:1 > span:1': {border: [658.06, 3571.89, 16, 16], rects: [[658.06, 3571.89,
+          16, 16]]}
+    '#pdf-more': {border: [0, 4490.06, 793.69, 1122.52], rects: [[0, 4490.06, 793.69, 1122.52]]}
+    html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:1 > p:1 > strong:1: {border: [103.66, 1250.67, 56.16, 16], rects: [
+        [103.66, 1250.67, 56.16, 16]]}
+    html:1 > body:1 > div:3 > section:5 > div:1 > div:1 > div:1 > p:1 > code:1: {border: [129.33, 4617.77, 35.17, 18.91],
+      rects: [[129.33, 4617.77, 35.17, 18.91]]}
+  text-rects: {'html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:1 > p:1 > strong:1|text:1': [[103.66, 1250.67, 56.16,
+        16]], 'html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:1 > p:1|text:1': [[75.58, 1250.67, 28.08, 16]], 'html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:1 > p:1|text:2': [
+      [159.81, 1250.67, 3.67, 16]], 'html:1 > body:1 > div:3 > section:4 > div:1 > p:1|text:1': [[75.58, 3495.7, 177.03, 16]],
+    'html:1 > body:1 > div:3 > section:5 > div:1 > div:1 > div:1 > p:1 > code:1|text:1': [[133.72, 4619.22, 26.39, 16]], 'html:1 > body:1 > div:3 > section:5 > div:1 > div:1 > div:1 > p:1|text:1': [
+      [75.58, 4618.22, 53.75, 16]], 'html:1 > body:1 > div:3 > section:5 > div:1 > div:1 > div:1 > p:1|text:2': [[164.5, 4618.22,
+        3.67, 16]]}
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 900
-    '#pdf-@abstract':
-      clientWidth: 794
-      clientHeight: 1123
-      scrollWidth: 794
-      scrollHeight: 1123
-      offsetWidth: 794
-      offsetHeight: 1123
-      offsetLeft: 0
-      offsetTop: 1123
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-@contents':
-      clientWidth: 794
-      clientHeight: 1123
-      scrollWidth: 794
-      scrollHeight: 1123
-      offsetWidth: 794
-      offsetHeight: 1123
-      offsetLeft: 0
-      offsetTop: 2245
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns':
-      clientWidth: 794
-      clientHeight: 1123
-      scrollWidth: 794
-      scrollHeight: 1123
-      offsetWidth: 794
-      offsetHeight: 1123
-      offsetLeft: 0
-      offsetTop: 3368
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1':
-      clientWidth: 204
-      clientHeight: 169
-      scrollWidth: 204
-      scrollHeight: 169
-      offsetWidth: 204
-      offsetHeight: 169
-      offsetLeft: 76
-      offsetTop: 163
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1':
-      clientWidth: 204
-      clientHeight: 169
-      scrollWidth: 204
-      scrollHeight: 169
-      offsetWidth: 204
-      offsetHeight: 169
-      offsetLeft: 76
-      offsetTop: 163
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1':
-      clientWidth: 202
-      clientHeight: 135
-      scrollWidth: 202
-      scrollHeight: 135
-      offsetWidth: 204
-      offsetHeight: 137
-      offsetLeft: 76
-      offsetTop: 179
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1':
-      clientWidth: 186
-      clientHeight: 24
-      scrollWidth: 186
-      scrollHeight: 24
-      offsetWidth: 186
-      offsetHeight: 24
-      offsetLeft: 85
-      offsetTop: 228
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1':
-      clientWidth: 186
-      clientHeight: 24
-      scrollWidth: 186
-      scrollHeight: 24
-      offsetWidth: 186
-      offsetHeight: 24
-      offsetLeft: 85
-      offsetTop: 228
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:1':
-      clientWidth: 10
-      clientHeight: 24
-      scrollWidth: 10
-      scrollHeight: 24
-      offsetWidth: 10
-      offsetHeight: 24
-      offsetLeft: 261
-      offsetTop: 228
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:1 > strong:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 10
-      offsetHeight: 21
-      offsetLeft: 261
-      offsetTop: 229
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:2':
-      clientWidth: 168
-      clientHeight: 18
-      scrollWidth: 168
-      scrollHeight: 18
-      offsetWidth: 168
-      offsetHeight: 18
-      offsetLeft: 85
-      offsetTop: 232
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > header:1':
-      clientWidth: 186
-      clientHeight: 24
-      scrollWidth: 186
-      scrollHeight: 24
-      offsetWidth: 186
-      offsetHeight: 24
-      offsetLeft: 85
-      offsetTop: 192
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > p:1':
-      clientWidth: 186
-      clientHeight: 22
-      scrollWidth: 186
-      scrollHeight: 22
-      offsetWidth: 186
-      offsetHeight: 22
-      offsetLeft: 85
-      offsetTop: 267
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > p:1 > a:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 110
-      offsetHeight: 16
-      offsetLeft: 109
-      offsetTop: 270
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2':
-      clientWidth: 407
-      clientHeight: 209
-      scrollWidth: 407
-      scrollHeight: 209
-      offsetWidth: 407
-      offsetHeight: 209
-      offsetLeft: 311
-      offsetTop: 163
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1':
-      clientWidth: 407
-      clientHeight: 128
-      scrollWidth: 407
-      scrollHeight: 128
-      offsetWidth: 407
-      offsetHeight: 128
-      offsetLeft: 311
-      offsetTop: 244
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1':
-      clientWidth: 406
-      clientHeight: 127
-      scrollWidth: 406
-      scrollHeight: 127
-      offsetWidth: 406
-      offsetHeight: 127
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1 > col:1':
-      clientWidth: 64
-      clientHeight: 127
-      scrollWidth: 64
-      scrollHeight: 127
-      offsetWidth: 64
-      offsetHeight: 127
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1 > col:2':
-      clientWidth: 342
-      clientHeight: 127
-      scrollWidth: 342
-      scrollHeight: 127
-      offsetWidth: 342
-      offsetHeight: 127
-      offsetLeft: 64
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1':
-      clientWidth: 406
-      clientHeight: 95
-      scrollWidth: 406
-      scrollHeight: 95
-      offsetWidth: 406
-      offsetHeight: 95
-      offsetLeft: 0
-      offsetTop: 32
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1':
-      clientWidth: 406
-      clientHeight: 32
-      scrollWidth: 406
-      scrollHeight: 32
-      offsetWidth: 406
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 32
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1':
-      clientWidth: 63
-      clientHeight: 31
-      scrollWidth: 63
-      scrollHeight: 31
-      offsetWidth: 64
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 32
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1 > div:1':
-      clientWidth: 50
-      clientHeight: 18
-      scrollWidth: 50
-      scrollHeight: 18
-      offsetWidth: 50
-      offsetHeight: 18
-      offsetLeft: 6
-      offsetTop: 6
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1 > div:1 > div:1':
-      clientWidth: 31
-      clientHeight: 18
-      scrollWidth: 31
-      scrollHeight: 18
-      offsetWidth: 31
-      offsetHeight: 18
-      offsetLeft: 6
-      offsetTop: 6
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:2':
-      clientWidth: 341
-      clientHeight: 31
-      scrollWidth: 341
-      scrollHeight: 31
-      offsetWidth: 342
-      offsetHeight: 32
-      offsetLeft: 64
-      offsetTop: 32
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2':
-      clientWidth: 406
-      clientHeight: 32
-      scrollWidth: 406
-      scrollHeight: 32
-      offsetWidth: 406
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 64
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1':
-      clientWidth: 63
-      clientHeight: 31
-      scrollWidth: 63
-      scrollHeight: 31
-      offsetWidth: 64
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 64
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1 > div:1':
-      clientWidth: 50
-      clientHeight: 18
-      scrollWidth: 50
-      scrollHeight: 18
-      offsetWidth: 50
-      offsetHeight: 18
-      offsetLeft: 6
-      offsetTop: 6
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1 > div:1 > div:1':
-      clientWidth: 31
-      clientHeight: 18
-      scrollWidth: 31
-      scrollHeight: 18
-      offsetWidth: 31
-      offsetHeight: 18
-      offsetLeft: 6
-      offsetTop: 6
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:2':
-      clientWidth: 341
-      clientHeight: 31
-      scrollWidth: 341
-      scrollHeight: 31
-      offsetWidth: 342
-      offsetHeight: 32
-      offsetLeft: 64
-      offsetTop: 64
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3':
-      clientWidth: 406
-      clientHeight: 32
-      scrollWidth: 406
-      scrollHeight: 32
-      offsetWidth: 406
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 95
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1':
-      clientWidth: 63
-      clientHeight: 31
-      scrollWidth: 63
-      scrollHeight: 31
-      offsetWidth: 64
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 95
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1 > div:1':
-      clientWidth: 50
-      clientHeight: 18
-      scrollWidth: 50
-      scrollHeight: 18
-      offsetWidth: 50
-      offsetHeight: 18
-      offsetLeft: 6
-      offsetTop: 6
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1 > div:1 > div:1':
-      clientWidth: 31
-      clientHeight: 18
-      scrollWidth: 31
-      scrollHeight: 18
-      offsetWidth: 31
-      offsetHeight: 18
-      offsetLeft: 6
-      offsetTop: 6
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:2':
-      clientWidth: 341
-      clientHeight: 31
-      scrollWidth: 341
-      scrollHeight: 31
-      offsetWidth: 342
-      offsetHeight: 32
-      offsetLeft: 64
-      offsetTop: 95
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1':
-      clientWidth: 406
-      clientHeight: 32
-      scrollWidth: 406
-      scrollHeight: 32
-      offsetWidth: 406
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1':
-      clientWidth: 406
-      clientHeight: 32
-      scrollWidth: 406
-      scrollHeight: 32
-      offsetWidth: 406
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:1':
-      clientWidth: 63
-      clientHeight: 31
-      scrollWidth: 63
-      scrollHeight: 31
-      offsetWidth: 64
-      offsetHeight: 32
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:1 > span:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 47
-      offsetHeight: 14
-      offsetLeft: 6
-      offsetTop: 8
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:2':
-      clientWidth: 341
-      clientHeight: 31
-      scrollWidth: 341
-      scrollHeight: 31
-      offsetWidth: 342
-      offsetHeight: 32
-      offsetLeft: 64
-      offsetTop: 0
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:2 > span:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      offsetWidth: 25
-      offsetHeight: 14
-      offsetLeft: 6
-      offsetTop: 8
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-columns--details':
-      clientWidth: 407
-      clientHeight: 29
-      scrollWidth: 407
-      scrollHeight: 29
-      offsetWidth: 407
-      offsetHeight: 29
-      offsetLeft: 311
-      offsetTop: 163
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-home':
-      clientWidth: 794
-      clientHeight: 1123
-      scrollWidth: 794
-      scrollHeight: 1123
-      offsetWidth: 794
-      offsetHeight: 1123
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-mark-columns-open-point-columns':
-      clientWidth: 407
-      clientHeight: 24
-      scrollWidth: 407
-      scrollHeight: 24
-      offsetWidth: 407
-      offsetHeight: 24
-      offsetLeft: 311
-      offsetTop: 200
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-mark-columns-open-point-columns > span:1':
-      clientWidth: 315
-      clientHeight: 22
-      scrollWidth: 315
-      scrollHeight: 22
-      offsetWidth: 315
-      offsetHeight: 22
-      offsetLeft: 311
-      offsetTop: 200
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-mark-columns-open-point-columns > span:2':
-      clientWidth: 77
-      clientHeight: 24
-      scrollWidth: 77
-      scrollHeight: 24
-      offsetWidth: 79
-      offsetHeight: 24
-      offsetLeft: 639
-      offsetTop: 200
-      clientLeft: 2
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-mark-columns-open-point-columns > span:2 > a:1':
-      clientWidth: 24
-      clientHeight: 24
-      scrollWidth: 24
-      scrollHeight: 24
-      offsetWidth: 24
-      offsetHeight: 24
-      offsetLeft: 654
-      offsetTop: 200
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-mark-columns-open-point-columns > span:2 > a:1 > span:1':
-      clientWidth: 16
-      clientHeight: 16
-      scrollWidth: 16
-      scrollHeight: 16
-      offsetWidth: 16
-      offsetHeight: 16
-      offsetLeft: 658
-      offsetTop: 204
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#pdf-more':
-      clientWidth: 794
-      clientHeight: 1123
-      scrollWidth: 794
-      scrollHeight: 1123
-      offsetWidth: 794
-      offsetHeight: 1123
-      offsetLeft: 0
-      offsetTop: 4490
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:1 > div:1:
-      clientWidth: 643
-      clientHeight: 971
-      scrollWidth: 643
-      scrollHeight: 971
-      offsetWidth: 643
-      offsetHeight: 971
-      offsetLeft: 76
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:2 > div:1:
-      clientWidth: 643
-      clientHeight: 971
-      scrollWidth: 643
-      scrollHeight: 971
-      offsetWidth: 643
-      offsetHeight: 971
-      offsetLeft: 76
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:2 > table:1:
-      clientWidth: 305
-      clientHeight: 128
-      scrollWidth: 305
-      scrollHeight: 128
-      offsetWidth: 305
-      offsetHeight: 128
-      offsetLeft: 413
-      offsetTop: 125
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:3 > div:1:
-      clientWidth: 643
-      clientHeight: 971
-      scrollWidth: 643
-      scrollHeight: 971
-      offsetWidth: 643
-      offsetHeight: 971
-      offsetLeft: 76
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:4 > div:1:
-      clientWidth: 643
-      clientHeight: 971
-      scrollWidth: 643
-      scrollHeight: 971
-      offsetWidth: 643
-      offsetHeight: 971
-      offsetLeft: 76
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:4 > div:1 > div:1 > div:2 > table:1:
-      clientWidth: 407
-      clientHeight: 128
-      scrollWidth: 407
-      scrollHeight: 128
-      offsetWidth: 407
-      offsetHeight: 128
-      offsetLeft: 311
-      offsetTop: 244
-      clientLeft: 1
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:4 > div:1 > pre:1:
-      clientWidth: 643
-      clientHeight: 74
-      scrollWidth: 643
-      scrollHeight: 74
-      offsetWidth: 643
-      offsetHeight: 74
-      offsetLeft: 76
-      offsetTop: 388
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:4 > div:1 > pre:2:
-      clientWidth: 643
-      clientHeight: 46
-      scrollWidth: 643
-      scrollHeight: 46
-      offsetWidth: 643
-      offsetHeight: 46
-      offsetLeft: 76
-      offsetTop: 472
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:3 > section:5 > div:1:
-      clientWidth: 643
-      clientHeight: 971
-      scrollWidth: 643
-      scrollHeight: 971
-      offsetWidth: 643
-      offsetHeight: 971
-      offsetLeft: 76
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 900}
+    '#pdf-@abstract': {clientWidth: 794, clientHeight: 1123, scrollWidth: 794, scrollHeight: 1123, offsetWidth: 794, offsetHeight: 1123,
+      offsetLeft: 0, offsetTop: 1123, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-@contents': {clientWidth: 794, clientHeight: 1123, scrollWidth: 794, scrollHeight: 1123, offsetWidth: 794, offsetHeight: 1123,
+      offsetLeft: 0, offsetTop: 2245, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns': {clientWidth: 794, clientHeight: 1123, scrollWidth: 794, scrollHeight: 1123, offsetWidth: 794, offsetHeight: 1123,
+      offsetLeft: 0, offsetTop: 3368, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1': {clientWidth: 204, clientHeight: 169, scrollWidth: 204, scrollHeight: 169, offsetWidth: 204,
+      offsetHeight: 169, offsetLeft: 76, offsetTop: 163, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1': {clientWidth: 204, clientHeight: 169, scrollWidth: 204, scrollHeight: 169,
+      offsetWidth: 204, offsetHeight: 169, offsetLeft: 76, offsetTop: 163, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1': {clientWidth: 202, clientHeight: 135, scrollWidth: 202, scrollHeight: 135,
+      offsetWidth: 204, offsetHeight: 137, offsetLeft: 76, offsetTop: 179, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1': {clientWidth: 186, clientHeight: 24, scrollWidth: 186,
+      scrollHeight: 24, offsetWidth: 186, offsetHeight: 24, offsetLeft: 85, offsetTop: 228, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1': {clientWidth: 186, clientHeight: 24, scrollWidth: 186,
+      scrollHeight: 24, offsetWidth: 186, offsetHeight: 24, offsetLeft: 85, offsetTop: 228, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:1': {clientWidth: 10, clientHeight: 24,
+      scrollWidth: 10, scrollHeight: 24, offsetWidth: 10, offsetHeight: 24, offsetLeft: 261, offsetTop: 228, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:1 > strong:1': {clientWidth: 0, clientHeight: 0,
+      scrollWidth: 0, scrollHeight: 0, offsetWidth: 10, offsetHeight: 21, offsetLeft: 261, offsetTop: 229, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > div:1 > div:1 > span:2': {clientWidth: 168, clientHeight: 18,
+      scrollWidth: 168, scrollHeight: 18, offsetWidth: 168, offsetHeight: 18, offsetLeft: 85, offsetTop: 232, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > header:1': {clientWidth: 186, clientHeight: 24, scrollWidth: 186,
+      scrollHeight: 24, offsetWidth: 186, offsetHeight: 24, offsetLeft: 85, offsetTop: 192, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > p:1': {clientWidth: 186, clientHeight: 22, scrollWidth: 186,
+      scrollHeight: 22, offsetWidth: 186, offsetHeight: 22, offsetLeft: 85, offsetTop: 267, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:1 > div:1 > section:1 > p:1 > a:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, offsetWidth: 110, offsetHeight: 16, offsetLeft: 109, offsetTop: 270, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2': {clientWidth: 407, clientHeight: 209, scrollWidth: 407, scrollHeight: 209, offsetWidth: 407,
+      offsetHeight: 209, offsetLeft: 311, offsetTop: 163, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1': {clientWidth: 407, clientHeight: 128, scrollWidth: 407, scrollHeight: 128,
+      offsetWidth: 407, offsetHeight: 128, offsetLeft: 311, offsetTop: 244, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1': {clientWidth: 406, clientHeight: 127, scrollWidth: 406,
+      scrollHeight: 127, offsetWidth: 406, offsetHeight: 127, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1 > col:1': {clientWidth: 64, clientHeight: 127, scrollWidth: 64,
+      scrollHeight: 127, offsetWidth: 64, offsetHeight: 127, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > colgroup:1 > col:2': {clientWidth: 342, clientHeight: 127, scrollWidth: 342,
+      scrollHeight: 127, offsetWidth: 342, offsetHeight: 127, offsetLeft: 64, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1': {clientWidth: 406, clientHeight: 95, scrollWidth: 406, scrollHeight: 95,
+      offsetWidth: 406, offsetHeight: 95, offsetLeft: 0, offsetTop: 32, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1': {clientWidth: 406, clientHeight: 32, scrollWidth: 406,
+      scrollHeight: 32, offsetWidth: 406, offsetHeight: 32, offsetLeft: 0, offsetTop: 32, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1': {clientWidth: 63, clientHeight: 31,
+      scrollWidth: 63, scrollHeight: 31, offsetWidth: 64, offsetHeight: 32, offsetLeft: 0, offsetTop: 32, clientLeft: 1, clientTop: 1,
+      scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1 > div:1': {clientWidth: 50, clientHeight: 18,
+      scrollWidth: 50, scrollHeight: 18, offsetWidth: 50, offsetHeight: 18, offsetLeft: 6, offsetTop: 6, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:1 > div:1 > div:1': {clientWidth: 31,
+      clientHeight: 18, scrollWidth: 31, scrollHeight: 18, offsetWidth: 31, offsetHeight: 18, offsetLeft: 6, offsetTop: 6,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-1 > td:2': {clientWidth: 341, clientHeight: 31,
+      scrollWidth: 341, scrollHeight: 31, offsetWidth: 342, offsetHeight: 32, offsetLeft: 64, offsetTop: 32, clientLeft: 1,
+      clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2': {clientWidth: 406, clientHeight: 32, scrollWidth: 406,
+      scrollHeight: 32, offsetWidth: 406, offsetHeight: 32, offsetLeft: 0, offsetTop: 64, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1': {clientWidth: 63, clientHeight: 31,
+      scrollWidth: 63, scrollHeight: 31, offsetWidth: 64, offsetHeight: 32, offsetLeft: 0, offsetTop: 64, clientLeft: 1, clientTop: 1,
+      scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1 > div:1': {clientWidth: 50, clientHeight: 18,
+      scrollWidth: 50, scrollHeight: 18, offsetWidth: 50, offsetHeight: 18, offsetLeft: 6, offsetTop: 6, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:1 > div:1 > div:1': {clientWidth: 31,
+      clientHeight: 18, scrollWidth: 31, scrollHeight: 18, offsetWidth: 31, offsetHeight: 18, offsetLeft: 6, offsetTop: 6,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-2 > td:2': {clientWidth: 341, clientHeight: 31,
+      scrollWidth: 341, scrollHeight: 31, offsetWidth: 342, offsetHeight: 32, offsetLeft: 64, offsetTop: 64, clientLeft: 1,
+      clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3': {clientWidth: 406, clientHeight: 32, scrollWidth: 406,
+      scrollHeight: 32, offsetWidth: 406, offsetHeight: 32, offsetLeft: 0, offsetTop: 95, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1': {clientWidth: 63, clientHeight: 31,
+      scrollWidth: 63, scrollHeight: 31, offsetWidth: 64, offsetHeight: 32, offsetLeft: 0, offsetTop: 95, clientLeft: 1, clientTop: 1,
+      scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1 > div:1': {clientWidth: 50, clientHeight: 18,
+      scrollWidth: 50, scrollHeight: 18, offsetWidth: 50, offsetHeight: 18, offsetLeft: 6, offsetTop: 6, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:1 > div:1 > div:1': {clientWidth: 31,
+      clientHeight: 18, scrollWidth: 31, scrollHeight: 18, offsetWidth: 31, offsetHeight: 18, offsetLeft: 6, offsetTop: 6,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr@note:item-3 > td:2': {clientWidth: 341, clientHeight: 31,
+      scrollWidth: 341, scrollHeight: 31, offsetWidth: 342, offsetHeight: 32, offsetLeft: 64, offsetTop: 95, clientLeft: 1,
+      clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1': {clientWidth: 406, clientHeight: 32, scrollWidth: 406, scrollHeight: 32,
+      offsetWidth: 406, offsetHeight: 32, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1': {clientWidth: 406, clientHeight: 32, scrollWidth: 406,
+      scrollHeight: 32, offsetWidth: 406, offsetHeight: 32, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:1': {clientWidth: 63, clientHeight: 31, scrollWidth: 63,
+      scrollHeight: 31, offsetWidth: 64, offsetHeight: 32, offsetLeft: 0, offsetTop: 0, clientLeft: 1, clientTop: 1, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:1 > span:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, offsetWidth: 47, offsetHeight: 14, offsetLeft: 6, offsetTop: 8, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:2': {clientWidth: 341, clientHeight: 31, scrollWidth: 341,
+      scrollHeight: 31, offsetWidth: 342, offsetHeight: 32, offsetLeft: 64, offsetTop: 0, clientLeft: 1, clientTop: 1, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns > div:1 > div:1 > div:2 > table:1 > thead:1 > tr:1 > th:2 > span:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, offsetWidth: 25, offsetHeight: 14, offsetLeft: 6, offsetTop: 8, clientLeft: 0, clientTop: 0, scrollTop: 0,
+      scrollLeft: 0}
+    '#pdf-columns--details': {clientWidth: 407, clientHeight: 29, scrollWidth: 407, scrollHeight: 29, offsetWidth: 407, offsetHeight: 29,
+      offsetLeft: 311, offsetTop: 163, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-home': {clientWidth: 794, clientHeight: 1123, scrollWidth: 794, scrollHeight: 1123, offsetWidth: 794, offsetHeight: 1123,
+      offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-mark-columns-open-point-columns': {clientWidth: 407, clientHeight: 24, scrollWidth: 407, scrollHeight: 24, offsetWidth: 407,
+      offsetHeight: 24, offsetLeft: 311, offsetTop: 200, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-mark-columns-open-point-columns > span:1': {clientWidth: 315, clientHeight: 22, scrollWidth: 315, scrollHeight: 22,
+      offsetWidth: 315, offsetHeight: 22, offsetLeft: 311, offsetTop: 200, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-mark-columns-open-point-columns > span:2': {clientWidth: 77, clientHeight: 24, scrollWidth: 77, scrollHeight: 24,
+      offsetWidth: 79, offsetHeight: 24, offsetLeft: 639, offsetTop: 200, clientLeft: 2, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-mark-columns-open-point-columns > span:2 > a:1': {clientWidth: 24, clientHeight: 24, scrollWidth: 24, scrollHeight: 24,
+      offsetWidth: 24, offsetHeight: 24, offsetLeft: 654, offsetTop: 200, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-mark-columns-open-point-columns > span:2 > a:1 > span:1': {clientWidth: 16, clientHeight: 16, scrollWidth: 16, scrollHeight: 16,
+      offsetWidth: 16, offsetHeight: 16, offsetLeft: 658, offsetTop: 204, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#pdf-more': {clientWidth: 794, clientHeight: 1123, scrollWidth: 794, scrollHeight: 1123, offsetWidth: 794, offsetHeight: 1123,
+      offsetLeft: 0, offsetTop: 4490, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:1 > div:1: {clientWidth: 643, clientHeight: 971, scrollWidth: 643, scrollHeight: 971,
+      offsetWidth: 643, offsetHeight: 971, offsetLeft: 76, offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:2 > div:1: {clientWidth: 643, clientHeight: 971, scrollWidth: 643, scrollHeight: 971,
+      offsetWidth: 643, offsetHeight: 971, offsetLeft: 76, offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:2 > div:1 > div:1 > div:2 > table:1: {clientWidth: 305, clientHeight: 128, scrollWidth: 305,
+      scrollHeight: 128, offsetWidth: 305, offsetHeight: 128, offsetLeft: 413, offsetTop: 125, clientLeft: 1, clientTop: 1,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:3 > div:1: {clientWidth: 643, clientHeight: 971, scrollWidth: 643, scrollHeight: 971,
+      offsetWidth: 643, offsetHeight: 971, offsetLeft: 76, offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:4 > div:1: {clientWidth: 643, clientHeight: 971, scrollWidth: 643, scrollHeight: 971,
+      offsetWidth: 643, offsetHeight: 971, offsetLeft: 76, offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:4 > div:1 > div:1 > div:2 > table:1: {clientWidth: 407, clientHeight: 128, scrollWidth: 407,
+      scrollHeight: 128, offsetWidth: 407, offsetHeight: 128, offsetLeft: 311, offsetTop: 244, clientLeft: 1, clientTop: 1,
+      scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:4 > div:1 > pre:1: {clientWidth: 643, clientHeight: 74, scrollWidth: 643, scrollHeight: 74,
+      offsetWidth: 643, offsetHeight: 74, offsetLeft: 76, offsetTop: 388, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:4 > div:1 > pre:2: {clientWidth: 643, clientHeight: 46, scrollWidth: 643, scrollHeight: 46,
+      offsetWidth: 643, offsetHeight: 46, offsetLeft: 76, offsetTop: 472, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:3 > section:5 > div:1: {clientWidth: 643, clientHeight: 971, scrollWidth: 643, scrollHeight: 971,
+      offsetWidth: 643, offsetHeight: 971, offsetLeft: 76, offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
-  text-width:
-    12px / 18px Georgia, "Times New Roman", serif|1: 6
-    12px / 18px Georgia, "Times New Roman", serif|2: 6
-    12px / 18px Georgia, "Times New Roman", serif|3: 6
-    12px / 18px Georgia, "Times New Roman", serif|item-1: 31.32
-    12px / 18px Georgia, "Times New Roman", serif|item-2: 31.32
-    12px / 18px Georgia, "Times New Roman", serif|item-3: 31.32
-    16px Georgia, "Times New Roman", serif|1: 8
-    16px Georgia, "Times New Roman", serif|2: 8
-    16px Georgia, "Times New Roman", serif|3: 8
-    16px Georgia, "Times New Roman", serif|file.name: 59.97
-    16px Georgia, "Times New Roman", serif|item-1: 41.77
-    16px Georgia, "Times New Roman", serif|item-2: 41.77
-    16px Georgia, "Times New Roman", serif|item-3: 41.77
-    16px Georgia, "Times New Roman", serif|rank: 28.43
-    700 12px / 18px Georgia, "Times New Roman", serif|file.name: 46.99
-    700 12px / 18px Georgia, "Times New Roman", serif|rank: 24.67
-  image-size:
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > aside:1 > span:1 > span:1 > img:1
-    : [150, 150]
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
-    : [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  hit: null
+  text-width: {'12px / 18px Georgia, "Times New Roman", serif|1': 6, '12px / 18px Georgia, "Times New Roman", serif|2': 6,
+    '12px / 18px Georgia, "Times New Roman", serif|3': 6, '12px / 18px Georgia, "Times New Roman", serif|item-1': 31.32, '12px / 18px Georgia, "Times New Roman", serif|item-2': 31.32,
+    '12px / 18px Georgia, "Times New Roman", serif|item-3': 31.32, '16px Georgia, "Times New Roman", serif|1': 8, '16px Georgia, "Times New Roman", serif|2': 8,
+    '16px Georgia, "Times New Roman", serif|3': 8, '16px Georgia, "Times New Roman", serif|file.name': 59.97, '16px Georgia, "Times New Roman", serif|item-1': 41.77,
+    '16px Georgia, "Times New Roman", serif|item-2': 41.77, '16px Georgia, "Times New Roman", serif|item-3': 41.77, '16px Georgia, "Times New Roman", serif|rank': 28.43,
+    '700 12px / 18px Georgia, "Times New Roman", serif|file.name': 46.99, '700 12px / 18px Georgia, "Times New Roman", serif|rank': 24.67}
+  image-size: {? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2
+      > section:1 > aside:1 > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1
+      > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 >
+      button:1 > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:

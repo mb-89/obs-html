@@ -59,88 +59,35 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1
   box:
-    html:1 > body:1 > div:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:2:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:4:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1200, 936]
-      rects: [[0, 64, 1200, 936]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 1185, 1614.64]
-      rects: [[0, 80, 1185, 1614.64]]
+    html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:4: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1200, 936], rects: [[0, 64, 1200, 936]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 1185, 1614.64], rects: [[0, 80, 1185, 1614.64]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1200
-      innerHeight: 1000
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 594
-      clientHeight: 70
-      scrollWidth: 594
-      scrollHeight: 70
-      offsetWidth: 594
-      offsetHeight: 70
-      offsetLeft: 100
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
-      clientWidth: 594
-      clientHeight: 50
-      scrollWidth: 594
-      scrollHeight: 50
-      offsetWidth: 594
-      offsetHeight: 50
-      offsetLeft: 100
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
-      clientWidth: 594
-      clientHeight: 108
-      scrollWidth: 594
-      scrollHeight: 108
-      offsetWidth: 594
-      offsetHeight: 108
-      offsetLeft: 100
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1200, innerHeight: 1000}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 594, clientHeight: 70,
+      scrollWidth: 594, scrollHeight: 70, offsetWidth: 594, offsetHeight: 70, offsetLeft: 100, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1: {clientWidth: 594, clientHeight: 50,
+      scrollWidth: 594, scrollHeight: 50, offsetWidth: 594, offsetHeight: 50, offsetLeft: 100, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1: {clientWidth: 594, clientHeight: 108,
+      scrollWidth: 594, scrollHeight: 108, offsetWidth: 594, offsetHeight: 108, offsetLeft: 100, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    html:1 > body:1 > div:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:2:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:3:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:4:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [1185, 1614.64]
-      border: [1185, 1614.64]
+    html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:3: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:4: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [1185, 1614.64], border: [1185, 1614.64]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -239,110 +186,38 @@ answers:
     - '#curves--block-torque > div:1 > div:2'
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
   box:
-    '#curves--block-quintic':
-      border: [295.64, 1257.53, 593.69, 506.19]
-      rects: [[295.64, 1257.53, 593.69, 506.19]]
-    '#curves--block-quintic > div:1 > div:1':
-      border: [295.64, 1270.53, 593.69, 450]
-      rects: [[295.64, 1270.53, 593.69, 450]]
-    '#curves--block-saturated':
-      border: [295.64, 731.34, 593.69, 506.19]
-      rects: [[295.64, 731.34, 593.69, 506.19]]
-    '#curves--block-saturated > div:1 > div:2':
-      border: [295.64, 744.34, 593.69, 450]
-      rects: [[295.64, 744.34, 593.69, 450]]
-    '#curves--block-torque':
-      border: [295.64, 205.16, 593.69, 506.19]
-      rects: [[295.64, 205.16, 593.69, 506.19]]
-    '#curves--block-torque > div:1 > div:2':
-      border: [295.64, 218.16, 593.69, 450]
-      rects: [[295.64, 218.16, 593.69, 450]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1200, 936]
-      rects: [[0, 64, 1200, 936]]
+    '#curves--block-quintic': {border: [295.64, 1257.53, 593.69, 506.19], rects: [[295.64, 1257.53, 593.69, 506.19]]}
+    '#curves--block-quintic > div:1 > div:1': {border: [295.64, 1270.53, 593.69, 450], rects: [[295.64, 1270.53, 593.69, 450]]}
+    '#curves--block-saturated': {border: [295.64, 731.34, 593.69, 506.19], rects: [[295.64, 731.34, 593.69, 506.19]]}
+    '#curves--block-saturated > div:1 > div:2': {border: [295.64, 744.34, 593.69, 450], rects: [[295.64, 744.34, 593.69, 450]]}
+    '#curves--block-torque': {border: [295.64, 205.16, 593.69, 506.19], rects: [[295.64, 205.16, 593.69, 506.19]]}
+    '#curves--block-torque > div:1 > div:2': {border: [295.64, 218.16, 593.69, 450], rects: [[295.64, 218.16, 593.69, 450]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1200, 936], rects: [[0, 64, 1200, 936]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1200
-      innerHeight: 1000
-    '#curves--block-quintic > div:1 > div:1':
-      clientWidth: 594
-      clientHeight: 450
-      scrollWidth: 594
-      scrollHeight: 450
-      offsetWidth: 594
-      offsetHeight: 450
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#curves--block-saturated > div:1 > div:2':
-      clientWidth: 594
-      clientHeight: 450
-      scrollWidth: 594
-      scrollHeight: 450
-      offsetWidth: 594
-      offsetHeight: 450
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#curves--block-torque > div:1 > div:2':
-      clientWidth: 594
-      clientHeight: 450
-      scrollWidth: 594
-      scrollHeight: 450
-      offsetWidth: 594
-      offsetHeight: 450
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 594
-      clientHeight: 1628
-      scrollWidth: 594
-      scrollHeight: 1628
-      offsetWidth: 594
-      offsetHeight: 1628
-      offsetLeft: 100
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1200, innerHeight: 1000}
+    '#curves--block-quintic > div:1 > div:1': {clientWidth: 594, clientHeight: 450, scrollWidth: 594, scrollHeight: 450, offsetWidth: 594,
+      offsetHeight: 450, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#curves--block-saturated > div:1 > div:2': {clientWidth: 594, clientHeight: 450, scrollWidth: 594, scrollHeight: 450,
+      offsetWidth: 594, offsetHeight: 450, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#curves--block-torque > div:1 > div:2': {clientWidth: 594, clientHeight: 450, scrollWidth: 594, scrollHeight: 450, offsetWidth: 594,
+      offsetHeight: 450, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 594, clientHeight: 1628,
+      scrollWidth: 594, scrollHeight: 1628, offsetWidth: 594, offsetHeight: 1628, offsetLeft: 100, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    '#curves--block-quintic':
-      content: [593.69, 480.19]
-      border: [593.69, 506.19]
-    '#curves--block-quintic > div:1 > div:1':
-      content: [593.69, 450]
-      border: [593.69, 450]
-    '#curves--block-saturated':
-      content: [593.69, 480.19]
-      border: [593.69, 506.19]
-    '#curves--block-saturated > div:1 > div:2':
-      content: [593.69, 450]
-      border: [593.69, 450]
-    '#curves--block-torque':
-      content: [593.69, 480.19]
-      border: [593.69, 506.19]
-    '#curves--block-torque > div:1 > div:2':
-      content: [593.69, 450]
-      border: [593.69, 450]
+    '#curves--block-quintic': {content: [593.69, 480.19], border: [593.69, 506.19]}
+    '#curves--block-quintic > div:1 > div:1': {content: [593.69, 450], border: [593.69, 450]}
+    '#curves--block-saturated': {content: [593.69, 480.19], border: [593.69, 506.19]}
+    '#curves--block-saturated > div:1 > div:2': {content: [593.69, 450], border: [593.69, 450]}
+    '#curves--block-torque': {content: [593.69, 480.19], border: [593.69, 506.19]}
+    '#curves--block-torque > div:1 > div:2': {content: [593.69, 450], border: [593.69, 450]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#curves--block-quintic > button:1 > span:1 > img:1': [150, 150]
-    '#curves--block-saturated > button:1 > span:1 > img:1': [150, 150]
-    '#curves--block-torque > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#curves--block-quintic > button:1 > span:1 > img:1': [150, 150], '#curves--block-saturated > button:1 > span:1 > img:1': [
+      150, 150], '#curves--block-torque > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:

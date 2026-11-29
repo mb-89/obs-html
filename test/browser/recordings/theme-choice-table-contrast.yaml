@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: one
-artifactDigest: sha256:7b80ea56e925e27617ade745bff83c3c22da507bf6d93d64ee8c8425960c2867
+artifactDigest: sha256:27968512f92a63d07f3c9c439f607367cdef26cd718f9d725d18cafba80869e2
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -197,120 +197,48 @@ answers:
     - 700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|owner
     - 700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|state
   box:
-    html:1 > body:1 > div:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:2:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:4:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1280, 656]
-      rects: [[0, 64, 1280, 656]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 1265, 1594.64]
-      rects: [[0, 80, 1265, 1594.64]]
+    html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:4: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1280, 656], rects: [[0, 64, 1280, 656]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 1265, 1594.64], rects: [[0, 80, 1265, 1594.64]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 583
-      clientHeight: 71
-      scrollWidth: 583
-      scrollHeight: 71
-      offsetWidth: 583
-      offsetHeight: 71
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
-      clientWidth: 583
-      clientHeight: 51
-      scrollWidth: 583
-      scrollHeight: 51
-      offsetWidth: 583
-      offsetHeight: 51
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
-      clientWidth: 583
-      clientHeight: 87
-      scrollWidth: 583
-      scrollHeight: 87
-      offsetWidth: 583
-      offsetHeight: 87
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 583, clientHeight: 71,
+      scrollWidth: 583, scrollHeight: 71, offsetWidth: 583, offsetHeight: 71, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1: {clientWidth: 583, clientHeight: 51,
+      scrollWidth: 583, scrollHeight: 51, offsetWidth: 583, offsetHeight: 51, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1: {clientWidth: 583, clientHeight: 87,
+      scrollWidth: 583, scrollHeight: 87, offsetWidth: 583, offsetHeight: 87, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    html:1 > body:1 > div:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:2:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:3:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:4:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [1265, 1594.64]
-      border: [1265, 1594.64]
+    html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:3: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:4: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [1265, 1594.64], border: [1265, 1594.64]}
   scroll-into-view: {}
-  text-width:
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|Operations team: 108.35
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|Operations team Operations team: 220.77
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|Operations team Operations team Operations team: 333.19
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|R-0: 23.62
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|R-1: 23.62
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|R-2: 23.62
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|R-3: 23.62
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|open: 32.6
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|r0: 13.03
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|r1: 13.03
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|r2: 13.03
-    14.6667px / 22.0001px "Trebuchet MS", sans-serif|r3: 13.03
-    16px "Trebuchet MS", sans-serif|Operations team: 118.28
-    16px "Trebuchet MS", sans-serif|Operations team Operations team: 241.01
-    16px "Trebuchet MS", sans-serif|Operations team Operations team Operations team: 363.73
-    16px "Trebuchet MS", sans-serif|R-0: 25.78
-    16px "Trebuchet MS", sans-serif|R-1: 25.78
-    16px "Trebuchet MS", sans-serif|R-2: 25.78
-    16px "Trebuchet MS", sans-serif|R-3: 25.78
-    16px "Trebuchet MS", sans-serif|code: 34.7
-    16px "Trebuchet MS", sans-serif|file.name: 64.92
-    16px "Trebuchet MS", sans-serif|open: 35.59
-    16px "Trebuchet MS", sans-serif|owner: 43.58
-    16px "Trebuchet MS", sans-serif|r0: 14.23
-    16px "Trebuchet MS", sans-serif|r1: 14.23
-    16px "Trebuchet MS", sans-serif|r2: 14.23
-    16px "Trebuchet MS", sans-serif|r3: 14.23
-    16px "Trebuchet MS", sans-serif|state: 34.69
-    700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|code: 34.21
-    700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|file.name: 63.53
-    700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|owner: 43.16
-    700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|state: 34.21
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  hit: null
+  text-width: {'14.6667px / 22.0001px "Trebuchet MS", sans-serif|Operations team': 108.35, '14.6667px / 22.0001px "Trebuchet MS", sans-serif|Operations team Operations team': 220.77,
+    '14.6667px / 22.0001px "Trebuchet MS", sans-serif|Operations team Operations team Operations team': 333.19, '14.6667px / 22.0001px "Trebuchet MS", sans-serif|R-0': 23.62,
+    '14.6667px / 22.0001px "Trebuchet MS", sans-serif|R-1': 23.62, '14.6667px / 22.0001px "Trebuchet MS", sans-serif|R-2': 23.62,
+    '14.6667px / 22.0001px "Trebuchet MS", sans-serif|R-3': 23.62, '14.6667px / 22.0001px "Trebuchet MS", sans-serif|open': 32.6,
+    '14.6667px / 22.0001px "Trebuchet MS", sans-serif|r0': 13.03, '14.6667px / 22.0001px "Trebuchet MS", sans-serif|r1': 13.03,
+    '14.6667px / 22.0001px "Trebuchet MS", sans-serif|r2': 13.03, '14.6667px / 22.0001px "Trebuchet MS", sans-serif|r3': 13.03,
+    '16px "Trebuchet MS", sans-serif|Operations team': 118.28, '16px "Trebuchet MS", sans-serif|Operations team Operations team': 241.01,
+    '16px "Trebuchet MS", sans-serif|Operations team Operations team Operations team': 363.73, '16px "Trebuchet MS", sans-serif|R-0': 25.78,
+    '16px "Trebuchet MS", sans-serif|R-1': 25.78, '16px "Trebuchet MS", sans-serif|R-2': 25.78, '16px "Trebuchet MS", sans-serif|R-3': 25.78,
+    '16px "Trebuchet MS", sans-serif|code': 34.7, '16px "Trebuchet MS", sans-serif|file.name': 64.92, '16px "Trebuchet MS", sans-serif|open': 35.59,
+    '16px "Trebuchet MS", sans-serif|owner': 43.58, '16px "Trebuchet MS", sans-serif|r0': 14.23, '16px "Trebuchet MS", sans-serif|r1': 14.23,
+    '16px "Trebuchet MS", sans-serif|r2': 14.23, '16px "Trebuchet MS", sans-serif|r3': 14.23, '16px "Trebuchet MS", sans-serif|state': 34.69,
+    '700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|code': 34.21, '700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|file.name': 63.53,
+    '700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|owner': 43.16, '700 14.6667px / 22.0001px "Trebuchet MS", sans-serif|state': 34.21}
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -494,341 +422,126 @@ answers:
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|owner
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|state
   box:
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1280, 656]
-      rects: [[0, 64, 1280, 656]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1:
-      border: [341.23, 206.16, 582.5, 155.92]
-      rects: [[341.23, 206.16, 582.5, 155.92]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1:
-      border: [341.23, 206.16, 582.5, 155.92]
-      rects: [[341.23, 206.16, 582.5, 155.92]]
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1280, 656], rects: [[0, 64, 1280, 656]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1: {border: [
+        341.23, 206.16, 582.5, 155.92], rects: [[341.23, 206.16, 582.5, 155.92]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1: {
+      border: [341.23, 206.16, 582.5, 155.92], rects: [[341.23, 206.16, 582.5, 155.92]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r0
-    : border: [341.73, 237.64, 581.5, 30.98]
-      rects: [[341.73, 237.64, 581.5, 30.98]]
+    : {border: [341.73, 237.64, 581.5, 30.98], rects: [[341.73, 237.64, 581.5, 30.98]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r1
-    : border: [341.73, 268.63, 581.5, 30.98]
-      rects: [[341.73, 268.63, 581.5, 30.98]]
+    : {border: [341.73, 268.63, 581.5, 30.98], rects: [[341.73, 268.63, 581.5, 30.98]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2
-    : border: [341.73, 299.61, 581.5, 30.98]
-      rects: [[341.73, 299.61, 581.5, 30.98]]
+    : {border: [341.73, 299.61, 581.5, 30.98], rects: [[341.73, 299.61, 581.5, 30.98]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r3
-    : border: [341.73, 330.59, 581.5, 30.98]
-      rects: [[341.73, 330.59, 581.5, 30.98]]
+    : {border: [341.73, 330.59, 581.5, 30.98], rects: [[341.73, 330.59, 581.5, 30.98]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1 > th:4
-    : border: [833.73, 206.66, 89.5, 30.98]
-      rects: [[833.73, 206.66, 89.5, 30.98]]
+    : {border: [833.73, 206.66, 89.5, 30.98], rects: [[833.73, 206.66, 89.5, 30.98]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1 > th:4 > div:1
-    : border: [888.34, 210.95, 22.39, 22.39]
-      rects: [[888.34, 210.95, 22.39, 22.39]]
+    : {border: [888.34, 210.95, 22.39, 22.39], rects: [[888.34, 210.95, 22.39, 22.39]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > thead:1 > tr:1 > th:4 > span:2
-    : border: [913.14, 207.16, 9.59, 29.98]
-      rects: [[913.14, 207.16, 9.59, 29.98]]
+    : {border: [913.14, 207.16, 9.59, 29.98], rects: [[913.14, 207.16, 9.59, 29.98]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 583
-      clientHeight: 233
-      scrollWidth: 583
-      scrollHeight: 233
-      offsetWidth: 583
-      offsetHeight: 233
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1:
-      clientWidth: 583
-      clientHeight: 156
-      scrollWidth: 583
-      scrollHeight: 156
-      offsetWidth: 583
-      offsetHeight: 156
-      offsetLeft: 106
-      offsetTop: 126
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 583, clientHeight: 233,
+      scrollWidth: 583, scrollHeight: 233, offsetWidth: 583, offsetHeight: 233, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1: {clientWidth: 583,
+      clientHeight: 156, scrollWidth: 583, scrollHeight: 156, offsetWidth: 583, offsetHeight: 156, offsetLeft: 106, offsetTop: 126,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r0 > td:1 > div:1 > div:1
-    : clientWidth: 12
-      clientHeight: 20
-      scrollWidth: 12
-      scrollHeight: 20
-      offsetWidth: 12
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 12, clientHeight: 20, scrollWidth: 12, scrollHeight: 20, offsetWidth: 12, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r0 > td:2 > div:1
-    : clientWidth: 33
-      clientHeight: 20
-      scrollWidth: 33
-      scrollHeight: 20
-      offsetWidth: 33
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 33, clientHeight: 20, scrollWidth: 33, scrollHeight: 20, offsetWidth: 33, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r0 > td:3 > div:1
-    : clientWidth: 309
-      clientHeight: 20
-      scrollWidth: 309
-      scrollHeight: 20
-      offsetWidth: 309
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 309, clientHeight: 20, scrollWidth: 309, scrollHeight: 20, offsetWidth: 309, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r0 > td:4 > div:1
-    : clientWidth: 60
-      clientHeight: 20
-      scrollWidth: 60
-      scrollHeight: 20
-      offsetWidth: 60
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 60, clientHeight: 20, scrollWidth: 60, scrollHeight: 20, offsetWidth: 60, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r1 > td:1 > div:1 > div:1
-    : clientWidth: 12
-      clientHeight: 20
-      scrollWidth: 12
-      scrollHeight: 20
-      offsetWidth: 12
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 12, clientHeight: 20, scrollWidth: 12, scrollHeight: 20, offsetWidth: 12, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r1 > td:2 > div:1
-    : clientWidth: 33
-      clientHeight: 20
-      scrollWidth: 33
-      scrollHeight: 20
-      offsetWidth: 33
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 33, clientHeight: 20, scrollWidth: 33, scrollHeight: 20, offsetWidth: 33, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r1 > td:3 > div:1
-    : clientWidth: 309
-      clientHeight: 20
-      scrollWidth: 309
-      scrollHeight: 20
-      offsetWidth: 309
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 309, clientHeight: 20, scrollWidth: 309, scrollHeight: 20, offsetWidth: 309, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r1 > td:4 > div:1
-    : clientWidth: 60
-      clientHeight: 20
-      scrollWidth: 60
-      scrollHeight: 20
-      offsetWidth: 60
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 60, clientHeight: 20, scrollWidth: 60, scrollHeight: 20, offsetWidth: 60, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2 > td:1 > div:1 > div:1
-    : clientWidth: 12
-      clientHeight: 20
-      scrollWidth: 12
-      scrollHeight: 20
-      offsetWidth: 12
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 12, clientHeight: 20, scrollWidth: 12, scrollHeight: 20, offsetWidth: 12, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2 > td:2 > div:1
-    : clientWidth: 33
-      clientHeight: 20
-      scrollWidth: 33
-      scrollHeight: 20
-      offsetWidth: 33
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 33, clientHeight: 20, scrollWidth: 33, scrollHeight: 20, offsetWidth: 33, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2 > td:3 > div:1
-    : clientWidth: 309
-      clientHeight: 20
-      scrollWidth: 309
-      scrollHeight: 20
-      offsetWidth: 309
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 309, clientHeight: 20, scrollWidth: 309, scrollHeight: 20, offsetWidth: 309, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r2 > td:4 > div:1
-    : clientWidth: 60
-      clientHeight: 20
-      scrollWidth: 60
-      scrollHeight: 20
-      offsetWidth: 60
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 60, clientHeight: 20, scrollWidth: 60, scrollHeight: 20, offsetWidth: 60, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r3 > td:1 > div:1 > div:1
-    : clientWidth: 12
-      clientHeight: 20
-      scrollWidth: 12
-      scrollHeight: 20
-      offsetWidth: 12
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 12, clientHeight: 20, scrollWidth: 12, scrollHeight: 20, offsetWidth: 12, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r3 > td:2 > div:1
-    : clientWidth: 33
-      clientHeight: 20
-      scrollWidth: 33
-      scrollHeight: 20
-      offsetWidth: 33
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 33, clientHeight: 20, scrollWidth: 33, scrollHeight: 20, offsetWidth: 33, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r3 > td:3 > div:1
-    : clientWidth: 309
-      clientHeight: 20
-      scrollWidth: 309
-      scrollHeight: 20
-      offsetWidth: 309
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 309, clientHeight: 20, scrollWidth: 309, scrollHeight: 20, offsetWidth: 309, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
       > tbody:1 > tr@note:r3 > td:4 > div:1
-    : clientWidth: 60
-      clientHeight: 20
-      scrollWidth: 60
-      scrollHeight: 20
-      offsetWidth: 60
-      offsetHeight: 20
-      offsetLeft: 14
-      offsetTop: 5
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    : {clientWidth: 60, clientHeight: 20, scrollWidth: 60, scrollHeight: 20, offsetWidth: 60, offsetHeight: 20, offsetLeft: 14,
+      offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
-  text-width:
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Operations team: 100.49
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Operations team Operations team: 204.76
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Operations team Operations team Operations team: 309.03
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|R-0: 21.9
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|R-1: 21.9
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|R-2: 21.9
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|R-3: 21.9
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|open: 30.24
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r0: 12.09
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r1: 12.09
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r2: 12.09
-    13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r3: 12.09
-    16px "Trebuchet MS", sans-serif|Operations team: 118.28
-    16px "Trebuchet MS", sans-serif|Operations team Operations team: 241.01
-    16px "Trebuchet MS", sans-serif|Operations team Operations team Operations team: 363.73
-    16px "Trebuchet MS", sans-serif|R-0: 25.78
-    16px "Trebuchet MS", sans-serif|R-1: 25.78
-    16px "Trebuchet MS", sans-serif|R-2: 25.78
-    16px "Trebuchet MS", sans-serif|R-3: 25.78
-    16px "Trebuchet MS", sans-serif|code: 34.7
-    16px "Trebuchet MS", sans-serif|file.name: 64.92
-    16px "Trebuchet MS", sans-serif|open: 35.59
-    16px "Trebuchet MS", sans-serif|owner: 43.58
-    16px "Trebuchet MS", sans-serif|r0: 14.23
-    16px "Trebuchet MS", sans-serif|r1: 14.23
-    16px "Trebuchet MS", sans-serif|r2: 14.23
-    16px "Trebuchet MS", sans-serif|r3: 14.23
-    16px "Trebuchet MS", sans-serif|state: 34.69
-    700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|code: 31.73
-    700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name: 58.93
-    700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|owner: 40.03
-    700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|state: 31.73
-  image-size:
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > aside:1 > span:1
-      > span:1 > img:1
-    : [150, 150]
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > div:1 > table:1
-      > thead:1 > tr:1 > th:4 > div:1 > button:1 > span:2 > img:1
-    : [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  hit: null
+  text-width: {'13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Operations team': 100.49, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Operations team Operations team': 204.76,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Operations team Operations team Operations team': 309.03, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|R-0': 21.9,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|R-1': 21.9, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|R-2': 21.9,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|R-3': 21.9, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|open': 30.24,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r0': 12.09, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r1': 12.09,
+    '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r2': 12.09, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r3': 12.09,
+    '16px "Trebuchet MS", sans-serif|Operations team': 118.28, '16px "Trebuchet MS", sans-serif|Operations team Operations team': 241.01,
+    '16px "Trebuchet MS", sans-serif|Operations team Operations team Operations team': 363.73, '16px "Trebuchet MS", sans-serif|R-0': 25.78,
+    '16px "Trebuchet MS", sans-serif|R-1': 25.78, '16px "Trebuchet MS", sans-serif|R-2': 25.78, '16px "Trebuchet MS", sans-serif|R-3': 25.78,
+    '16px "Trebuchet MS", sans-serif|code': 34.7, '16px "Trebuchet MS", sans-serif|file.name': 64.92, '16px "Trebuchet MS", sans-serif|open': 35.59,
+    '16px "Trebuchet MS", sans-serif|owner': 43.58, '16px "Trebuchet MS", sans-serif|r0': 14.23, '16px "Trebuchet MS", sans-serif|r1': 14.23,
+    '16px "Trebuchet MS", sans-serif|r2': 14.23, '16px "Trebuchet MS", sans-serif|r3': 14.23, '16px "Trebuchet MS", sans-serif|state': 34.69,
+    '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|code': 31.73, '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name': 58.93,
+    '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|owner': 40.03, '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|state': 31.73}
+  image-size: {? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > section:1 > aside:1
+      > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1
+      > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:4 > div:1 > button:1 > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:

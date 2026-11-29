@@ -59,88 +59,35 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1
   box:
-    html:1 > body:1 > div:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:2:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:4:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1280, 656]
-      rects: [[0, 64, 1280, 656]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 80, 1265, 1592.64]
-      rects: [[0, 80, 1265, 1592.64]]
+    html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:4: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1280, 656], rects: [[0, 64, 1280, 656]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 80, 1265, 1592.64], rects: [[0, 80, 1265, 1592.64]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 583
-      clientHeight: 70
-      scrollWidth: 583
-      scrollHeight: 70
-      offsetWidth: 583
-      offsetHeight: 70
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
-      clientWidth: 583
-      clientHeight: 50
-      scrollWidth: 583
-      scrollHeight: 50
-      offsetWidth: 583
-      offsetHeight: 50
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
-      clientWidth: 583
-      clientHeight: 86
-      scrollWidth: 583
-      scrollHeight: 86
-      offsetWidth: 583
-      offsetHeight: 86
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 583, clientHeight: 70,
+      scrollWidth: 583, scrollHeight: 70, offsetWidth: 583, offsetHeight: 70, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1: {clientWidth: 583, clientHeight: 50,
+      scrollWidth: 583, scrollHeight: 50, offsetWidth: 583, offsetHeight: 50, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1: {clientWidth: 583, clientHeight: 86,
+      scrollWidth: 583, scrollHeight: 86, offsetWidth: 583, offsetHeight: 86, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    html:1 > body:1 > div:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:2:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:3:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:4:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [1265, 1592.64]
-      border: [1265, 1592.64]
+    html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:3: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:4: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [1265, 1592.64], border: [1265, 1592.64]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -237,98 +184,36 @@ answers:
     - '#decisions--block-wide'
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
   box:
-    '#decisions--block-gated':
-      border: [341.23, 2090.47, 582.5, 700.11]
-      rects: [[341.23, 2090.47, 582.5, 700.11]]
-    '#decisions--block-option':
-      border: [341.23, 205.16, 582.5, 701.11]
-      rects: [[341.23, 205.16, 582.5, 701.11]]
-    '#decisions--block-wide':
-      border: [341.23, 1113.42, 582.5, 769.89]
-      rects: [[341.23, 1113.42, 582.5, 769.89]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1280, 656]
-      rects: [[0, 64, 1280, 656]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      border: [341.23, 155.58, 582.5, 770.69]
-      rects: [[341.23, 155.58, 582.5, 770.69]]
+    '#decisions--block-gated': {border: [341.23, 2090.47, 582.5, 700.11], rects: [[341.23, 2090.47, 582.5, 700.11]]}
+    '#decisions--block-option': {border: [341.23, 205.16, 582.5, 701.11], rects: [[341.23, 205.16, 582.5, 701.11]]}
+    '#decisions--block-wide': {border: [341.23, 1113.42, 582.5, 769.89], rects: [[341.23, 1113.42, 582.5, 769.89]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1280, 656], rects: [[0, 64, 1280, 656]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {border: [341.23, 155.58, 582.5,
+        770.69], rects: [[341.23, 155.58, 582.5, 770.69]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1280
-      innerHeight: 720
-    '#decisions--block-gated':
-      clientWidth: 583
-      clientHeight: 698
-      scrollWidth: 583
-      scrollHeight: 698
-      offsetWidth: 583
-      offsetHeight: 700
-      offsetLeft: 106
-      offsetTop: 96
-      clientLeft: 0
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#decisions--block-option':
-      clientWidth: 583
-      clientHeight: 699
-      scrollWidth: 583
-      scrollHeight: 699
-      offsetWidth: 583
-      offsetHeight: 701
-      offsetLeft: 106
-      offsetTop: 125
-      clientLeft: 0
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    '#decisions--block-wide':
-      clientWidth: 583
-      clientHeight: 768
-      scrollWidth: 583
-      scrollHeight: 768
-      offsetWidth: 583
-      offsetHeight: 770
-      offsetLeft: 106
-      offsetTop: 96
-      clientLeft: 0
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      clientWidth: 583
-      clientHeight: 771
-      scrollWidth: 583
-      scrollHeight: 771
-      offsetWidth: 583
-      offsetHeight: 771
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1280, innerHeight: 720}
+    '#decisions--block-gated': {clientWidth: 583, clientHeight: 698, scrollWidth: 583, scrollHeight: 698, offsetWidth: 583,
+      offsetHeight: 700, offsetLeft: 106, offsetTop: 96, clientLeft: 0, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    '#decisions--block-option': {clientWidth: 583, clientHeight: 699, scrollWidth: 583, scrollHeight: 699, offsetWidth: 583,
+      offsetHeight: 701, offsetLeft: 106, offsetTop: 125, clientLeft: 0, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    '#decisions--block-wide': {clientWidth: 583, clientHeight: 768, scrollWidth: 583, scrollHeight: 768, offsetWidth: 583,
+      offsetHeight: 770, offsetLeft: 106, offsetTop: 96, clientLeft: 0, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 583, clientHeight: 771,
+      scrollWidth: 583, scrollHeight: 771, offsetWidth: 583, offsetHeight: 771, offsetLeft: 106, offsetTop: 76, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    '#decisions--block-gated':
-      content: [582.5, 674.11]
-      border: [582.5, 700.11]
-    '#decisions--block-option':
-      content: [582.5, 675.11]
-      border: [582.5, 701.11]
-    '#decisions--block-wide':
-      content: [582.5, 743.89]
-      border: [582.5, 769.89]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
-      content: [582.5, 770.69]
-      border: [582.5, 770.69]
+    '#decisions--block-gated': {content: [582.5, 674.11], border: [582.5, 700.11]}
+    '#decisions--block-option': {content: [582.5, 675.11], border: [582.5, 701.11]}
+    '#decisions--block-wide': {content: [582.5, 743.89], border: [582.5, 769.89]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {content: [582.5, 770.69], border: [
+        582.5, 770.69]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#decisions--block-gated > button:1 > span:1 > img:1': [150, 150]
-    '#decisions--block-option > button:1 > span:1 > img:1': [150, 150]
-    '#decisions--block-wide > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#decisions--block-gated > button:1 > span:1 > img:1': [150, 150], '#decisions--block-option > button:1 > span:1 > img:1': [
+      150, 150], '#decisions--block-wide > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:

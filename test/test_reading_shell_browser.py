@@ -251,34 +251,26 @@ HEADING_IN_VIEW = """() => {
 }"""
 
 
-@pytest.mark.hot("reading-shell-walk")
-@pytest.mark.browser
-def test_a_whole_note_self_link_scrolls_back_to_its_heading(tmp_path: Path, reader_browser) -> None:
+@pytest.mark.dom
+def test_a_whole_note_self_link_scrolls_back_to_its_heading(door_artifact, fake_page) -> None:
     """The self-link fixture with the Comments bar docked right: review mode makes the body wider
-    than the reader, so the reader scrolls down and sideways to the note's link to itself. Clicking it shows the heading; activating it again at the top moves nothing."""
-    artifact = artifact_html(json.loads((ROOT / "test" / "fixtures" / "documents" / "self-link.json")
-                                 .read_text(encoding="utf-8")))
+    than the reader, so the reader scrolls down and sideways to the note's link to itself. Clicking it shows the heading; activating it again at the top moves nothing.
+    The state reading-shell-self-link takes those steps; its boxes, the heading's text rects and the
+    scroll positions within each step are Chromium's."""
     errors: list[str] = []
-    page, frame = open_viewer(tmp_path, reader_browser, errors, artifact, "light")
-    frame.evaluate("""async () => {
-        obsPages.setPaged(false);
-        await obsArtifact.activateChapter("long");
-        await obsArtifact.whenChapterReady();
-        obsArtifact.openBar("comments", "right");
-    }""")
-    link = frame.locator('[data-chapter-body] a.internal-link[href="#long"]')
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    fake_page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+    taken: list = []
+    name = "reading-shell-self-link"
+    door.open_state(fake_page, name, door_artifact(name), door.load_recording(name),
+                    after_step=lambda index: taken.append(fake_page.evaluate(HEADING_IN_VIEW) if index >= 1 else None))
+    scrolled, clicked, again = taken[2], taken[3], taken[4]
     # Scrolled down and sideways to the link, past the heading's start.
-    link.evaluate("""(link) => link.scrollIntoView({block: "center", inline: "center", behavior: "instant"})""")
-    assert frame.evaluate(HEADING_IN_VIEW)["scrollLeft"] > 0, "the fixture no longer makes the reader scroll sideways"
-    box = link.bounding_box()
-    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-    frame.evaluate("globalThis.obsArtifact.whenChapterReady()")
+    assert scrolled["scrollLeft"] > 0, "the fixture no longer makes the reader scroll sideways"
     at_heading = {"chapter": "long", "scrollTop": 0, "scrollLeft": 0, "inView": True}
-    assert frame.evaluate(HEADING_IN_VIEW) == at_heading
-    link.evaluate("(link) => link.click()")
-    frame.evaluate("globalThis.obsArtifact.whenChapterReady()")
-    assert frame.evaluate(HEADING_IN_VIEW) == at_heading
-    assert frame.locator("[data-floating-window]:visible").count() == 0
+    assert clicked == at_heading
+    assert again == at_heading
+    assert fake_page.locator("[data-floating-window]:visible").count() == 0
     assert errors == []
 
 
