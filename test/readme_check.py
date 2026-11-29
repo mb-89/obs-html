@@ -1,5 +1,5 @@
 """The one-page README check at commit: runs se's scripts/readme.py check on this checkout (the
-guidance note readme-is-one-page; se.toml [commit_checks] readme; CI runs it in the job readme).
+guidance note readme-is-one-page; se.toml [commit_checks] readme).
 
 Reader: whoever changes README.md or how its shape is checked.
 
