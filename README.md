@@ -178,9 +178,20 @@ Reader: whoever writes a test that opens a page.
 The browser is an outside thing with one door. One real Chromium serves only the hot tests, which
 check what obs-html expects of the browser and record its answers; every other page test is to run
 on a fake browser that answers from those recordings. The design, which test file goes where and
-the packages that get there, is [test/browser/browser-door.md](test/browser/browser-door.md); until
-those packages land, every browser test still opens a real Chromium, as `test/conftest.py`'s page
-pools hand it out.
+the packages that get there, is [test/browser/browser-door.md](test/browser/browser-door.md).
+
+- A test that takes a real-browser fixture is a hot test, marked `pytest.mark.hot` with the
+  recordings it visits; `test/structure/test_quality.py` refuses one outside the hot set.
+- Every page fixture leases from the one full Chromium of `test/conftest.py`: the phone and the
+  hidden scrollbars are contexts of it.
+- `uv run pytest` runs no hot test and starts no browser. It fails when a recording is stale, its
+  `artifactDigest` not the one its state's artifact builds to or its `chromium` taken with another
+  Playwright than `uv.lock` pins, naming each stale state with the remedy
+  `uv run pytest -m hot --record`. The digest leaves out obs-html's version, so a version bump
+  alone stales nothing.
+- CI's job `hot` records every state anew on a landing whose recordings, expectations or `uv.lock`
+  changed, and nightly against main, and fails naming each expectation whose answer is not the
+  committed one (`test/browser/answers_changed.py`, which tolerates 2 px of jitter).
 
 ## License
 

@@ -519,14 +519,14 @@ one a reader opens. The phone is a context of the same instance. The overlay-scr
 (`Emulation.setScrollbarsHidden`), so they take no room as overlay scrollbars do, and the sweep runs
 in a context of the same instance with no second launch.
 
-As built by `hot-tests-record`, this holds for `uv run pytest -m hot --record`: there each hot test
-joins the xdist group `hot`, and every pool fixture leases from the one full Chromium
-(`test/conftest.py`, RECORD_POOLS), the phone and the hidden scrollbars contexts of it
-(SHARED_POOLS). A hot test whose browser is its own subject carries `hot(own_browser=True)` and
-skips there: the chapter sweep, whose child process stops a page that locks, and the page pool's
-own checks. In the complete suite without `--record` the hot tests keep their groups and their
-pools, the headless shell's among them, as before; reducing the pools to the one instance in every
-run is `hot-tests-on-change`'s, which also runs the hot tests only when a recording is stale.
+As built by `hot-tests-on-change`, the pools are reduced to the one instance in every run: every
+pool fixture leases from the one full Chromium (`test/conftest.py`, ONE_INSTANCE), the phone and
+the hidden scrollbars contexts of it. A run without `-m hot` or `--record` skips every hot test
+(`hot_runs`), and `test/test_hot_recordings.py` is the landing's staleness check. Under `--record`
+a hot test whose browser is its own subject (`hot(own_browser=True)`) skips: the chapter sweep,
+whose child process stops a page that locks, and the page pool's own checks; `uv run pytest -m hot`
+runs them. CI's job `hot` compares the answers it records with the committed ones with
+`test/browser/answers_changed.py`.
 
 ## Packages
 
