@@ -34,6 +34,13 @@ each landing bumps that version, and on each push to main
 `obs-components install obs-html` finds it among the repositories of the owner that carry the topic
 `component`.
 
+Before the tag, the workflow's `prove` job runs `scripts/release_check.py`, which refuses a release
+that removes a public name the last tag did not mark deprecated, and one that is not major yet
+removes a name, changes a signature or newly requires a component. It then runs SE's suite against
+the candidate and refuses a release that is not major where that suite fails. A release is major
+where the major number rises, or the minor number below 1.0.0. The script's docstring defines the
+public surface.
+
 ## Branch cleanup
 
 `.github/workflows/clean-branches.yml` deletes spent branches, as no session can delete one itself.
