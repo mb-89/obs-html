@@ -359,6 +359,184 @@ states:
       - {evaluate: "() => globalThis.obsNotices.brief('Shown in the overlay.')"}
     boxes:
       - "dialog.figure-overlay [data-brief-notice]"
+  bless-band-phone:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {evaluate: "() => obsPages.setPaged(false)"}
+      - {evaluate: "async () => { obsPages.setPaged(true); obsArtifact.activateChapter('home'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-screens-phone-360:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - evaluate: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", -120]
+      - evaluate: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", 120]
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-screens-phone-390:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - evaluate: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", -120]
+      - evaluate: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", 120]
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-nested-phone:
+    artifact: test/test_bless_browser.py::nested_deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: child}
+      - {click: '[data-bless-key="pick"]'}
+      - {evaluate: "() => [...document.querySelectorAll(\"[data-bless-pick]:not([data-bless-pick$=':none'])\")].at(-1).click()"}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-360:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-390:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-520:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [520, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-660:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [660, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-1100:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [1100, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
   fixture-scrolling-desktop:
     artifact: test/test_artifact_browser.py::scrolling_fixture
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}

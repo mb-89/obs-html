@@ -1332,8 +1332,16 @@ function installFocus(window) {
     const focus = prototype.focus;
     const focusable = (element) => element.isConnected && element.matches(FOCUSABLE) && !element.disabled &&
         !(element.localName === "input" && element.type === "hidden") && rendered(window, element);
+    // The modal dialogs open now, the last the topmost: outside it the document is inert, as
+    // Chromium makes it, so focus() of an element outside it does nothing.
+    const modals = [];
+    const topModal = () => {
+        while (modals.length && !(modals[modals.length - 1].open && modals[modals.length - 1].isConnected)) modals.pop();
+        return modals[modals.length - 1];
+    };
     prototype.focus = function (...args) {
-        if (focusable(this)) focus.apply(this, args);
+        const modal = topModal();
+        if (focusable(this) && (!modal || modal.contains(this))) focus.apply(this, args);
     };
     const dialog = window.HTMLDialogElement?.prototype;
     if (!dialog) return;
@@ -1344,6 +1352,7 @@ function installFocus(window) {
             const wasOpen = this.open;
             before.set(this, window.document.activeElement);
             const result = open.apply(this, args);
+            if (!wasOpen && name === "showModal") modals.push(this);
             if (!wasOpen) {
                 const first = [...this.querySelectorAll("*")].find(focusable);
                 if (first) first.focus();
@@ -1355,6 +1364,8 @@ function installFocus(window) {
     dialog.close = function (...args) {
         const wasOpen = this.open;
         const result = close.apply(this, args);
+        const at = modals.indexOf(this);
+        if (at >= 0) modals.splice(at, 1);
         const previous = before.get(this);
         if (wasOpen && previous && previous.isConnected && previous !== window.document.body) previous.focus();
         return result;
@@ -1487,16 +1498,39 @@ function installLayout(window, page) {
         const recorded = page.recorded("sizes", "window")?.[name];
         if (recorded !== undefined) Object.defineProperty(window, name, {configurable: true, get: () => recorded});
     }
-    // The point under the pointer: the last shown element whose box holds it.
+    // The point under the pointer: the last shown element whose box holds it. An element whose box
+    // the recording does not hold lies inside its nearest ancestor whose box it holds: where that box
+    // does not hold the point, neither does the element, whose default box would.
+    const holds = (answer, x, y) => answer.width && x >= answer.x && x < answer.x + answer.width && y >= answer.y
+        && y < answer.y + answer.height;
+    const outsideRecorded = (element, x, y) => {
+        for (let ancestor = element.parentElement; ancestor && ancestor !== window.document.body; ancestor = ancestor.parentElement) {
+            const recorded = fromRecording(ancestor);
+            if (recorded) return !holds(recorded, x, y);
+        }
+        return false;
+    };
+    // Paint order, as far as the hit test needs it: an element inside a positioned element with a
+    // z-index, its outermost one, is painted at that z-index above the others (a fixed top band over
+    // the reader that follows it); otherwise the later element is painted over the earlier.
+    const layer = (element) => {
+        let z = 0;
+        for (let node = element; node && node !== window.document.body; node = node.parentElement) {
+            const style = ownStyle(window, node);
+            const index = parseInt(style.zIndex, 10);
+            if (style.position && style.position !== "static" && Number.isFinite(index)) z = index;
+        }
+        return z;
+    };
     window.document.elementFromPoint = (x, y) => window.document.elementsFromPoint(x, y)[0] || null;
     window.document.elementsFromPoint = (x, y) => {
         const found = [];
         for (const element of [...window.document.querySelectorAll("body *")].reverse()) {
-            const answer = box(element, "elementFromPoint");
-            if (answer.width && x >= answer.x && x < answer.x + answer.width && y >= answer.y && y < answer.y + answer.height) {
-                found.push(element);
-            }
+            if (!fromRecording(element) && outsideRecorded(element, x, y)) continue;
+            if (holds(box(element, "elementFromPoint"), x, y)) found.push(element);
         }
+        const layers = new Map(found.map((element) => [element, layer(element)]));
+        found.sort((first, second) => layers.get(second) - layers.get(first));
         return found.length ? [...found, window.document.body, window.document.documentElement] : [];
     };
     // A ResizeObserver reports each observed element once, a frame after observe, with its box.
@@ -1593,17 +1627,21 @@ function resolve(page, chain, roots) {
     let current = roots || [window.document];
     for (const step of chain) {
         if (step.css !== undefined) {
+            // Playwright's `:visible` at the selector's end keeps the shown elements it finds; happy-dom
+            // knows no such pseudo-class and matched nothing.
+            const shownOnly = !step.css.includes(",") && /:visible\s*$/.test(step.css);
+            const css = shownOnly ? step.css.replace(/:visible\s*$/, "") : step.css;
             const found = [];
             for (const root of current) {
                 let matched;
                 try {
-                    matched = root.querySelectorAll(root.nodeType === 1 ? scoped(step.css) : step.css);
+                    matched = root.querySelectorAll(root.nodeType === 1 ? scoped(css) : css);
                 } catch (error) {
                     throw new FakeError("unsupported", `${NAME}: the selector ${JSON.stringify(step.css)} is no CSS ` +
                         `selector the fake browser knows (${error.message}). Playwright's text and role selectors do not ` +
                         `exist there: write it as CSS and a text filter (has_text) (${NOTE}, The fake browser).`);
                 }
-                found.push(...matched);
+                found.push(...(shownOnly ? [...matched].filter((element) => visible(window, element)) : matched));
             }
             current = documentOrder(window, found);
         } else if (step.nth !== undefined) {
@@ -2366,9 +2404,18 @@ const OPERATIONS = {
         return listed;
     },
     // The state's recording the page replays from its next open on, or null for the door's defaults.
+    // A state opens as the recorder opens it, in a new browser context: with no storage kept from
+    // the page's earlier openings.
     async replay(page, request) {
         page.recording = request.recording;
         page.reached = 0;
+        page.storage = {};
+        try {
+            page.window?.localStorage.clear();
+            page.window?.sessionStorage.clear();
+        } catch {
+            // The viewer frame's replayed refusal: its storage keeps nothing.
+        }
     },
     // The test begins a state's step: from now on the page answers from that step's recording.
     async reach(page, request) {
