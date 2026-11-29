@@ -244,13 +244,28 @@ def write_recording(recording: dict) -> Path:
     return path
 
 
+# The drag step's page function: the mouse's pointerdown at the element's centre, three moves to
+# ``by`` pixels from it and the pointerup there, each a PointerEvent of the mouse (pointer 1).
+DRAG = """([selector, nth, [dx, dy]]) => {
+    const element = document.querySelectorAll(selector)[nth];
+    const box = element.getBoundingClientRect();
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const fire = (type, at) => element.dispatchEvent(new PointerEvent(type, {pointerId: 1, pointerType: 'mouse',
+        isPrimary: true, bubbles: true, cancelable: true, clientX: x + dx * at, clientY: y + dy * at}));
+    fire('pointerdown', 0);
+    for (const at of [1 / 3, 2 / 3, 1]) fire('pointermove', at);
+    fire('pointerup', 1);
+}"""
+
+
 # ---- Steps, in either engine: a Playwright Page or Frame, or a FakePage
 
 def run_step(target, step: dict) -> None:
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
     a chapter by its address, open a reader bar (``bar``, ``side``), lay the print book out as the
     PDF path prints it (``print: book``), set inline styles on an
-    element (``style``, ``set``), choose a select's value (``select``, ``value``) or set properties
+    element (``style``, ``set``), choose a select's value (``select``, ``value``), drag an element (``drag``, ``nth``, ``by``), press a
+    key on one (``press``, ``nth``, ``key``), double-click one (``dblclick``, ``nth``) or set properties
     on every element a selector finds (``assign``, ``set``)."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
@@ -271,6 +286,30 @@ def run_step(target, step: dict) -> None:
         # Set inline styles on the element the selector finds, as a test narrows a reader's column.
         target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
                         [step["style"], step["set"]])
+    elif "drag" in step:
+        # Drag the nth element the selector finds by ``by`` pixels from its centre in three moves, as a
+        # reader drags a divider: Chromium's mouse, whose pointer the element can capture, or in the
+        # fake the same pointer events dispatched at the element (its hit test answers each step's
+        # boxes after the step, not before it).
+        if type(target).__name__ == "FakePage":
+            target.evaluate(DRAG, [step["drag"], step.get("nth", 0), step["by"]])
+        else:
+            box = target.locator(step["drag"]).nth(step.get("nth", 0)).bounding_box()
+            x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+            target.mouse.move(x, y)
+            target.mouse.down()
+            target.mouse.move(x + step["by"][0], y + step["by"][1], steps=3)
+            target.mouse.up()
+    elif "press" in step:
+        # Press a key on the nth element the selector finds, as a reader does with it focused.
+        target.evaluate("""([selector, nth, key]) => document.querySelectorAll(selector)[nth]
+            .dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))""",
+                        [step["press"], step.get("nth", 0), step["key"]])
+    elif "dblclick" in step:
+        # Double-click the nth element the selector finds.
+        target.evaluate("""([selector, nth]) => document.querySelectorAll(selector)[nth]
+            .dispatchEvent(new MouseEvent('dblclick', {bubbles: true, cancelable: true}))""",
+                        [step["dblclick"], step.get("nth", 0)])
     elif "select" in step:
         # Choose a value in the select the selector finds, as a reader does: its change event follows.
         target.evaluate("""([selector, value]) => {
@@ -285,7 +324,7 @@ def run_step(target, step: dict) -> None:
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
                          "bar: a reader bar with its side, print: book, style: a selector with set: its inline styles, "
-                         "select: a select's selector with its value, or assign: a selector with set: the "
+                         "select: a select's selector with its value, drag/press/dblclick: a selector with nth (and by or key), or assign: a selector with set: the "
                          "properties of every element it finds); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 

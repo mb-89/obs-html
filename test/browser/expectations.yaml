@@ -492,6 +492,78 @@ states:
     context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
     steps:
       - {open: page}
+  bars-dock-left:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the left dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: left}
+      - {bar: filter, side: left}
+      - {bar: search, side: left}
+      - {drag: "[data-dock-region='left'] > [data-bar-resize]", by: [0, 36]}
+      - {bar: settings, side: left}
+      - {press: "[data-dock-region='left'] > [data-bar-resize]", nth: 1, key: ArrowDown}
+      - {dblclick: "[data-dock-region='left'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='left'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='left'] > [data-bar-resize]"
+      - "[data-dock-region='left'] > .dock-bar"
+  bars-dock-right:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the right dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: right}
+      - {bar: filter, side: right}
+      - {bar: search, side: right}
+      - {drag: "[data-dock-region='right'] > [data-bar-resize]", by: [0, 36]}
+      - {bar: settings, side: right}
+      - {press: "[data-dock-region='right'] > [data-bar-resize]", nth: 1, key: ArrowDown}
+      - {dblclick: "[data-dock-region='right'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='right'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='right'] > [data-bar-resize]"
+      - "[data-dock-region='right'] > .dock-bar"
+  bars-dock-top:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the top dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: top}
+      - {bar: filter, side: top}
+      - {bar: search, side: top}
+      - {drag: "[data-dock-region='top'] > [data-bar-resize]", by: [36, 0]}
+      - {bar: settings, side: top}
+      - {press: "[data-dock-region='top'] > [data-bar-resize]", nth: 1, key: ArrowRight}
+      - {dblclick: "[data-dock-region='top'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='top'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='top'] > [data-bar-resize]"
+      - "[data-dock-region='top'] > .dock-bar"
+  bars-dock-bottom:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the bottom dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: bottom}
+      - {bar: filter, side: bottom}
+      - {bar: search, side: bottom}
+      - {drag: "[data-dock-region='bottom'] > [data-bar-resize]", by: [36, 0]}
+      - {bar: settings, side: bottom}
+      - {press: "[data-dock-region='bottom'] > [data-bar-resize]", nth: 1, key: ArrowRight}
+      - {dblclick: "[data-dock-region='bottom'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='bottom'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='bottom'] > [data-bar-resize]"
+      - "[data-dock-region='bottom'] > .dock-bar"
   preview-viewer-frame:
     artifact: test/preview.py::preview_document
     context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
