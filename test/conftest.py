@@ -16,10 +16,16 @@ from filelock import FileLock
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+import git_fake
 import library_fakes
 import network_guard
 import style_component
 from browser import door
+from obs_html import git_door
+
+# The git door's fake answers every test's git query in-process; only test/test_git_door.py, its
+# contract, runs the real git (SE's guidance note tests-spawn-no-processes).
+git_door.output = git_fake.output
 
 network_guard.install()
 library_fakes.install()

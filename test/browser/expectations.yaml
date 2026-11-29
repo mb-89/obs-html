@@ -138,6 +138,12 @@ states:
       - {open: page}
       - {open: chapter, id: three}
       - {open: chapter, id: five}
+  pugh-others-desktop:
+    artifact: test/test_pugh_solutions_browser.py::others_deck
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: others}
   bless-deck-desktop:
     artifact: test/test_bless_browser.py::deck_html
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
