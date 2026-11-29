@@ -665,7 +665,7 @@ class FakePage:
     def is_closed(self) -> bool:
         return self._closed
 
-    def close(self) -> None:
+    def close(self, run_before_unload: bool = False, **_) -> None:
         if not self._closed:
             self._call("close")
             self._closed = True

@@ -4,9 +4,10 @@ without reduced motion.
 Reader: whoever changes the reader runtime, its motion rules, or the chapter sweep
 (test/chapter_sweep.py, which owns how a sweep runs).
 
-Each fixture artifact is swept at each viewport in pages of the one Chromium (the hot tests'), with
-a bound a little under the test's own timeout, so a page whose main thread locks fails its test and
-names the chapter it was on, and the next sweep goes on in a fresh page.
+Each fixture artifact is swept at each viewport in pages of the fake browser (test/browser/browser-door.md,
+The fake browser), with a bound a little under the test's own timeout, so a page whose main thread
+locks fails its test and names the chapter it was on, and the next sweep goes on in a fresh page:
+the fake stops a task that runs past its bound, and every later wait on that page goes unanswered.
 The test of a page that locks bounds the locked step by the page's own opening time instead (STALL).
 Under reduced motion, a figure chapter of figures.json and of document.json once locked the
 page: artifact-ui.md, Accessibility, owns the reduced-motion rule.
@@ -30,16 +31,15 @@ def sweep_timeout(request) -> float:
 
 
 @pytest.fixture
-def pages(reader_browser, sweep_phone_browser):
-    """What gives the sweep its page at a viewport: a lease of the one Chromium, a phone's at device
-    scale 1 for the phone (test/chapter_sweep.py, VIEWPORTS)."""
+def pages(fake_pages):
+    """What gives the sweep its page at a viewport: a new page of the fake browser at the viewport's
+    size, at device scale 1 as the sweep's phone is (test/chapter_sweep.py, VIEWPORTS)."""
     def new_page(viewport: str, size: dict):
-        return (sweep_phone_browser if VIEWPORTS[viewport][1] else reader_browser).new_page(viewport=size)
+        return fake_pages(viewport=size)
     return new_page
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("document, viewport", [
     # Each artifact's sweep at each viewport is a test of its own, in a group of its own
     # (test/conftest.py), not after the module's others.
@@ -69,8 +69,7 @@ console.error(`${innerWidth} px at device scale ${devicePixelRatio}`);
 </script></body></html>"""
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 def test_a_page_that_locks_fails_its_sweep_naming_the_chapter_and_the_next_sweep_runs_in_a_fresh_page(tmp_path,
                                                                                                         request, pages):
     # The locked step is bounded by STALL times the page's own opening time, not by a number of
@@ -87,8 +86,7 @@ def test_a_page_that_locks_fails_its_sweep_naming_the_chapter_and_the_next_sweep
     assert (after.failure, after.errors) == (None, [("desktop", "reduce", "1280 px at device scale 1")])
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 def test_each_viewport_is_swept_at_its_width_and_the_phone_at_device_scale_1(tmp_path, pages):
     artifact = tmp_path / "reporting.html"
     artifact.write_text(REPORTING, encoding="utf-8")

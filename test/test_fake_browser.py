@@ -166,6 +166,27 @@ def test_the_page_runs_on_its_own_clock_and_a_wait_that_cannot_hold_ends_at_once
         == "two"
 
 
+def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    # A message posted on a channel's port is delivered to the other port as a task, after the script.
+    assert page.evaluate("""() => new Promise((resolve) => {
+        const order = [];
+        const channel = new MessageChannel();
+        channel.port1.onmessage = (event) => { order.push(event.data); resolve(order); };
+        channel.port2.postMessage("message");
+        order.push("script");
+    })""") == ["script", "message"]
+    # A task whose loop never ends is stopped at the fake's bound; every later wait on the page goes unanswered.
+    page.evaluate("""() => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => { for (;;) {} };
+        channel.port2.postMessage(null);
+        requestAnimationFrame(() => { window.after = true; });
+    }""")
+    with pytest.raises(FakeTimeoutError):
+        page.wait_for_function("window.after === true", timeout=60_000)
+
+
 def test_the_cascade_still_applies_every_rule_that_can_match(tmp_path, fake_page) -> None:
     """The host skips a style rule whose subject needs an id, class or tag the element lacks; each
     kind of selector below still applies where it matches, and only there."""

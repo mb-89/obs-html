@@ -30,6 +30,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const readline = require("node:readline");
 const util = require("node:util");
+const vm = require("node:vm");
 const {fileURLToPath} = require("node:url");
 const {resolveObjectURL} = require("node:buffer");
 const {doorKey, doorElement} = require("./door-key.js");
@@ -51,6 +52,13 @@ const CHARACTER_WIDTH = 7;
 // How many tasks the page may run at one instant of its clock before a wait gives up on it: a
 // timer loop of zero delays never lets the clock move.
 const TASKS_PER_INSTANT = 10000;
+// The wall-clock milliseconds one task of the page's clock may run before the fake stops it, as a
+// browser's hang monitor stops a page whose main thread locks: the page is then locked, and every
+// later wait on it ends unanswered (browser-door.md, The fake browser).
+const TASK_BOUND_MS = 10000;
+// Each task runs through this script in the page's context, so its bound interrupts the task.
+const TASK = Symbol.for("fake-browser.task");
+const BOUNDED_TASK = new vm.Script("globalThis[Symbol.for('fake-browser.task')]()");
 // How many turns of Node's event loop a settling page may wait for work it awaits outside happy-dom
 // (a stream, a digest, a local server's answer) before it counts as idle: a stream nobody ends
 // would otherwise hold every wait.
@@ -692,12 +700,17 @@ class Clock {
         this.now = Math.max(this.now, task.at);
         if (task.interval) this.tasks.push({...task, at: this.now + task.interval});
         const window = this.page.window;
-        try {
+        if (this.page.locked) return;
+        window[TASK] = () => {
             if (typeof task.handler === "string") window.eval(task.handler);
             else if (task.args === null) task.handler.call(window, this.now);
             else task.handler.apply(window, task.args);
+        };
+        try {
+            BOUNDED_TASK.runInContext(window, {timeout: TASK_BOUND_MS});
         } catch (error) {
-            this.page.uncaught(error);
+            if (error?.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") this.page.locked = true;
+            else this.page.uncaught(error);
         }
     }
 
@@ -961,6 +974,7 @@ class FakePage {
         // The URL the page was opened at, which a reopen of a replayed viewer frame opens again.
         this.address = url;
         this.clock = new Clock(this);
+        this.locked = false;
         this.hovered = null;
         this.browser = new happyDom.Browser({settings: this.settings(), console: this.console()});
         const page = this.browser.newPage();
@@ -995,7 +1009,7 @@ class FakePage {
             await turns(2);
             for (let waited = 0; this.busy() && waited < BUSY_TURNS; waited += 1) await turns(1);
             const task = this.clock.next();
-            if (!task || task.at > this.clock.now) return;
+            if (this.locked || !task || task.at > this.clock.now) return;
             this.clock.run(task);
         }
     }
@@ -1012,6 +1026,7 @@ class FakePage {
         const deadline = this.clock.now + timeout;
         for (;;) {
             await this.settle();
+            if (this.locked) return null;
             const result = await check();
             if (result) return result;
             const task = this.clock.next();
@@ -1221,6 +1236,40 @@ function install(window, page) {
     for (const [name, value] of Object.entries(timers)) {
         Object.defineProperty(window, name, {value, writable: true, configurable: true});
     }
+    // A message posted on a MessageChannel's port is a task of the page's clock at its current
+    // instant, delivered to the other port, as a browser queues it; happy-dom has no MessageChannel.
+    class MessagePort {
+        constructor() {
+            this.other = null;
+            this.onmessage = null;
+            this.listeners = new Set();
+        }
+
+        postMessage(data) {
+            const target = this.other;
+            clock.add(() => {
+                if (target.closed) return;
+                const event = new window.MessageEvent("message", {data});
+                if (typeof target.onmessage === "function") target.onmessage.call(target, event);
+                for (const listener of target.listeners) listener.call(target, event);
+            }, 0, [], false);
+        }
+
+        addEventListener(type, listener) { if (type === "message") this.listeners.add(listener); }
+        removeEventListener(type, listener) { this.listeners.delete(listener); }
+        start() {}
+        close() { this.closed = true; }
+    }
+    class MessageChannel {
+        constructor() {
+            this.port1 = new MessagePort();
+            this.port2 = new MessagePort();
+            this.port1.other = this.port2;
+            this.port2.other = this.port1;
+        }
+    }
+    Object.defineProperty(window, "MessageChannel", {value: MessageChannel, writable: true, configurable: true});
+    Object.defineProperty(window, "MessagePort", {value: MessagePort, writable: true, configurable: true});
     // An uncaught error is the page error Playwright reports, not a console message as well.
     window[PropertySymbol.dispatchError] = (error) => {
         const message = error && error.message !== undefined ? String(error.message) : String(error);
