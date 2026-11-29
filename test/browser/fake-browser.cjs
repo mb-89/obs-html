@@ -223,13 +223,28 @@ function cssMath(text) {
 // light-dark() pair (resolved only in the properties it parses as colours, so `stroke` and `fill`
 // kept it) is the colour of the page's used scheme, and CSS math of lengths (cssMath) is its length.
 // A custom property keeps what it was given, in both engines.
+// Absolute lengths in CSS pixels (CSS Values 4), which Chromium's computed values are written in.
+const ABSOLUTE = {pt: 4 / 3, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6};
 function resolvedValue(value) {
     if (typeof value !== "string") return value;
+    const absolute = /^\s*(-?[\d.]+)(pt|pc|in|cm|mm|q)\s*$/i.exec(value);
+    if (absolute) return `${Math.round(Number(absolute[1]) * ABSOLUTE[absolute[2].toLowerCase()] * 1000) / 1000}px`;
     if (/^\s*light-dark\(/i.test(value)) return CSSValueFormatter.getColor(value) ?? value;
     if (!/^\s*(?:calc|min|max|clamp)\(/i.test(value)) return value;
     const pixels = cssMath(value.trim());
     return pixels === null ? value : `${Math.round(pixels * 1000) / 1000}px`;
 }
+
+// Absolute lengths at CSS's exact ratios (1in = 96px = 72pt), where happy-dom 21 rounds them
+// (9pt computed 11.9529px; Chromium's is 12px).
+const CSSMeasurementConverter = require(path.join(HAPPY_DOM, "lib", "css", "declaration", "utilities",
+    "CSSMeasurementConverter.js")).default;
+const toPixels = CSSMeasurementConverter.toPixels;
+CSSMeasurementConverter.toPixels = function (options) {
+    const found = /^(-?[\d.]+)(pt|pc|in|cm|mm|q)$/i.exec(String(options.value).trim());
+    if (found) return CSSMeasurementConverter.round(Number(found[1]) * ABSOLUTE[found[2].toLowerCase()]);
+    return toPixels.call(this, options);
+};
 
 // color-scheme is inherited (CSS Color Adjustment), where happy-dom 21 does not inherit it.
 const INHERITED = require(path.join(HAPPY_DOM, "lib", "css", "declaration", "computed-style", "config",
@@ -301,9 +316,10 @@ CSSPropertyManager.prototype.set = function (name, value, important) {
     return sides.flatMap(([side, each]) => setProperty.call(this, `${box}-${side}`, each, important) || []);
 };
 // The physical computed property a logical one reads, by its camel-case name.
-const PHYSICAL = Object.fromEntries(["margin", "padding"].flatMap((box) => Object.entries({
+const PHYSICAL = Object.fromEntries(["margin", "padding", "border"].flatMap((box) => Object.entries({
     BlockStart: "Top", BlockEnd: "Bottom", InlineStart: "Left", InlineEnd: "Right"})
-    .map(([logical, side]) => [`${box}${logical}`, `${box}${side}`])));
+    .flatMap(([logical, side]) => (box === "border" ? ["Width", "Style", "Color"] : [""])
+        .map((part) => [`${box}${logical}${part}`, `${box}${side}${part}`]))));
 
 // Chromium's user-agent rules happy-dom 21 lacks: `[hidden]` and a closed `[popover]` are display
 // none, at the user-agent level, so an author's display still wins. happy-dom's element defaults
@@ -325,9 +341,10 @@ elementDefaults.TH.default = `${elementDefaults.TH.default} font-weight: bold;`;
 // measures text in that font (table.js), so the recorded widths are found by it.
 const FONT_WEIGHTS = {normal: "400", bold: "700"};
 function pixels(value, base) {
-    const match = /^(-?[\d.]+)(px|rem|em|%)?$/.exec(String(value).trim());
+    const match = /^(-?[\d.]+)(px|rem|em|%|pt|pc|in|cm|mm|q)?$/i.exec(String(value).trim());
     if (!match) return null;
     const number = parseFloat(match[1]);
+    if (match[2] && ABSOLUTE[match[2].toLowerCase()]) return number * ABSOLUTE[match[2].toLowerCase()];
     return match[2] === "px" || !match[2] && number === 0 ? number : match[2] === "%" ? number * base() / 100
         : match[2] ? number * base(match[2]) : null;
 }
@@ -338,6 +355,8 @@ function computedFont(window, element, style) {
     const sizeOf = (node) => {
         if (!node || node.nodeType !== 1) return 16;
         const own = ownStyle(window, node).fontSize;
+        // A font size the element does not set is its parent's, as font-size inherits.
+        if (!own) return sizeOf(node.parentElement);
         return pixels(own, (unit) => unit === "rem" ? sizeOf(window.document.documentElement === node ? null
             : window.document.documentElement) : sizeOf(node.parentElement)) ?? 16;
     };
