@@ -42,7 +42,7 @@ import pytest
 
 from artifacts import artifact_html
 from obs_html.artifact_data import decode_artifact_data
-from preview import SANDBOXES
+from preview import SANDBOXES, http_origin, open_preview
 from spec_artifact import spec_artifact
 from obs_html.cli import main as obs_html
 
@@ -451,10 +451,6 @@ def sweep_layouts(bars: list[str]) -> tuple[list, list]:
 # answers Chromium's boxes, client rects, scroll offsets and hit tests in the order the check asked
 # them (``within: hits``). Each state's steps are coverage_steps(name).
 COVERAGE_SCRIPT = COVERAGE.relative_to(Path(__file__).parents[1]).as_posix()
-# The feature fixture's top-level chapters and bars, as its contents and dock list them; the sweep
-# test holds the page to them, so a fixture change that adds one names the states to record anew.
-FEATURE_CHAPTERS = ["overview", "figures", "equations", "tables", "prose", "references"]
-FEATURE_BARS = ["toc", "filter", "search", "comments", "settings"]
 # The page's top-level chapters, as control-coverage.js finds them, and its bars.
 DISCOVERED = """() => [[...document.querySelectorAll("[data-toc-tree] a")].map((link) => link.getAttribute("href").slice(1))
     .filter((slug) => !slug.includes("/")),
@@ -542,9 +538,6 @@ def self_link() -> str:
 def coverage_plan(name: str) -> dict:
     """What the state ``name`` sweeps: its views, layouts on every chapter and on the first only,
     chapters, and the page function that prepares the page first, where any."""
-    if name.startswith("coverage-features-"):
-        layouts, first = sweep_layouts(FEATURE_BARS)
-        return {"views": list(VIEWS), "layouts": layouts, "first": first, "chapters": FEATURE_CHAPTERS}
     return {
         "coverage-contents-state": {"views": list(VIEWS), "layouts": [None], "first": CONTENTS_STATES,
                                     "chapters": ["one", "two", "three"]},
@@ -588,10 +581,6 @@ def coverage_steps(name: str) -> list[dict]:
     return coverage_sweep(name)[0]
 
 
-def coverage_state(width: int, frame_kind: str) -> str:
-    return f"coverage-features-{frame_kind}-{width}"
-
-
 def covered(fake_page, door_artifact, name: str) -> tuple[list[dict], list[str], list[list[str]]]:
     """The sweep of the recorded state ``name`` on the fake: each check's {view, layout, chapter,
     controls, faults}, the page errors, and the chapters and bars the page lists."""
@@ -607,24 +596,48 @@ def covered(fake_page, door_artifact, name: str) -> tuple[list[dict], list[str],
     return results, errors, fake_page.evaluate(DISCOVERED)
 
 
-@pytest.mark.dom
+def covered_controls(tmp_path: Path, browser, artifact: str, frame_kind: str, name: str,
+                     width: int) -> dict[tuple[str, str], dict[str, list[str]]]:
+    """Every covered control at the width, in every view and bar layout, in one preview frame.
+
+    Maps each fault, (control, "at <width>px in the <view> view with <layout>"), to what covers
+    it and the chapters where it does; a page error is a fault too.
+    """
+    errors: list[str] = []
+    folder = tmp_path / name
+    folder.mkdir()
+    faults: dict[tuple[str, str], dict[str, list[str]]] = {}
+    with http_origin(folder) as origin:
+        page, frame = open_preview(folder, browser, errors, artifact, frame_kind,
+                                   origin if frame_kind == "same-origin" else None)
+        page.set_viewport_size({"width": max(WIDTHS) + 100, "height": 800})
+        root = frame.locator("html")
+        bars = root.evaluate("""() => [...new Set([...document.querySelectorAll("[data-dock-bar]")]
+            .map((button) => button.dataset.dockBar))]""")
+        layouts, first = sweep_layouts(bars)
+        page.evaluate("width => document.getElementById('artifact').style.width = width", f"{width}px")
+        results = root.evaluate(COVERAGE.read_text(encoding="utf-8"),
+                                {"views": list(VIEWS), "layouts": layouts, "firstChapterLayouts": first})
+        for result in results:
+            for fault in result["faults"]:
+                where = f"at {width}px in the {result['view']} view with {layout_name(result['layout'])}"
+                faults.setdefault((fault["control"], where), {}).setdefault(
+                    fault["covering"], []).append(result["chapter"])
+    for error in errors:
+        faults.setdefault(("page error", error), {})
+    return faults
+
+
+@pytest.mark.hot("features-desktop", "features-cards-desktop", "features-cards-phone")
+@pytest.mark.browser
 @pytest.mark.parametrize(("frame_kind", "width"), [
     pytest.param(frame_kind, width, id=f"{frame_kind}-{width}",
                  marks=pytest.mark.xdist_group(f"coverage-{frame_kind}-{width}"))
     for frame_kind in SANDBOXES for width in WIDTHS])
-def test_no_control_is_covered_in_preview_frames(fake_page, door_artifact, frame_kind: str, width: int) -> None:
+def test_no_control_is_covered_in_preview_frames(
+        tmp_path: Path, overlay_scrollbar_browser, feature_artifact: str, frame_kind: str, width: int) -> None:
     """No visible control lies under another element's pointer area (test/browser/control-coverage.js)."""
-    results, errors, (chapters, bars) = covered(fake_page, door_artifact, coverage_state(width, frame_kind))
-    assert (chapters, bars) == (FEATURE_CHAPTERS, FEATURE_BARS), (
-        "test/test_parity_browser.py: the feature fixture's chapters or bars changed; set FEATURE_CHAPTERS and "
-        "FEATURE_BARS to them and record the coverage states anew with `uv run python test/browser/record.py`")
-    ours: dict[tuple[str, str], dict[str, list[str]]] = {}
-    for result in results:
-        for fault in result["faults"]:
-            where = f"at {width}px in the {result['view']} view with {layout_name(result['layout'])}"
-            ours.setdefault((fault["control"], where), {}).setdefault(fault["covering"], []).append(result["chapter"])
-    for error in errors:
-        ours.setdefault(("page error", error), {})
+    ours = covered_controls(tmp_path, overlay_scrollbar_browser, feature_artifact, frame_kind, "adapter", width)
     problems = [
         f"page error: {where}" if control == "page error" else f"{control} is covered {where} by "
         + "; ".join(f"{covering} (in {', '.join(chapters)})" for covering, chapters in coverings.items())
@@ -663,7 +676,7 @@ def test_the_sweep_checks_the_contents_bar_collapsed_and_expanded() -> None:
 def test_the_coverage_states_take_the_sweeps_order() -> None:
     """Each coverage state checks what control-coverage.js's own walk checks, in its order: every
     view, then every chapter, the first with its extra layouts, each layout once."""
-    for name in ("coverage-features-null-origin-360", "coverage-contents-state"):
+    for name in ("coverage-contents-state", "coverage-self-link"):
         plan = coverage_plan(name)
         expected = [(view, layout, chapter) for view in plan["views"]
                     for index, chapter in enumerate(plan["chapters"])
