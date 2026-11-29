@@ -166,6 +166,27 @@ def test_the_page_runs_on_its_own_clock_and_a_wait_that_cannot_hold_ends_at_once
         == "two"
 
 
+def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    # A message posted on a channel's port is delivered to the other port as a task, after the script.
+    assert page.evaluate("""() => new Promise((resolve) => {
+        const order = [];
+        const channel = new MessageChannel();
+        channel.port1.onmessage = (event) => { order.push(event.data); resolve(order); };
+        channel.port2.postMessage("message");
+        order.push("script");
+    })""") == ["script", "message"]
+    # A task whose loop never ends is stopped at the fake's bound; every later wait on the page goes unanswered.
+    page.evaluate("""() => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => { for (;;) {} };
+        channel.port2.postMessage(null);
+        requestAnimationFrame(() => { window.after = true; });
+    }""")
+    with pytest.raises(FakeTimeoutError):
+        page.wait_for_function("window.after === true", timeout=60_000)
+
+
 def test_the_cascade_still_applies_every_rule_that_can_match(tmp_path, fake_page) -> None:
     """The host skips a style rule whose subject needs an id, class or tag the element lacks; each
     kind of selector below still applies where it matches, and only there."""
@@ -372,3 +393,16 @@ def test_a_range_reports_the_boxes_of_the_elements_it_holds_whole(tmp_path, fake
         range.selectNodeContents(document.getElementById('line'));
         const box = range.getBoundingClientRect();
         return [range.getClientRects().length, box.width > 0]; }""") == [1, True]
+
+
+def test_a_resize_keeps_the_open_page_fires_resize_and_answers_media_queries_anew(tmp_path, fake_page) -> None:
+    """As Chromium resizes a window: the page is not reloaded, its inner size and media queries follow."""
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    page.evaluate("""() => {
+        globalThis.kept = true;
+        globalThis.resized = 0;
+        addEventListener("resize", () => globalThis.resized++);
+    }""")
+    page.resize({"width": 900, "height": 700})
+    assert page.evaluate("() => [globalThis.kept, globalThis.resized > 0, innerWidth, innerHeight, "
+                         "matchMedia('(max-width: 950px)').matches]") == [True, True, 900, 700, True]

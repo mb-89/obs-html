@@ -614,7 +614,6 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 64, 360, 1362.8], rects: [[0, 64, 360, 1362.8]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {border: [12, 290.2, 336, 350.58], rects: [[12,
           290.2, 336, 350.58]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -629,6 +628,7 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [336, 1314.8], border: [360, 1362.8]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [336, 350.58], border: [336, 350.58]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -700,12 +700,12 @@ answers:
     - print
     - screen
   box: {}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -782,16 +782,14 @@ answers:
   box:
     '#three--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1': {border: [16, 307.2, 17.59, 17.59], rects: [[16, 307.2, 17.59,
           17.59]]}
-  hit:
-    '#three--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1':
-      point: [24.8, 316]
-      hit: '#three--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1': {top: 64.2, scrollTop: 0}
+  hit:
+    '#three--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1': '#three--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -868,16 +866,14 @@ answers:
   box:
     '#three--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1': {border: [16, 332.8, 17.59, 17.59], rects: [[16, 332.8, 17.59,
           17.59]]}
-  hit:
-    '#three--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1':
-      point: [24.8, 341.6]
-      hit: '#three--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1': {top: 63.8, scrollTop: 0}
+  hit:
+    '#three--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1': '#three--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -954,16 +950,14 @@ answers:
   box:
     '#three--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1': {border: [16, 413.59, 17.59, 17.59], rects: [[16, 413.59,
           17.59, 17.59]]}
-  hit:
-    '#three--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1':
-      point: [24.8, 422.39]
-      hit: '#three--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1': {top: 63.59, scrollTop: 0}
+  hit:
+    '#three--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1': '#three--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1040,16 +1034,14 @@ answers:
   box:
     '#three--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1': {border: [16, 413.19, 17.59, 17.59], rects: [[16, 413.19,
           17.59, 17.59]]}
-  hit:
-    '#three--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1':
-      point: [24.8, 421.99]
-      hit: '#three--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1': {top: 64.19, scrollTop: 0}
+  hit:
+    '#three--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1': '#three--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1125,16 +1117,14 @@ answers:
     - '#three--figure-1 > button:1'
   box:
     '#three--figure-1 > button:1': {border: [305.61, 297.59, 32, 32], rects: [[305.61, 297.59, 32, 32]]}
-  hit:
-    '#three--figure-1 > button:1':
-      point: [321.61, 313.59]
-      hit: '#three--figure-1 > button:1 > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1 > button:1': {top: 63.59, scrollTop: 0}
+  hit:
+    '#three--figure-1 > button:1': '#three--figure-1 > button:1 > span:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1210,16 +1200,14 @@ answers:
     - '#three--figure-1 > button:2'
   box:
     '#three--figure-1 > button:2': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1 > button:2':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1 > button:2': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1 > button:2': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1295,16 +1283,14 @@ answers:
     - '#three--figure-1 > button:3'
   box:
     '#three--figure-1 > button:3': {border: [310.42, 334.39, 22.39, 22.39], rects: [[310.42, 334.39, 22.39, 22.39]]}
-  hit:
-    '#three--figure-1 > button:3':
-      point: [321.62, 345.59]
-      hit: '#three--figure-1 > button:3 > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1 > button:3': {top: 64.39, scrollTop: 0}
+  hit:
+    '#three--figure-1 > button:3': '#three--figure-1 > button:3 > span:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1380,16 +1366,14 @@ answers:
     - '#three--figure-1 > div:2 > button:1'
   box:
     '#three--figure-1 > div:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1 > div:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1 > div:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1 > div:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1465,16 +1449,14 @@ answers:
     - '#three--figure-1--pugh-tab-matrix'
   box:
     '#three--figure-1--pugh-tab-matrix': {border: [12, 406.05, 69.55, 32.78], rects: [[12, 406.05, 69.55, 32.78]]}
-  hit:
-    '#three--figure-1--pugh-tab-matrix':
-      point: [46.78, 422.44]
-      hit: '#three--figure-1--pugh-tab-matrix > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-tab-matrix': {top: 64.05, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-tab-matrix': '#three--figure-1--pugh-tab-matrix > span:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1550,16 +1532,14 @@ answers:
     - '#three--figure-1--pugh-tab-checklist'
   box:
     '#three--figure-1--pugh-tab-checklist': {border: [81.55, 406.05, 85.44, 32.78], rects: [[81.55, 406.05, 85.44, 32.78]]}
-  hit:
-    '#three--figure-1--pugh-tab-checklist':
-      point: [124.27, 422.44]
-      hit: '#three--figure-1--pugh-tab-checklist > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-tab-checklist': {top: 64.05, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-tab-checklist': '#three--figure-1--pugh-tab-checklist > span:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1635,16 +1615,14 @@ answers:
     - '#three--figure-1--pugh-tab-sensitivity'
   box:
     '#three--figure-1--pugh-tab-sensitivity': {border: [166.98, 406.05, 93.45, 32.78], rects: [[166.98, 406.05, 93.45, 32.78]]}
-  hit:
-    '#three--figure-1--pugh-tab-sensitivity':
-      point: [213.71, 422.44]
-      hit: '#three--figure-1--pugh-tab-sensitivity > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-tab-sensitivity': {top: 64.05, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-tab-sensitivity': '#three--figure-1--pugh-tab-sensitivity > span:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1720,16 +1698,14 @@ answers:
     - '#three--figure-1--pugh-tab-pareto'
   box:
     '#three--figure-1--pugh-tab-pareto': {border: [260.44, 406.05, 65.88, 32.78], rects: [[260.44, 406.05, 65.88, 32.78]]}
-  hit:
-    '#three--figure-1--pugh-tab-pareto':
-      point: [293.38, 422.44]
-      hit: '#three--figure-1--pugh-tab-pareto > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-tab-pareto': {top: 64.05, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-tab-pareto': '#three--figure-1--pugh-tab-pareto > span:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1805,16 +1781,14 @@ answers:
     - '#three--figure-1--pugh-tab-extra-1'
   box:
     '#three--figure-1--pugh-tab-extra-1': {border: [12, 405.83, 94.73, 32.78], rects: [[12, 405.83, 94.73, 32.78]]}
-  hit:
-    '#three--figure-1--pugh-tab-extra-1':
-      point: [59.37, 422.22]
-      hit: '#three--figure-1--pugh-tab-extra-1 > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-tab-extra-1': {top: 77.83, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-tab-extra-1': '#three--figure-1--pugh-tab-extra-1 > span:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1890,16 +1864,14 @@ answers:
     - '#three--figure-1--pugh-tab-extra-2'
   box:
     '#three--figure-1--pugh-tab-extra-2': {border: [106.73, 405.83, 126.73, 32.78], rects: [[106.73, 405.83, 126.73, 32.78]]}
-  hit:
-    '#three--figure-1--pugh-tab-extra-2':
-      point: [170.1, 422.22]
-      hit: '#three--figure-1--pugh-tab-extra-2 > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-tab-extra-2': {top: 77.83, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-tab-extra-2': '#three--figure-1--pugh-tab-extra-2 > span:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -1976,16 +1948,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1': {border: [12, 405.88, 24, 32], rects: [
         [12, 405.88, 24, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1':
-      point: [24, 421.88]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1': {top: 241.88, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > span:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2062,16 +2033,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2': {border: [58.39, 405.88, 24, 32], rects: [
         [58.39, 405.88, 24, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2':
-      point: [70.39, 421.88]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2': {top: 241.88, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > span:1 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2148,16 +2118,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1': {border: [84.78, 412.69, 40, 18.19],
       rects: [[84.78, 412.69, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1':
-      point: [104.78, 421.79]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1': {top: 223.69, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2234,16 +2203,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1': {border: [127.17, 412.69, 40, 18.19],
       rects: [[127.17, 412.69, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1':
-      point: [147.17, 421.79]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1': {top: 223.69, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2320,16 +2288,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2': {border: [127.17, 405.88, 40, 32], rects: [
         [127.17, 405.88, 40, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2':
-      point: [147.17, 421.88]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2': {top: 241.88, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2406,16 +2373,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1': {border: [169.56, 412.69, 40, 18.19],
       rects: [[169.56, 412.69, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1':
-      point: [189.56, 421.79]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1': {top: 223.69, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2492,16 +2458,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2': {border: [169.56, 405.88, 40, 32], rects: [
         [169.56, 405.88, 40, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2':
-      point: [189.56, 421.88]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2': {top: 241.88, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > div:3 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2578,16 +2543,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1': {border: [12, 406.27, 24, 32], rects: [
         [12, 406.27, 24, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1':
-      point: [24, 422.27]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1': {top: 339.27, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > span:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2664,16 +2628,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2': {border: [58.39, 406.27, 24, 32], rects: [
         [58.39, 406.27, 24, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2':
-      point: [70.39, 422.27]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2': {top: 339.27, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > span:1 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2750,16 +2713,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1': {border: [84.78, 413.08, 40, 18.19],
       rects: [[84.78, 413.08, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1':
-      point: [104.78, 422.18]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1': {top: 321.08, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2836,16 +2798,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1': {border: [127.17, 413.08, 40, 18.19],
       rects: [[127.17, 413.08, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1':
-      point: [147.17, 422.18]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1': {top: 321.08, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2922,16 +2883,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2': {border: [127.17, 406.27, 40, 32], rects: [
         [127.17, 406.27, 40, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2':
-      point: [147.17, 422.27]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2': {top: 339.27, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3008,16 +2968,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1': {border: [169.56, 413.08, 40, 18.19],
       rects: [[169.56, 413.08, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1':
-      point: [189.56, 422.18]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1': {top: 321.08, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3094,16 +3053,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2': {border: [169.56, 406.27, 40, 32], rects: [
         [169.56, 406.27, 40, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2':
-      point: [189.56, 422.27]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2': {top: 339.27, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > div:3 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3180,16 +3138,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1': {border: [12, 436.66, 24, 32], rects: [
         [12, 436.66, 24, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1':
-      point: [24, 452.66]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1': {top: 436.66, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > span:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3266,16 +3223,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2': {border: [58.39, 436.66, 24, 32], rects: [
         [58.39, 436.66, 24, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2':
-      point: [70.39, 452.66]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2': {top: 436.66, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > span:1 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3352,16 +3308,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1': {border: [84.78, 418.47, 40, 18.19],
       rects: [[84.78, 418.47, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1':
-      point: [104.78, 427.57]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1': {top: 418.47, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3438,16 +3393,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1': {border: [127.17, 418.47, 40, 18.19],
       rects: [[127.17, 418.47, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1':
-      point: [147.17, 427.57]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1': {top: 418.47, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3524,16 +3478,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2': {border: [127.17, 436.66, 40, 32], rects: [
         [127.17, 436.66, 40, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2':
-      point: [147.17, 452.66]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2': {top: 436.66, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3610,16 +3563,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1': {border: [169.56, 418.47, 40, 18.19],
       rects: [[169.56, 418.47, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1':
-      point: [189.56, 427.57]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1': {top: 418.47, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3696,16 +3648,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2': {border: [169.56, 436.66, 40, 32], rects: [
         [169.56, 436.66, 40, 32]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2':
-      point: [189.56, 452.66]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2': {top: 436.66, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > div:3 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3782,16 +3733,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1': {border: [84.78, 515.86, 40, 18.19],
       rects: [[84.78, 515.86, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1':
-      point: [104.78, 524.96]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1': {top: 515.86, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:4 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3868,16 +3818,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1': {border: [127.17, 515.86, 40, 18.19],
       rects: [[127.17, 515.86, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1':
-      point: [147.17, 524.96]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1': {top: 515.86, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:4 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3954,16 +3903,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1': {border: [169.56, 515.86, 40, 18.19],
       rects: [[169.56, 515.86, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1':
-      point: [189.56, 524.96]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1': {top: 515.86, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:4 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4040,16 +3988,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1': {border: [84.78, 635.44, 40, 18.19],
       rects: [[84.78, 635.44, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1':
-      point: [104.78, 644.54]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1': {top: 635.44, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:5 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4126,16 +4073,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1': {border: [127.17, 613.25, 40, 18.19],
       rects: [[127.17, 613.25, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1':
-      point: [147.17, 622.35]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1': {top: 613.25, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:5 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4212,16 +4158,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2': {border: [127.17, 631.44, 40, 22.19],
       rects: [[127.17, 631.44, 40, 22.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2':
-      point: [147.17, 642.54]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2': {top: 631.44, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:5 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4298,16 +4243,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1': {border: [169.56, 635.44, 40, 18.19],
       rects: [[169.56, 635.44, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1':
-      point: [189.56, 644.54]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1': {top: 635.44, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:5 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4384,16 +4328,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1': {border: [84.78, 700.83, 40, 18.19],
       rects: [[84.78, 700.83, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1':
-      point: [104.78, 709.93]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1': {top: 700.83, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:6 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4470,16 +4413,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:2': {border: [84.78, 719.02, 40, 22.19],
       rects: [[84.78, 719.02, 40, 22.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:2':
-      point: [104.78, 730.12]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:2': {top: 719.02, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:6 > div:1 > div:1 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4556,16 +4498,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1': {border: [127.17, 723.02, 40, 18.19],
       rects: [[127.17, 723.02, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1':
-      point: [147.17, 732.12]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1': {top: 723.02, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:6 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4642,16 +4583,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1': {border: [169.56, 700.83, 40, 18.19],
       rects: [[169.56, 700.83, 40, 18.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1':
-      point: [189.56, 709.93]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1': {top: 700.83, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:6 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4728,16 +4668,15 @@ answers:
   box:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:2': {border: [169.56, 719.02, 40, 22.19],
       rects: [[169.56, 719.02, 40, 22.19]]}
-  hit:
-    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:2':
-      point: [189.56, 730.12]
-      hit: '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:2': {top: 719.02, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:2': '#three--figure-1--pugh-panel-matrix
+      > div:1 > div:6 > div:1 > div:3 > button:2'
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4813,16 +4752,14 @@ answers:
     - '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1'
   box:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4898,16 +4835,14 @@ answers:
     - '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1'
   box:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4983,16 +4918,14 @@ answers:
     - '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1'
   box:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5068,16 +5001,14 @@ answers:
     - '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1'
   box:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5153,16 +5084,14 @@ answers:
     - '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1'
   box:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5238,16 +5167,14 @@ answers:
     - '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1'
   box:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5323,16 +5250,14 @@ answers:
     - '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1'
   box:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5408,16 +5333,14 @@ answers:
     - '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1'
   box:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5493,16 +5416,14 @@ answers:
     - '#three--the-record > div:1 > button:1'
   box:
     '#three--the-record > div:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#three--the-record > div:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#three--the-record > div:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#three--the-record > div:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5559,6 +5480,7 @@ answers:
   asked:
     box:
     - '#five--figure-1'
+    - div:1
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     cascade:
@@ -5587,7 +5509,6 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 360, 716], rects: [[0, 64, 360, 716]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {border: [12, 337.7, 336, 215.58], rects: [[12,
           337.7, 336, 215.58]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -5597,6 +5518,7 @@ answers:
     '#five--figure-1': {content: [328, 189.58], border: [328, 215.58]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [336, 215.58], border: [336, 215.58]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5676,16 +5598,14 @@ answers:
   box:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1': {border: [16, 354.7, 17.59, 17.59], rects: [[16, 354.7, 17.59,
           17.59]]}
-  hit:
-    '#five--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1':
-      point: [24.8, 363.5]
-      hit: '#five--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1': {top: 63.7, scrollTop: 0}
+  hit:
+    '#five--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1': '#five--figure-1 > div:1 > div:1 > ul:1 > li:1 > input:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5762,16 +5682,14 @@ answers:
   box:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1': {border: [16, 380.3, 17.59, 17.59], rects: [[16, 380.3, 17.59,
           17.59]]}
-  hit:
-    '#five--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1':
-      point: [24.8, 389.1]
-      hit: '#five--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1': {top: 64.3, scrollTop: 0}
+  hit:
+    '#five--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1': '#five--figure-1 > div:1 > div:1 > ul:1 > li:2 > input:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5848,16 +5766,14 @@ answers:
   box:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1': {border: [16, 405.89, 17.59, 17.59], rects: [[16, 405.89, 17.59,
           17.59]]}
-  hit:
-    '#five--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1':
-      point: [24.8, 414.69]
-      hit: '#five--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1': {top: 63.89, scrollTop: 0}
+  hit:
+    '#five--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1': '#five--figure-1 > div:1 > div:1 > ul:1 > li:3 > input:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5934,16 +5850,14 @@ answers:
   box:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1': {border: [16, 413.5, 17.59, 17.59], rects: [[16, 413.5, 17.59,
           17.59]]}
-  hit:
-    '#five--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1':
-      point: [24.8, 422.3]
-      hit: '#five--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1': {top: 63.5, scrollTop: 0}
+  hit:
+    '#five--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1': '#five--figure-1 > div:1 > div:1 > ul:1 > li:4 > input:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6020,16 +5934,14 @@ answers:
   box:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:5 > input:1': {border: [16, 413.09, 17.59, 17.59], rects: [[16, 413.09, 17.59,
           17.59]]}
-  hit:
-    '#five--figure-1 > div:1 > div:1 > ul:1 > li:5 > input:1':
-      point: [24.8, 421.89]
-      hit: '#five--figure-1 > div:1 > div:1 > ul:1 > li:5 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:5 > input:1': {top: 64.09, scrollTop: 0}
+  hit:
+    '#five--figure-1 > div:1 > div:1 > ul:1 > li:5 > input:1': '#five--figure-1 > div:1 > div:1 > ul:1 > li:5 > input:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6106,16 +6018,14 @@ answers:
   box:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:6 > input:1': {border: [16, 413.69, 17.59, 17.59], rects: [[16, 413.69, 17.59,
           17.59]]}
-  hit:
-    '#five--figure-1 > div:1 > div:1 > ul:1 > li:6 > input:1':
-      point: [24.8, 422.49]
-      hit: '#five--figure-1 > div:1 > div:1 > ul:1 > li:6 > input:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > div:1 > div:1 > ul:1 > li:6 > input:1': {top: 63.69, scrollTop: 0}
+  hit:
+    '#five--figure-1 > div:1 > div:1 > ul:1 > li:6 > input:1': '#five--figure-1 > div:1 > div:1 > ul:1 > li:6 > input:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6191,16 +6101,14 @@ answers:
     - '#five--figure-1 > button:1'
   box:
     '#five--figure-1 > button:1': {border: [305.61, 345.09, 32, 32], rects: [[305.61, 345.09, 32, 32]]}
-  hit:
-    '#five--figure-1 > button:1':
-      point: [321.61, 361.09]
-      hit: '#five--figure-1 > button:1 > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > button:1': {top: 64.09, scrollTop: 0}
+  hit:
+    '#five--figure-1 > button:1': '#five--figure-1 > button:1 > span:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6276,16 +6184,14 @@ answers:
     - '#five--figure-1 > button:2'
   box:
     '#five--figure-1 > button:2': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1 > button:2':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > button:2': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1 > button:2': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6361,16 +6267,14 @@ answers:
     - '#five--figure-1 > button:3'
   box:
     '#five--figure-1 > button:3': {border: [310.42, 381.89, 22.39, 22.39], rects: [[310.42, 381.89, 22.39, 22.39]]}
-  hit:
-    '#five--figure-1 > button:3':
-      point: [321.62, 393.09]
-      hit: '#five--figure-1 > button:3 > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > button:3': {top: 63.89, scrollTop: 0}
+  hit:
+    '#five--figure-1 > button:3': '#five--figure-1 > button:3 > span:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6446,16 +6350,14 @@ answers:
     - '#five--figure-1 > div:2 > button:1'
   box:
     '#five--figure-1 > div:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1 > div:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1 > div:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1 > div:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6531,16 +6433,14 @@ answers:
     - '#five--figure-1--pugh-tab-matrix'
   box:
     '#five--figure-1--pugh-tab-matrix': {border: [12, 405.55, 69.55, 32.78], rects: [[12, 405.55, 69.55, 32.78]]}
-  hit:
-    '#five--figure-1--pugh-tab-matrix':
-      point: [46.78, 421.94]
-      hit: '#five--figure-1--pugh-tab-matrix > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-tab-matrix': {top: 77.55, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-tab-matrix': '#five--figure-1--pugh-tab-matrix > span:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6616,16 +6516,14 @@ answers:
     - '#five--figure-1--pugh-tab-checklist'
   box:
     '#five--figure-1--pugh-tab-checklist': {border: [81.55, 405.55, 85.44, 32.78], rects: [[81.55, 405.55, 85.44, 32.78]]}
-  hit:
-    '#five--figure-1--pugh-tab-checklist':
-      point: [124.27, 421.94]
-      hit: '#five--figure-1--pugh-tab-checklist > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-tab-checklist': {top: 77.55, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-tab-checklist': '#five--figure-1--pugh-tab-checklist > span:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6701,16 +6599,14 @@ answers:
     - '#five--figure-1--pugh-tab-sensitivity'
   box:
     '#five--figure-1--pugh-tab-sensitivity': {border: [166.98, 405.55, 104.23, 32.78], rects: [[166.98, 405.55, 104.23, 32.78]]}
-  hit:
-    '#five--figure-1--pugh-tab-sensitivity':
-      point: [219.1, 421.94]
-      hit: '#five--figure-1--pugh-tab-sensitivity > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-tab-sensitivity': {top: 77.55, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-tab-sensitivity': '#five--figure-1--pugh-tab-sensitivity > span:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6786,16 +6682,14 @@ answers:
     - '#five--figure-1--pugh-tab-pareto'
   box:
     '#five--figure-1--pugh-tab-pareto': {border: [271.22, 405.55, 65.88, 32.78], rects: [[271.22, 405.55, 65.88, 32.78]]}
-  hit:
-    '#five--figure-1--pugh-tab-pareto':
-      point: [304.16, 421.94]
-      hit: '#five--figure-1--pugh-tab-pareto > span:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-tab-pareto': {top: 77.55, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-tab-pareto': '#five--figure-1--pugh-tab-pareto > span:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6872,16 +6766,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1': {border: [12, 405.59, 24, 32], rects: [
         [12, 405.59, 24, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1':
-      point: [24, 421.59]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1': {top: 241.59, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:1': '#five--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > span:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -6958,16 +6851,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2': {border: [58.39, 405.59, 24, 32], rects: [
         [58.39, 405.59, 24, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2':
-      point: [70.39, 421.59]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2': {top: 241.59, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > span:1 > button:2': '#five--figure-1--pugh-panel-matrix
+      > div:1 > div:1 > div:1 > span:1 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7044,16 +6936,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1': {border: [84.78, 412.41, 40, 18.19],
       rects: [[84.78, 412.41, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1':
-      point: [104.78, 421.51]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1': {top: 223.41, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:1 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7130,16 +7021,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1': {border: [127.17, 412.41, 40, 18.19],
       rects: [[127.17, 412.41, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1':
-      point: [147.17, 421.51]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1': {top: 223.41, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7216,16 +7106,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2': {border: [127.17, 405.59, 40, 32], rects: [
         [127.17, 405.59, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2':
-      point: [147.17, 421.59]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2': {top: 241.59, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7302,16 +7191,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1': {border: [169.56, 412.41, 40, 18.19],
       rects: [[169.56, 412.41, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1':
-      point: [189.56, 421.51]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1': {top: 223.41, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7388,16 +7276,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2': {border: [169.56, 405.59, 40, 32], rects: [
         [169.56, 405.59, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2':
-      point: [189.56, 421.59]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2': {top: 241.59, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:3 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:3 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7474,16 +7361,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:1': {border: [211.95, 412.41, 40, 18.19],
       rects: [[211.95, 412.41, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:1':
-      point: [231.95, 421.51]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:1': {top: 223.41, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:4 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7560,16 +7446,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:2': {border: [211.95, 405.59, 40, 32], rects: [
         [211.95, 405.59, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:2':
-      point: [231.95, 421.59]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:2': {top: 241.59, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:4 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:4 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7646,16 +7531,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:1': {border: [254.34, 412.41, 40, 18.19],
       rects: [[254.34, 412.41, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:1':
-      point: [274.34, 421.51]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:1': {top: 223.41, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:5 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7732,16 +7616,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:2': {border: [254.34, 405.59, 40, 32], rects: [
         [254.34, 405.59, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:2':
-      point: [274.34, 421.59]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:2': {top: 241.59, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:5 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:1 > div:1 > div:5 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7818,16 +7701,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1': {border: [12, 405.98, 24, 32], rects: [
         [12, 405.98, 24, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1':
-      point: [24, 421.98]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1': {top: 338.98, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:1': '#five--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > span:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7904,16 +7786,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2': {border: [58.39, 405.98, 24, 32], rects: [
         [58.39, 405.98, 24, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2':
-      point: [70.39, 421.98]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2': {top: 338.98, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > span:1 > button:2': '#five--figure-1--pugh-panel-matrix
+      > div:1 > div:2 > div:1 > span:1 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -7990,16 +7871,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1': {border: [84.78, 412.8, 40, 18.19], rects: [
         [84.78, 412.8, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1':
-      point: [104.78, 421.9]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1': {top: 320.8, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:1 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8076,16 +7956,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1': {border: [127.17, 412.8, 40, 18.19],
       rects: [[127.17, 412.8, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1':
-      point: [147.17, 421.9]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1': {top: 320.8, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8162,16 +8041,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2': {border: [127.17, 405.98, 40, 32], rects: [
         [127.17, 405.98, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2':
-      point: [147.17, 421.98]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2': {top: 338.98, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:2 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8248,16 +8126,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1': {border: [169.56, 412.8, 40, 18.19],
       rects: [[169.56, 412.8, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1':
-      point: [189.56, 421.9]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1': {top: 320.8, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8334,16 +8211,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2': {border: [169.56, 405.98, 40, 32], rects: [
         [169.56, 405.98, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2':
-      point: [189.56, 421.98]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2': {top: 338.98, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:3 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:3 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8420,16 +8296,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:1': {border: [211.95, 412.8, 40, 18.19],
       rects: [[211.95, 412.8, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:1':
-      point: [231.95, 421.9]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:1': {top: 320.8, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:4 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8506,16 +8381,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:2': {border: [211.95, 405.98, 40, 32], rects: [
         [211.95, 405.98, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:2':
-      point: [231.95, 421.98]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:2': {top: 338.98, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:4 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:4 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8592,16 +8466,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:1': {border: [254.34, 412.8, 40, 18.19],
       rects: [[254.34, 412.8, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:1':
-      point: [274.34, 421.9]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:1': {top: 320.8, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:5 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8678,16 +8551,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:2': {border: [254.34, 405.98, 40, 32], rects: [
         [254.34, 405.98, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:2':
-      point: [274.34, 421.98]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:2': {top: 338.98, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:2 > div:1 > div:5 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:2 > div:1 > div:5 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8764,16 +8636,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1': {border: [12, 436.38, 24, 32], rects: [
         [12, 436.38, 24, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1':
-      point: [24, 452.38]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1': {top: 436.38, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:1': '#five--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > span:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8850,16 +8721,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2': {border: [58.39, 436.38, 24, 32], rects: [
         [58.39, 436.38, 24, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2':
-      point: [70.39, 452.38]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2': {top: 436.38, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > span:1 > button:2': '#five--figure-1--pugh-panel-matrix
+      > div:1 > div:3 > div:1 > span:1 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -8936,16 +8806,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1': {border: [84.78, 418.19, 40, 18.19],
       rects: [[84.78, 418.19, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1':
-      point: [104.78, 427.29]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1': {top: 418.19, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:1 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9022,16 +8891,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1': {border: [127.17, 418.19, 40, 18.19],
       rects: [[127.17, 418.19, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1':
-      point: [147.17, 427.29]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1': {top: 418.19, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9108,16 +8976,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2': {border: [127.17, 436.38, 40, 32], rects: [
         [127.17, 436.38, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2':
-      point: [147.17, 452.38]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2': {top: 436.38, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:2 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9194,16 +9061,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1': {border: [169.56, 418.19, 40, 18.19],
       rects: [[169.56, 418.19, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1':
-      point: [189.56, 427.29]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1': {top: 418.19, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9280,16 +9146,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2': {border: [169.56, 436.38, 40, 32], rects: [
         [169.56, 436.38, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2':
-      point: [189.56, 452.38]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2': {top: 436.38, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:3 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:3 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9366,16 +9231,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:1': {border: [211.95, 418.19, 40, 18.19],
       rects: [[211.95, 418.19, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:1':
-      point: [231.95, 427.29]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:1': {top: 418.19, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:4 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9452,16 +9316,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:2': {border: [211.95, 436.38, 40, 32], rects: [
         [211.95, 436.38, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:2':
-      point: [231.95, 452.38]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:2': {top: 436.38, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:4 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:4 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9538,16 +9401,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:1': {border: [254.34, 418.19, 40, 18.19],
       rects: [[254.34, 418.19, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:1':
-      point: [274.34, 427.29]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:1': {top: 418.19, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:5 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9624,16 +9486,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:2': {border: [254.34, 436.38, 40, 32], rects: [
         [254.34, 436.38, 40, 32]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:2':
-      point: [274.34, 452.38]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:2': {top: 436.38, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:3 > div:1 > div:5 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:3 > div:1 > div:5 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9710,16 +9571,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1': {border: [84.78, 515.58, 40, 18.19],
       rects: [[84.78, 515.58, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1':
-      point: [104.78, 524.68]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1': {top: 515.58, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:1 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:4 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9796,16 +9656,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1': {border: [127.17, 515.58, 40, 18.19],
       rects: [[127.17, 515.58, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1':
-      point: [147.17, 524.68]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1': {top: 515.58, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:2 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:4 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9882,16 +9741,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1': {border: [169.56, 515.58, 40, 18.19],
       rects: [[169.56, 515.58, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1':
-      point: [189.56, 524.68]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1': {top: 515.58, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:3 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:4 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -9968,16 +9826,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:4 > button:1': {border: [211.95, 515.58, 40, 18.19],
       rects: [[211.95, 515.58, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:4 > button:1':
-      point: [231.95, 524.68]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:4 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:4 > button:1': {top: 515.58, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:4 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:4 > div:1 > div:4 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10054,16 +9911,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:5 > button:1': {border: [254.34, 515.58, 40, 18.19],
       rects: [[254.34, 515.58, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:5 > button:1':
-      point: [274.34, 524.68]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:5 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:5 > button:1': {top: 515.58, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:4 > div:1 > div:5 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:4 > div:1 > div:5 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10140,16 +9996,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1': {border: [84.78, 635.16, 40, 18.19],
       rects: [[84.78, 635.16, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1':
-      point: [104.78, 644.26]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1': {top: 635.16, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:1 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:5 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10226,16 +10081,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1': {border: [127.17, 612.97, 40, 18.19],
       rects: [[127.17, 612.97, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1':
-      point: [147.17, 622.07]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1': {top: 612.97, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:5 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10312,16 +10166,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2': {border: [127.17, 631.16, 40, 22.19],
       rects: [[127.17, 631.16, 40, 22.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2':
-      point: [147.17, 642.26]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2': {top: 631.16, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:2 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:5 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10398,16 +10251,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1': {border: [169.56, 635.16, 40, 18.19],
       rects: [[169.56, 635.16, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1':
-      point: [189.56, 644.26]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1': {top: 635.16, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:3 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:5 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10484,16 +10336,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:4 > button:1': {border: [211.95, 635.16, 40, 18.19],
       rects: [[211.95, 635.16, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:4 > button:1':
-      point: [231.95, 644.26]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:4 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:4 > button:1': {top: 635.16, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:4 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:5 > div:1 > div:4 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10570,16 +10421,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:5 > button:1': {border: [254.34, 635.16, 40, 18.19],
       rects: [[254.34, 635.16, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:5 > button:1':
-      point: [274.34, 644.26]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:5 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:5 > button:1': {top: 635.16, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:5 > div:1 > div:5 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:5 > div:1 > div:5 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10656,16 +10506,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1': {border: [84.78, 722.73, 40, 18.19],
       rects: [[84.78, 722.73, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1':
-      point: [104.78, 731.83]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1': {top: 722.73, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:1 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:6 > div:1 > div:1 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10742,16 +10591,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1': {border: [127.17, 700.55, 40, 18.19],
       rects: [[127.17, 700.55, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1':
-      point: [147.17, 709.65]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1': {top: 700.55, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:6 > div:1 > div:2 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10828,16 +10676,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:2': {border: [127.17, 718.73, 40, 22.19],
       rects: [[127.17, 718.73, 40, 22.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:2':
-      point: [147.17, 729.83]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:2': {top: 718.73, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:2 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:6 > div:1 > div:2 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -10914,16 +10761,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1': {border: [169.56, 722.73, 40, 18.19],
       rects: [[169.56, 722.73, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1':
-      point: [189.56, 731.83]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1': {top: 722.73, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:6 > div:1 > div:3 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11000,16 +10846,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:4 > button:1': {border: [211.95, 722.73, 40, 18.19],
       rects: [[211.95, 722.73, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:4 > button:1':
-      point: [231.95, 731.83]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:4 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:4 > button:1': {top: 722.73, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:4 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:6 > div:1 > div:4 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11086,16 +10931,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:1': {border: [254.34, 700.55, 40, 18.19],
       rects: [[254.34, 700.55, 40, 18.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:1':
-      point: [274.34, 709.65]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:1'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:1': {top: 700.55, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:1': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:6 > div:1 > div:5 > button:1'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11172,16 +11016,15 @@ answers:
   box:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:2': {border: [254.34, 718.73, 40, 22.19],
       rects: [[254.34, 718.73, 40, 22.19]]}
-  hit:
-    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:2':
-      point: [274.34, 729.83]
-      hit: '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:2'
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:2': {top: 718.73, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:5 > button:2': '#five--figure-1--pugh-panel-matrix >
+      div:1 > div:6 > div:1 > div:5 > button:2'
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11257,16 +11100,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11342,16 +11183,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11427,16 +11266,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11512,16 +11349,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:1 > div:3 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11597,16 +11432,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11682,16 +11515,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11767,16 +11598,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11852,16 +11681,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:2 > div:3 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -11937,16 +11764,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -12022,16 +11847,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:1 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -12107,16 +11930,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:2 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -12192,16 +12013,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:3 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:3 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:3 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:3 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:3 > div:3 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -12277,16 +12096,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -12362,16 +12179,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:1 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:1 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:1 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:1 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:1 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -12447,16 +12262,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:2 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:2 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:2 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:2 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:2 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -12532,16 +12345,14 @@ answers:
     - '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:3 > button:1'
   box:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:3 > button:1': {border: [0, 0, 0, 0], rects: []}
-  hit:
-    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:3 > button:1':
-      point: [0, 0]
-      hit: html:1 > body:1 > header:1
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
   resize: {}
   scroll-into-view:
     '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:3 > button:1': {top: 0, scrollTop: 0}
+  hit:
+    '#five--figure-1--pugh-panel-sensitivity > div:1 > div:2 > section:4 > div:3 > button:1': html:1 > body:1 > header:1
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}

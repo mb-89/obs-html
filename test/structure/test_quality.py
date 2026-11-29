@@ -55,7 +55,7 @@ BROWSER_FIXTURES = {"reader_browser", "shared_reader_browser", "overlay_scrollba
                     "full_phone_browser", "full_phone_pool"}
 # The fixtures that hand a test a page of the fake browser, happy-dom in Node (test/browser/
 # browser-door.md); test/conftest.py owns them. They start no Chromium.
-FAKE_BROWSER_FIXTURES = {"fake_page"}
+FAKE_BROWSER_FIXTURES = {"fake_page", "fake_pages"}
 # The fixtures that run a test on full Chromium instead of the headless shell; test/conftest.py
 # owns them. The PDF path's real browser (``chromium_pdf_browser``) is full Chromium too; its
 # ``pdf_browser`` is the fake browser.
@@ -68,12 +68,9 @@ EVERY_TEST = "every test"
 FULL_CHROMIUM_TESTS = {
     # The browser door's one contract test: the one Chromium is full Chromium, and the PDF path prints with it.
     "test_browser_contract.py": EVERY_TEST,
-    "test_notice_center_browser.py": {"test_icon_opens_its_list_an_entry_expands_and_escape_closes"},
     # The viewer fixture's sandboxed frame: what a scripts-only, out-of-process frame limits, when a
     # stand-in in it runs, and its print.
     "test_features_browser.py": {"test_a_host_stand_in_is_in_place_before_the_artifacts_first_script"},
-    # The startup marks: the first chapter's paint in the browser a reader opens.
-    "test_startup_browser.py": {"test_the_spec_artifact_shows_its_first_chapter_within_a_second"},
 }
 # The modules whose builds embed the real browser libraries (``library_fakes.real()``), with why:
 # the doors' contract suite, and the tests whose subject is what a real library renders or how

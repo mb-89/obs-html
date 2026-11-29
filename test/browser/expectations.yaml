@@ -23,16 +23,26 @@
 # Document file, or `<module>.py::<function>` for a Document a test module writes or the artifact's
 # HTML it builds. Step 0 is always the opened page. A step after it opens a chapter (`open: chapter`,
 # `id`), opens a reader bar (`bar`, `side`), sets inline styles (`style`: a selector, `set`), chooses a
-# select's value (`select`: a selector, `value`) or sets properties on every element a selector finds
-# (`assign`, `set`), as door.py's run_step takes it. A state's `reads` (`<selector>|<property>`) are
+# select's value (`select`: a selector, `value`), sets properties on every element a selector finds
+# (`assign`, `set`), clicks or taps (`click` or `tap`: a selector, `nth` or `text` it holds, `until`: a
+# page function the click's work ends in), presses a key (`press`: a selector, or null for the focused
+# element, `nth`, `key`), scrolls an element into view or its own content (`scroll`: a selector, `nth`,
+# `into: start|center|end` or `to: [left, top]`, and `hit: true` to record its box and what lies on top at
+# its centre after the scroll), resizes the open page's viewport (`viewport`: [width, height]), scrolls an
+# element into the middle of its scroller (`reveal`), calls and
+# awaits a page global (`call`: its dotted name, `args`, `{element: selector}` for an element),
+# runs and awaits a page function (`run`, `arg`) or
+# waits (`wait`: a selector until it finds an element, or a page function until it holds), as door.py's
+# run_step takes it; any other step may also name `wait`, which it waits for after its action. In a state with `within: true`,
+# within each step after the first, the box each
+# getBoundingClientRect call answered in Chromium, where it differs from the step's last box, and
+# the scroll positions a scrollIntoView left, are recorded in the order the page asked
+# (`box-sequence`, `scrolled`), and the fake answers them in that order. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
 # computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
-# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake.
-# A step can also click or tap an element (`click` or `tap`: a selector, with `text` it holds), scroll an
-# element into view or its own content (`scroll`: a selector, with `into: start|center|end` or
-# `to: [left, top]`), wait for an element the page draws later (`wait`: a selector, alone or after any step's action) or press a key
-# (`press`: a selector, or null for the focused element, with `nth` and `key`). A scroll step with
-# `hit: true` records the box of the element it scrolls into view and what lies at its centre. Its `ranges` (selectors)
+# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. Its `hits`
+# (selectors) record, for every element each selector finds after each step, its box and the element
+# Chromium's hit test finds on top at its centre (the expectation hit). Its `ranges` (selectors)
 # record the client rects of every text node inside each element they find, and its elements' boxes,
 # after each step: what a Range over that text reports on the fake. A hot test names the states it visits
 # in its hot mark. test/browser/door.py records each state with `uv run python test/browser/record.py` into
@@ -780,6 +790,8 @@ states:
       - "body|color"
       - "[data-chapter-body] h1|color"
       - "[data-chapter-body] p|color"
+      - "[data-chapter-body] p|fontSize"
+      - "[data-chapter-body] p|lineHeight"
   local-theme-dark:
     artifact: test/test_local_themes_browser.py::contrast_page
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: dark, motion: no-preference, media: screen, frame: top}
@@ -794,6 +806,8 @@ states:
       - "body|color"
       - "[data-chapter-body] h1|color"
       - "[data-chapter-body] p|color"
+      - "[data-chapter-body] p|fontSize"
+      - "[data-chapter-body] p|lineHeight"
   local-theme-print:
     artifact: test/test_local_themes_browser.py::contrast_page
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: dark, motion: no-preference, media: print, frame: top}
@@ -808,6 +822,294 @@ states:
       - "body|color"
       - "[data-chapter-body] h1|color"
       - "[data-chapter-body] p|color"
+  # More states of test_local_themes_browser.py, test_table_headers_browser.py,
+  # test_bless_browser.py and test_notice_center_browser.py.
+  local-theme-default-light:
+    artifact: test/test_local_themes_browser.py::default_page
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+  local-theme-default-dark:
+    artifact: test/test_local_themes_browser.py::default_page
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: dark, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+  local-theme-guided-card:
+    artifact: test/test_local_themes_browser.py::guided_card_contrast_page
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+  table-headers-phone:
+    artifact: test/test_table_headers_browser.py::headers_document
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: register}
+  sent-line-phone:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: '[data-bless-key="bless"]'}
+      - {click: "[data-bless-send]"}
+      - {wait: "() => document.querySelector('[data-brief-notice]').hidden"}
+    boxes:
+      - "[data-brief-notice]"
+      - "[data-top-band]"
+      - ".top-band a, .top-band button, .top-band summary, .top-band [data-bless-pill], .top-band [data-screens-title]"
+  sent-line-desktop:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: '[data-bless-key="bless"]'}
+      - {click: "[data-bless-send]"}
+      - {wait: "() => document.querySelector('[data-brief-notice]').hidden"}
+    boxes:
+      - "[data-brief-notice]"
+      - "[data-top-band]"
+      - ".top-band a, .top-band button, .top-band summary, .top-band [data-bless-pill], .top-band [data-screens-title]"
+  sent-line-overlay-phone:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: "[data-chapter-body] .figure-expand"}
+      - {call: obsNotices.brief, args: [Shown in the overlay.]}
+    boxes:
+      - "dialog.figure-overlay [data-brief-notice]"
+  bless-band-phone:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {call: obsPages.setPaged, args: [false]}
+      - {call: obsPages.setPaged, args: [true]}
+      - {call: obsArtifact.activateChapter, args: [home]}
+      - {call: obsArtifact.whenChapterReady}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-notices-phone-360:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [360, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {call: obsPages.setPaged, args: [false]}
+      - {run: "() => obsNotices.severities.forEach((severity) => obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+    reads:
+      - "[data-bless-pill]|fontSize"
+  bless-notices-phone-390:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {call: obsPages.setPaged, args: [false]}
+      - {run: "() => obsNotices.severities.forEach((severity) => obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+    reads:
+      - "[data-bless-pill]|fontSize"
+  bless-pill-text-desktop:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {call: obsPages.setPaged, args: [false]}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+    reads:
+      - "[data-bless-pill]|fontSize"
+  bless-screens-phone-360:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - run: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", -120]
+      - run: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", 120]
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-screens-phone-390:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - run: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", -120]
+      - run: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", 120]
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-nested-phone:
+    artifact: test/test_bless_browser.py::nested_deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: child}
+      - {click: '[data-bless-key="pick"]'}
+      - {run: "() => [...document.querySelectorAll(\"[data-bless-pick]:not([data-bless-pick$=':none'])\")].at(-1).click()"}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-360:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-390:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-520:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [520, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-660:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [660, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-1100:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [1100, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
   fixture-scrolling-desktop:
     artifact: test/test_artifact_browser.py::scrolling_fixture
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -886,6 +1188,26 @@ states:
     # Each figure's caption and body, whose boxes test_figure_frame.py reads on the fake.
     boxes:
       - .obs-figure > *
+  figures-legend-real:
+    artifact: test/test_figure_frame.py::scrolling_figures_real
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The plot's legend laid out past the plot, then the viewport resized to 900 by 900, then the legend
+    # laid out past the other side: each time the legend correction moves it back inside.
+    within: true
+    steps:
+      - {open: page}
+      - {open: chapter, id: gallery}
+      - {reveal: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}
+      - {call: Plotly.relayout, args: [{element: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}, {legend.x: 3, legend.y: 1}]}
+      - {wait: "() => { const chart = document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\"); const legend = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom + 1; }"}
+      - {viewport: [900, 900]}
+      - {wait: "() => document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\")._fullLayout.width < 900"}
+      - {call: Plotly.relayout, args: [{element: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}, {legend.x: -2, legend.y: 1}]}
+      - {wait: "() => { const chart = document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\"); const legend = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom + 1; }"}
+    # The chart and its legend, whose boxes test_figure_frame.py reads on the fake.
+    boxes:
+      - ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"
+      - ".obs-figure[data-figure-kind='plot'] .js-plotly-plot g.legend"
   timeline-desktop:
     artifact: test/test_timeline_figure_browser.py::timeline_document
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -893,6 +1215,24 @@ states:
       - {open: page}
       - {open: chapter, id: plan}
       - {open: chapter, id: empty}
+  timeline-anchor:
+    artifact: test/test_timeline_figure_browser.py::timeline_document
+    context: {viewport: [1200, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The plan's chapter opened at its top, which centres its anchor row; then scrolled back to its
+    # top and its block link followed.
+    within: true
+    steps:
+      - {open: page}
+      - {open: chapter, id: plan}
+      - {assign: '[data-chapter-scroll]', set: {scrollTop: 0}}
+      - {click: "[data-active-chapter] a.internal-link[href$='closing']"}
+    # The rows, the anchor row, the chapter scroll and the closing block, whose boxes
+    # test_timeline_figure_browser.py reads on the fake.
+    boxes:
+      - .timeline-summary
+      - '[data-active-chapter] [data-timeline-anchor]'
+      - '[data-chapter-scroll]'
+      - '#plan--block-closing'
   timeline-phone-light:
     artifact: test/test_timeline_figure_browser.py::timeline_document
     context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -1106,6 +1446,52 @@ states:
       - {open: page}
   # States of test_comments_browser.py, test_sandboxed_preview_browser.py, test_live_web_browser.py and
   # test_library_doors_browser.py.
+  comments-fields-cards:
+    artifact: test/test_comments_browser.py::fields_page
+    context: {viewport: [1200, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: comments, side: right}
+      - {click: "[data-comment-list] > [data-metadata-card][data-metadata-kind='block'] .metadata-target", nth: 1,
+         until: "() => document.querySelector('[data-active-chapter]')?.dataset.chapter === 'chapter'"}
+      - {assign: '[data-chapter-scroll]', set: {scrollTop: 0}}
+    # The scroll positions the card's click left (scrolled).
+    within: true
+    # The chapter's scroll box and what it holds, whose boxes mark the cards on screen.
+    boxes:
+      - '[data-chapter-scroll]'
+      - '[data-chapter-scroll] *'
+  preview-viewer-chapters-pages:
+    artifact: test/preview.py::preview_document
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {open: chapter, id: two}
+      - {open: chapter, id: three}
+      - {open: chapter, id: home}
+    # The next arrow, the chapter chooser's toggle and Home at each chapter, and what lies on top at
+    # their centres: test_sandboxed_preview_browser.py clicks each where it is shown.
+    hits:
+      - '[data-step="1"] .chapter-nav-icon'
+      - .chapter-breadcrumb-toggle
+      - .chapter-home-link
+  preview-viewer-chapters-continuous:
+    artifact: test/preview.py::preview_document
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
+    steps:
+      - {open: page}
+      - {call: obsPages.setPaged, args: [false]}
+      - {open: chapter, id: one}
+      - {open: chapter, id: two}
+      - {open: chapter, id: three}
+      - {open: chapter, id: home}
+    # The next arrow, the chapter chooser's toggle and Home at each chapter, and what lies on top at
+    # their centres: test_sandboxed_preview_browser.py clicks each where it is shown.
+    hits:
+      - '[data-step="1"] .chapter-nav-icon'
+      - .chapter-breadcrumb-toggle
+      - .chapter-home-link
   library-door-plotting-real:
     artifact: test/test_library_doors_browser.py::plotting_real
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -1146,28 +1532,6 @@ expectations:
           for (const key of door.asked.box || []) {
               const element = door.element(key);
               if (element) answers[key] = {border: four(element.getBoundingClientRect()), rects: [...element.getClientRects()].map(four)};
-          }
-          return answers;
-      }
-
-  - name: hit
-    statement: The element at the centre of an element's box is the topmost one the browser's hit test finds there.
-    kind: supplied
-    given: {}
-    answer: {"<key>": {point: [x, y], hit: "<key>"}}
-    probe: |
-      (door) => {
-          if (!(door.asked.hit || []).length) return null;
-          const round = (value) => Math.round(value * 100) / 100;
-          const answers = {};
-          for (const key of door.asked.hit || []) {
-              const element = door.element(key);
-              if (!element) continue;
-              const box = element.getBoundingClientRect();
-              const [left, top, width, height] = [box.x, box.y, box.width, box.height].map(round);
-              const point = [round(left + width / 2), round(top + height / 2)];
-              const hit = document.elementFromPoint(...point);
-              answers[key] = {point, hit: hit ? door.key(hit) : null};
           }
           return answers;
       }
@@ -1256,6 +1620,28 @@ expectations:
               answers[key] = {top: round(element.getBoundingClientRect().top), scrollTop: round(scroller.scrollTop)};
               scroller.scrollTop = top;
               scroller.scrollLeft = left;
+          }
+          return answers;
+      }
+
+  - name: hit
+    statement: >-
+      The element on top at an element's centre, as elementFromPoint finds it over the page's
+      stacking order: the element's own key where nothing covers it.
+    kind: supplied
+    given: {}
+    answer: {"<key>": "<key of the element on top>"}
+    probe: |
+      (door) => {
+          // A state that names no hits asks none, and its recording holds none.
+          if (!(door.asked.hit || []).length) return null;
+          const answers = {};
+          for (const key of door.asked.hit || []) {
+              const element = door.element(key);
+              if (!element) continue;
+              const box = element.getBoundingClientRect();
+              const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+              answers[key] = top ? door.key(top) : null;
           }
           return answers;
       }

@@ -11,8 +11,7 @@ from pathlib import Path
 import pytest
 
 import library_fakes
-from conftest import ROOT, built_once
-from obs_html import cli
+from conftest import ROOT
 from obs_html.artifact_data import decode_artifact_data
 from obs_html.config import load_config
 from obs_html.errors import InputError
@@ -54,25 +53,16 @@ def scrolling_figures() -> dict:
     return document
 
 
-@pytest.fixture(scope="module")
-def figures_artifact(tmp_path_factory) -> Path:
-    def build(folder: Path) -> None:
-        assert cli.main([str(FIGURES), str(folder / "artifact.html")]) == 0
+def scrolling_figures_real() -> str:
+    """The artifact of ``scrolling_figures`` with the real libraries, whose legend Plotly lays out and
+    draws: the browser door's state figures-legend-real (test/browser/expectations.yaml). It is
+    built in the current folder, as the door builds every state's artifact."""
+    import os
 
-    with library_fakes.real():  # Its subject is the legend Plotly lays out and draws.
-        return built_once(tmp_path_factory, "figures-artifact", build) / "artifact.html"
+    from obs_html import build_time
 
-
-def _open_in_chromium(reader_browser, artifact: Path):
-    page = reader_browser.new_page(viewport={"width": 1200, "height": 1000})
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate("obsPages.setPaged(false); obsArtifact.activateChapter('gallery')")
-    page.wait_for_selector(".obs-figure[data-figure-kind='plot'].figure-plot-ready")
-    page.wait_for_selector(".obs-figure[data-figure-kind='equations'].figure-plot-ready")
-    return page, errors
+    with library_fakes.real():
+        return render(scrolling_figures(), load_config(), built=build_time.instant(os.environ), target_root=Path.cwd())
 
 
 FRAME = """() => [...document.querySelectorAll('.obs-figure')].map(figure => {
@@ -203,20 +193,28 @@ LEGEND_INSIDE = f"""() => {{
 }}"""
 
 
-@pytest.mark.hot("figures-scrolling-desktop")
-@pytest.mark.browser
-def test_a_legend_laid_out_past_the_plot_is_moved_back_inside_again_after_a_resize(
-    figures_artifact, reader_browser,
-) -> None:
-    page, errors = _open_in_chromium(reader_browser, figures_artifact)
-    page.locator(PLOT).scroll_into_view_if_needed()
+LEGEND_STATE = "figures-legend-real"
+"""The browser door's state of the real Plotly build: the legend laid out past the plot's right side
+(step 3), the viewport resized to 900 by 900 (step 5), the legend laid out past its
+left side (step 7); its recording holds the chart's and the legend's boxes Chromium laid out."""
+LEGEND_WAITS = {4: LEGEND_INSIDE, 6: f"() => document.querySelector(\"{PLOT}\")._fullLayout.width < 900", 8: LEGEND_INSIDE}
+"""What the test waits for after the state's steps: the legend inside after each relayout, the chart
+narrower than 900 px after the resize."""
 
-    page.evaluate(f"Plotly.relayout(document.querySelector(\"{PLOT}\"), {{'legend.x': 3, 'legend.y': 1}})")
-    page.wait_for_function(LEGEND_INSIDE, timeout=3000)
-    page.set_viewport_size({"width": 900, "height": 900})
-    page.wait_for_function(f"document.querySelector(\"{PLOT}\")._fullLayout.width < 900")
-    page.evaluate(f"Plotly.relayout(document.querySelector(\"{PLOT}\"), {{'legend.x': -2, 'legend.y': 1}})")
-    page.wait_for_function(LEGEND_INSIDE, timeout=3000)
+
+@pytest.mark.dom
+def test_a_legend_laid_out_past_the_plot_is_moved_back_inside_again_after_a_resize(fake_page, door_artifact) -> None:
+    from browser import door
+
+    page, errors = fake_page, []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def after_step(index: int) -> None:
+        if index in LEGEND_WAITS:
+            page.wait_for_function(LEGEND_WAITS[index], timeout=3000)
+
+    door.open_state(page, LEGEND_STATE, door_artifact(LEGEND_STATE), door.load_recording(LEGEND_STATE),
+                    after_step=after_step)
 
     assert errors == [], page.evaluate(LEGEND_AND_CHART)
 
