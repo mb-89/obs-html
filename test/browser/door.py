@@ -267,7 +267,7 @@ def run_step(target, step: dict) -> None:
     element (``style``, ``set``), choose a select's value (``select``, ``value``), drag an element
     (``drag``, ``nth``, ``by``), press a key on one (``press``, ``nth``, ``key``), double-click one
     (``dblclick``, ``nth``), set properties on every element a selector finds (``assign``, ``set``),
-    click an element (``click``), scroll one into the middle of its scroller (``reveal``), call and
+    click an element (``click``), resize the open page's viewport (``viewport``), scroll one into the middle of its scroller (``reveal``), call and
     await a page global by its dotted name (``call``, ``args``, where ``{element: selector}`` is that
     element) or wait until a page function holds (``wait``)."""
     if step.get("open") == "page":
@@ -338,6 +338,10 @@ def run_step(target, step: dict) -> None:
                 && typeof value.element === 'string' ? document.querySelector(value.element) : value);
             await owner[path.at(-1)](...values);
         }""", [step["call"], step.get("args", [])])
+    elif "viewport" in step:
+        # Resize the open page's viewport, as a reader resizes the window: the page is not reloaded.
+        width, height = step["viewport"]
+        (target.resize if hasattr(target, "resize") else target.set_viewport_size)({"width": width, "height": height})
     elif "wait" in step:
         # Wait until the page function holds, as a test waits for the page's own work.
         target.wait_for_function(step["wait"])

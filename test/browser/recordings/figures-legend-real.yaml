@@ -24,9 +24,7 @@ steps:
     = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left
     >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom
     + 1; }
-- style: .chapter-scroll
-  set:
-    width: 700px
+- viewport: [900, 900]
 - wait: () => document.querySelector(".obs-figure[data-figure-kind='plot'] .js-plotly-plot")._fullLayout.width < 900
 - call: Plotly.relayout
   args:
@@ -184,81 +182,29 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     cascade:
-    - '#gallery--block-equations-figure > div:1 > div:2|-moz-transform'
-    - '#gallery--block-equations-figure > div:1 > div:2|-ms-transform'
-    - '#gallery--block-equations-figure > div:1 > div:2|-o-transform'
     - '#gallery--block-equations-figure > div:1 > div:2|-webkit-transform'
     - '#gallery--block-equations-figure > div:1 > div:2|height'
     - '#gallery--block-equations-figure > div:1 > div:2|maxWidth'
-    - '#gallery--block-equations-figure > div:1 > div:2|transform'
     - '#gallery--block-equations-figure > div:1 > div:2|width'
-    - '#gallery--block-equations-figure > div:1|-moz-transform'
-    - '#gallery--block-equations-figure > div:1|-ms-transform'
-    - '#gallery--block-equations-figure > div:1|-o-transform'
     - '#gallery--block-equations-figure > div:1|-webkit-transform'
-    - '#gallery--block-equations-figure > div:1|transform'
-    - '#gallery--block-equations-figure|-moz-transform'
-    - '#gallery--block-equations-figure|-ms-transform'
-    - '#gallery--block-equations-figure|-o-transform'
     - '#gallery--block-equations-figure|-webkit-transform'
-    - '#gallery--block-equations-figure|transform'
-    - '#gallery--block-plot-figure > div:1 > div:1|-moz-transform'
-    - '#gallery--block-plot-figure > div:1 > div:1|-ms-transform'
-    - '#gallery--block-plot-figure > div:1 > div:1|-o-transform'
     - '#gallery--block-plot-figure > div:1 > div:1|-webkit-transform'
     - '#gallery--block-plot-figure > div:1 > div:1|height'
     - '#gallery--block-plot-figure > div:1 > div:1|maxWidth'
-    - '#gallery--block-plot-figure > div:1 > div:1|transform'
     - '#gallery--block-plot-figure > div:1 > div:1|width'
-    - '#gallery--block-plot-figure > div:1|-moz-transform'
-    - '#gallery--block-plot-figure > div:1|-ms-transform'
-    - '#gallery--block-plot-figure > div:1|-o-transform'
     - '#gallery--block-plot-figure > div:1|-webkit-transform'
-    - '#gallery--block-plot-figure > div:1|transform'
-    - '#gallery--block-plot-figure|-moz-transform'
-    - '#gallery--block-plot-figure|-ms-transform'
-    - '#gallery--block-plot-figure|-o-transform'
     - '#gallery--block-plot-figure|-webkit-transform'
-    - '#gallery--block-plot-figure|transform'
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|-moz-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|-ms-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|-o-transform
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|-webkit-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|transform
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1|-moz-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1|-ms-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1|-o-transform
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1|-webkit-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1|transform
-    - html:1 > body:1 > div:1 > main:1 > div:1|-moz-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1|-ms-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1|-o-transform
     - html:1 > body:1 > div:1 > main:1 > div:1|-webkit-transform
-    - html:1 > body:1 > div:1 > main:1 > div:1|transform
-    - html:1 > body:1 > div:1 > main:1|-moz-transform
-    - html:1 > body:1 > div:1 > main:1|-ms-transform
-    - html:1 > body:1 > div:1 > main:1|-o-transform
     - html:1 > body:1 > div:1 > main:1|-webkit-transform
-    - html:1 > body:1 > div:1 > main:1|transform
-    - html:1 > body:1 > div:1|-moz-transform
-    - html:1 > body:1 > div:1|-ms-transform
-    - html:1 > body:1 > div:1|-o-transform
     - html:1 > body:1 > div:1|-webkit-transform
-    - html:1 > body:1 > div:1|transform
-    - html:1 > body:1|-moz-transform
-    - html:1 > body:1|-ms-transform
-    - html:1 > body:1|-o-transform
     - html:1 > body:1|-webkit-transform
-    - html:1 > body:1|transform
     - html:1|--color-border
-    - html:1|-moz-transform
-    - html:1|-ms-transform
-    - html:1|-o-transform
     - html:1|-webkit-transform
     - html:1|fontSize
-    - html:1|transform
     image-size:
     - '#gallery--block-equations-figure > button:1 > span:1 > img:1'
     - '#gallery--block-image-figure > button:1 > span:1 > img:1'
@@ -456,81 +402,29 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#gallery--block-equations-figure > div:1 > div:2|-moz-transform': ''
-    '#gallery--block-equations-figure > div:1 > div:2|-ms-transform': ''
-    '#gallery--block-equations-figure > div:1 > div:2|-o-transform': ''
     '#gallery--block-equations-figure > div:1 > div:2|-webkit-transform': none
     '#gallery--block-equations-figure > div:1 > div:2|height': 450px
     '#gallery--block-equations-figure > div:1 > div:2|maxWidth': 768px
-    '#gallery--block-equations-figure > div:1 > div:2|transform': none
     '#gallery--block-equations-figure > div:1 > div:2|width': 768px
-    '#gallery--block-equations-figure > div:1|-moz-transform': ''
-    '#gallery--block-equations-figure > div:1|-ms-transform': ''
-    '#gallery--block-equations-figure > div:1|-o-transform': ''
     '#gallery--block-equations-figure > div:1|-webkit-transform': none
-    '#gallery--block-equations-figure > div:1|transform': none
-    '#gallery--block-equations-figure|-moz-transform': ''
-    '#gallery--block-equations-figure|-ms-transform': ''
-    '#gallery--block-equations-figure|-o-transform': ''
     '#gallery--block-equations-figure|-webkit-transform': none
-    '#gallery--block-equations-figure|transform': none
-    '#gallery--block-plot-figure > div:1 > div:1|-moz-transform': ''
-    '#gallery--block-plot-figure > div:1 > div:1|-ms-transform': ''
-    '#gallery--block-plot-figure > div:1 > div:1|-o-transform': ''
     '#gallery--block-plot-figure > div:1 > div:1|-webkit-transform': none
     '#gallery--block-plot-figure > div:1 > div:1|height': 450px
     '#gallery--block-plot-figure > div:1 > div:1|maxWidth': 768px
-    '#gallery--block-plot-figure > div:1 > div:1|transform': none
     '#gallery--block-plot-figure > div:1 > div:1|width': 768px
-    '#gallery--block-plot-figure > div:1|-moz-transform': ''
-    '#gallery--block-plot-figure > div:1|-ms-transform': ''
-    '#gallery--block-plot-figure > div:1|-o-transform': ''
     '#gallery--block-plot-figure > div:1|-webkit-transform': none
-    '#gallery--block-plot-figure > div:1|transform': none
-    '#gallery--block-plot-figure|-moz-transform': ''
-    '#gallery--block-plot-figure|-ms-transform': ''
-    '#gallery--block-plot-figure|-o-transform': ''
     '#gallery--block-plot-figure|-webkit-transform': none
-    '#gallery--block-plot-figure|transform': none
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft: 0px
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight: 0px
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|-moz-transform: ''
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|-ms-transform: ''
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|-o-transform: ''
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|-webkit-transform: none
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|transform: none
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1|-moz-transform: ''
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1|-ms-transform: ''
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1|-o-transform: ''
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1|-webkit-transform: none
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1|transform: none
-    html:1 > body:1 > div:1 > main:1 > div:1|-moz-transform: ''
-    html:1 > body:1 > div:1 > main:1 > div:1|-ms-transform: ''
-    html:1 > body:1 > div:1 > main:1 > div:1|-o-transform: ''
     html:1 > body:1 > div:1 > main:1 > div:1|-webkit-transform: none
-    html:1 > body:1 > div:1 > main:1 > div:1|transform: none
-    html:1 > body:1 > div:1 > main:1|-moz-transform: ''
-    html:1 > body:1 > div:1 > main:1|-ms-transform: ''
-    html:1 > body:1 > div:1 > main:1|-o-transform: ''
     html:1 > body:1 > div:1 > main:1|-webkit-transform: none
-    html:1 > body:1 > div:1 > main:1|transform: none
-    html:1 > body:1 > div:1|-moz-transform: ''
-    html:1 > body:1 > div:1|-ms-transform: ''
-    html:1 > body:1 > div:1|-o-transform: ''
     html:1 > body:1 > div:1|-webkit-transform: none
-    html:1 > body:1 > div:1|transform: none
-    html:1 > body:1|-moz-transform: ''
-    html:1 > body:1|-ms-transform: ''
-    html:1 > body:1|-o-transform: ''
     html:1 > body:1|-webkit-transform: none
-    html:1 > body:1|transform: none
     html:1|--color-border: light-dark(#bdbdbd,#5c5c5c)
-    html:1|-moz-transform: ''
-    html:1|-ms-transform: ''
-    html:1|-o-transform: ''
     html:1|-webkit-transform: none
     html:1|fontSize: 16px
-    html:1|transform: none
   media:
     '(max-width: 30rem)': false
     '(max-width: 42rem)': false
@@ -729,7 +623,6 @@ answers:
     - '#js-plotly-tester > path:1'
     cascade:
     - '#gallery--block-plot-figure > div:1 > div:1|height'
-    - '#gallery--block-plot-figure > div:1 > div:1|maxWidth'
     - '#gallery--block-plot-figure > div:1 > div:1|width'
     - html:1|fontSize
     image-size:
@@ -817,7 +710,6 @@ answers:
     status: loaded
   cascade:
     '#gallery--block-plot-figure > div:1 > div:1|height': 450px
-    '#gallery--block-plot-figure > div:1 > div:1|maxWidth': 768px
     '#gallery--block-plot-figure > div:1 > div:1|width': 768px
     html:1|fontSize: 16px
   media:
@@ -1002,7 +894,11 @@ answers:
     box:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
-    cascade: []
+    - html:1 > body:1 > div:1 > main:1 > div:1
+    cascade:
+    - '#gallery--block-equations-figure > div:1 > div:2|display'
+    - '#gallery--block-plot-figure > div:1 > div:1|display'
+    - html:1|fontSize
     image-size:
     - '#gallery--block-equations-figure > button:1 > span:1 > img:1'
     - '#gallery--block-image-figure > button:1 > span:1 > img:1'
@@ -1031,21 +927,24 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
     '#gallery--block-plot-figure > div:1 > div:1':
-      border: [92, -921.91, 485, 450]
-      rects: [[92, -921.91, 485, 450]]
+      border: [71, -461.86, 727, 450]
+      rects: [[71, -461.86, 727, 450]]
     '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [463.5, -821.41, 100, 49]
-      rects: [[463.5, -821.41, 100, 49]]
+      border: [685.5, -361.36, 100, 49]
+      rects: [[685.5, -361.36, 100, 49]]
+    html:1 > body:1 > div:1 > main:1 > div:1:
+      border: [0, 64, 900, 836]
+      rects: [[0, 64, 900, 836]]
   sizes:
     window:
-      innerWidth: 1200
-      innerHeight: 1000
+      innerWidth: 900
+      innerHeight: 900
     '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 485
+      clientWidth: 727
       clientHeight: 450
-      scrollWidth: 485
+      scrollWidth: 727
       scrollHeight: 450
-      offsetWidth: 485
+      offsetWidth: 727
       offsetHeight: 450
       offsetLeft: 0
       offsetTop: 0
@@ -1083,7 +982,10 @@ answers:
     html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
   fonts:
     status: loaded
-  cascade: {}
+  cascade:
+    '#gallery--block-equations-figure > div:1 > div:2|display': block
+    '#gallery--block-plot-figure > div:1 > div:1|display': block
+    html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false
     '(max-width: 42rem)': false
@@ -1134,7 +1036,16 @@ answers:
     box:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
-    cascade: []
+    - '#js-plotly-tester > g:1'
+    - '#js-plotly-tester > path:1'
+    cascade:
+    - '#gallery--block-equations-figure > div:1 > div:2|display'
+    - '#gallery--block-equations-figure > div:1 > div:2|height'
+    - '#gallery--block-equations-figure > div:1 > div:2|width'
+    - '#gallery--block-plot-figure > div:1 > div:1|display'
+    - '#gallery--block-plot-figure > div:1 > div:1|height'
+    - '#gallery--block-plot-figure > div:1 > div:1|width'
+    - html:1|fontSize
     image-size:
     - '#gallery--block-equations-figure > button:1 > span:1 > img:1'
     - '#gallery--block-image-figure > button:1 > span:1 > img:1'
@@ -1163,21 +1074,24 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
     '#gallery--block-plot-figure > div:1 > div:1':
-      border: [92, -921.91, 485, 450]
-      rects: [[92, -921.91, 485, 450]]
+      border: [71, -461.86, 727, 450]
+      rects: [[71, -461.86, 727, 450]]
     '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [463.5, -821.41, 100, 49]
-      rects: [[463.5, -821.41, 100, 49]]
+      border: [685.5, -361.36, 100, 49]
+      rects: [[685.5, -361.36, 100, 49]]
+    '#js-plotly-tester > path:1':
+      border: [-10000, -10000, 1, 1]
+      rects: [[-10000, -10000, 1, 1]]
   sizes:
     window:
-      innerWidth: 1200
-      innerHeight: 1000
+      innerWidth: 900
+      innerHeight: 900
     '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 485
+      clientWidth: 727
       clientHeight: 450
-      scrollWidth: 485
+      scrollWidth: 727
       scrollHeight: 450
-      offsetWidth: 485
+      offsetWidth: 727
       offsetHeight: 450
       offsetLeft: 0
       offsetTop: 0
@@ -1215,7 +1129,14 @@ answers:
     html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
   fonts:
     status: loaded
-  cascade: {}
+  cascade:
+    '#gallery--block-equations-figure > div:1 > div:2|display': block
+    '#gallery--block-equations-figure > div:1 > div:2|height': 450px
+    '#gallery--block-equations-figure > div:1 > div:2|width': 727px
+    '#gallery--block-plot-figure > div:1 > div:1|display': block
+    '#gallery--block-plot-figure > div:1 > div:1|height': 450px
+    '#gallery--block-plot-figure > div:1 > div:1|width': 727px
+    html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false
     '(max-width: 42rem)': false
@@ -1270,7 +1191,6 @@ answers:
     - '#js-plotly-tester > path:1'
     cascade:
     - '#gallery--block-plot-figure > div:1 > div:1|height'
-    - '#gallery--block-plot-figure > div:1 > div:1|maxWidth'
     - '#gallery--block-plot-figure > div:1 > div:1|width'
     - html:1|fontSize
     image-size:
@@ -1301,24 +1221,24 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
     '#gallery--block-plot-figure > div:1 > div:1':
-      border: [92, -921.91, 485, 450]
-      rects: [[92, -921.91, 485, 450]]
+      border: [71, -461.86, 727, 450]
+      rects: [[71, -461.86, 727, 450]]
     '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [104.5, -821.41, 100, 49]
-      rects: [[104.5, -821.41, 100, 49]]
+      border: [82.5, -361.36, 100, 49]
+      rects: [[82.5, -361.36, 100, 49]]
     '#js-plotly-tester > path:1':
       border: [-10000, -10000, 1, 1]
       rects: [[-10000, -10000, 1, 1]]
   sizes:
     window:
-      innerWidth: 1200
-      innerHeight: 1000
+      innerWidth: 900
+      innerHeight: 900
     '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 485
+      clientWidth: 727
       clientHeight: 450
-      scrollWidth: 485
+      scrollWidth: 727
       scrollHeight: 450
-      offsetWidth: 485
+      offsetWidth: 727
       offsetHeight: 450
       offsetLeft: 0
       offsetTop: 0
@@ -1358,8 +1278,7 @@ answers:
     status: loaded
   cascade:
     '#gallery--block-plot-figure > div:1 > div:1|height': 450px
-    '#gallery--block-plot-figure > div:1 > div:1|maxWidth': 768px
-    '#gallery--block-plot-figure > div:1 > div:1|width': 485px
+    '#gallery--block-plot-figure > div:1 > div:1|width': 727px
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false
@@ -1440,21 +1359,21 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
     '#gallery--block-plot-figure > div:1 > div:1':
-      border: [92, -921.91, 485, 450]
-      rects: [[92, -921.91, 485, 450]]
+      border: [71, -461.86, 727, 450]
+      rects: [[71, -461.86, 727, 450]]
     '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [104.5, -821.41, 100, 49]
-      rects: [[104.5, -821.41, 100, 49]]
+      border: [82.5, -361.36, 100, 49]
+      rects: [[82.5, -361.36, 100, 49]]
   sizes:
     window:
-      innerWidth: 1200
-      innerHeight: 1000
+      innerWidth: 900
+      innerHeight: 900
     '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 485
+      clientWidth: 727
       clientHeight: 450
-      scrollWidth: 485
+      scrollWidth: 727
       scrollHeight: 450
-      offsetWidth: 485
+      offsetWidth: 727
       offsetHeight: 450
       offsetLeft: 0
       offsetTop: 0

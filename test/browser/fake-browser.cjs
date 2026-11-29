@@ -1701,10 +1701,10 @@ function installLayout(window, page) {
             Object.defineProperty(prototype, name, {configurable: true, get() { return recordedSize(this, name) ?? 0; }});
         }
     }
-    // The window's inner size, where the state's recording holds it.
-    for (const name of ["innerWidth", "innerHeight"]) {
-        const recorded = page.recorded("sizes", "window")?.[name];
-        if (recorded !== undefined) Object.defineProperty(window, name, {configurable: true, get: () => recorded});
+    // The window's inner size, where the latest step reached recorded it, else the viewport's.
+    for (const [index, name] of ["innerWidth", "innerHeight"].entries()) {
+        Object.defineProperty(window, name, {configurable: true,
+            get: () => page.recorded("sizes", "window")?.[name] ?? page.viewport[index]});
     }
     // The point under the pointer: the last shown element whose box holds it.
     window.document.elementFromPoint = (x, y) => window.document.elementsFromPoint(x, y)[0] || null;
@@ -2405,6 +2405,14 @@ const OPERATIONS = {
             await page.open(shown.startsWith("about:") ? page.address : shown, request.timeout);
             await page.between();
         }
+    },
+    // The open page's viewport resized in place, as Chromium resizes it: the window takes the new
+    // size, fires resize and answers its media queries anew; nothing reloads.
+    async resize(page, request) {
+        page.viewport = request.viewport;
+        opened(page);
+        page.happyPage.setViewport({width: request.viewport[0], height: request.viewport[1]});
+        await page.between();
     },
     // A script that runs before the page's own at each open from the next on, as add_init_script.
     async add_init_script(page, request) {

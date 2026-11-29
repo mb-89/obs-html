@@ -24,7 +24,8 @@
 # HTML it builds. Step 0 is always the opened page. A step after it opens a chapter (`open: chapter`,
 # `id`), opens a reader bar (`bar`, `side`), sets inline styles (`style`: a selector, `set`), chooses a
 # select's value (`select`: a selector, `value`), sets properties on every element a selector finds
-# (`assign`, `set`), clicks (`click`: a selector), scrolls an element into view (`reveal`), calls and
+# (`assign`, `set`), clicks (`click`: a selector), resizes the open page's viewport (`viewport`: [width,
+# height]), scrolls an element into view (`reveal`), calls and
 # awaits a page global (`call`: its dotted name, `args`, `{element: selector}` for an element) or
 # waits for a page function (`wait`), as door.py's run_step takes it. In a state with `within: true`,
 # within each step after the first, the box each
@@ -370,7 +371,7 @@ states:
   figures-legend-real:
     artifact: test/test_figure_frame.py::scrolling_figures_real
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
-    # The plot's legend laid out past the plot, then the reader's column narrowed, then the legend
+    # The plot's legend laid out past the plot, then the viewport resized to 900 by 900, then the legend
     # laid out past the other side: each time the legend correction moves it back inside.
     within: true
     steps:
@@ -379,7 +380,7 @@ states:
       - {reveal: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}
       - {call: Plotly.relayout, args: [{element: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}, {legend.x: 3, legend.y: 1}]}
       - {wait: "() => { const chart = document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\"); const legend = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom + 1; }"}
-      - {style: .chapter-scroll, set: {width: 700px}}
+      - {viewport: [900, 900]}
       - {wait: "() => document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\")._fullLayout.width < 900"}
       - {call: Plotly.relayout, args: [{element: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}, {legend.x: -2, legend.y: 1}]}
       - {wait: "() => { const chart = document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\"); const legend = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom + 1; }"}
