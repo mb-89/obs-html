@@ -2,8 +2,7 @@
 # themselves (HTTP 403), so branches go only through this workflow, with the run's token. The
 # commits stay reachable through the closed pull requests.
 #
-# Owned here: copied once from se's branch-cleanup.yml and grown by the run by hand, so it is not one
-# of the copies se_workflows.py writes (that is why it is not named branch-cleanup.yml).
+# Owned here: copied once from se's branch-cleanup.yml and grown by hand since.
 #
 # On a pull request's close, merged or not, it deletes that pull request's head branch, only where
 #   - the head repository is this repository, never a fork;
