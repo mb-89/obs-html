@@ -8,8 +8,9 @@ The artifact is built through the core from the vault ``_vault`` writes: a chapt
 2 lanes, records on 30 days across a year end, an anchored Today band, 3 planned days, 2 end bands
 and one release marker, then a block after the figure; and a chapter whose figure's query selects
 nothing. The logic tests open it on the fake browser as the browser door's state timeline-desktop,
-from its recording (test/browser/browser-door.md); the hot tests, the anchor's place and a phone's
-width, open it in the real browser.
+and a phone's width as its states timeline-phone-light and timeline-phone-dark, from their
+recordings (test/browser/browser-door.md); the hot test, the anchor's place, opens it in the real
+browser.
 """
 import json
 import subprocess
@@ -275,17 +276,15 @@ def test_an_empty_selection_shows_one_sentence_and_no_grid(fake_page, door_artif
     assert errors == []
 
 
-@pytest.mark.hot("timeline-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("appearance", ["light", "dark"])
-def test_at_390_by_844_nothing_scrolls_sideways_with_every_row_open(phone_browser, timeline, appearance) -> None:
-    page, errors = _open(phone_browser, timeline, PLAN, 390, 844)
-    page.evaluate("""value => {
-        const select = document.querySelector('[data-theme-select]');
-        select.value = value;
-        select.dispatchEvent(new Event('change'));
-    }""", appearance)
-    page.evaluate("document.querySelectorAll('.timeline-row, .timeline-item').forEach(node => { node.open = true; })")
+def test_at_390_by_844_nothing_scrolls_sideways_with_every_row_open(fake_page, door_artifact, appearance) -> None:
+    """The plan's chapter on a phone, the appearance chosen and every row and item opened: the steps of
+    the browser door's state timeline-phone-<appearance>, whose sizes are Chromium's, from its recording."""
+    name = f"timeline-phone-{appearance}"
+    page, errors = fake_page, []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    door.open_recorded(page, name, door_artifact(name))
 
     widths = page.evaluate("""() => ({scroll: document.scrollingElement.scrollWidth, client: document.scrollingElement.clientWidth,
         chapter: [document.querySelector('[data-chapter-scroll]').scrollWidth, document.querySelector('[data-chapter-scroll]').clientWidth],

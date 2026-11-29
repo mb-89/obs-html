@@ -2,7 +2,7 @@
 
 Reader: whoever reads why CI's job ``hot`` failed, on a landing or in its nightly run.
 
-The job records every state anew with `uv run pytest -m hot --record`, then runs this script. It
+The job records every state anew with `uv run python test/browser/record.py`, then runs this script. It
 compares each recording in the tree with the one the commit holds (``git show HEAD:<path>``) and
 names, by state, step and expectation, each answer that differs, so a committed answer that is not
 the one Chromium gives, or a drift of the installed browser, fails the job. Numbers that differ by
@@ -75,7 +75,7 @@ def main() -> int:
         found += changed(path.stem, committed(path), yaml.safe_load(path.read_text(encoding="utf-8")))
     if found:
         print("test/browser/answers_changed.py: these answers differ from the committed recordings:", *found,
-              "Remedy: where the page changed, commit the recordings `uv run pytest -m hot --record` wrote; "
+              "Remedy: where the page changed, commit the recordings `uv run python test/browser/record.py` wrote; "
               "where Chromium drifted, make the fake and the expectations follow it "
               "(test/browser/browser-door.md, When hot tests run).", sep="\n")
         return 1

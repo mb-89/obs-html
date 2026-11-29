@@ -32,13 +32,18 @@ const readline = require("node:readline");
 const util = require("node:util");
 const {fileURLToPath} = require("node:url");
 const {resolveObjectURL} = require("node:buffer");
-const {doorKey} = require("./door-key.js");
+const {doorKey, doorElement} = require("./door-key.js");
 
 const NAME = "test/browser/fake-browser.cjs";
 const NOTE = "test/browser/browser-door.md";
 const HAPPY_DOM = path.join(__dirname, "node_modules", "happy-dom");
 // The door's default box (browser-door.md, Recording and replay).
 const BOX = {width: 384, height: 24};
+// The door's default paper: a print book's sheet and its content area are a Letter page at 96 px
+// per inch less its margins, so a block of the default box, a figure's caption among them, fits it
+// (browser-door.md, The fake browser: printing).
+const PAPER_SELECTOR = ".paper-sheet, .paper-content";
+const PAPER = {width: 720, height: 912};
 // One frame of the page's clock, and the time that passes between two requests: one frame.
 const FRAME_MS = 16;
 // The canvas stand-in's text width: every character 7 pixels wide.
@@ -89,33 +94,42 @@ HTMLParser.prototype.parseRawTextElementContent = function (tagName, text) {
     }
 };
 
-// A script whose text names `import(` in a string (happy-dom 21 rewrites each `import(...)` it finds
-// into its own dynamic import by scanning the text, and its scan of minified math.js lost a string's
-// end, so the rewritten script no longer parsed): where the rewritten script does not parse, the
-// script runs as written, as Chromium runs it. And a classic script's `this` is its window, as in
-// Chromium (happy-dom 21 called it with its own compiled object as `this`, so a UMD library such as
-// math.js set its global on that object instead of the window).
+// A classic script's top-level `this` is its window, as in Chromium (happy-dom 21 runs it as a
+// function called with no `this`, so a UMD bundle, which sets its global on `this`, set none). And a
+// script happy-dom's compiler cannot parse while it rewrites its dynamic imports (math.js, whose
+// strings and regular expressions mislead its tokenizer) runs as written, as Chromium runs it; only
+// a dynamic import of such a script would then fail.
 const JavaScriptCompiler = require(path.join(HAPPY_DOM, "lib", "javascript", "JavaScriptCompiler.js")).default;
 const compileScript = JavaScriptCompiler.prototype.compile;
 JavaScriptCompiler.prototype.compile = function (sourceURL, code) {
-    const evaluate = this.window[PropertySymbol.evaluateScript];
-    const own = Object.prototype.hasOwnProperty.call(this.window, PropertySymbol.evaluateScript);
-    this.window[PropertySymbol.evaluateScript] = function (rewritten, options) {
-        try {
-            return evaluate.call(this, rewritten, options);
-        } catch (error) {
-            if (!(error instanceof SyntaxError) && error?.name !== "SyntaxError") throw error;
-            return evaluate.call(this, `(function anonymous($happy_dom) {try {${code}\n} catch (error) { $happy_dom.dispatchError(error); }})`, options);
-        }
+    const window = this.window;
+    const dispatch = window[PropertySymbol.dispatchError];
+    let unparsed = false;
+    window[PropertySymbol.dispatchError] = function (error) {
+        if (String(error?.message).startsWith("Failed to parse JavaScript")) unparsed = true;
+        else return dispatch.call(this, error);
     };
+    let compiled;
     try {
-        const compiled = compileScript.call(this, sourceURL, code);
-        const window = this.window;
-        return {execute: (...given) => compiled.execute.call(window, ...given)};
+        compiled = compileScript.call(this, sourceURL, code);
     } finally {
-        if (own) this.window[PropertySymbol.evaluateScript] = evaluate;
-        else delete this.window[PropertySymbol.evaluateScript];
+        window[PropertySymbol.dispatchError] = dispatch;
     }
+    if (unparsed) {
+        try {
+            compiled = {execute: window[PropertySymbol.evaluateScript](
+                `(function anonymous($happy_dom) {try {${code}\n} catch (error) { $happy_dom.dispatchError(error); }})`,
+                {filename: sourceURL})};
+        } catch (error) {
+            error.message = `Failed to parse JavaScript in '${sourceURL}': ${error.message}`;
+            dispatch.call(window, error);
+            return {execute: () => {}};
+        }
+    }
+    const execute = compiled.execute;
+    // The window as its scripts see it: the global of the window's context.
+    const global = window[PropertySymbol.evaluateScript]("globalThis", {filename: sourceURL});
+    return {...compiled, execute: (...args) => execute.apply(global, args)};
 };
 
 // The Popover API stand-in (happy-dom 21 has none): which popovers are open, and `:popover-open`
@@ -247,13 +261,28 @@ function cssMath(text) {
 // light-dark() pair (resolved only in the properties it parses as colours, so `stroke` and `fill`
 // kept it) is the colour of the page's used scheme, and CSS math of lengths (cssMath) is its length.
 // A custom property keeps what it was given, in both engines.
+// Absolute lengths in CSS pixels (CSS Values 4), which Chromium's computed values are written in.
+const ABSOLUTE = {pt: 4 / 3, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6};
 function resolvedValue(value) {
     if (typeof value !== "string") return value;
+    const absolute = /^\s*(-?[\d.]+)(pt|pc|in|cm|mm|q)\s*$/i.exec(value);
+    if (absolute) return `${Math.round(Number(absolute[1]) * ABSOLUTE[absolute[2].toLowerCase()] * 1000) / 1000}px`;
     if (/^\s*light-dark\(/i.test(value)) return CSSValueFormatter.getColor(value) ?? value;
     if (!/^\s*(?:calc|min|max|clamp)\(/i.test(value)) return value;
     const pixels = cssMath(value.trim());
     return pixels === null ? value : `${Math.round(pixels * 1000) / 1000}px`;
 }
+
+// Absolute lengths at CSS's exact ratios (1in = 96px = 72pt), where happy-dom 21 rounds them
+// (9pt computed 11.9529px; Chromium's is 12px).
+const CSSMeasurementConverter = require(path.join(HAPPY_DOM, "lib", "css", "declaration", "utilities",
+    "CSSMeasurementConverter.js")).default;
+const toPixels = CSSMeasurementConverter.toPixels;
+CSSMeasurementConverter.toPixels = function (options) {
+    const found = /^(-?[\d.]+)(pt|pc|in|cm|mm|q)$/i.exec(String(options.value).trim());
+    if (found) return CSSMeasurementConverter.round(Number(found[1]) * ABSOLUTE[found[2].toLowerCase()]);
+    return toPixels.call(this, options);
+};
 
 // color-scheme is inherited (CSS Color Adjustment), where happy-dom 21 does not inherit it.
 const INHERITED = require(path.join(HAPPY_DOM, "lib", "css", "declaration", "computed-style", "config",
@@ -290,14 +319,15 @@ function schemeOf(page) {
     };
 }
 
-// Logical margins and paddings (happy-dom 21 keeps `margin-block` and its longhands as written and
-// computes no length for them): in the horizontal, left-to-right writing mode of every page, block
-// start and end are top and bottom, and inline start and end left and right. A declaration of one is
-// set as its physical sides, and the computed logical property reads its physical side.
+// Logical margins, paddings and borders (happy-dom 21 keeps `margin-block` and its longhands as
+// written and computes no length for them, and drops `border-inline`): in the horizontal,
+// left-to-right writing mode of every page, block start and end are top and bottom, and inline start
+// and end left and right. A declaration of one is set as its physical sides, a border's whole value
+// on each side, and the computed logical property reads its physical side.
 const CSSPropertyManager = require(path.join(HAPPY_DOM, "lib", "css", "declaration", "property-manager",
     "CSSPropertyManager.js")).default;
 const LOGICAL_SIDES = {block: ["top", "bottom"], inline: ["left", "right"]};
-const LOGICAL = /^(margin|padding)-(block|inline)(?:-(start|end))?$/;
+const LOGICAL = /^(margin|padding|border)-(block|inline)(?:-(start|end))?$/;
 const setProperty = CSSPropertyManager.prototype.set;
 // A padding or margin shorthand whose sides hold CSS math (happy-dom 21 splits it at every space, so
 // `max(1.5rem, 84px)` broke it and the declaration was dropped): each side is set on its own.
@@ -319,13 +349,15 @@ CSSPropertyManager.prototype.set = function (name, value, important) {
     const [start, end] = LOGICAL_SIDES[axis];
     const values = topLevel(String(value).trim(), " ").filter(Boolean);
     const sides = edge ? [[edge === "start" ? start : end, String(value).trim()]]
+        : box === "border" ? [[start, String(value).trim()], [end, String(value).trim()]]
         : [[start, values[0]], [end, values[1] ?? values[0]]];
     return sides.flatMap(([side, each]) => setProperty.call(this, `${box}-${side}`, each, important) || []);
 };
 // The physical computed property a logical one reads, by its camel-case name.
-const PHYSICAL = Object.fromEntries(["margin", "padding"].flatMap((box) => Object.entries({
+const PHYSICAL = Object.fromEntries(["margin", "padding", "border"].flatMap((box) => Object.entries({
     BlockStart: "Top", BlockEnd: "Bottom", InlineStart: "Left", InlineEnd: "Right"})
-    .map(([logical, side]) => [`${box}${logical}`, `${box}${side}`])));
+    .flatMap(([logical, side]) => (box === "border" ? ["Width", "Style", "Color"] : [""])
+        .map((part) => [`${box}${logical}${part}`, `${box}${side}${part}`]))));
 // A logical shorthand's computed value, as Chromium writes it: its two physical sides, or one where
 // they are equal (`padding-inline`, which the screens layout's text margins set).
 const LOGICAL_PAIRS = Object.fromEntries(["margin", "padding"].flatMap((box) => [
@@ -355,9 +387,10 @@ elementDefaults.TH.default = `${elementDefaults.TH.default} font-weight: bold;`;
 // measures text in that font (table.js), so the recorded widths are found by it.
 const FONT_WEIGHTS = {normal: "400", bold: "700"};
 function pixels(value, base) {
-    const match = /^(-?[\d.]+)(px|rem|em|%)?$/.exec(String(value).trim());
+    const match = /^(-?[\d.]+)(px|rem|em|%|pt|pc|in|cm|mm|q)?$/i.exec(String(value).trim());
     if (!match) return null;
     const number = parseFloat(match[1]);
+    if (match[2] && ABSOLUTE[match[2].toLowerCase()]) return number * ABSOLUTE[match[2].toLowerCase()];
     return match[2] === "px" || !match[2] && number === 0 ? number : match[2] === "%" ? number * base() / 100
         : match[2] ? number * base(match[2]) : null;
 }
@@ -368,6 +401,8 @@ function computedFont(window, element, style) {
     const sizeOf = (node) => {
         if (!node || node.nodeType !== 1) return 16;
         const own = ownStyle(window, node).fontSize;
+        // A font size the element does not set is its parent's, as font-size inherits.
+        if (!own) return sizeOf(node.parentElement);
         return pixels(own, (unit) => unit === "rem" ? sizeOf(window.document.documentElement === node ? null
             : window.document.documentElement) : sizeOf(node.parentElement)) ?? 16;
     };
@@ -574,6 +609,56 @@ function remote(url) {
     return {host: parsed.hostname, port: parsed.port || {"http:": 80, "ws:": 80}[parsed.protocol] || 443};
 }
 
+// The size an image's own bytes declare, for a data: or file: source the fake can read: a PNG's,
+// a GIF's or a JPEG's header, or an SVG's width and height; null for any other.
+function decodedSize(source) {
+    let bytes;
+    try {
+        if (source.startsWith("data:")) {
+            const comma = source.indexOf(",");
+            const meta = source.slice(5, comma);
+            const data = source.slice(comma + 1);
+            bytes = meta.endsWith(";base64") ? Buffer.from(data, "base64") : Buffer.from(decodeURIComponent(data));
+        } else if (source.startsWith("file:")) {
+            bytes = fs.readFileSync(fileURLToPath(source));
+        } else {
+            return null;
+        }
+    } catch {
+        return null;
+    }
+    if (bytes.length >= 24 && bytes.readUInt32BE(0) === 0x89504e47) return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+    if (bytes.length >= 10 && bytes.toString("latin1", 0, 3) === "GIF") return [bytes.readUInt16LE(6), bytes.readUInt16LE(8)];
+    if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+        for (let at = 2; at + 9 < bytes.length;) {
+            if (bytes[at] !== 0xff) return null;
+            const marker = bytes[at + 1];
+            if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+                return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)];
+            }
+            at += 2 + bytes.readUInt16BE(at + 2);
+        }
+        return null;
+    }
+    const text = bytes.toString("utf8", 0, Math.min(bytes.length, 4096));
+    const svg = /<svg\b[^>]*>/.exec(text);
+    if (svg) {
+        const length = (name) => Number.parseFloat((new RegExp(`\\b${name}="([\\d.]+)`).exec(svg[0]) || [])[1]);
+        const [width, height] = [length("width"), length("height")];
+        if (width && height) return [width, height];
+        const box = /viewBox="[\d.-]+[ ,]+[\d.-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"/.exec(svg[0]);
+        if (box) return [Number(box[1]), Number(box[2])];
+    }
+    return null;
+}
+
+// Playwright's URL glob as a RegExp: `**` matches anything, `*` anything but a slash.
+function globPattern(glob) {
+    const source = glob.split("**").map((part) => part.split("*")
+        .map((piece) => piece.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/]*")).join(".*");
+    return new RegExp(`^${source}$`);
+}
+
 // The page's clock: timers, intervals, animation frames and idle callbacks as tasks at virtual times.
 class Clock {
     constructor(page) {
@@ -656,6 +741,10 @@ class FakePage {
         this.viewport = options.viewport || [1280, 720];
         // Whether the page runs its own scripts; the facade's set_java_script_enabled changes it.
         this.scripts = true;
+        // Scripts run before the page's own at each open (Playwright's add_init_script), and the URL
+        // patterns whose requests fail as an aborted route fails them (route with route.abort()).
+        this.initScripts = [];
+        this.aborted = [];
         this.media = {mediaType: "screen", prefersColorScheme: "light", prefersReducedMotion: "no-preference",
             forcedColors: "none", ...(options.media || {})};
         this.events = [];
@@ -793,7 +882,12 @@ class FakePage {
     // from a page's own OPTIONS request, which the runtime never makes, so no OPTIONS request is
     // reported. One that leaves the machine is refused.
     request(request, window) {
-        if (request.method !== "OPTIONS") this.event({type: "request", url: String(request.url)});
+        const url = String(request.url);
+        if (request.method !== "OPTIONS") this.event({type: "request", url});
+        if (this.aborted.some((pattern) => pattern.test(url))) {
+            if (request.method !== "OPTIONS") this.event({type: "requestfailed", url});
+            throw new (window || this.window).TypeError(`net::ERR_FAILED: the route aborted ${url}`);
+        }
         this.refuse(request.url, window);
     }
 
@@ -859,6 +953,7 @@ class FakePage {
         this.happyPage = page;
         this.window = page.mainFrame.window;
         install(this.window, this);
+        for (const script of this.initScripts) this.window.eval(script);
         if (url.startsWith("file:")) {
             try {
                 html ??= fs.readFileSync(fileURLToPath(url), "utf8");
@@ -1221,9 +1316,17 @@ function install(window, page) {
 
     installPopovers(window, page);
     installFocus(window);
+    installUserActivation(window);
     installLayout(window, page);
     installRecorded(window, page);
     installNetwork(window, page);
+}
+
+// `navigator.userActivation` (happy-dom 21 has none): the page has been active once the reader
+// pressed a pointer or a key in it, as in Chromium; the fake's input marks it (Input, activated).
+function installUserActivation(window) {
+    const activation = {hasBeenActive: false, isActive: false};
+    Object.defineProperty(window.navigator, "userActivation", {configurable: true, get: () => activation});
 }
 
 // What the page asks that the recorder measures, and the supplied answers that are not layout: the
@@ -1240,20 +1343,20 @@ function installRecorded(window, page) {
         if (!element || element.nodeType !== 1 || pseudo) return style;
         const key = doorKey(element);
         const initial = (property, value) => value === "" && INITIAL_VALUES[property] !== undefined ? INITIAL_VALUES[property] : value;
-        // A width or height that is no length (a percentage, auto) resolves, as in Chromium, to the
-        // used content size, which is layout: Chromium's own answer where the recording holds it,
-        // else the recorded border box less its paddings and borders (Plotly reads its chart's
-        // width so).
-        const used = (property, value) => {
-            if ((property !== "width" && property !== "height") || /^-?[\d.]+px$/.test(value)) return value;
-            const answered = page.recorded("cascade", `${key}|${property}`);
+        // An auto or percentage width or height resolves, as in Chromium, to the used size, which is
+        // layout: Chromium's own answer where the recording holds it (Plotly reads its chart's width
+        // so), else the recorded border box's, less its paddings and borders where its box-sizing is
+        // content-box; where no box is recorded it stays as happy-dom computes it.
+        const used = (camel, value) => {
+            if ((camel !== "width" && camel !== "height") || (value !== "" && value !== "auto" && !/%$/.test(value))) return null;
+            const answered = page.recorded("cascade", `${key}|${camel}`);
             if (typeof answered === "string" && answered) return answered;
             const recorded = page.recorded("box", key);
-            if (!recorded) return value;
-            const sides = property === "width" ? ["Left", "Right"] : ["Top", "Bottom"];
-            const less = sides.reduce((total, side) => total + (parseFloat(resolvedValue(style[`padding${side}`])) || 0)
-                + (parseFloat(resolvedValue(style[`border${side}Width`])) || 0), 0);
-            return `${Math.round((recorded.border[property === "width" ? 2 : 3] - less) * 1000) / 1000}px`;
+            if (!recorded) return null;
+            const sides = camel === "width" ? ["Left", "Right"] : ["Top", "Bottom"];
+            const inner = style.boxSizing === "border-box" ? 0 : sides.reduce((sum, side) =>
+                sum + (parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0), 0);
+            return `${recorded.border[camel === "width" ? 2 : 3] - inner}px`;
         };
         return new Proxy(style, {get(target, name) {
             if (name === "getPropertyValue") {
@@ -1265,7 +1368,9 @@ function installRecorded(window, page) {
                     if (camel === "font") return computedFont(window, element, target);
                     if (camel === "fontWeight") return FONT_WEIGHTS[target.fontWeight] || target.fontWeight;
                     const value = target.getPropertyValue(property);
-                    return used(camel, initial(camel, String(property).startsWith("--") ? value : resolvedValue(value)));
+                    const size = used(camel, value);
+                    if (size !== null) return size;
+                    return initial(camel, String(property).startsWith("--") ? value : resolvedValue(value));
                 };
             }
             const value = resolvedValue(typeof name === "string" && PHYSICAL[name] ? target[PHYSICAL[name]] : target[name]);
@@ -1275,7 +1380,9 @@ function installRecorded(window, page) {
                 if (name === "font") return computedFont(window, element, target);
                 if (name === "fontWeight") return FONT_WEIGHTS[value] || value;
                 if (LOGICAL_PAIRS[name]) return logicalPair(target, name);
-                return used(name, initial(PHYSICAL[name] || name, value));
+                const size = used(name, value);
+                if (size !== null) return size;
+                return initial(PHYSICAL[name] || name, value);
             }
             return value;
         }});
@@ -1291,6 +1398,8 @@ function installRecorded(window, page) {
             page.ask("image-size", key);
             const recorded = page.recorded("image-size", key);
             if (recorded) return recorded[side];
+            const decoded = decodedSize(this.getAttribute("src") ? this.src : "");
+            if (decoded) return decoded[side];
             page.gave(name, this, "0");
             return 0;
         }});
@@ -1469,7 +1578,8 @@ function installLayout(window, page) {
     // The root element's box is the viewport, the window's inner size, which happy-dom knows.
     const measure = (element) => element === window.document.documentElement
         ? {x: 0, y: 0, width: page.viewport[0], height: page.viewport[1]}
-        : rendered(window, element) ? {x: 0, y: 0, ...BOX} : {x: 0, y: 0, width: 0, height: 0};
+        : !rendered(window, element) ? {x: 0, y: 0, width: 0, height: 0}
+        : element.matches(PAPER_SELECTOR) ? {x: 0, y: 0, ...PAPER} : {x: 0, y: 0, ...BOX};
     const fromRecording = (element) => {
         const recorded = page.recorded("box", doorKey(element));
         if (!recorded) return null;
@@ -1539,8 +1649,63 @@ function installLayout(window, page) {
     window.Element.prototype.setPointerCapture = function () { page.captured = this; };
     window.Element.prototype.releasePointerCapture = function () { if (page.captured === this) page.captured = null; };
     window.Element.prototype.hasPointerCapture = function () { return page.captured === this; };
+    // A Range's client rects (happy-dom 21 has none): those of each text node it holds, from the
+    // recording's text rects (`<key>|text:<n>`, the element's nth text child), and the border box of
+    // each element it holds whole whose parent it does not, as Chromium reports them; a text node it
+    // holds in part reports its whole rects. Its bounding rect is their union.
+    const textKey = (text) => `${doorKey(text.parentNode)}|text:${[...text.parentNode.childNodes]
+        .filter((node) => node.nodeType === 3).indexOf(text) + 1}`;
+    const rangeRects = (range) => {
+        const rects = [];
+        const root = range.commonAncestorContainer;
+        const holds = (node) => {
+            const parent = node.parentNode;
+            if (!parent) return false;
+            const index = [...parent.childNodes].indexOf(node);
+            return range.comparePoint(parent, index) >= 0 && range.comparePoint(parent, index + 1) <= 0;
+        };
+        const visit = (node, held) => {
+            if (node.nodeType === 3) {
+                if (!range.intersectsNode(node) || !node.parentNode || node.parentNode.nodeType !== 1) return;
+                const key = textKey(node);
+                page.ask("text-rects", key);
+                const recorded = page.recorded("text-rects", key);
+                if (recorded) rects.push(...recorded.map(([x, y, width, height]) => rect({x, y, width, height})));
+                else if (node.textContent.trim()) page.gave("Range.getClientRects", node.parentNode, "no text rects");
+                return;
+            }
+            if (node.nodeType !== 1 && node.nodeType !== 9 && node.nodeType !== 11) return;
+            const whole = node.nodeType === 1 && node !== root && holds(node);
+            if (whole && !held) rects.push(rect(box(node, "Range.getClientRects")));
+            for (const child of node.childNodes) visit(child, held || whole);
+        };
+        visit(root, false);
+        return rects;
+    };
+    window.Range.prototype.getClientRects = function () { return rangeRects(this); };
+    window.Range.prototype.getBoundingClientRect = function () {
+        const rects = rangeRects(this).filter((each) => each.width || each.height);
+        if (!rects.length) return rect({x: 0, y: 0, width: 0, height: 0});
+        const left = Math.min(...rects.map((each) => each.left)), top = Math.min(...rects.map((each) => each.top));
+        const right = Math.max(...rects.map((each) => each.right)), bottom = Math.max(...rects.map((each) => each.bottom));
+        return rect({x: left, y: top, width: right - left, height: bottom - top});
+    };
     // The point under the pointer: the last shown element whose box holds it.
-    window.document.elementFromPoint = (x, y) => window.document.elementsFromPoint(x, y)[0] || null;
+    // Where the recording holds Chromium's hit test at the point (the hit expectation, a scroll
+    // step's), the element it found; else the last shown element whose box holds it.
+    const recordedHit = (x, y) => {
+        const round = (value) => Math.round(value * 100) / 100;
+        for (const answer of Object.values(page.recorded("hit") || {})) {
+            if (answer && answer.point[0] === round(x) && answer.point[1] === round(y)) {
+                return answer.hit === null ? null : doorElement(answer.hit, window.document);
+            }
+        }
+        return undefined;
+    };
+    window.document.elementFromPoint = (x, y) => {
+        const hit = recordedHit(x, y);
+        return hit !== undefined ? hit : window.document.elementsFromPoint(x, y)[0] || null;
+    };
     window.document.elementsFromPoint = (x, y) => {
         const found = [];
         for (const element of [...window.document.querySelectorAll("body *")].reverse()) {
@@ -1835,7 +2000,14 @@ class Input {
         this.pointer("mousemove", target, init);
     }
 
+    // The reader's gesture activates the page (navigator.userActivation).
+    activated() {
+        const activation = this.window.navigator.userActivation;
+        if (activation) activation.hasBeenActive = activation.isActive = true;
+    }
+
     down(target, init) {
+        this.activated();
         const pointer = this.pointer("pointerdown", target, init);
         const mouse = pointer && this.pointer("mousedown", target, init);
         if (mouse) {
@@ -1900,6 +2072,7 @@ class Input {
     down_key(key) {
         if (["Shift", "Control", "Alt", "Meta"].includes(key.key)) this.modifiers.add(key.key);
         const target = this.active();
+        this.activated();
         const allowed = this.keyboardEvent("keydown", key, target);
         if (!allowed) return;
         const tag = target.localName;
@@ -1926,7 +2099,28 @@ class Input {
             }
             return;
         }
+        if (key.key === "PageDown" || key.key === "PageUp") {
+            this.page_scroll(target, key.key === "PageDown" ? 1 : -1);
+            return;
+        }
         if (text !== undefined) this.keyboardEvent("keypress", key, target);
+    }
+
+    // PageDown and PageUp scroll, as Chromium does by default, the focused element's nearest
+    // scroller (overflow auto or scroll), else the document, by seven eighths of its client height.
+    page_scroll(target, sign) {
+        const window = this.window;
+        let scroller = target;
+        while (scroller && scroller !== window.document.body && scroller !== window.document.documentElement) {
+            const style = window.getComputedStyle(scroller);
+            const overflow = style.overflowY && style.overflowY !== "visible" ? style.overflowY : style.overflow;
+            if (overflow === "auto" || overflow === "scroll") break;
+            scroller = scroller.parentElement;
+        }
+        if (!scroller || scroller === window.document.body) scroller = window.document.scrollingElement || window.document.documentElement;
+        const by = Math.max(1, Math.round(scroller.clientHeight * 7 / 8));
+        scroller.scrollTop = Math.max(0, scroller.scrollTop + sign * by);
+        scroller.dispatchEvent(new window.Event("scroll"));
     }
 
     up_key(key) {
@@ -2217,6 +2411,47 @@ const OPERATIONS = {
             await page.open(shown.startsWith("about:") ? page.address : shown, request.timeout);
             await page.between();
         }
+    },
+    // A script that runs before the page's own at each open from the next on, as add_init_script.
+    async add_init_script(page, request) {
+        page.initScripts.push(request.script);
+    },
+    // Requests whose URL matches the glob fail from now on, as a route whose handler aborts them.
+    async abort_route(page, request) {
+        page.aborted.push(globPattern(request.url));
+    },
+    // What a print of the page holds, as the page shows it now: the @page size its stylesheets
+    // declare and, for each paper sheet of its print book (or the body, where it has none), the
+    // sheet's text, its shown links (a place in the page, or the resolved address) and the ids it holds. test/browser/fake_pdf.py
+    // writes the PDF from it.
+    async print_layout(page) {
+        const window = opened(page);
+        const document = window.document;
+        let size = null;
+        for (const sheet of document.styleSheets) {
+            let rules = [];
+            try { rules = [...sheet.cssRules]; } catch { continue; }
+            for (const rule of rules) {
+                const text = rule.cssText || "";
+                const found = /^@page\b[^{]*\{[^}]*\bsize\s*:\s*([^;}]+)/.exec(text);
+                if (found) size = found[1].trim();
+            }
+        }
+        const sheets = [...document.querySelectorAll(".print-book .paper-sheet")];
+        const shown = sheets.length ? sheets : [document.body];
+        // A link is printed as Chromium prints it: only where it is shown, its address resolved
+        // against the page's, and a link to a place in the page a jump to its named destination.
+        const here = window.location.href.split("#", 1)[0];
+        const printedLink = (link) => {
+            const resolved = link.href;
+            const [address, fragment] = [resolved.split("#", 1)[0], resolved.includes("#") ? resolved.slice(resolved.indexOf("#") + 1) : ""];
+            return address === here && fragment ? {place: decodeURIComponent(fragment)} : {uri: resolved};
+        };
+        return {size, sheets: shown.map((sheet) => ({
+            text: sheet.textContent.replace(/\s+/g, " ").trim(),
+            links: [...sheet.querySelectorAll("a[href]")].filter((link) => rendered(window, link)).map(printedLink),
+            ids: [sheet, ...sheet.querySelectorAll("[id]")].filter((element) => element.id).map((element) => element.id),
+        }))};
     },
     // The page runs its own scripts or none, from its next open on.
     async set_scripts(page, request) {

@@ -8,7 +8,7 @@ It runs without a browser. For each state, test/browser/door.py opens the state'
 fake with its recording, takes each step and asks every computed expectation with the keys the
 recording lists; an answer that differs from Chromium's fails, naming the state, the step, the key
 and both answers. Where the state's artifact no longer builds to the recording's digest, the
-failure says so too: the page changed since it was recorded, and `uv run pytest -m hot --record`
+failure says so too: the page changed since it was recorded, and `uv run python test/browser/record.py`
 records it again (test/browser/browser-door.md, When hot tests run).
 """
 import copy

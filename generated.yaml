@@ -1,0 +1,10 @@
+# Every generator of this checkout, the source it reads and the tracked paths it writes, and how a
+# fresh run is compared. SE's scripts/generated.py reads it; SE's guidance note
+# generated-files-are-marked owns the rule.
+generators:
+  - generator: test/browser/record.py
+    source: test/browser/expectations.yaml
+    outputs:
+      - test/browser/recordings/*.yaml
+      - test/browser/recordings/fixture-print.pdf
+    held_by: test/test_browser_contract.py, and CI's job hot (.github/workflows/test.yml), which records every state anew and compares (test/browser/answers_changed.py)

@@ -5,18 +5,15 @@ Reader: whoever changes how a decision figure is laid out at a narrow width, or 
 
 The artifact is the phone deck (fixtures/phone-deck), built through the core once per run: a
 chapter whose figure has three options and two ``##`` sections after it, and one of five
-options. The pages are phones in Playwright's emulation (touch, a mobile viewport, a phone's device
-scale; conftest.py, PHONE_CONTEXT) at 360 and 390 px.
+options. Every test opens it on the fake browser at recorded states of Chromium: phones in
+Playwright's emulation (touch, a mobile viewport, a phone's device scale; conftest.py,
+PHONE_CONTEXT) at 360, 390 and 1200 px, and a desktop reader at 1100 and 1200 px.
 """
-import subprocess
-import sys
-from pathlib import Path
 
 import pytest
 
 from browser import door
-from conftest import ROOT, built_once
-from obs_html import cli
+from conftest import ROOT
 
 DECK = ROOT / "test" / "fixtures" / "phone-deck" / "manifest.md"
 THREE, FIVE = "three--figure-1", "five--figure-1"
@@ -31,27 +28,6 @@ STEPS = {"three": 1, "five": 2}
 def details(anchor: str) -> str:
     """Where a decision chapter's figure draws its tabs: the chapter's Details (artifact-ui.md, Decision figures)."""
     return f'[data-pugh-details="{anchor}"]'
-
-
-@pytest.fixture(scope="module")
-def deck(tmp_path_factory) -> Path:
-    def build(folder: Path) -> None:
-        subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK),
-                        "--document", str(folder / "deck.json")], check=True)
-        assert cli.main([str(folder / "deck.json"), str(folder / "deck.html")]) == 0
-
-    return built_once(tmp_path_factory, "phone-deck", build) / "deck.html"
-
-
-def _open(browser, deck: Path, width: int, chapter: str):
-    page = browser.new_page(viewport={"width": width, "height": 780})
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(deck.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate(f"obsArtifact.activateChapter('{chapter}')")
-    page.wait_for_selector(f"#{chapter}--figure-1.figure-pugh-ready")
-    return page, errors
 
 
 def _steps(fake_page, door_artifact, state: str, read) -> list[str]:
@@ -110,17 +86,51 @@ LAYOUT = """anchor => {
 }"""
 
 
+# Whether the nth key of a decision figure and its Details is covered once it is scrolled to the
+# centre: the name LAYOUT gives it where what lies at its centre is neither it nor inside it, else
+# null (and null for a key not shown).
+COVERED = """([selector, nth]) => {
+    const key = document.querySelectorAll(selector)[nth];
+    if (!key.getClientRects().length) return null;
+    key.scrollIntoView({block: 'center', inline: 'nearest'});
+    const box = key.getBoundingClientRect(), hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return hit && (hit === key || key.contains(hit)) ? null
+        : key.dataset.pughMark || key.dataset.pughStep || key.dataset.pughTab || key.className || key.tagName;
+}"""
+
+
+def _covered(fake_page, door_artifact, width: int, anchor: str) -> list[str]:
+    """The keys of ``anchor``'s figure and Details that something covers once each is scrolled to the
+    centre, read from the state pugh-phone-cover-<width>, whose scroll steps record, after each, the
+    key's box and what Chromium's hit test finds at its centre."""
+    state = f"pugh-phone-cover-{width}"
+    keys = f':is(#{anchor}, [data-pugh-details="{anchor}"]) :is(button, input)'
+    steps = door.states()[state]["steps"]
+    covered: list[str] = []
+
+    def read(index: int) -> None:
+        step = steps[index]
+        if step.get("hit") and step["scroll"] == keys:
+            found = fake_page.evaluate(COVERED, [keys, step["nth"]])
+            if found:
+                covered.append(found)
+
+    door.open_state(fake_page, state, door_artifact(state), door.load_recording(state), after_step=read)
+    return covered
+
+
 @pytest.mark.dom
 @pytest.mark.parametrize("width", WIDTHS)
 @pytest.mark.parametrize("anchor", [THREE, FIVE])
 def test_on_a_phone_the_matrix_is_rows_of_letters_and_nothing_scrolls_sideways(fake_page, door_artifact, width, anchor):
     """The boxes are Chromium's, recorded on an emulated phone in the state pugh-phone-<width>, which
-    opens "three" (step 1) and then "five" (step 3)."""
+    opens "three" (step 1) and then "five" (step 3); whether a key is covered once scrolled to the
+    centre is read from the state pugh-phone-cover-<width>, which scrolls to each key in turn."""
     taken: dict[int, dict] = {}
     at = 1 if anchor == THREE else 3
     errors = _steps(fake_page, door_artifact, f"pugh-phone-{width}",
                     lambda index: taken.update({index: fake_page.evaluate(LAYOUT, anchor)}) if index == at else None)
-    layout = taken[at]
+    layout = {**taken[at], "covered": _covered(fake_page, door_artifact, width, anchor)}
     letters = ["A", "B", "C"] if anchor == THREE else ["A", "B", "C", "D", "E"]
 
     assert layout["mobile"]
@@ -350,10 +360,10 @@ MATRIX = """anchor => {
 }"""
 
 
-@pytest.mark.hot("pugh-solutions-desktop")
-@pytest.mark.browser
-def test_at_1100_px_criteria_read_in_full_options_are_narrow_and_every_row_is_one_line(reader_browser, deck):
-    page, errors = _open(reader_browser, deck, 1100, "three")
+@pytest.mark.dom
+def test_at_1100_px_criteria_read_in_full_options_are_narrow_and_every_row_is_one_line(fake_page, door_artifact):
+    """The boxes and the text's line rects are Chromium's, recorded at 1100 px in the state pugh-phone-matrix-1100."""
+    page, errors = _recorded(fake_page, door_artifact, "pugh-phone-matrix-1100", "three")
 
     matrix = page.evaluate(MATRIX, THREE)
 

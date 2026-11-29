@@ -209,6 +209,20 @@ def test_logical_margins_compute_as_their_physical_sides_and_an_svg_style_ends_a
     assert page.locator("#drawn > p.after").text_content() == "after"
 
 
+def test_a_logical_border_computes_as_its_physical_sides(tmp_path, fake_page) -> None:
+    """happy-dom 21 dropped `border-inline`, which the figure frame sets (figures.css): each logical
+    side takes the whole border, as its physical one (browser-door.md, Logical margins, paddings and borders)."""
+    page = _open(tmp_path, fake_page, "<p>a</p>",
+                 "<style>:root { --edge: 3px solid rgb(200, 0, 0); }"
+                 " p { border-block: 1px dashed rgb(0, 0, 9); border-inline: var(--edge); }</style>")
+    assert page.evaluate("""() => {
+        const style = getComputedStyle(document.querySelector("p"));
+        return [style.borderTopWidth, style.borderTopStyle, style.borderBottomStyle,
+                style.borderLeftWidth + " " + style.borderLeftStyle + " " + style.borderLeftColor,
+                style.borderRightColor];
+    }""") == ["1px", "dashed", "dashed", "3px solid rgb(200, 0, 0)", "rgb(200, 0, 0)"]
+
+
 def test_a_modal_dialog_is_reported_and_dismissed(tmp_path, fake_page) -> None:
     page = _open(tmp_path, fake_page, "<p>Text</p>")
     dialogs = []
@@ -347,3 +361,14 @@ def test_a_library_script_and_a_drag_run_as_in_chromium(tmp_path, fake_page) -> 
     assert page.evaluate("heard.filter((type, index, all) => all.indexOf(type) === index)") == [
         "pointermove", "pointerup", "lostpointercapture"]
     assert page.evaluate("document.getElementById('drag').hasPointerCapture(1)") is False
+
+
+def test_a_range_reports_the_boxes_of_the_elements_it_holds_whole(tmp_path, fake_page) -> None:
+    """A Range's client rects (browser-door.md, As built by spawn-free-browser-tests): the border box
+    of each element it holds whole, and the recorded rects of its text nodes, which a page with no
+    recording has none of; its bounding rect is their union."""
+    page = _open(tmp_path, fake_page, '<p id="line">a <b>bold</b> word</p>')
+    assert page.evaluate("""() => { const range = document.createRange();
+        range.selectNodeContents(document.getElementById('line'));
+        const box = range.getBoundingClientRect();
+        return [range.getClientRects().length, box.width > 0]; }""") == [1, True]

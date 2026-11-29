@@ -100,30 +100,6 @@ class Reader:
         assert self.errors == []
 
 
-class BrowserReader(Reader):
-    """A page of the artifact in the real browser, for the hot test the fake cannot serve, whose
-    requests beyond the file itself are refused and recorded."""
-
-    def __init__(self, reader_browser, artifact: Path, chapter: str = "curves",
-                 anchors: tuple[str, ...] = (TORQUE, SATURATED, QUINTIC)):
-        self.page = reader_browser.new_page(viewport={"width": 1200, "height": 1000})
-        self.requests: list[str] = []
-
-        def refuse(route):
-            self.requests.append(route.request.url)
-            route.abort()
-
-        self.page.route("**/*", lambda route: route.continue_()
-                        if route.request.url.startswith(("file:", "data:", "blob:")) else refuse(route))
-        self.errors: list[str] = []
-        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
-        self.page.goto(artifact.as_uri())
-        self.page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-        self.page.evaluate(f"obsPages.setPaged(false); obsArtifact.activateChapter('{chapter}')")
-        for anchor in anchors:
-            self.page.wait_for_selector(f"#{anchor}.figure-plot-ready")
-
-
 def _field(menu, label: str):
     """The menu's control a reader finds by its label: each control carries its label as its name."""
     return menu.locator(f'[aria-label="{label}"]:is(input, select)')
@@ -329,14 +305,11 @@ def test_the_menu_draws_a_family_over_a_third_variable_with_progress(artifact, f
     reader.clean()
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_print_shows_the_readers_view_with_a_note_where_it_changed(artifact, reader_browser) -> None:
-    """In the real browser: the print book's images exist only while the artifact prints, so no state's
-    recording holds the decoded sizes the fake answers an image's size from."""
-    reader = BrowserReader(reader_browser, artifact)
+@pytest.mark.dom
+def test_print_shows_the_readers_view_with_a_note_where_it_changed(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
     draws = reader.draws(QUINTIC)
-    reader.menu(QUINTIC).get_by_role("button", name="Swap x and y").click()
+    _button(reader.menu(QUINTIC), "Swap x and y").click()
     reader.wait_for_draw(QUINTIC, draws)
 
     reader.page.evaluate("window.print = () => {}; obsPages.exportPDF()")
@@ -481,7 +454,7 @@ def test_parallel_coordinates_select_curves_by_computed_axes_and_cap_the_grid(fa
         assert _plot(reader, CAP)["labels"] == ["b", "c", "a"]
         assert [_axis(reader, CAP, label)["distinct"] for label in "abc"] == [cap // 400, 20, 20]
 
-    phases = {2: chapter, 6: capped, 7: reordered}
+    phases = {1: chapter, 4: capped, 5: reordered}
     door.open_state(page, SWEEPS, door_artifact(SWEEPS), door.load_recording(SWEEPS),
                     after_step=lambda index: phases.get(index, lambda: None)())
 
