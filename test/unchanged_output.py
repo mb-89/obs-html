@@ -26,7 +26,7 @@ The set (``reference_set``) holds, in this order:
 - the adapter's specification (ADAPTER_SPEC) from the side, ``obs-html --build-own-spec``.
 
 The core is obs's checkout at the tag pyproject.toml pins, beside this repository as ``../obs`` or
-where ``OBS_CORE_ROOT`` names it (CORE_ROOT, as test/conftest.py reads it; README, Core). Its pages
+where ``OBS_CORE_ROOT`` names it (CORE_ROOT, as test/conftest.py reads it; docs/maintaining.md, "Core"). Its pages
 come from one checkout, so they are the same input on both sides, and only the side's code makes
 them differ.
 
@@ -56,7 +56,7 @@ import style_component
 from compare_builds import IDENTICAL, compare
 
 ADAPTER = Path(__file__).resolve().parents[1]
-# The core's checkout, as test/conftest.py reads it (README, Core).
+# The core's checkout, as test/conftest.py reads it (docs/maintaining.md, "Core").
 CORE_ROOT = Path(os.environ.get("OBS_CORE_ROOT") or ADAPTER.parent / "obs").resolve()
 # What every build of both sides is given, so that two builds of one source are equal.
 EPOCH = "1700000000"

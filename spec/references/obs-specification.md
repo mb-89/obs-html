@@ -6,5 +6,5 @@ accessed: 2026-11-06
 
 obs's specification has no address outside obs's repository, so this note carries no `url` and the
 References register does not list it. Its notes are read in the core checked out beside this
-repository as `../obs`, at the tag `pyproject.toml` pins (README "Core"), from its
+repository as `../obs`, at the tag `pyproject.toml` pins (docs/maintaining.md "Core"), from its
 `spec/manifest.md`.

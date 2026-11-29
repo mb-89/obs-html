@@ -46,7 +46,7 @@ EPILOG = f"""Rendering:
   obs-html never runs a command fence: one shows the output the core captured while it built
   the Document (obs-document --execute-commands), and a Document without it fails.
   An artifact that names the build machine's home folder or user name fails before writing
-  (README, "Command fences").
+  (docs/maintaining.md, "Command fences").
   --check renders without writing output.
   The Document's diagnostics are printed to stderr, never into the HTML, only when obs-html runs
   directly on a Document (no --vault-root): the core that calls it printed them already.

@@ -1,6 +1,6 @@
 name: test
 
-# obs-html's CI: its suite against the core release pyproject.toml pins (README "Core"). The core is
+# obs-html's CI: its suite against the core release pyproject.toml pins (docs/maintaining.md "Core"). The core is
 # checked out beside this repository, as ../obs, from the repository obs of the same owner.
 on:
   push:
@@ -63,6 +63,37 @@ jobs:
       - name: First chapter, median of five runs alone
         working-directory: obs-html
         run: uv run python test/first_chapter.py
+  # The one-page README (the guidance note readme-is-one-page): se's scripts/readme.py check, and the
+  # README's one command as a person runs it, on a fresh runner with nothing but uv beside it, at
+  # this push's branch.
+  readme:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: obs-html
+      - uses: astral-sh/setup-uv@v7
+      - name: Get se
+        run: git clone --quiet --depth 1 https://github.com/${{ github.repository_owner }}/se se
+      - name: The README is one page, its command first
+        run: uv run --no-project python se/scripts/readme.py check --root obs-html
+  showcase:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: obs-html
+      - uses: astral-sh/setup-uv@v7
+      - name: Get se
+        run: git clone --quiet --depth 1 https://github.com/${{ github.repository_owner }}/se se
+      - name: The README's command
+        env:
+          URL: ${{ github.server_url }}/${{ github.repository }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          command=$(uv run --no-project python se/scripts/readme.py showcase --root obs-html --url "$URL" --branch "$BRANCH")
+          echo "showcase: $command"
+          mkdir fresh && cd fresh && bash -euo pipefail -c "$command"
   # The hot tests in the one Chromium (test/browser/browser-door.md, When hot tests run): on a landing
   # whose recordings or Playwright pin changed, the suite's staleness check having made the worker
   # record them, and nightly against main. It records every state anew and fails naming each

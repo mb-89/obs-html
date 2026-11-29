@@ -2,6 +2,7 @@
 authored_content = [
   "spec/**/*.md",
   "README.md",
+  "docs/maintaining.md",
   "AGENTS.md",
 ]
 identity = "mb <mb>"
@@ -9,15 +10,20 @@ public_check = true
 # Releases are plain tags v<version>, which se's release workflow pushes on landing
 # (.github/workflows/release-tag.yml; se's docs/components.md), never tagged by hand.
 release = "workflow"
-# pyproject.toml holds the same version (README "Release").
+# pyproject.toml holds the same version (docs/maintaining.md "Release").
 version = "0.6.1"
 
 # How a landing reaches main: se's README "Landing on main" owns the setting.
 [integrate]
 landing = "fast-forward"
 
+# The one-page README (the guidance note readme-is-one-page), checked at commit; CI's job readme
+# runs it too, and its job showcase runs the README's one command on a fresh runner.
+[commit_checks]
+readme = ["uv", "run", "--no-project", "python", "test/readme_check.py"]
+
 [tests]
-# The complete suite, with the core checked out beside as ../obs at the pinned tag (README "Core",
+# The complete suite, with the core checked out beside as ../obs at the pinned tag (docs/maintaining.md "Core",
 # .github/workflows/test.yml); setup installs the core's test packages and browser there.
 setup = ["uv", "run", "--directory", "../obs", "python", "test/suite.py", "--setup"]
 command = ["uv", "run", "pytest", "-q"]
@@ -31,7 +37,7 @@ over_limit = "warn"
 url = "../SE.git"
 version = "^5.0"
 
-# The default style (README "Default style", spec/configuration.md): obs-html builds none in, and
+# The default style (docs/maintaining.md "Default style", spec/configuration.md): obs-html builds none in, and
 # installing obs-html installs this component with it.
 [components.obs-html-style-generic]
 version = "^1.0"
