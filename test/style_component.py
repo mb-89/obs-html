@@ -1,6 +1,6 @@
 """The default style component, obs-html-style-generic, for the machine folders the tests build in.
 
-Reader: whoever changes how the tests give a build its default style (README "Default style",
+Reader: whoever changes how the tests give a build its default style (docs/maintaining.md "Default style",
 spec/configuration.md, Default style).
 
 obs-html builds no style in: a build without ``--style`` and without ``obs.style`` applies the
