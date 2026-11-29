@@ -353,34 +353,40 @@ def _cells_in_full(row) -> bool:
         .every(box => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1)""")
 
 
-@pytest.mark.hot("table-rows-phone")
-@pytest.mark.browser
-def test_opening_a_row_shows_its_cells_in_full_and_closing_cuts_them_again(reader) -> None:
-    page = reader()
-    _show(page, "grouped")
-    note = _base_row(page, "t1")
-    note.locator(".data-table-tree-toggle").click()
-    page.locator(f"{SHELL} tr[data-detail-owner='note:t1']").wait_for()
-    assert note.get_attribute("data-row-open") == "" and _cells_in_full(note)
-    contents = _base_row(page, "c1")
-    toggle = contents.locator("[data-table-cut-toggle]")
-    assert toggle.get_attribute("aria-label").startswith("Expand ")
-    details = page.locator(f"{SHELL} tr[data-detail-owner]").count()
-    toggle.click()
+def _open_close_read(page) -> dict:
+    """What the open-and-close test reads after each step of the state table-rows-open-close."""
     _settle(page)
-    assert _base_row(page, "c1").get_attribute("data-row-open") == "" and _cells_in_full(_base_row(page, "c1"))
-    assert page.locator(f"{SHELL} tr[data-detail-owner]").count() == details
-    _show(page, "pipes", PIPE)
-    long_row = _pipe_row(page, "row-long")
-    long_row.locator("[data-pipe-row-toggle]").click()
-    _settle(page)
-    assert long_row.get_attribute("aria-expanded") is None
-    assert long_row.locator("[data-pipe-row-toggle]").get_attribute("aria-expanded") == "true"
-    assert _cells_in_full(long_row)
-    long_row.locator("[data-pipe-row-toggle]").click()
-    _settle(page)
-    assert not _cells_in_full(long_row) and _over(page, _closed(f"{PIPE} tbody tr")) == []
-    assert _pipe_row(page, "row-link").locator("td a").evaluate("link => link.href").endswith("#ada")
+    read = {}
+    if _base_row(page, "t1").count():
+        note, contents = _base_row(page, "t1"), _base_row(page, "c1")
+        toggle = contents.locator("[data-table-cut-toggle]")
+        read.update(t1=(note.get_attribute("data-row-open"), _cells_in_full(note)),
+                    c1=(contents.get_attribute("data-row-open"), _cells_in_full(contents)),
+                    label=toggle.get_attribute("aria-label") if toggle.count() else None,
+                    details=page.locator(f"{SHELL} tr[data-detail-owner]").count())
+    if _pipe_row(page, "row-long").count():
+        long_row = _pipe_row(page, "row-long")
+        read.update(expanded=(long_row.get_attribute("aria-expanded"),
+                              long_row.locator("[data-pipe-row-toggle]").get_attribute("aria-expanded")),
+                    long=_cells_in_full(long_row), over=_over(page, _closed(f"{PIPE} tbody tr")),
+                    link=_pipe_row(page, "row-link").locator("td a").evaluate("link => link.href"))
+    return read
+
+
+@pytest.mark.dom
+def test_opening_a_row_shows_its_cells_in_full_and_closing_cuts_them_again(walked) -> None:
+    """The walk of the state table-rows-open-close: t1 opened by its disclosure, c1 by its cut toggle,
+    then row-long of the pipes opened and closed; the boxes and sizes are Chromium's."""
+    taken = walked("table-rows-open-close", _open_close_read)
+    opened, cut_opened, long_opened, long_closed = taken[5], taken[6], taken[9], taken[10]
+    assert opened["t1"] == ("", True)
+    assert opened["label"].startswith("Expand ")
+    assert cut_opened["c1"] == ("", True)
+    assert cut_opened["details"] == opened["details"]
+    assert long_opened["expanded"] == (None, "true")
+    assert long_opened["long"]
+    assert not long_closed["long"] and long_closed["over"] == []
+    assert long_closed["link"].endswith("#ada")
 
 
 def _cut_rows_have_disclosures(page) -> list[str]:
@@ -396,35 +402,31 @@ def _one_line_after(page, label: str) -> None:
     assert _cut_rows_have_disclosures(page) == [], label
 
 
-@pytest.mark.hot("table-rows-phone")
-@pytest.mark.browser
-def test_rows_stay_one_line_after_a_sort_a_grouping_a_page_a_parent_and_new_rows(reader) -> None:
-    page = reader()
-    _show(page, "fields")
-    page.locator(f"{SHELL} thead th[data-column-key='summary']").click()
-    _one_line_after(page, "sort")
-    assert _base_row(page, "c1").locator("[data-table-cut-toggle]").count() == 1
-    page.locator(f"{SHELL} .data-table-options-toggle").click()
-    page.locator(f"{SHELL} .data-table-options button.filter-pill", has_text="Group").click()
-    page.locator(f"{SHELL} .data-table-options [data-group-field='phase'], "
-                 f"{SHELL} .data-table-options button.filter-pill:has-text('phase')").first.click()
-    page.keyboard.press("Escape")
-    page.locator(GROUP_ROWS).first.wait_for()
-    _one_line_after(page, "grouping")
-    assert _over(page, GROUP_ROWS) == []
-    _show(page, "paged")
-    page.locator(f"{SHELL} .data-table-footer button[aria-label='Next table page']").click()
-    _one_line_after(page, "page")
-    _show(page, "tree")
+# The steps of the state table-rows-reflow after which its test checks the rows, by what came before.
+REFLOW_STEPS = {"sort": 4, "grouping": 9, "page": 12, "parent closed": 15, "parent opened": 17, "rows set anew": 18}
+
+
+def _reflow_read(page) -> dict | None:
+    _settle(page)
+    if not page.locator(SHELL).count():
+        return None
     parent = page.locator(f"{SHELL} tbody tr[data-row-key='parent']")
-    parent.locator(".data-table-tree-toggle").click()
-    _one_line_after(page, "parent closed")
-    parent.locator(".data-table-tree-toggle").click()
-    page.locator(f"{SHELL} tbody tr[data-row-key='child']").wait_for()
-    _one_line_after(page, "parent opened")
-    assert _cells_in_full(parent)
-    page.evaluate("document.dispatchEvent(new CustomEvent('obs-canonical-property-change'))")
-    _one_line_after(page, "rows set anew")
+    return {"over": _over(page, _closed(BASE_ROWS)), "undisclosed": _cut_rows_have_disclosures(page),
+            "groups": _over(page, GROUP_ROWS),
+            "c1 toggles": _base_row(page, "c1").locator("[data-table-cut-toggle]").count(),
+            "parent full": _cells_in_full(parent) if parent.count() else None}
+
+
+@pytest.mark.dom
+def test_rows_stay_one_line_after_a_sort_a_grouping_a_page_a_parent_and_new_rows(walked) -> None:
+    """The walk of the state table-rows-reflow; the boxes and sizes are Chromium's."""
+    taken = walked("table-rows-reflow", _reflow_read)
+    for label, step in REFLOW_STEPS.items():
+        assert taken[step]["over"] == [], label
+        assert taken[step]["undisclosed"] == [], label
+    assert taken[REFLOW_STEPS["sort"]]["c1 toggles"] == 1
+    assert taken[REFLOW_STEPS["grouping"]]["groups"] == []
+    assert taken[REFLOW_STEPS["parent opened"]]["parent full"]
 
 
 def _search(page, query: str) -> list[dict]:
@@ -459,25 +461,27 @@ def test_search_and_comments_open_the_row_that_holds_a_hit_in_a_cut_cell(reader)
             assert page.locator(f"{SHELL} tr[data-detail-owner='note:t1']").count() == 0
 
 
-@pytest.mark.hot("table-rows-phone")
-@pytest.mark.browser
-def test_the_print_book_shows_every_cell_and_caption_in_full(reader) -> None:
-    page = reader()
-    page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    page.emulate_media(media="print")
-    book = page.evaluate("""() => {
-        const book = document.querySelector(".print-book");
-        const cells = [...book.querySelectorAll("td, th")];
-        return {
-            boxes: book.querySelectorAll(".pipe-table-box, .data-table-clamp, [data-pipe-row-toggle], [data-table-cut-toggle]").length,
-            clipped: cells.filter(cell => cell.scrollHeight > cell.clientHeight + 1).length,
-            text: book.textContent.replace(/\\s+/g, " "),
-            tall: cells.filter(cell => cell.textContent.includes("at end.")).map(cell => cell.getBoundingClientRect().height),
-            caption: [...book.querySelectorAll(".data-table-group-row th")].map(th => th.getBoundingClientRect().height),
-        };
-    }""")
-    page.emulate_media(media="screen")
-    page.evaluate("dispatchEvent(new Event('afterprint'))")
+PRINT_BOOK = """() => {
+    const book = document.querySelector(".print-book");
+    if (!book) return null;
+    const cells = [...book.querySelectorAll("td, th")];
+    return {
+        boxes: book.querySelectorAll(".pipe-table-box, .data-table-clamp, [data-pipe-row-toggle], [data-table-cut-toggle]").length,
+        clipped: cells.filter(cell => cell.scrollHeight > cell.clientHeight + 1).length,
+        text: book.textContent.replace(/\\s+/g, " "),
+        tall: cells.filter(cell => cell.textContent.includes("at end.")).map(cell => cell.getBoundingClientRect().height),
+        caption: [...book.querySelectorAll(".data-table-group-row th")].map(th => th.getBoundingClientRect().height),
+    };
+}"""
+
+
+@pytest.mark.dom
+def test_the_print_book_shows_every_cell_and_caption_in_full(walked, fake_page) -> None:
+    """beforeprint, then print media: the state table-rows-print, whose print book's cells' boxes and
+    sizes are Chromium's."""
+    book = walked("table-rows-print", lambda page: page.evaluate(PRINT_BOOK))[-1]
+    fake_page.emulate_media(media="screen")
+    fake_page.evaluate("dispatchEvent(new Event('afterprint'))")
     assert book["boxes"] == 0 and book["clipped"] == 0
     assert SUMMARY in book["text"] and PIPE_TEXT in book["text"] and PHASE in book["text"]
     assert book["tall"] and min(book["tall"]) > 60

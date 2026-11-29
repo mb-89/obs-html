@@ -160,12 +160,11 @@ def test_a_resized_bar_follows_the_pointer(fake_page, door_artifact, width, side
 
 
 @pytest.mark.dom
-@pytest.mark.parametrize("paged", [False])
+@pytest.mark.parametrize("paged", [False, True])
 def test_review_gutters_stay_clear_of_the_previous_arrow(fake_page, door_artifact, paged) -> None:
     """Review mode's gutters (Accept, Reject, Reset) start beyond Previous's pointer area, so
     neither covers the other wherever an item scrolls. The boxes are Chromium's, at 1100 by 800, recorded in
-    the state fixture-review-scrolling. The paged view's check is hot (below): on the fake, opening the
-    Comments bar in the paged view gives no review mode."""
+    the states fixture-review-scrolling and fixture-review-paged."""
     taken, errors = _boxes(fake_page, door_artifact, f"fixture-review-{'paged' if paged else 'scrolling'}", """() => {
         const arrow = document.querySelector(".chapter-nav-zone--previous").getBoundingClientRect();
         return {arrow: {x: arrow.x, width: arrow.width}, review: Boolean(document.querySelector(".review-mode .review-gutter")),
@@ -181,23 +180,3 @@ def test_review_gutters_stay_clear_of_the_previous_arrow(fake_page, door_artifac
         f"test/test_artifact_browser.py: a review gutter starts at {min(gutters)}px, inside "
         f"Previous's pointer area, which ends at {reach}px")
     assert errors == []
-
-
-@pytest.mark.hot("fixture-scrolling-desktop")
-@pytest.mark.browser
-@pytest.mark.parametrize("paged", [True])
-def test_review_gutters_stay_clear_of_the_previous_arrow_in_the_paged_view(artifact_page, paged) -> None:
-    """Review mode's gutters (Accept, Reject, Reset) start beyond Previous's pointer area, so
-    neither covers the other wherever an item scrolls."""
-    artifact_page.set_viewport_size({"width": 1100, "height": 800})
-    artifact_page.evaluate(f"obsPages.setPaged({str(paged).lower()}); obsArtifact.openBar('comments', 'right')")
-    artifact_page.wait_for_selector(".review-mode .review-gutter")
-    arrow = artifact_page.locator(".chapter-nav-zone--previous").bounding_box()
-    gutters = artifact_page.eval_on_selector_all(
-        ".review-gutter", "gutters => gutters.filter((gutter) => gutter.checkVisibility())"
-        ".map((gutter) => gutter.getBoundingClientRect().left)")
-    assert gutters, "test/test_artifact_browser.py: the fixture shows no review gutter"
-    reach = arrow["x"] + arrow["width"]
-    assert min(gutters) >= reach - 0.5, (
-        f"test/test_artifact_browser.py: a review gutter starts at {min(gutters)}px, inside "
-        f"Previous's pointer area, which ends at {reach}px")

@@ -786,6 +786,19 @@ class FakePage {
             if (key === undefined) return answer[kind];
             if (Object.prototype.hasOwnProperty.call(answer[kind], key)) return answer[kind][key];
         }
+        // A named table row (door-key.js) and what it holds are found by the row's name wherever the
+        // row stands: the paged reader lays a chapter out again in a measuring sheet it removes within the
+        // step, so no recording holds the row there.
+        const parts = typeof key === "string" ? key.split(" > ") : [];
+        const named = parts.findIndex((part) => part.includes("@"));
+        if (named < 0) return undefined;
+        const tail = ` > ${parts.slice(named).join(" > ")}`;
+        for (let index = answers.length - 1; index >= 0; index -= 1) {
+            const answer = answers[index];
+            if (answer.step > this.reached || !answer[kind]) continue;
+            const found = Object.keys(answer[kind]).find((each) => each.endsWith(tail));
+            if (found !== undefined) return answer[kind][found];
+        }
         return undefined;
     }
 

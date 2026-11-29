@@ -675,6 +675,17 @@ states:
     boxes:
       - ".chapter-nav-zone--previous"
       - ".review-gutter"
+  fixture-review-paged:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {bar: comments, side: right}
+      - {wait: ".review-mode .review-gutter"}
+    boxes:
+      - ".chapter-nav-zone--previous"
+      - ".review-gutter"
   fixture-bar-700-right:
     artifact: test/test_artifact_browser.py::scrolling_fixture
     context: {viewport: [700, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -765,6 +776,57 @@ states:
       - {wait: "[data-active-chapter] .data-table-shell"}
       - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
       - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: *table-rows-boxes
+  table-rows-print:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "() => { dispatchEvent(new Event('beforeprint')); }"}
+      - {media: print}
+    boxes:
+      - ".print-book td"
+      - ".print-book th"
+  table-rows-open-close:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='note:t1'] .data-table-tree-toggle"}
+      - {wait: "[data-active-chapter] .data-table-shell tr[data-detail-owner='note:t1']"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='note:c1'] [data-table-cut-toggle]"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+      - {click: "[data-active-chapter] tr[data-node-id='row-long'] [data-pipe-row-toggle]"}
+      - {click: "[data-active-chapter] tr[data-node-id='row-long'] [data-pipe-row-toggle]"}
+    boxes: *table-rows-boxes
+  table-rows-reflow:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell thead th[data-column-key='summary']"}
+      - {click: "[data-active-chapter] .data-table-shell .data-table-options-toggle"}
+      - {run: "() => [...document.querySelectorAll('[data-active-chapter] .data-table-shell .data-table-options button.filter-pill')].find((button) => button.textContent.includes(\"Group\")).click()"}
+      - {run: "() => (document.querySelector(\"[data-active-chapter] .data-table-shell .data-table-options [data-group-field='phase']\") || [...document.querySelectorAll('[data-active-chapter] .data-table-shell .data-table-options button.filter-pill')].find((button) => button.textContent.includes('phase'))).click()"}
+      - {run: "() => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))"}
+      - {wait: "[data-active-chapter] .data-table-shell tbody tr.data-table-group-row"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell .data-table-footer button[aria-label='Next table page']"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"tree\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='parent'] .data-table-tree-toggle"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='parent'] .data-table-tree-toggle"}
+      - {wait: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='child']"}
+      - {run: "() => document.dispatchEvent(new CustomEvent('obs-canonical-property-change'))"}
     boxes: *table-rows-boxes
   table-rows-off:
     artifact: test/test_table_rows_one_line_browser.py::rows_off_artifact
