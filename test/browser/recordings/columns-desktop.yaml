@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: columns
-artifactDigest: sha256:7d61887e0bc902d4a5785ab4c64b99ed4ca581ddc28fa01deabd83a645fbebb9
+artifactDigest: sha256:34fba5a48f84c35fa3045e7cddd6ff0572203f6f6b028dcb777e0eb9bc8cbba8
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -192,8 +192,8 @@ answers:
       border: [648.98, 1444.34, 274.25, 34.59]
       rects: [[648.98, 1444.34, 274.25, 34.59]]
     '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2':
-      border: [734.98, 1344.17, 188.25, 30.98]
-      rects: [[734.98, 1344.17, 188.25, 30.98]]
+      border: [736.98, 1344.17, 186.25, 30.98]
+      rects: [[736.98, 1344.17, 186.25, 30.98]]
     '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1':
       border: [888.34, 1348.46, 22.39, 22.39]
       rects: [[888.34, 1348.46, 22.39, 22.39]]
@@ -273,11 +273,11 @@ answers:
       scrollTop: 0
       scrollLeft: 0
     '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1':
-      clientWidth: 171
+      clientWidth: 169
       clientHeight: 20
-      scrollWidth: 171
+      scrollWidth: 169
       scrollHeight: 20
-      offsetWidth: 171
+      offsetWidth: 169
       offsetHeight: 20
       offsetLeft: 8
       offsetTop: 5
@@ -300,11 +300,11 @@ answers:
       scrollTop: 0
       scrollLeft: 0
     '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1':
-      clientWidth: 171
+      clientWidth: 169
       clientHeight: 20
-      scrollWidth: 171
+      scrollWidth: 169
       scrollHeight: 20
-      offsetWidth: 171
+      offsetWidth: 169
       offsetHeight: 20
       offsetLeft: 8
       offsetTop: 5
@@ -327,11 +327,11 @@ answers:
       scrollTop: 0
       scrollLeft: 0
     '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1':
-      clientWidth: 171
+      clientWidth: 169
       clientHeight: 20
-      scrollWidth: 171
+      scrollWidth: 169
       scrollHeight: 20
-      offsetWidth: 171
+      offsetWidth: 169
       offsetHeight: 20
       offsetLeft: 8
       offsetTop: 5

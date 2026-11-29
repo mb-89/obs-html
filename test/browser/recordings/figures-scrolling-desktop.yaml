@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: gallery
-artifactDigest: sha256:85423285f1b75c176dab4e647d29b0037f9b3a4c848baf1b7cf1b8b6581e5c19
+artifactDigest: sha256:971a8ca4b9b307b2634f51eeb956ebdc269514163078b55ad6dce5452d22df23
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -140,7 +140,7 @@ answers:
 - step: 1
   asked:
     box:
-    - '#gallery > div:1'
+    - '#gallery > div:1 > div:2'
     - '#gallery--block-equations-figure'
     - '#gallery--block-equations-figure > div:1 > div:2'
     - '#gallery--block-image-figure'
@@ -155,8 +155,8 @@ answers:
     - '#gallery--block-timeline-figure'
     - html:1 > body:1 > div:1 > main:1 > div:1
     cascade:
-    - '#gallery > div:1|paddingLeft'
-    - '#gallery > div:1|paddingRight'
+    - '#gallery > div:1 > div:2|paddingLeft'
+    - '#gallery > div:1 > div:2|paddingRight'
     - html:1|--color-border
     - html:1|fontSize
     image-size:
@@ -183,7 +183,7 @@ answers:
     - print
     - screen
     resize:
-    - '#gallery > div:1'
+    - '#gallery > div:1 > div:2'
     - '#gallery--block-equations-figure'
     - '#gallery--block-equations-figure > div:1 > div:2'
     - '#gallery--block-image-figure'
@@ -200,9 +200,9 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-pugh-figure'
   box:
-    '#gallery > div:1':
-      border: [208.5, 64, 768, 4658.53]
-      rects: [[208.5, 64, 768, 4658.53]]
+    '#gallery > div:1 > div:2':
+      border: [292.5, 3742.73, 584, 224.41]
+      rects: [[292.5, 3742.73, 584, 224.41]]
     '#gallery--block-equations-figure':
       border: [92, 3180.97, 985, 503.39]
       rects: [[92, 3180.97, 985, 503.39]]
@@ -228,8 +228,8 @@ answers:
       border: [900.66, 2441.8, 120, 48]
       rects: [[900.66, 2441.8, 120, 48]]
     '#gallery--block-pugh-figure':
-      border: [92, 3704.36, 985, 638.59]
-      rects: [[92, 3704.36, 985, 638.59]]
+      border: [92, 3742.73, 985, 224.41]
+      rects: [[92, 3742.73, 985, 224.41]]
     '#gallery--block-sankey-figure':
       border: [92, 1298.56, 985, 1010.23]
       rects: [[92, 1298.56, 985, 1010.23]]
@@ -237,8 +237,8 @@ answers:
       border: [92, 732.67, 985, 545.89]
       rects: [[92, 732.67, 985, 545.89]]
     '#gallery--block-timeline-figure':
-      border: [92, 4362.95, 985, 243.58]
-      rects: [[92, 4362.95, 985, 243.58]]
+      border: [92, 4374.64, 985, 243.58]
+      rects: [[92, 4374.64, 985, 243.58]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1200, 936]
       rects: [[0, 64, 1200, 936]]
@@ -274,21 +274,21 @@ answers:
       scrollLeft: 0
     '#gallery--block-pugh-figure':
       clientWidth: 985
-      clientHeight: 637
+      clientHeight: 222
       scrollWidth: 985
-      scrollHeight: 637
+      scrollHeight: 222
       offsetWidth: 985
-      offsetHeight: 639
+      offsetHeight: 224
       offsetLeft: 92
-      offsetTop: 3640
+      offsetTop: 3679
       clientLeft: 0
       clientTop: 1
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#gallery > div:1':
-      content: [584, 4546.53]
-      border: [768, 4658.53]
+    '#gallery > div:1 > div:2':
+      content: [584, 224.41]
+      border: [584, 224.41]
     '#gallery--block-equations-figure':
       content: [985, 477.39]
       border: [985, 503.39]
@@ -311,8 +311,8 @@ answers:
       content: [768, 450]
       border: [768, 450]
     '#gallery--block-pugh-figure':
-      content: [985, 612.59]
-      border: [985, 638.59]
+      content: [985, 198.41]
+      border: [985, 224.41]
     '#gallery--block-sankey-figure':
       content: [985, 984.23]
       border: [985, 1010.23]
@@ -343,8 +343,8 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#gallery > div:1|paddingLeft': 84px
-    '#gallery > div:1|paddingRight': 100px
+    '#gallery > div:1 > div:2|paddingLeft': 0px
+    '#gallery > div:1 > div:2|paddingRight': 0px
     html:1|--color-border: light-dark(#bdbdbd,#5c5c5c)
     html:1|fontSize: 16px
   media:

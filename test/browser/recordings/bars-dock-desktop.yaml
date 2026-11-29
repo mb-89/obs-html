@@ -12,7 +12,7 @@ context:
   frame: top
 steps:
 - open: page
-artifactDigest: sha256:965deb53ef2bd2d58479fcd4ee7977e8ae7600a3d5609104ee1d9d4e2cb1cf72
+artifactDigest: sha256:79a32a7d245cfd488a02341b5be1149ea25e7edb62ad696ba1d4fad390eb5d98
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

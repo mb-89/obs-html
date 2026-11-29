@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: decisions
-artifactDigest: sha256:ca8e5a1f06f81997e40b52813bbe0bd555bab23fed9a405518dcd822dff30d41
+artifactDigest: sha256:0ec56316df8dd121587ca691a7e2c07a348742fab96548e5d64a6a6deeb8104c
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -238,17 +238,17 @@ answers:
     - '#decisions--block-wide'
   box:
     '#decisions > div:1 > div:1 > section:1 > div:1':
-      border: [341.23, 139.58, 582.5, 808.47]
-      rects: [[341.23, 139.58, 582.5, 808.47]]
+      border: [341.23, 139.58, 582.5, 770.69]
+      rects: [[341.23, 139.58, 582.5, 770.69]]
     '#decisions--block-gated':
-      border: [341.23, 2198.81, 582.5, 737.89]
-      rects: [[341.23, 2198.81, 582.5, 737.89]]
+      border: [341.23, 2074.47, 582.5, 700.11]
+      rects: [[341.23, 2074.47, 582.5, 700.11]]
     '#decisions--block-option':
-      border: [341.23, 189.16, 582.5, 738.89]
-      rects: [[341.23, 189.16, 582.5, 738.89]]
+      border: [341.23, 189.16, 582.5, 701.11]
+      rects: [[341.23, 189.16, 582.5, 701.11]]
     '#decisions--block-wide':
-      border: [341.23, 1135.2, 582.5, 856.45]
-      rects: [[341.23, 1135.2, 582.5, 856.45]]
+      border: [341.23, 1097.42, 582.5, 769.89]
+      rects: [[341.23, 1097.42, 582.5, 769.89]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
@@ -258,11 +258,11 @@ answers:
       innerHeight: 720
     '#decisions > div:1 > div:1 > section:1 > div:1':
       clientWidth: 583
-      clientHeight: 808
-      scrollWidth: 596
-      scrollHeight: 808
+      clientHeight: 771
+      scrollWidth: 583
+      scrollHeight: 771
       offsetWidth: 583
-      offsetHeight: 808
+      offsetHeight: 771
       offsetLeft: 106
       offsetTop: 76
       clientLeft: 0
@@ -271,11 +271,11 @@ answers:
       scrollLeft: 0
     '#decisions--block-gated':
       clientWidth: 583
-      clientHeight: 736
-      scrollWidth: 596
-      scrollHeight: 736
+      clientHeight: 698
+      scrollWidth: 583
+      scrollHeight: 698
       offsetWidth: 583
-      offsetHeight: 738
+      offsetHeight: 700
       offsetLeft: 106
       offsetTop: 96
       clientLeft: 0
@@ -284,11 +284,11 @@ answers:
       scrollLeft: 0
     '#decisions--block-option':
       clientWidth: 583
-      clientHeight: 737
-      scrollWidth: 596
-      scrollHeight: 737
+      clientHeight: 699
+      scrollWidth: 583
+      scrollHeight: 699
       offsetWidth: 583
-      offsetHeight: 739
+      offsetHeight: 701
       offsetLeft: 106
       offsetTop: 125
       clientLeft: 0
@@ -297,11 +297,11 @@ answers:
       scrollLeft: 0
     '#decisions--block-wide':
       clientWidth: 583
-      clientHeight: 854
-      scrollWidth: 596
-      scrollHeight: 854
+      clientHeight: 768
+      scrollWidth: 583
+      scrollHeight: 768
       offsetWidth: 583
-      offsetHeight: 856
+      offsetHeight: 770
       offsetLeft: 106
       offsetTop: 96
       clientLeft: 0
@@ -310,17 +310,17 @@ answers:
       scrollLeft: 0
   resize:
     '#decisions > div:1 > div:1 > section:1 > div:1':
-      content: [582.5, 808.47]
-      border: [582.5, 808.47]
+      content: [582.5, 770.69]
+      border: [582.5, 770.69]
     '#decisions--block-gated':
-      content: [582.5, 711.89]
-      border: [582.5, 737.89]
+      content: [582.5, 674.11]
+      border: [582.5, 700.11]
     '#decisions--block-option':
-      content: [582.5, 712.89]
-      border: [582.5, 738.89]
+      content: [582.5, 675.11]
+      border: [582.5, 701.11]
     '#decisions--block-wide':
-      content: [582.5, 830.45]
-      border: [582.5, 856.45]
+      content: [582.5, 743.89]
+      border: [582.5, 769.89]
   scroll-into-view: {}
   text-width: {}
   image-size:

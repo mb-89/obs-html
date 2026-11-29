@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: decisions
-artifactDigest: sha256:01710ec2dd7bd6d4d7c144d0027f3cb7fb7b08be4750ec95565b7f33020fe10f
+artifactDigest: sha256:bd7320f4da5cabf928afdf449913661a35847e5e2ea105f719dcefd6355b96da
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -234,14 +234,14 @@ answers:
     - '#decisions--block-wide'
   box:
     '#decisions > div:1 > div:1 > section:1 > div:1':
-      border: [341.23, 139.58, 582.5, 693.06]
-      rects: [[341.23, 139.58, 582.5, 693.06]]
+      border: [341.23, 139.58, 582.5, 615.64]
+      rects: [[341.23, 139.58, 582.5, 615.64]]
     '#decisions--block-option':
-      border: [341.23, 189.16, 582.5, 623.48]
-      rects: [[341.23, 189.16, 582.5, 623.48]]
+      border: [341.23, 189.16, 582.5, 546.06]
+      rects: [[341.23, 189.16, 582.5, 546.06]]
     '#decisions--block-wide':
-      border: [341.23, 1019.8, 582.5, 741.05]
-      rects: [[341.23, 1019.8, 582.5, 741.05]]
+      border: [341.23, 942.38, 582.5, 612.45]
+      rects: [[341.23, 942.38, 582.5, 612.45]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
@@ -251,11 +251,11 @@ answers:
       innerHeight: 720
     '#decisions > div:1 > div:1 > section:1 > div:1':
       clientWidth: 583
-      clientHeight: 693
-      scrollWidth: 596
-      scrollHeight: 693
+      clientHeight: 616
+      scrollWidth: 583
+      scrollHeight: 616
       offsetWidth: 583
-      offsetHeight: 693
+      offsetHeight: 616
       offsetLeft: 106
       offsetTop: 76
       clientLeft: 0
@@ -264,11 +264,11 @@ answers:
       scrollLeft: 0
     '#decisions--block-option':
       clientWidth: 583
-      clientHeight: 621
-      scrollWidth: 596
-      scrollHeight: 621
+      clientHeight: 544
+      scrollWidth: 583
+      scrollHeight: 544
       offsetWidth: 583
-      offsetHeight: 623
+      offsetHeight: 546
       offsetLeft: 106
       offsetTop: 125
       clientLeft: 0
@@ -277,11 +277,11 @@ answers:
       scrollLeft: 0
     '#decisions--block-wide':
       clientWidth: 583
-      clientHeight: 739
-      scrollWidth: 596
-      scrollHeight: 739
+      clientHeight: 610
+      scrollWidth: 583
+      scrollHeight: 610
       offsetWidth: 583
-      offsetHeight: 741
+      offsetHeight: 612
       offsetLeft: 106
       offsetTop: 96
       clientLeft: 0
@@ -290,14 +290,14 @@ answers:
       scrollLeft: 0
   resize:
     '#decisions > div:1 > div:1 > section:1 > div:1':
-      content: [582.5, 693.06]
-      border: [582.5, 693.06]
+      content: [582.5, 615.64]
+      border: [582.5, 615.64]
     '#decisions--block-option':
-      content: [582.5, 597.48]
-      border: [582.5, 623.48]
+      content: [582.5, 520.06]
+      border: [582.5, 546.06]
     '#decisions--block-wide':
-      content: [582.5, 715.05]
-      border: [582.5, 741.05]
+      content: [582.5, 586.45]
+      border: [582.5, 612.45]
   scroll-into-view: {}
   text-width: {}
   image-size:

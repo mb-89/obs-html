@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: record
-artifactDigest: sha256:4368aeb115274aef143b8cb78cf4f834070b82bb8270b2db16d2d29a48802083
+artifactDigest: sha256:163fe572ebf832b4b768f9a5c3e4a9b48fc03c5a1c5237921276e9985091d56d
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -56,14 +56,14 @@ answers:
     - '#record--figure-1'
   box:
     '#record > div:1':
-      border: [0, 64, 1265, 878.48]
-      rects: [[0, 64, 1265, 878.48]]
+      border: [0, 64, 1265, 793.23]
+      rects: [[0, 64, 1265, 793.23]]
     '#record > div:1 > div:2':
-      border: [28, 252.66, 1209, 129.38]
-      rects: [[28, 252.66, 1209, 129.38]]
+      border: [28, 252.66, 1209, 228.64]
+      rects: [[28, 252.66, 1209, 228.64]]
     '#record--figure-1':
-      border: [56.5, 252.66, 1152, 129.38]
-      rects: [[56.5, 252.66, 1152, 129.38]]
+      border: [56.5, 252.66, 1152, 228.64]
+      rects: [[56.5, 252.66, 1152, 228.64]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -85,11 +85,11 @@ answers:
       innerHeight: 720
     '#record--figure-1':
       clientWidth: 1152
-      clientHeight: 127
+      clientHeight: 227
       scrollWidth: 1152
-      scrollHeight: 127
+      scrollHeight: 227
       offsetWidth: 1152
-      offsetHeight: 129
+      offsetHeight: 229
       offsetLeft: 57
       offsetTop: 189
       clientLeft: 0
@@ -98,14 +98,14 @@ answers:
       scrollLeft: 0
   resize:
     '#record > div:1':
-      content: [1209, 830.48]
-      border: [1265, 878.48]
+      content: [1209, 745.23]
+      border: [1265, 793.23]
     '#record > div:1 > div:2':
-      content: [1209, 129.38]
-      border: [1209, 129.38]
+      content: [1209, 228.64]
+      border: [1209, 228.64]
     '#record--figure-1':
-      content: [1152, 103.38]
-      border: [1152, 129.38]
+      content: [1152, 202.64]
+      border: [1152, 228.64]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]

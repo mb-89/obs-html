@@ -16,7 +16,7 @@ steps:
   id: three
 - open: chapter
   id: five
-artifactDigest: sha256:9c10cbd168c0a5a189618ee218e788473500133e45fc72d990a7d8d84aecdbfc
+artifactDigest: sha256:42b148a1d59d097e6cabca613d782d4b733dd670dd866de764ec501659945650
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -58,14 +58,14 @@ answers:
     - '#three--figure-1'
   box:
     '#three > div:1':
-      border: [0, 64, 390, 1507.02]
-      rects: [[0, 64, 390, 1507.02]]
+      border: [0, 64, 390, 1362.8]
+      rects: [[0, 64, 390, 1362.8]]
     '#three > div:1 > div:2':
-      border: [12, 290.2, 366, 129.38]
-      rects: [[12, 290.2, 366, 129.38]]
+      border: [12, 290.2, 366, 350.58]
+      rects: [[12, 290.2, 366, 350.58]]
     '#three--figure-1':
-      border: [16, 290.2, 358, 129.38]
-      rects: [[16, 290.2, 358, 129.38]]
+      border: [16, 290.2, 358, 350.58]
+      rects: [[16, 290.2, 358, 350.58]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -87,11 +87,11 @@ answers:
       innerHeight: 844
     '#three--figure-1':
       clientWidth: 358
-      clientHeight: 127
+      clientHeight: 349
       scrollWidth: 358
-      scrollHeight: 127
+      scrollHeight: 349
       offsetWidth: 358
-      offsetHeight: 129
+      offsetHeight: 351
       offsetLeft: 16
       offsetTop: 226
       clientLeft: 0
@@ -100,14 +100,14 @@ answers:
       scrollLeft: 0
   resize:
     '#three > div:1':
-      content: [366, 1459.02]
-      border: [390, 1507.02]
+      content: [366, 1314.8]
+      border: [390, 1362.8]
     '#three > div:1 > div:2':
-      content: [366, 129.38]
-      border: [366, 129.38]
+      content: [366, 350.58]
+      border: [366, 350.58]
     '#three--figure-1':
-      content: [358, 103.38]
-      border: [358, 129.38]
+      content: [358, 324.58]
+      border: [358, 350.58]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]
@@ -283,11 +283,11 @@ answers:
     - '#five--figure-1'
   box:
     '#five > div:1 > div:2':
-      border: [12, 337.7, 366, 180.56]
-      rects: [[12, 337.7, 366, 180.56]]
+      border: [12, 337.7, 366, 215.58]
+      rects: [[12, 337.7, 366, 215.58]]
     '#five--figure-1':
-      border: [16, 337.7, 358, 180.56]
-      rects: [[16, 337.7, 358, 180.56]]
+      border: [16, 337.7, 358, 215.58]
+      rects: [[16, 337.7, 358, 215.58]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 390, 780]
       rects: [[0, 64, 390, 780]]
@@ -297,11 +297,11 @@ answers:
       innerHeight: 844
     '#five--figure-1':
       clientWidth: 358
-      clientHeight: 179
+      clientHeight: 214
       scrollWidth: 358
-      scrollHeight: 179
+      scrollHeight: 214
       offsetWidth: 358
-      offsetHeight: 181
+      offsetHeight: 216
       offsetLeft: 16
       offsetTop: 274
       clientLeft: 0
@@ -310,11 +310,11 @@ answers:
       scrollLeft: 0
   resize:
     '#five > div:1 > div:2':
-      content: [366, 180.56]
-      border: [366, 180.56]
+      content: [366, 215.58]
+      border: [366, 215.58]
     '#five--figure-1':
-      content: [358, 154.56]
-      border: [358, 180.56]
+      content: [358, 189.58]
+      border: [358, 215.58]
   scroll-into-view: {}
   text-width: {}
   image-size:
