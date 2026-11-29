@@ -3,11 +3,12 @@
 The design owners are spec/artifact-ui.md (Reading shell: the one-row top band;
 Paged view: no text twice in one view; chapter navigation: a link to a whole note opens it at its
 heading) and obs's spec/design_input/input-model.md (chapters: the table of contents and
-previous/next walk the same non-hidden manifest lines). The band's and the self-link's checks are
-hot: they open the artifact in the viewer fixture (test/browser/viewer.py) in the real Chromium,
-since what they check is layout. The others run on the fake browser (test/browser/browser-door.md),
-each from the recording of its state (test/browser/expectations.yaml) at desktop size; the fake has
-no frames, so the artifact is the top-level page, as it is in the viewer's frame.
+previous/next walk the same non-hidden manifest lines). The self-link's check is hot: it opens the
+artifact in the viewer fixture (test/browser/viewer.py) in the real Chromium, since it reads the
+heading text's box through a Range and the reader's scroll position after a click, which the fake
+does not replay. The others run on the fake browser (test/browser/browser-door.md), each from the
+recording of its state (test/browser/expectations.yaml) at its viewport, the band's boxes among them;
+the fake has no frames, so the artifact is the top-level page, as it is in the viewer's frame.
 """
 import json
 import subprocess
@@ -100,19 +101,14 @@ def band_artifact() -> str:
     ))
 
 
-@pytest.mark.hot("reading-shell-walk")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", WIDTHS)
-def test_every_top_control_is_one_square_size_in_one_row(tmp_path: Path, reader_browser, width: str) -> None:
-    from playwright.sync_api import expect
-
+def test_every_top_control_is_one_square_size_in_one_row(door_artifact, fake_page, width: str) -> None:
+    """At one-a with an error, a warning and an information notice posted; the boxes are Chromium's,
+    recorded in the states reading-shell-band-desktop and reading-shell-band-narrow, at 1100 and 390 px."""
     errors: list[str] = []
-    _page, frame = open_viewer(tmp_path, reader_browser, errors, band_artifact(), "light",
-                               width=WIDTHS[width])
-    frame.evaluate("location.hash = '#one-a'")
+    frame = open_state(fake_page, door_artifact, f"reading-shell-band-{width}", errors)
     expect(frame.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "one-a")
-    frame.evaluate("""() => ["error", "warning", "information"].forEach((severity) =>
-        globalThis.obsNotices.post({id: severity, severity, title: severity}))""")
     band = frame.evaluate(TOP_BAND)
 
     squares = [band["home"], *band["notices"], band["menu"]]

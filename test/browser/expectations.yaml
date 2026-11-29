@@ -24,7 +24,11 @@
 # HTML it builds. Step 0 is always the opened page. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
 # computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
-# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. A hot test names the states it visits
+# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. Besides
+# `open`, a step is `bar` (with `side`), `style` (with `set`), `run` (a page function, awaited),
+# `click` (a selector), `drag` (a selector, with `by: [x, y]`), `media` (print or screen) or `wait`
+# (a selector whose element must show)
+# (test/browser/door.py, run_step). A hot test names the states it visits
 # in its hot mark. test/browser/door.py records each state with `uv run pytest -m hot --record` into
 # test/browser/recordings/<state>.yaml.
 
@@ -439,6 +443,173 @@ states:
     steps:
       - {open: page}
 
+  # batch-e: the states of test_theme_choice_browser.py, test_reading_shell_browser.py and
+  # test_artifact_browser.py, whose geometry their tests read on the fake (boxes).
+  theme-choice-settings-phone:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsArtifact.openBar('settings')"}
+    boxes:
+      - "[data-theme-select]"
+      - "[data-style-select]"
+      - "label"
+  theme-choice-settings-desktop:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [1180, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsArtifact.openBar('settings')"}
+    boxes:
+      - "[data-theme-select]"
+      - "[data-style-select]"
+      - "label"
+  theme-choice-text-dark:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: dark, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+  reading-shell-band-desktop:
+    artifact: test/test_reading_shell_browser.py::band_artifact
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one-a}
+      - {run: "() => ['error', 'warning', 'information'].forEach((severity) => globalThis.obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - ".chapter-home-link"
+      - ".chapter-breadcrumbs"
+      - ".chapter-breadcrumbs > *"
+      - "[data-header-notices] [data-notice-icon]"
+      - "[data-menu-button]"
+      - "[data-step]"
+  reading-shell-band-narrow:
+    artifact: test/test_reading_shell_browser.py::band_artifact
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one-a}
+      - {run: "() => ['error', 'warning', 'information'].forEach((severity) => globalThis.obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - ".chapter-home-link"
+      - ".chapter-breadcrumbs"
+      - ".chapter-breadcrumbs > *"
+      - "[data-header-notices] [data-notice-icon]"
+      - "[data-menu-button]"
+      - "[data-step]"
+  fixture-review-scrolling:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(false)"}
+      - {bar: comments, side: right}
+    boxes:
+      - ".chapter-nav-zone--previous"
+      - ".review-gutter"
+  fixture-bar-700-right:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [700, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: right}
+      - {drag: '[data-dock-region="right"] [data-dock-resize]', by: [-40, 0]}
+    boxes:
+      - '[data-dock-region="right"] [data-dock-resize]'
+      - '[data-dock-region="right"]'
+  fixture-bar-700-left:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [700, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: left}
+      - {drag: '[data-dock-region="left"] [data-dock-resize]', by: [40, 0]}
+    boxes:
+      - '[data-dock-region="left"] [data-dock-resize]'
+      - '[data-dock-region="left"]'
+  fixture-bar-1100-right:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: right}
+      - {drag: '[data-dock-region="right"] [data-dock-resize]', by: [-40, 0]}
+    boxes:
+      - '[data-dock-region="right"] [data-dock-resize]'
+      - '[data-dock-region="right"]'
+  fixture-bar-1100-top:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: top}
+      - {drag: '[data-dock-region="top"] [data-dock-resize]', by: [0, 40]}
+    boxes:
+      - '[data-dock-region="top"] [data-dock-resize]'
+      - '[data-dock-region="top"]'
+  # batch-e: the states of test_table_rows_one_line_browser.py, at 390 by 844: each test's walk,
+  # with the boxes and sizes of the rows, cells' cut boxes and scrollers it reads after each step.
+  table-rows-collapsed-pages:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"references\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: &table-rows-boxes
+      - "[data-active-chapter] tr"
+      - "[data-active-chapter] .disclosure-toggle"
+      - "[data-active-chapter] .data-table-clamp"
+      - "[data-active-chapter] .pipe-table-box"
+      - "[data-active-chapter] .data-table-scroll"
+      - "[data-active-chapter] table[data-node-id]"
+      - "[data-active-chapter] .data-table-group-count"
+      - "[data-active-chapter] .search-highlight"
+      - "[data-chapter-scroll]"
+      - "[data-active-chapter] .chapter-body"
+      - "[data-active-chapter] .heading-section-body"
+  table-rows-collapsed-continuous:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(false)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"references\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: *table-rows-boxes
+  table-rows-off:
+    artifact: test/test_table_rows_one_line_browser.py::rows_off_artifact
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: *table-rows-boxes
 expectations:
   - name: box
     statement: An element's border box and client rects, in viewport pixels.

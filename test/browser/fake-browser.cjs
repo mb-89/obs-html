@@ -327,7 +327,9 @@ function pixels(value, base) {
 function lengthText(number) {
     return `${Math.round(number * 10000) / 10000}px`;
 }
-function computedFont(window, element, style) {
+// An element's font size in pixels and its line height as Chromium computes it: `normal` (here "")
+// or pixels, a unitless factor times the font size.
+function sizeAndLine(window, element, style) {
     const sizeOf = (node) => {
         if (!node || node.nodeType !== 1) return 16;
         const own = ownStyle(window, node).fontSize;
@@ -338,6 +340,15 @@ function computedFont(window, element, style) {
     const height = String(style.lineHeight || "normal").trim();
     const line = height === "normal" ? "" : /^[\d.]+$/.test(height) ? lengthText(parseFloat(height) * size)
         : lengthText(pixels(height, (unit) => unit === "rem" ? sizeOf(window.document.documentElement) : size) ?? size);
+    return {size, line};
+}
+// The computed `lineHeight` as Chromium writes it: `normal`, or pixels where happy-dom 21 kept a
+// unitless factor or a rem length as written.
+function computedLineHeight(window, element, style) {
+    return sizeAndLine(window, element, style).line || "normal";
+}
+function computedFont(window, element, style) {
+    const {size, line} = sizeAndLine(window, element, style);
     const weight = FONT_WEIGHTS[style.fontWeight] || style.fontWeight || "400";
     return [style.fontStyle && style.fontStyle !== "normal" ? style.fontStyle : "",
         style.fontVariant === "small-caps" ? "small-caps" : "", weight === "400" ? "" : weight,
@@ -1209,6 +1220,7 @@ function installRecorded(window, page) {
                     const camel = String(property).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
                     if (PHYSICAL[camel]) return initial(PHYSICAL[camel], target[PHYSICAL[camel]]);
                     if (camel === "font") return computedFont(window, element, target);
+                    if (camel === "lineHeight") return computedLineHeight(window, element, target);
                     if (camel === "fontWeight") return FONT_WEIGHTS[target.fontWeight] || target.fontWeight;
                     const value = target.getPropertyValue(property);
                     return initial(camel, String(property).startsWith("--") ? value : resolvedValue(value));
@@ -1219,6 +1231,7 @@ function installRecorded(window, page) {
             if (typeof name === "string" && /^[a-z]/i.test(name) && name !== "length") {
                 page.ask("cascade", `${key}|${name}`);
                 if (name === "font") return computedFont(window, element, target);
+                if (name === "lineHeight") return computedLineHeight(window, element, target);
                 if (name === "fontWeight") return FONT_WEIGHTS[value] || value;
                 return initial(PHYSICAL[name] || name, value);
             }

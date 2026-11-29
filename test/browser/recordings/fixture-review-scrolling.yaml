@@ -1,0 +1,413 @@
+# The browser door's recording of the state fixture-review-scrolling (test/browser/expectations.yaml),
+# written by `uv run pytest -m hot --record` (test/browser/door.py); never edited by hand.
+state: fixture-review-scrolling
+artifact: test/test_artifact_browser.py::scrolling_fixture
+context:
+  viewport: [1100, 800]
+  scale: 1
+  touch: false
+  scheme: light
+  motion: no-preference
+  media: screen
+  frame: top
+steps:
+- open: page
+- run: () => obsPages.setPaged(false)
+- bar: comments
+  side: right
+artifactDigest: sha256:fdcc01113cb12211a56e6f35d309b327d6fd163a1c5a835996884a7a03342294
+chromium: 156.0.8078.4 (Playwright 1.64.0)
+answers:
+- step: 0
+  asked:
+    box:
+    - html:1 > body:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > div:2
+    - html:1 > body:1 > div:1 > div:3
+    - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:2
+    - section:1 > div:1
+    - section:1 > div:2
+    cascade:
+    - html:1 > body:1|font
+    - html:1|fontSize
+    image-size:
+    - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
+    media:
+    - '(max-width: 30rem)'
+    - '(max-width: 42rem)'
+    - '(max-width: 44rem)'
+    - '(prefers-reduced-motion: reduce)'
+    - print
+    - screen
+    resize:
+    - html:1 > body:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > div:2
+    - html:1 > body:1 > div:1 > div:3
+    - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - section:1 > div:1
+    - section:1 > div:1 > table:1
+    - section:1 > div:2
+    - section:1 > div:2 > table:1
+    sizes:
+    - html:1 > body:1 > div:1 > main:1 > div:2
+    - section:1 > div:1
+    - section:1 > div:2
+    text-width:
+    - 16px Georgia, "Times New Roman", serif|1
+    - 16px Georgia, "Times New Roman", serif|2
+    - 16px Georgia, "Times New Roman", serif|Alpha
+    - 16px Georgia, "Times New Roman", serif|Beta
+    - 16px Georgia, "Times New Roman", serif|Name
+    - 16px Georgia, "Times New Roman", serif|alpha
+    - 16px Georgia, "Times New Roman", serif|beta
+    - 16px Georgia, "Times New Roman", serif|file.name
+    - 16px Georgia, "Times New Roman", serif|gamma
+    - 16px Georgia, "Times New Roman", serif|rank
+  box:
+    html:1 > body:1 > div:1 > div:1:
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > div:2:
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > div:3:
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > div:4:
+      border: [0, 0, 0, 0]
+      rects: []
+    html:1 > body:1 > div:1 > main:1 > div:1:
+      border: [0, 64, 1100, 736]
+      rects: [[0, 64, 1100, 736]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [158.5, 64, 768, 447.52]
+      rects: [[158.5, 64, 768, 447.52]]
+    html:1 > body:1 > div:1 > main:1 > div:2:
+      border: [0, 64, 77, 736]
+      rects: [[0, 64, 77, 736]]
+  sizes:
+    window:
+      innerWidth: 1100
+      innerHeight: 800
+    html:1 > body:1 > div:1 > main:1 > div:2:
+      clientWidth: 77
+      clientHeight: 736
+      scrollWidth: 77
+      scrollHeight: 736
+      offsetWidth: 77
+      offsetHeight: 736
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+  resize:
+    html:1 > body:1 > div:1 > div:1:
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > div:2:
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > div:3:
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > div:4:
+      content: [0, 0]
+      border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [598, 335.52]
+      border: [768, 447.52]
+  scroll-into-view: {}
+  text-width:
+    16px Georgia, "Times New Roman", serif|1: 8
+    16px Georgia, "Times New Roman", serif|2: 8
+    16px Georgia, "Times New Roman", serif|Alpha: 39.1
+    16px Georgia, "Times New Roman", serif|Beta: 29.32
+    16px Georgia, "Times New Roman", serif|Name: 38.2
+    16px Georgia, "Times New Roman", serif|alpha: 34.65
+    16px Georgia, "Times New Roman", serif|beta: 26.65
+    16px Georgia, "Times New Roman", serif|file.name: 59.97
+    16px Georgia, "Times New Roman", serif|gamma: 47.09
+    16px Georgia, "Times New Roman", serif|rank: 28.43
+  image-size:
+    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
+    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  fonts:
+    status: loaded
+  cascade:
+    html:1 > body:1|font: 16px Georgia, "Times New Roman", serif
+    html:1|fontSize: 16px
+  media:
+    '(max-width: 30rem)': false
+    '(max-width: 42rem)': false
+    '(max-width: 44rem)': false
+    '(prefers-reduced-motion: reduce)': false
+    print: false
+    screen: true
+  events:
+  - button:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:true
+  - label:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:false
+  - summary:click
+  - open:true
+  focus:
+    button: button:0
+    input: input:1
+    disabled: input:1
+    tabindex: span:3
+    plain: span:3
+    dialog: button:7
+    closed: span:3
+  popover:
+    shown: true
+    another:
+    - false
+    - true
+    - true
+    hidden: false
+    toggled:
+    - true
+    - true
+  frames:
+  - first
+  - second
+  - nested
+  storage:
+    local: kept
+    session: kept
+- step: 1
+  asked:
+    box:
+    - html:1 > body:1 > div:1 > main:1 > div:2
+    cascade: []
+    image-size:
+    - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
+    media:
+    - '(max-width: 30rem)'
+    - '(max-width: 42rem)'
+    - '(max-width: 44rem)'
+    - '(prefers-reduced-motion: reduce)'
+    - print
+    - screen
+    sizes:
+    - html:1 > body:1 > div:1 > main:1 > div:2
+  box:
+    html:1 > body:1 > div:1 > main:1 > div:2:
+      border: [0, 64, 77, 736]
+      rects: [[0, 64, 77, 736]]
+  sizes:
+    window:
+      innerWidth: 1100
+      innerHeight: 800
+    html:1 > body:1 > div:1 > main:1 > div:2:
+      clientWidth: 77
+      clientHeight: 736
+      scrollWidth: 77
+      scrollHeight: 736
+      offsetWidth: 77
+      offsetHeight: 736
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+  resize: {}
+  scroll-into-view: {}
+  text-width: {}
+  image-size:
+    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
+    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  fonts:
+    status: loaded
+  cascade: {}
+  media:
+    '(max-width: 30rem)': false
+    '(max-width: 42rem)': false
+    '(max-width: 44rem)': false
+    '(prefers-reduced-motion: reduce)': false
+    print: false
+    screen: true
+  events:
+  - button:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:true
+  - label:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:false
+  - summary:click
+  - open:true
+  focus:
+    button: button:0
+    input: input:1
+    disabled: input:1
+    tabindex: span:3
+    plain: span:3
+    dialog: button:7
+    closed: span:3
+  popover:
+    shown: true
+    another:
+    - false
+    - true
+    - true
+    hidden: false
+    toggled:
+    - true
+    - true
+  frames:
+  - first
+  - second
+  - nested
+  storage:
+    local: kept
+    session: kept
+- step: 2
+  asked:
+    box:
+    - html:1 > body:1 > div:1 > div:3
+    - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > p:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > p:1 > span:1
+    - html:1 > body:1 > div:1 > main:1 > div:2
+    cascade:
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingLeft
+    - html:1|fontSize
+    image-size:
+    - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
+    media:
+    - '(max-width: 30rem)'
+    - '(max-width: 42rem)'
+    - '(max-width: 44rem)'
+    - '(prefers-reduced-motion: reduce)'
+    - print
+    - screen
+    sizes:
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > p:1 > span:1
+    - html:1 > body:1 > div:1 > main:1 > div:2
+  box:
+    html:1 > body:1 > div:1 > div:3:
+      border: [780, 64, 320, 736]
+      rects: [[780, 64, 320, 736]]
+    html:1 > body:1 > div:1 > main:1 > div:1:
+      border: [0, 64, 780, 736]
+      rects: [[0, 64, 780, 736]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 765, 447.52]
+      rects: [[0, 64, 765, 447.52]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > p:1:
+      border: [154.59, 368.02, 517.41, 30.23]
+      rects: [[154.59, 368.02, 517.41, 30.23]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > p:1 > span:1:
+      border: [77, 370.41, 69.56, 21.59]
+      rects: [[77, 370.41, 69.56, 21.59]]
+    html:1 > body:1 > div:1 > main:1 > div:2:
+      border: [0, 64, 77, 736]
+      rects: [[0, 64, 77, 736]]
+  sizes:
+    window:
+      innerWidth: 1100
+      innerHeight: 800
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > p:1 > span:1:
+      clientWidth: 70
+      clientHeight: 22
+      scrollWidth: 74
+      scrollHeight: 22
+      offsetWidth: 70
+      offsetHeight: 22
+      offsetLeft: -78
+      offsetTop: 2
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:2:
+      clientWidth: 77
+      clientHeight: 736
+      scrollWidth: 77
+      scrollHeight: 736
+      offsetWidth: 77
+      offsetHeight: 736
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+  resize: {}
+  scroll-into-view: {}
+  text-width: {}
+  image-size:
+    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
+    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  fonts:
+    status: loaded
+  cascade:
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingLeft: 154.6px
+    html:1|fontSize: 16px
+  media:
+    '(max-width: 30rem)': false
+    '(max-width: 42rem)': false
+    '(max-width: 44rem)': false
+    '(prefers-reduced-motion: reduce)': false
+    print: false
+    screen: true
+  events:
+  - button:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:true
+  - label:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:false
+  - summary:click
+  - open:true
+  focus:
+    button: button:0
+    input: input:1
+    disabled: input:1
+    tabindex: span:3
+    plain: span:3
+    dialog: button:7
+    closed: span:3
+  popover:
+    shown: true
+    another:
+    - false
+    - true
+    - true
+    hidden: false
+    toggled:
+    - true
+    - true
+  frames:
+  - first
+  - second
+  - nested
+  storage:
+    local: kept
+    session: kept
+  print: beforeprint

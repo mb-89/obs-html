@@ -279,6 +279,21 @@ def test_the_computed_font_is_written_as_chromium_writes_it(tmp_path, fake_page)
     })""") == [["700 13.6px / 20.4px Arial, sans-serif"] * 2 + ["700"],
                ["13.6px / 20.4px Arial, sans-serif"] * 2 + ["400"],
                ["italic 600 20px / 30px Georgia"] * 2 + ["600"]]
+    # The line height alone, as Chromium computes it: pixels, a unitless factor times the font size.
+    assert page.evaluate("""() => ["td", "p.s", "body"].map((selector) => {
+        const style = getComputedStyle(document.querySelector(selector));
+        return [style.lineHeight, style.getPropertyValue("line-height")];
+    })""") == [["20.4px"] * 2, ["30px"] * 2, ["normal"] * 2]
+
+
+def test_a_select_s_layout_answers_are_keyed_as_the_recorder_keys_it(tmp_path, fake_page) -> None:
+    """happy-dom 21's children hold a select as the Proxy it wraps the element in, while the select's
+    own getBoundingClientRect sees the element itself, so its door key named the next position
+    (select:2 for the only select) and no recorded box was found (door-key.js)."""
+    page = _open(tmp_path, fake_page, '<span><b>x</b><select></select></span>', "")
+    page.evaluate("() => document.querySelector('span select').getBoundingClientRect()")
+    keys = [entry["answer"] for entry in page.take_defaults()]
+    assert any("span:1 > select:1 -> " in key for key in keys), keys
 
 
 def test_css_math_a_selector_lists_weight_and_an_inherited_colour_scheme_compute_as_in_chromium(tmp_path,

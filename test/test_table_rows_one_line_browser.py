@@ -1,4 +1,4 @@
-"""Native-browser tier: one line per table row (artifact.tableRowsOneLine), at 390 x 844.
+"""One line per table row (artifact.tableRowsOneLine), at 390 x 844.
 
 The owners are generic-tables.md (Columns and cells, One line per row; Pipe tables; group captions)
 and architecture.md (Rendering and runtime: the option is on as packaged by the owner's decision of
@@ -9,6 +9,13 @@ keeps its whole text in the page and as its title; a row with a cut cell has a d
 its cells in full; Search and Comments open the row that holds a hit; the print book shows every
 cell in full. With the option off, rows and captions wrap as before. The decisions' pure layers are
 tested in Node (table-rows-one-line.test.js).
+
+The collapsed rows, the pipe header and the option off run on the fake browser
+(test/browser/browser-door.md) from the recordings of the states table-rows-collapsed-pages,
+table-rows-collapsed-continuous and table-rows-off, whose rows', cut boxes' and scrollers' boxes and
+sizes are Chromium's. Opening and closing a row, a sort, a grouping, a page, a parent and new rows,
+search and comments, and the print book stay hot in the real Chromium (browser-door.md, the file's
+row).
 """
 import dataclasses
 import json
@@ -16,6 +23,7 @@ import json
 import pytest
 
 from artifacts import artifact_html
+from browser import door
 from obs_html.config import load_config
 from documents import chapter, document as build, field_nodes, heading, node, paragraph, text
 
@@ -144,6 +152,11 @@ def rows_document() -> dict:
     return DOCUMENT
 
 
+def rows_off_artifact() -> str:
+    """The build with the option off, the artifact of the browser door's state table-rows-off."""
+    return artifact_html(DOCUMENT, OFF)
+
+
 @pytest.fixture(scope="module")
 def artifacts(tmp_path_factory) -> dict[str, str]:
     folder = tmp_path_factory.mktemp("table-rows-one-line")
@@ -153,6 +166,23 @@ def artifacts(tmp_path_factory) -> dict[str, str]:
         path.write_text(artifact_html(DOCUMENT, config), encoding="utf-8")
         paths[name] = path.as_uri()
     return paths
+
+
+@pytest.fixture
+def walked(fake_page, door_artifact):
+    """Opens a state of this file on the fake browser with its recording and returns, for each step,
+    what ``read(page)`` gave after it; page errors fail the test."""
+    errors: list[str] = []
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def walk(name: str, read):
+        taken: list = []
+        door.open_state(fake_page, name, door_artifact(name), door.load_recording(name),
+                        after_step=lambda index: taken.append(read(fake_page)))
+        return taken
+
+    yield walk
+    assert errors == []
 
 
 @pytest.fixture
@@ -245,48 +275,76 @@ def _pipe_row(page, identifier: str):
     return page.locator(f"[data-active-chapter] tr[data-node-id='{identifier}']")
 
 
-@pytest.mark.hot("table-rows-phone")
-@pytest.mark.browser
+# The steps of the states table-rows-collapsed-pages and -continuous after which each chapter shows:
+# grouped, fields, paged, grouped again, references and pipes (test/browser/expectations.yaml).
+COLLAPSED_STEPS = {"grouped": 3, "fields": 5, "paged": 7, "grouped again": 9, "references": 11, "pipes": 13}
+
+
+def _collapsed_read(page) -> dict | None:
+    """What the collapsed rows' test reads of the chapter shown now."""
+    if not page.locator("[data-active-chapter] .data-table-shell, " + PIPE).count():
+        return None
+    read = {"sideways": _scrolls_sideways(page)}
+    if page.locator(SHELL).count():
+        read["base"] = _over(page, _closed(BASE_ROWS))
+        read["groups"] = _over(page, GROUP_ROWS)
+        if page.locator(GROUP_ROWS).count():
+            caption = page.locator(GROUP_ROWS).first
+            read["count"] = caption.locator(".data-table-group-count").is_visible()
+            read["label"] = caption.locator(".data-table-group-label").get_attribute("title")
+            read["caption"] = caption.text_content()
+        if _base_row(page, "t1").count():
+            read["t1"] = _cell_state(_base_row(page, "t1").locator("td").nth(1))
+        if _base_row(page, "r2").count():
+            references = _base_row(page, "r2").locator("td").nth(1)
+            read["r2"] = (references.locator("a").count(), _cell_state(references))
+    if page.locator(PIPE).count():
+        read["pipe"] = _over(page, _closed(f"{PIPE} tbody tr"))
+        read["five"] = _over(page, _closed(f"{FIVE} tbody tr"))
+        read["long"] = _cell_state(_pipe_row(page, "row-long").locator("td").nth(1))
+        linked = _pipe_row(page, "row-link").locator("td").nth(1)
+        read["link"] = (_cell_state(linked)["cut"], linked.locator("a").count())
+        read["short toggles"] = _pipe_row(page, "row-short").locator("[data-pipe-row-toggle]").count()
+        read["long toggles"] = _pipe_row(page, "row-long").locator("td").first.locator(":scope > [data-pipe-row-toggle]").count()
+    return read
+
+
+@pytest.mark.dom
 @pytest.mark.parametrize("paged", [True, False], ids=["pages", "continuous"])
-def test_collapsed_rows_and_captions_of_both_kinds_are_one_line_at_390_px(reader, paged: bool) -> None:
-    page = reader(paged=paged)
+def test_collapsed_rows_and_captions_of_both_kinds_are_one_line_at_390_px(walked, paged: bool) -> None:
+    """The boxes and sizes are Chromium's, recorded in the states table-rows-collapsed-pages and
+    table-rows-collapsed-continuous."""
+    taken = walked(f"table-rows-collapsed-{'pages' if paged else 'continuous'}", _collapsed_read)
+    shown = {name: taken[step] for name, step in COLLAPSED_STEPS.items()}
     for slug in ("grouped", "fields", "paged"):
-        _show(page, slug)
-        assert _over(page, _closed(BASE_ROWS)) == [], slug
-        assert _over(page, GROUP_ROWS) == [], slug
-        assert _scrolls_sideways(page) == [], slug
-    _show(page, "grouped")
-    caption = page.locator(GROUP_ROWS).first
-    label = caption.locator(".data-table-group-label")
-    assert caption.locator(".data-table-group-count").is_visible()
-    assert PHASE in label.get_attribute("title") and PHASE in caption.text_content()
-    long_cell = _base_row(page, "t1").locator("td").nth(1)
-    assert _cell_state(long_cell) == {"text": SUMMARY, "title": SUMMARY, "cut": True}
-    _show(page, "references")
-    assert _over(page, _closed(BASE_ROWS)) == [] and _scrolls_sideways(page) == []
-    references = _base_row(page, "r2").locator("td").nth(1)
-    assert references.locator("a").count() == 2 and _cell_state(references)["cut"]
-    assert _cell_state(references)["title"] == "ada bo"
-    _show(page, "pipes", PIPE)
-    assert _over(page, _closed(f"{PIPE} tbody tr")) == []
-    assert _over(page, _closed(f"{FIVE} tbody tr")) == []
-    assert _scrolls_sideways(page) == []
-    assert _cell_state(_pipe_row(page, "row-long").locator("td").nth(1)) == {
-        "text": PIPE_TEXT, "title": PIPE_TEXT, "cut": True}
-    linked = _pipe_row(page, "row-link").locator("td").nth(1)
-    assert _cell_state(linked)["cut"] and linked.locator("a").count() == 1
-    assert _pipe_row(page, "row-short").locator("[data-pipe-row-toggle]").count() == 0
-    assert _pipe_row(page, "row-long").locator("td").first.locator(":scope > [data-pipe-row-toggle]").count() == 1
+        assert shown[slug]["base"] == [], slug
+        assert shown[slug]["groups"] == [], slug
+        assert shown[slug]["sideways"] == [], slug
+    grouped = shown["grouped again"]
+    assert grouped["count"]
+    assert PHASE in grouped["label"] and PHASE in grouped["caption"]
+    assert grouped["t1"] == {"text": SUMMARY, "title": SUMMARY, "cut": True}
+    references = shown["references"]
+    assert references["base"] == [] and references["sideways"] == []
+    count, cell = references["r2"]
+    assert count == 2 and cell["cut"]
+    assert cell["title"] == "ada bo"
+    pipes = shown["pipes"]
+    assert pipes["pipe"] == []
+    assert pipes["five"] == []
+    assert pipes["sideways"] == []
+    assert pipes["long"] == {"text": PIPE_TEXT, "title": PIPE_TEXT, "cut": True}
+    assert pipes["link"][0] and pipes["link"][1] == 1
+    assert pipes["short toggles"] == 0
+    assert pipes["long toggles"] == 1
 
 
-@pytest.mark.hot("table-rows-phone")
-@pytest.mark.browser
-def test_the_pipe_header_row_is_as_without_the_option(reader) -> None:
-    headers = []
-    for build in ("on", "off"):
-        page = reader(build)
-        _show(page, "pipes", PIPE)
-        headers.append([page.locator(f"{table} thead").evaluate("head => head.outerHTML") for table in (PIPE, FIVE)])
+@pytest.mark.dom
+def test_the_pipe_header_row_is_as_without_the_option(walked) -> None:
+    """Each build's pipes chapter, the last step of the states table-rows-collapsed-pages and table-rows-off."""
+    head = lambda page: [page.locator(f"{table} thead").evaluate("head => head.outerHTML") for table in (PIPE, FIVE)] \
+        if page.locator(PIPE).count() else None
+    headers = [walked(name, head)[-1] for name in ("table-rows-collapsed-pages", "table-rows-off")]
     assert headers[0] == headers[1]
 
 
@@ -426,14 +484,24 @@ def test_the_print_book_shows_every_cell_and_caption_in_full(reader) -> None:
     assert book["caption"] and min(book["caption"]) > 30
 
 
-@pytest.mark.hot("table-rows-phone")
-@pytest.mark.browser
-def test_with_the_option_off_rows_and_captions_wrap_as_before(reader) -> None:
-    page = reader("off")
-    _show(page, "grouped")
-    assert page.locator(f"{SHELL}[data-rows-one-line], {SHELL} .data-table-clamp, {SHELL} [data-table-cut-toggle]").count() == 0
-    assert {row["key"] for row in _over(page, BASE_ROWS)} >= {"note:t1", "note:c1"}
-    assert len(_over(page, GROUP_ROWS)) == 1
-    _show(page, "pipes", PIPE)
-    assert page.locator("[data-active-chapter] .pipe-table-box, [data-pipe-row-toggle]").count() == 0
-    assert len(_over(page, f"{PIPE} tbody tr")) == 2
+def _off_read(page) -> dict | None:
+    if page.locator(PIPE).count():
+        return {"pipe boxes": page.locator("[data-active-chapter] .pipe-table-box, [data-pipe-row-toggle]").count(),
+                "pipe": _over(page, f"{PIPE} tbody tr")}
+    if not page.locator(SHELL).count():
+        return None
+    return {"marks": page.locator(f"{SHELL}[data-rows-one-line], {SHELL} .data-table-clamp, {SHELL} [data-table-cut-toggle]").count(),
+            "base": {row["key"] for row in _over(page, BASE_ROWS)}, "groups": len(_over(page, GROUP_ROWS))}
+
+
+@pytest.mark.dom
+def test_with_the_option_off_rows_and_captions_wrap_as_before(walked) -> None:
+    """The build with the option off, grouped and then pipes: the state table-rows-off, whose boxes are
+    Chromium's."""
+    taken = walked("table-rows-off", _off_read)
+    grouped, pipes = taken[3], taken[5]
+    assert grouped["marks"] == 0
+    assert grouped["base"] >= {"note:t1", "note:c1"}
+    assert grouped["groups"] == 1
+    assert pipes["pipe boxes"] == 0
+    assert len(pipes["pipe"]) == 2

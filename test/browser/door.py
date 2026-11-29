@@ -247,8 +247,12 @@ def write_recording(recording: dict) -> Path:
 
 def run_step(target, step: dict) -> None:
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
-    a chapter by its address, open a reader bar (``bar``, ``side``), or set inline styles on an
-    element (``style``, ``set``)."""
+    a chapter by its address, open a reader bar (``bar``, ``side``), set inline styles on an
+    element (``style``, ``set``), run a page function and await it (``run``, as a test drives the
+    runtime's API), click the first element a selector finds (``click``), drag the middle of the
+    first element a selector finds by ``by`` pixels in four moves (``drag``, as a reader drags a
+    bar's edge), give the page a media type (``media``: print or screen), or wait until an element a
+    selector finds shows (``wait``)."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -262,9 +266,25 @@ def run_step(target, step: dict) -> None:
         # Set inline styles on the element the selector finds, as a test narrows a reader's column.
         target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
                         [step["style"], step["set"]])
+    elif "run" in step:
+        target.evaluate(step["run"])
+    elif "click" in step:
+        target.locator(step["click"]).first.click()
+    elif "drag" in step:
+        box = target.locator(step["drag"]).first.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        target.mouse.move(x, y)
+        target.mouse.down()
+        target.mouse.move(x + step["by"][0], y + step["by"][1], steps=4)
+        target.mouse.up()
+    elif "media" in step:
+        target.emulate_media(media=step["media"])
+    elif "wait" in step:
+        target.wait_for_selector(step["wait"])
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
-                         "bar: a reader bar with its side, or style: a selector with set: its inline styles); "
+                         "bar: a reader bar with its side, style: a selector with set: its inline styles, run: a "
+                         "page function, click: a selector, drag: a selector with by: [x, y], media, or wait: a selector); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 

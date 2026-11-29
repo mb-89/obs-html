@@ -127,32 +127,66 @@ def test_everything_on_the_title_page_is_centered(tmp_path, reader_browser) -> N
     assert abs(sum(line) / len(line)) < 40
 
 
-@pytest.mark.hot("fixture-scrolling-desktop")
-@pytest.mark.browser
+def _boxes(fake_page, door_artifact, name: str, read: str) -> tuple[list, list[str]]:
+    """``read`` after each step of the state ``name`` on the fake, with its recording, and the page's errors."""
+    errors: list[str] = []
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    fake_page.on("console", lambda message: message.type == "error" and errors.append(message.text))
+    taken: list = []
+    door.open_state(fake_page, name, door_artifact(name), door.load_recording(name),
+                    after_step=lambda index: taken.append(fake_page.evaluate(read)))
+    return taken, errors
+
+
+@pytest.mark.dom
 @pytest.mark.parametrize("width, side", [(700, "right"), (700, "left"), (1100, "right"), (1100, "top")])
-def test_a_resized_bar_follows_the_pointer(artifact_page, width, side) -> None:
+def test_a_resized_bar_follows_the_pointer(fake_page, door_artifact, width, side) -> None:
     """A narrow screen insets an overlaid bar beside the chapter arrows; dragging its edge still
-    puts that edge under the pointer, as it does for a docked bar."""
-    artifact_page.set_viewport_size({"width": width, "height": 800})
-    artifact_page.evaluate(f"obsArtifact.openBar('filter', '{side}')")
-    handle = artifact_page.locator(f'[data-dock-region="{side}"] [data-dock-resize]')
-    start = handle.bounding_box()
+    puts that edge under the pointer, as it does for a docked bar. The state fixture-bar-<width>-<side>
+    opens the bar and drags its edge by 40 px; the boxes are Chromium's, before and after the drag."""
+    box = f"""() => {{
+        const box = (element) => {{ const r = element.getBoundingClientRect(); return {{x: r.x, y: r.y, width: r.width, height: r.height}}; }};
+        return [box(document.querySelector('[data-dock-region="{side}"] [data-dock-resize]')),
+                box(document.querySelector('[data-dock-region="{side}"]'))];
+    }}"""
+    taken, errors = _boxes(fake_page, door_artifact, f"fixture-bar-{width}-{side}", f"() => document.querySelector('[data-dock-region=\"{side}\"] [data-dock-resize]') ? ({box})() : null")
+    start, edge = taken[1][0], taken[2][1]
     x, y = start["x"] + start["width"] / 2, start["y"] + start["height"] / 2
     shift = {"right": (-40, 0), "left": (40, 0), "top": (0, 40)}[side]
-    artifact_page.mouse.move(x, y)
-    artifact_page.mouse.down()
-    artifact_page.mouse.move(x + shift[0], y + shift[1], steps=4)
-    artifact_page.mouse.up()
-    edge = artifact_page.locator(f'[data-dock-region="{side}"]').bounding_box()
     inner = {"right": edge["x"], "left": edge["x"] + edge["width"], "top": edge["y"] + edge["height"]}[side]
     pointer = x + shift[0] if side != "top" else y + shift[1]
     assert abs(inner - pointer) <= 1, f"test/test_artifact_browser.py: the {side} bar's edge is at {inner}, the pointer at {pointer}"
+    assert errors == []
+
+
+@pytest.mark.dom
+@pytest.mark.parametrize("paged", [False])
+def test_review_gutters_stay_clear_of_the_previous_arrow(fake_page, door_artifact, paged) -> None:
+    """Review mode's gutters (Accept, Reject, Reset) start beyond Previous's pointer area, so
+    neither covers the other wherever an item scrolls. The boxes are Chromium's, at 1100 by 800, recorded in
+    the state fixture-review-scrolling. The paged view's check is hot (below): on the fake, opening the
+    Comments bar in the paged view gives no review mode."""
+    taken, errors = _boxes(fake_page, door_artifact, f"fixture-review-{'paged' if paged else 'scrolling'}", """() => {
+        const arrow = document.querySelector(".chapter-nav-zone--previous").getBoundingClientRect();
+        return {arrow: {x: arrow.x, width: arrow.width}, review: Boolean(document.querySelector(".review-mode .review-gutter")),
+                gutters: [...document.querySelectorAll(".review-gutter")].filter((gutter) => gutter.checkVisibility())
+                    .map((gutter) => gutter.getBoundingClientRect().left)};
+    }""")
+    reviewing = taken[-1]
+    arrow, gutters = reviewing["arrow"], reviewing["gutters"]
+    assert reviewing["review"]
+    assert gutters, "test/test_artifact_browser.py: the fixture shows no review gutter"
+    reach = arrow["x"] + arrow["width"]
+    assert min(gutters) >= reach - 0.5, (
+        f"test/test_artifact_browser.py: a review gutter starts at {min(gutters)}px, inside "
+        f"Previous's pointer area, which ends at {reach}px")
+    assert errors == []
 
 
 @pytest.mark.hot("fixture-scrolling-desktop")
 @pytest.mark.browser
-@pytest.mark.parametrize("paged", [False, True])
-def test_review_gutters_stay_clear_of_the_previous_arrow(artifact_page, paged) -> None:
+@pytest.mark.parametrize("paged", [True])
+def test_review_gutters_stay_clear_of_the_previous_arrow_in_the_paged_view(artifact_page, paged) -> None:
     """Review mode's gutters (Accept, Reject, Reset) start beyond Previous's pointer area, so
     neither covers the other wherever an item scrolls."""
     artifact_page.set_viewport_size({"width": 1100, "height": 800})

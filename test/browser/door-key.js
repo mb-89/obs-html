@@ -18,10 +18,16 @@ function doorKey(element) {
         const parent = current.parentElement;
         let position = 1;
         if (parent) {
+            // The element is found among its siblings by a mark it carries, not by identity alone:
+            // happy-dom's children hold a select as the Proxy it wraps the element in, while a
+            // method of the select (getBoundingClientRect) sees the element itself.
+            const mark = Symbol("door-key");
+            current[mark] = true;
             for (const sibling of parent.children) {
-                if (sibling === current) break;
+                if (sibling === current || sibling[mark]) break;
                 if (sibling.localName === tag) position += 1;
             }
+            delete current[mark];
         }
         parts.unshift(`${tag}:${position}`);
         current = parent;
