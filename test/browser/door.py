@@ -247,8 +247,9 @@ def write_recording(recording: dict) -> Path:
 
 def run_step(target, step: dict) -> None:
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
-    a chapter by its address, open a reader bar (``bar``, ``side``), or set inline styles on an
-    element (``style``, ``set``)."""
+    a chapter by its address, open a reader bar (``bar``, ``side``), set inline styles on an
+    element (``style``, ``set``), choose a select's value (``select``, ``value``) or set properties
+    on every element a selector finds (``assign``, ``set``)."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -262,9 +263,22 @@ def run_step(target, step: dict) -> None:
         # Set inline styles on the element the selector finds, as a test narrows a reader's column.
         target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
                         [step["style"], step["set"]])
+    elif "select" in step:
+        # Choose a value in the select the selector finds, as a reader does: its change event follows.
+        target.evaluate("""([selector, value]) => {
+            const select = document.querySelector(selector);
+            select.value = value;
+            select.dispatchEvent(new Event('change'));
+        }""", [step["select"], step["value"]])
+    elif "assign" in step:
+        # Set properties on every element the selector finds, as a test opens every details element.
+        target.evaluate("""([selector, values]) => document.querySelectorAll(selector)
+            .forEach((element) => Object.assign(element, values))""", [step["assign"], step["set"]])
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
-                         "bar: a reader bar with its side, or style: a selector with set: its inline styles); "
+                         "bar: a reader bar with its side, style: a selector with set: its inline styles, "
+                         "select: a select's selector with its value, or assign: a selector with set: the "
+                         "properties of every element it finds); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 
