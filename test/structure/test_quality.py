@@ -55,7 +55,7 @@ BROWSER_FIXTURES = {"reader_browser", "shared_reader_browser", "overlay_scrollba
                     "full_phone_browser", "full_phone_pool"}
 # The fixtures that hand a test a page of the fake browser, happy-dom in Node (test/browser/
 # browser-door.md); test/conftest.py owns them. They start no Chromium.
-FAKE_BROWSER_FIXTURES = {"fake_page"}
+FAKE_BROWSER_FIXTURES = {"fake_page", "fake_pages"}
 # The fixtures that run a test on full Chromium instead of the headless shell; test/conftest.py
 # owns them. The PDF path's real browser (``chromium_pdf_browser``) is full Chromium too; its
 # ``pdf_browser`` is the fake browser.
