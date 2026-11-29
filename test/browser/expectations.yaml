@@ -438,6 +438,34 @@ states:
     context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
     steps:
       - {open: page}
+  # States of test_comments_browser.py, test_sandboxed_preview_browser.py, test_live_web_browser.py and
+  # test_library_doors_browser.py.
+  library-door-plotting-real:
+    artifact: test/test_library_doors_browser.py::plotting_real
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {style: '#hosts > div', set: {width: 400px}}
+    # The chart's host and the chart, whose sizes the plotting door reads on the fake.
+    boxes:
+      - '#hosts div'
+    # The chart's computed size, which the real library's autosize reads.
+    reads:
+      - '#hosts > div > div|width'
+      - '#hosts > div > div|height'
+  library-door-plotting-fake:
+    artifact: test/test_library_doors_browser.py::plotting_fake
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {style: '#hosts > div', set: {width: 400px}}
+    # The chart's host and the chart, whose sizes the plotting door reads on the fake.
+    boxes:
+      - '#hosts div'
+    # The chart's computed size, which the real library's autosize reads.
+    reads:
+      - '#hosts > div > div|width'
+      - '#hosts > div > div|height'
 
 expectations:
   - name: box

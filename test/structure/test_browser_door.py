@@ -51,8 +51,6 @@ RECORDS_NOTHING = {
     "test_door_recordings_browser.py": "it is the recorder: it records every top-level state the hot tests name",
     "test_startup_browser.py": "real paint timing, which no fake has",
     "test_page_pool_browser.py": "the door's own pool: a real browser's reuse, crash and hang",
-    "test_library_doors_browser.py": "its pages hold a library door alone and no artifact, and its subject is the "
-                                     "real library, to which the doors' fakes are held by the same suite",
     "test_chapter_sweep_browser.py": "its answer is that every chapter of every fixture Document opens and "
                                      "scrolls with no page error and no locked step, which no fake replays",
     # The real-browser tests hot-tests-on-change marked hot, as their rows say why no state records them.
@@ -62,8 +60,6 @@ RECORDS_NOTHING = {
                                 "figure, whose measuring pages are gone before a recording is taken",
     "test_table_headers_browser.py": "a tap with a coarse pointer on the emulated phone; the fake emulates no touch "
                                      "device",
-    "test_sandboxed_preview_browser.py": "three tests its row moves to the fake still open the real viewer frame, "
-                                         "whose page no state records yet",
 }
 
 
