@@ -247,8 +247,9 @@ def write_recording(recording: dict) -> Path:
 
 def run_step(target, step: dict) -> None:
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
-    a chapter by its address, open a reader bar (``bar``, ``side``), or set inline styles on an
-    element (``style``, ``set``)."""
+    a chapter by its address, open a reader bar (``bar``, ``side``), set inline styles on an
+    element (``style``, ``set``), click the first element a selector finds (``click``), or run a
+    page function (``evaluate``, with ``arg`` where given; an async one is awaited)."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -262,9 +263,16 @@ def run_step(target, step: dict) -> None:
         # Set inline styles on the element the selector finds, as a test narrows a reader's column.
         target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
                         [step["style"], step["set"]])
+    elif "click" in step:
+        # Click an element, as a reader clicks a key of the band.
+        target.locator(step["click"]).first.click()
+    elif "evaluate" in step:
+        # Run a page function, as a test calls the runtime (obsPages.setPaged) or posts notices.
+        target.evaluate(step["evaluate"], step.get("arg"))
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
-                         "bar: a reader bar with its side, or style: a selector with set: its inline styles); "
+                         "bar: a reader bar with its side, style: a selector with set: its inline styles, "
+                         "click: a selector, or evaluate: a page function with its arg); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 

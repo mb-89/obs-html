@@ -21,7 +21,10 @@
 #
 # A state is a fixture artifact, its context and the steps that lead there. Its artifact is a
 # Document file, or `<module>.py::<function>` for a Document a test module writes or the artifact's
-# HTML it builds. Step 0 is always the opened page. A state's `reads` (`<selector>|<property>`) are
+# HTML it builds. Step 0 is always the opened page; the steps after it open a chapter
+# (`{open: chapter, id: X}`), open a reader bar (`{bar: comments, side: right}`), set inline styles
+# (`{style: <selector>, set: {prop: value}}`), click the first element a selector finds
+# (`{click: <selector>}`) or run a page function (`{evaluate: <function>, arg: <value>}`). A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
 # computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
 # and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. A hot test names the states it visits
@@ -312,6 +315,50 @@ states:
     steps:
       - {open: page}
       - {open: chapter, id: register}
+  sent-line-phone:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: '[data-bless-key="bless"]'}
+      - {click: "[data-bless-send]"}
+      - evaluate: |-
+          () => new Promise((resolve) => {
+              const look = () => document.querySelector("[data-brief-notice]").hidden ? resolve() : setTimeout(look, 50);
+              look();
+          })
+    boxes:
+      - "[data-brief-notice]"
+      - "[data-top-band]"
+      - ".top-band a, .top-band button, .top-band summary, .top-band [data-bless-pill], .top-band [data-screens-title]"
+  sent-line-desktop:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: '[data-bless-key="bless"]'}
+      - {click: "[data-bless-send]"}
+      - evaluate: |-
+          () => new Promise((resolve) => {
+              const look = () => document.querySelector("[data-brief-notice]").hidden ? resolve() : setTimeout(look, 50);
+              look();
+          })
+    boxes:
+      - "[data-brief-notice]"
+      - "[data-top-band]"
+      - ".top-band a, .top-band button, .top-band summary, .top-band [data-bless-pill], .top-band [data-screens-title]"
+  sent-line-overlay-phone:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: "[data-chapter-body] .figure-expand"}
+      - {evaluate: "() => globalThis.obsNotices.brief('Shown in the overlay.')"}
+    boxes:
+      - "dialog.figure-overlay [data-brief-notice]"
   fixture-scrolling-desktop:
     artifact: test/test_artifact_browser.py::scrolling_fixture
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
