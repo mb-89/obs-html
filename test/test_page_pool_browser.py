@@ -98,7 +98,7 @@ def test_a_test_whose_browser_crashes_fails_naming_itself_and_the_next_gets_a_fr
     output = run_inner(tmp_path, CRASHING)
 
     assert "1 failed, 1 passed" in output, output
-    assert ("test/conftest.py: browser crashed: the chromium-headless-shell browser died while "
+    assert ("test/conftest.py: browser crashed: the Chromium browser died while "
             "test_inner.py::test_kills_its_browser ran") in output, output
     assert "pytest-timeout" not in output, output
 
@@ -172,7 +172,7 @@ FIRST_LEASE = """def test_needs_no_browser(request):
 
 
 def test_first_to_need_the_shell(reader_browser, request):
-    assert dict(request.node.user_properties)["launched"] == ["chromium-headless-shell"]
+    assert dict(request.node.user_properties)["launched"] == ["Chromium"]
     assert dict(request.node.user_properties)["warm pages"] == [1]
 """
 
