@@ -16,7 +16,7 @@ steps:
   id: intro
 - open: chapter
   id: appendix
-artifactDigest: sha256:a14a5298c83eb1d41e69255505fad5dada1c9a028afecb2acf3a2d36277d6e44
+artifactDigest: sha256:fdcc01113cb12211a56e6f35d309b327d6fd163a1c5a835996884a7a03342294
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -479,7 +479,7 @@ answers:
     - '#appendix--figure-response > div:1 > div:1'
     - '#appendix--figure-response > div:1 > div:1 > div:1 > div:1 > svg:1 > g:2'
     - html:1 > body:1 > div:1 > main:1 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1 > tbody:1 > tr:1
@@ -491,6 +491,8 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1 > thead:1 > tr:1 > th:2 >
       span:2
     cascade:
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingRight
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1 > thead:1 > tr:1 > th:2|font
@@ -501,8 +503,6 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1|--table-tree-indent
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1|borderCollapse
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1|font
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingLeft
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingRight
     - html:1 > body:1|font
     - html:1|--color-border
     - html:1|fontSize
@@ -539,7 +539,7 @@ answers:
     - '#appendix--figure-flow'
     - '#appendix--figure-response'
     - '#appendix--figure-response > div:1 > div:1'
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4
     - section:1 > div:2
     - section:1 > div:2 > table:1
     sizes:
@@ -589,11 +589,11 @@ answers:
       border: [200.5, 2502.59, 768, 450]
       rects: [[200.5, 2502.59, 768, 450]]
     '#appendix--figure-6':
-      border: [92, 2985.59, 985, 384.78]
-      rects: [[92, 2985.59, 985, 384.78]]
+      border: [92, 3023.97, 985, 77.19]
+      rects: [[92, 3023.97, 985, 77.19]]
     '#appendix--figure-7':
-      border: [92, 3390.38, 985, 216.19]
-      rects: [[92, 3390.38, 985, 216.19]]
+      border: [92, 3357.09, 985, 216.19]
+      rects: [[92, 3357.09, 985, 216.19]]
     '#appendix--figure-flow':
       border: [92, 643.5, 985, 982.84]
       rects: [[92, 643.5, 985, 982.84]]
@@ -609,9 +609,9 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1200, 936]
       rects: [[0, 64, 1200, 936]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [208.5, 64, 768, 3658.56]
-      rects: [[208.5, 64, 768, 3658.56]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4:
+      border: [292.5, 3023.97, 584, 77.19]
+      rects: [[292.5, 3023.97, 584, 77.19]]
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2:
       border: [292.5, 2052.83, 584, 135.77]
       rects: [[292.5, 2052.83, 584, 135.77]]
@@ -656,13 +656,13 @@ answers:
       scrollLeft: 0
     '#appendix--figure-6':
       clientWidth: 985
-      clientHeight: 383
+      clientHeight: 75
       scrollWidth: 985
-      scrollHeight: 383
+      scrollHeight: 75
       offsetWidth: 985
-      offsetHeight: 385
+      offsetHeight: 77
       offsetLeft: 92
-      offsetTop: 2922
+      offsetTop: 2960
       clientLeft: 0
       clientTop: 1
       scrollTop: 0
@@ -788,8 +788,8 @@ answers:
       content: [768, 450]
       border: [768, 450]
     '#appendix--figure-6':
-      content: [985, 358.78]
-      border: [985, 384.78]
+      content: [985, 51.19]
+      border: [985, 77.19]
     '#appendix--figure-7':
       content: [985, 190.19]
       border: [985, 216.19]
@@ -802,9 +802,9 @@ answers:
     '#appendix--figure-response > div:1 > div:1':
       content: [768, 450]
       border: [768, 450]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [584, 3546.56]
-      border: [768, 3658.56]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4:
+      content: [584, 77.19]
+      border: [584, 77.19]
   scroll-into-view: {}
   text-width:
     13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|1: 7.56
@@ -841,6 +841,8 @@ answers:
   fonts:
     status: loaded
   cascade:
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingRight: 0px
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
     : 1px
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
@@ -856,8 +858,6 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1|borderCollapse: collapse
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:2 > table:1|font: 13.6px / 20.4px Arial,
       "Helvetica Neue", sans-serif
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingLeft: 84px
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingRight: 100px
     html:1 > body:1|font: 16px Georgia, "Times New Roman", serif
     html:1|--color-border: light-dark(#bdbdbd,#5c5c5c)
     html:1|fontSize: 16px

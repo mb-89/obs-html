@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: record
-artifactDigest: sha256:6940d435490c4959b1cd01bc7bab5ddd7d889a00163d0f3ce35d07ae2aeb4306
+artifactDigest: sha256:2f0cde2bff13b257994391a0698236fdd9899fca98a3ebe938b9172e3515369e
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -56,8 +56,8 @@ answers:
     - '#record--figure-1'
   box:
     '#record--figure-1':
-      border: [16, 290.2, 358, 129.38]
-      rects: [[16, 290.2, 358, 129.38]]
+      border: [16, 290.2, 358, 350.58]
+      rects: [[16, 290.2, 358, 350.58]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -74,22 +74,22 @@ answers:
       border: [0, 64, 390, 780]
       rects: [[0, 64, 390, 780]]
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [0, 64, 390, 1317.38]
-      rects: [[0, 64, 390, 1317.38]]
+      border: [0, 64, 390, 1233.63]
+      rects: [[0, 64, 390, 1233.63]]
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
-      border: [12, 290.2, 366, 129.38]
-      rects: [[12, 290.2, 366, 129.38]]
+      border: [12, 290.2, 366, 350.58]
+      rects: [[12, 290.2, 366, 350.58]]
   sizes:
     window:
       innerWidth: 390
       innerHeight: 844
     '#record--figure-1':
       clientWidth: 358
-      clientHeight: 127
+      clientHeight: 349
       scrollWidth: 358
-      scrollHeight: 127
+      scrollHeight: 349
       offsetWidth: 358
-      offsetHeight: 129
+      offsetHeight: 351
       offsetLeft: 16
       offsetTop: 226
       clientLeft: 0
@@ -98,8 +98,8 @@ answers:
       scrollLeft: 0
   resize:
     '#record--figure-1':
-      content: [358, 103.38]
-      border: [358, 129.38]
+      content: [358, 324.58]
+      border: [358, 350.58]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]
@@ -113,11 +113,11 @@ answers:
       content: [0, 0]
       border: [0, 0]
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [366, 1269.38]
-      border: [390, 1317.38]
+      content: [366, 1185.63]
+      border: [390, 1233.63]
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
-      content: [366, 129.38]
-      border: [366, 129.38]
+      content: [366, 350.58]
+      border: [366, 350.58]
   scroll-into-view: {}
   text-width: {}
   image-size:

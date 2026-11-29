@@ -62,7 +62,7 @@ def _changes(figure: dict, criteria: dict[str, dict], names: dict[str, str]) -> 
             lines.append(f"{letter} winning could happen{watch}")
         elif ruling.get("ruling") == "nonsense":
             lines.append(f"{letter} winning is nonsense")
-    if figure.get("winner"):
+    if figure.get("winner") and lines:
         winner = figure["winner"]
         lines.append(f"Winner with these changes: {winner}{f' · {names[winner]}' if names.get(winner) else ''}")
     return lines
@@ -82,6 +82,8 @@ def record_html(chapter: dict) -> str:
             names.setdefault(chr(65 + index), short)
     state = STATES[verdict["verdict"]]
     letter = verdict.get("pick", {}).get("option")
+    if verdict["verdict"] == "bless":  # A Bless accepts the winner its figure records (bless.js, payload).
+        letter = next((figure["winner"] for figure in verdict.get("figures", {}).values() if figure.get("winner")), None)
     if letter == "none":
         state = NONE
     elif letter:

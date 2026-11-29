@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: gallery
-artifactDigest: sha256:7c85ea492eaa1ebecd0920a1820737ed7868c682896f97ab16e9919ff93024b5
+artifactDigest: sha256:d55f41dba56d29d449fdceb9968e988a09b8f18f21014d7047c9819a4b80bf8a
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -153,10 +153,10 @@ answers:
     - '#gallery--block-svg-figure'
     - '#gallery--block-timeline-figure'
     - html:1 > body:1 > div:1 > main:1 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     cascade:
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingLeft
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingRight
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight
     - html:1|--color-border
     - html:1|fontSize
     image-size:
@@ -194,7 +194,7 @@ answers:
     - '#gallery--block-sankey-figure'
     - '#gallery--block-svg-figure'
     - '#gallery--block-timeline-figure'
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     sizes:
     - '#gallery--block-equations-figure > div:1 > div:2'
     - '#gallery--block-plot-figure > div:1 > div:1'
@@ -225,8 +225,8 @@ answers:
       border: [900.66, 2441.8, 120, 48]
       rects: [[900.66, 2441.8, 120, 48]]
     '#gallery--block-pugh-figure':
-      border: [92, 3704.36, 985, 638.59]
-      rects: [[92, 3704.36, 985, 638.59]]
+      border: [92, 3742.73, 985, 224.41]
+      rects: [[92, 3742.73, 985, 224.41]]
     '#gallery--block-sankey-figure':
       border: [92, 1298.56, 985, 1010.23]
       rects: [[92, 1298.56, 985, 1010.23]]
@@ -234,14 +234,14 @@ answers:
       border: [92, 732.67, 985, 545.89]
       rects: [[92, 732.67, 985, 545.89]]
     '#gallery--block-timeline-figure':
-      border: [92, 4362.95, 985, 243.58]
-      rects: [[92, 4362.95, 985, 243.58]]
+      border: [92, 4374.64, 985, 243.58]
+      rects: [[92, 4374.64, 985, 243.58]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1200, 936]
       rects: [[0, 64, 1200, 936]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [208.5, 64, 768, 4658.53]
-      rects: [[208.5, 64, 768, 4658.53]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
+      border: [292.5, 3742.73, 584, 224.41]
+      rects: [[292.5, 3742.73, 584, 224.41]]
   sizes:
     window:
       innerWidth: 1200
@@ -274,13 +274,13 @@ answers:
       scrollLeft: 0
     '#gallery--block-pugh-figure':
       clientWidth: 985
-      clientHeight: 637
+      clientHeight: 222
       scrollWidth: 985
-      scrollHeight: 637
+      scrollHeight: 222
       offsetWidth: 985
-      offsetHeight: 639
+      offsetHeight: 224
       offsetLeft: 92
-      offsetTop: 3640
+      offsetTop: 3679
       clientLeft: 0
       clientTop: 1
       scrollTop: 0
@@ -308,8 +308,8 @@ answers:
       content: [768, 450]
       border: [768, 450]
     '#gallery--block-pugh-figure':
-      content: [985, 612.59]
-      border: [985, 638.59]
+      content: [985, 198.41]
+      border: [985, 224.41]
     '#gallery--block-sankey-figure':
       content: [985, 984.23]
       border: [985, 1010.23]
@@ -319,9 +319,9 @@ answers:
     '#gallery--block-timeline-figure':
       content: [985, 217.58]
       border: [985, 243.58]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [584, 4546.53]
-      border: [768, 4658.53]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
+      content: [584, 224.41]
+      border: [584, 224.41]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -343,8 +343,8 @@ answers:
   fonts:
     status: loaded
   cascade:
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingLeft: 84px
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingRight: 100px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight: 0px
     html:1|--color-border: light-dark(#bdbdbd,#5c5c5c)
     html:1|fontSize: 16px
   media:

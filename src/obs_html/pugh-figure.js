@@ -7,20 +7,20 @@
    stays here, as an argument in its hover card.
 
    Top to bottom (artifact-ui.md, Decision figures): Potential solutions, the options list (a row
-   an option, expandable, the winner marked, and where the chapter asks for a bless a radio each
-   and None of the above: the band's pick state, obsBless.pick, obsBless.picked,
-   obs-bless-change); Proposed winner, the box of the Y-statement and the proposed option's success
-   criterion, which follows the pick; then Details, the tabs of TABS, each with its badge where it
+   an option, expandable, the winner starred and expanded at first, and where the chapter asks for
+   a bless a radio each and None of the above, the winner's checked until the reader picks: the
+   band's pick state, obsBless.pick, obsBless.picked, obs-bless-change), then the optional bottom
+   line where the verdict part ships; then Details, the tabs of TABS, each with its badge where it
    has one and each chart with the question it answers (Matrix: the table, or below ROWS_BELOW of
    the figure's width its rows; Checklist; Sensitivity; Pareto), and one tab for each section of
    the chapter the page rendered into the figure's details (render.py, decision tabs). In a decision
-   chapter the box and the details are the page's own elements after the figure (proposedOf,
-   detailsOf); elsewhere they follow the options in the figure. Every hover or tap help is the artifact's hover card (hover-card.js;
+   chapter the details are the page's own element after the figure (detailsOf); elsewhere they
+   follow the options in the figure. Every hover or tap help is the artifact's hover card (hover-card.js;
    artifact.js registers [data-pugh-hover] to hover()).
 
    The reader's weights, marks, rulings and tripwires, the options expanded and the tab are
    session-only view state, kept per figure anchor; readerState() gives the first four by figure
-   anchor, options by letter. Print shows the options expanded, the Y-statement and the Matrix
+   anchor, options by letter. Print shows the options expanded and the Matrix
    tab as the reader left it, with a caption note where weights or marks changed.
 
    A figure whose chapter carries an answer (obs input-model, Answers) shows the answer's weights,
@@ -211,7 +211,7 @@ globalThis.obsPugh = (() => {
   }
 
   /** An option's success criterion, "Success criterion: …", where the fence gives it one; ``part``
-      names it for the page (the expander's or the Proposed winner box's). */
+      names it for the page. */
   function successLine(option, part) {
     if (!option?.success) return null;
     const node = element("p", {className: "pugh-success"}, element("strong", {textContent: "Success criterion:"}), " ", option.success);
@@ -227,14 +227,23 @@ globalThis.obsPugh = (() => {
       the figure redraws; print expands all. */
   function solutions(figure, spec, result, figureModel, view, print) {
     const picks = !print && !view.locked && Boolean(globalThis.obsBless?.asks(figure.id));
-    const picked = picks ? globalThis.obsBless.picked(figure.id) : null;
     const winner = result.suggestion?.key;
+    // The reader's pick where there is one, else the winner's radio as the visual default, which records nothing.
+    const picked = picks ? globalThis.obsBless.picked(figure.id) ?? (winner ? figureModel.byKey[winner].letter : null) : null;
     const radio = (value, label) => {
       const input = element("input", {type: "radio", className: "pugh-pick", name: `${figure.id}--pugh-pick`, value, checked: picked === value});
       input.dataset.pughPick = value;
       input.setAttribute("aria-label", label);
       input.addEventListener("click", () => globalThis.obsBless.pick(figure.id, value));
       return input;
+    };
+    const star = () => {
+      const mark = element("span", {className: "pugh-star", textContent: "★"});
+      mark.dataset.pughTag = "winner";
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", "suggested option");
+      mark.title = "Suggested option";
+      return mark;
     };
     const tagged = (name, text) => {
       const mark = element("span", {className: `pugh-tag pugh-tag-${name}`, textContent: text});
@@ -251,9 +260,9 @@ globalThis.obsPugh = (() => {
       const arrow = element("span", {className: "pugh-arrow"});
       arrow.dataset.pughArrow = "";
       arrow.setAttribute("aria-hidden", "true");
-      const details = element("details", {open: print || Boolean(view.open[option.letter])},
+      const details = element("details", {open: print || (view.open[option.letter] ?? option.key === winner)},
         element("summary", {}, arrow, element("span", {className: "pugh-summary-line"}, named(option), !option.short ? ` · ${option.name}` : "",
-          ...(option.key === winner ? tagged("winner", "winner") : []),
+          ...(option.key === winner ? [" ", star()] : []),
           ...(spec.matrix.chosen === option.key && option.key !== winner ? tagged("chosen", "chosen") : []))),
         option.short && labelAdds(option.short, option.name) ? element("p", {className: "pugh-option-label", textContent: option.name}) : null,
         option.what ? element("p", {className: "pugh-option-what", textContent: option.what}) : null,
@@ -278,60 +287,20 @@ globalThis.obsPugh = (() => {
     box.dataset.pughPart = "options";
     return box;
   }
-  /** A criterion's label spliced into the Y-statement: lower-case at its start, unless it starts
-      with an acronym, a first word of two or more characters with a capital and no lower-case
-      letter ("CI upkeep"), or is a code span, starting with a backtick (artifact-ui.md, Decision figures). */
-  function spliced(label) {
-    const first = label.split(" ")[0];
-    const acronym = first.length > 1 && /\p{Lu}/u.test(first) && !/\p{Ll}/u.test(first);
-    return acronym || label.startsWith("`") ? label : label.charAt(0).toLowerCase() + label.slice(1);
-  }
-  /** The option the Proposed winner box speaks for: the reader's pick where there is one ("none"
-      for None of the above), else the winner's letter, else null where no option fits. */
-  const proposedLetter = (result, figureModel, pick) => pick ?? (result.suggestion ? figureModel.byKey[result.suggestion.key].letter : null);
-  /** The Y-statement (artifact-ui.md, Decision figures): the decision in one sentence, for the
-      reader's pick where there is one, else for the winner: "In the context of ‹context›, facing
-      ‹concern›, we decided for ‹option› and against ‹the others›, to achieve ‹its three largest
-      weighted gains›, accepting ‹its losses›." */
-  function statement(spec, result, figureModel, pick) {
-    const node = element("p", {className: "pugh-statement"});
-    node.dataset.pughPart = "statement";
-    const letter = proposedLetter(result, figureModel, pick);
-    const lead = [spec.matrix.context && `In the context of ${spec.matrix.context}`, spec.matrix.concern && `facing ${spec.matrix.concern}`].filter(Boolean);
-    const decided = lead.length ? `${lead.join(", ")}, we decided` : "We decided";
-    if (!letter) node.textContent = "No option fits.";
-    else if (letter === "none") node.textContent = `${decided} against all of ${list(figureModel.options.map(tag))}.`;
-    else {
-      const option = figureModel.byLetter[letter], candidate = result.candidates.find(c => c.key === option.key);
-      const weighted = result.criteria.map((criterion, index) => ({criterion, value: (candidate.marks[criterion.key] ?? 0) * result.weights[index]}));
-      const gains = weighted.filter(item => item.value > 0).sort((a, b) => b.value - a.value).slice(0, 3);
-      const losses = weighted.filter(item => item.value < 0).sort((a, b) => a.value - b.value);
-      const others = figureModel.options.filter(other => other !== option).map(tag);
-      node.textContent = `${decided} for ${tag(option)}${others.length ? ` and against ${list(others)}` : ""}`
-        + `${gains.length ? `, to achieve ${list(gains.map(item => spliced(item.criterion.label)))}` : ""}`
-        + `${losses.length ? `, accepting ${list(losses.map(item => spliced(item.criterion.label)))}` : ""}.`;
-    }
-    return node;
-  }
-  /** The Proposed winner box (artifact-ui.md, Decision figures): the report's bottom-line-up-front
-      box (render.py, the important callout's content-emphasis card) holding the Y-statement, then
-      the proposed option's success criterion where it has one. */
-  function proposed(spec, result, figureModel, pick) {
-    const letter = proposedLetter(result, figureModel, pick);
-    const box = element("aside", {className: "content-card content-emphasis pugh-proposed-box"},
-      statement(spec, result, figureModel, pick), successLine(letter && figureModel.byLetter[letter], "success")/* part verdict { */,
-      ...(globalThis.obsPughVerdict?.bottomLine(result, figureModel) ?? [])/* } part verdict */);
-    box.dataset.pughPart = "proposed";
-    box.setAttribute("aria-label", "Proposed winner");
+  /** The optional bottom line (artifact-ui.md, Decision figures): the engine's verdict lines after
+      the options list where the verdict part ships, else null. */
+  function bottomLine(result, figureModel) {
+    const lines = []/* part verdict { */.concat(globalThis.obsPughVerdict?.bottomLine(result, figureModel) ?? [])/* } part verdict */;
+    if (!lines.length) return null;
+    const box = element("div", {className: "pugh-bottom-line"}, ...lines);
+    box.dataset.pughPart = "bottom-line";
     return box;
   }
-  /** The band's pick changed (bless.js): the options list's radios show it and the Proposed winner box follows it. */
+  /** The band's pick changed (bless.js): the options list's radios show it, else the winner's. */
   document.addEventListener("obs-bless-change", () => {
     document.querySelectorAll('[data-figure-kind="pugh"].figure-pugh-ready').forEach(figure => {
-      const shown = drawn.get(figure), picked = globalThis.obsBless.picked(figure.id);
+      const picked = globalThis.obsBless.picked(figure.id) ?? figure.dataset.pughWinner;
       figure.querySelectorAll("[data-pugh-pick]").forEach(input => { input.checked = picked === input.value; });
-      const box = (proposedOf(figure) ?? figure).querySelector('[data-pugh-part="proposed"]');
-      if (shown && box && !shown.print) box.replaceWith(proposed(shown.spec, shown.result, shown.figureModel, picked ?? undefined));
     });
   });
   /** An option's card: its letter and short name, datum or winner, its label where that says more
@@ -880,7 +849,7 @@ globalThis.obsPugh = (() => {
     tab.setAttribute("aria-label", `${label}, ${badge.says}`);
   }
   /** A decision chapter's ``part`` (render.py, decision tabs): the page's element after the figure
-      that holds its Proposed winner box ("proposed") or its tabs ("details"), in the same chapter
+      that holds its tabs ("details"), in the same chapter
       body as the figure (the reading view, a page view or the print book), or null where the figure
       holds it itself. */
   function partOf(figure, part) {
@@ -890,10 +859,9 @@ globalThis.obsPugh = (() => {
       .find(node => node.closest(".chapter-body") === body) ?? null;
   }
   const detailsOf = figure => partOf(figure, "details");
-  const proposedOf = figure => partOf(figure, "proposed");
-  /** The figure whose details or Proposed winner box ``holder`` holds, in the same chapter body. */
+  /** The figure whose details ``holder`` holds, in the same chapter body. */
   function figureOf(holder) {
-    const body = holder.closest(".chapter-body"), anchor = holder.dataset.pughDetails ?? holder.dataset.pughProposed;
+    const body = holder.closest(".chapter-body"), anchor = holder.dataset.pughDetails;
     return [...(body ?? document).querySelectorAll(`[data-figure-kind="pugh"][data-pugh-anchor="${CSS.escape(anchor)}"]`)]
       .find(node => node.closest(".chapter-body") === body) ?? null;
   }
@@ -970,10 +938,7 @@ globalThis.obsPugh = (() => {
       reset.addEventListener("click", () => reset_(figure, spec));
       matrix.append(reset);
     }
-    const picked = print || view.locked ? null : globalThis.obsBless?.asks(figure.id) ? globalThis.obsBless.picked(figure.id) : null;
-    const box = proposed(spec, result, figureModel, picked ?? undefined), holder = proposedOf(figure);
-    if (holder) holder.replaceChildren(box);
-    const top = [solutions(figure, spec, result, figureModel, view, print), holder ? null : box].filter(Boolean);
+    const top = [solutions(figure, spec, result, figureModel, view, print), bottomLine(result, figureModel)].filter(Boolean);
     const sections = all.filter(tab => tab.section).map(tab => tab.section);
     const details = detailsOf(figure);
     const place = (...below) => {
@@ -1067,7 +1032,7 @@ globalThis.obsPugh = (() => {
   /** A figure's options as it letters and names them: letter, name and short name (model), for the
       bless pill's "Picked B · Close" (bless.js). */
   const options = spec => model(spec).options.map(({letter, name, short}) => ({letter, name, short}));
-  /** A page layout placed a decision chapter's details or its Proposed winner box (figures.js, place):
+  /** A page layout placed a decision chapter's details (figures.js, place):
       its figure draws them there, as the reader sees it, or in a print copy as it prints. */
   function placeDetails(holder) {
     const figure = figureOf(holder);

@@ -79,7 +79,7 @@ globalThis.obsPughVerdict = (() => {
     delete view.lifts;
     delete view.datum;
   }
-  /** The bottom line's lines for the Proposed winner box, each a paragraph ``data-pugh-part`` names. */
+  /** The bottom line's lines after the options list, each a paragraph ``data-pugh-part`` names. */
   function bottomLine(result, figureModel) {
     return bottomLineOf(result, nameIn(figureModel), letterIn(figureModel), value => engine().fmt(value)).map((line, index) => {
       const node = element("p", {className: `pugh-bottom pugh-bottom-${line.part}`, textContent: line.text});

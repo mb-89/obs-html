@@ -187,8 +187,8 @@ def test_on_a_phone_a_mark_a_weight_and_a_pick_take_one_tap_each(fake_page, door
     assert picked["three"]["pick"] == {"figure": THREE, "option": "C"}
     assert shown == {"A": False, "B": False, "C": True, "none": False}
     assert none == ("none", True)
-    # The active pick, chosen again, clears to pending.
-    assert cleared == (None, {"A": False, "B": False, "C": False, "none": False})
+    # The active pick, chosen again, clears to pending; the winner's radio shows again, recording nothing.
+    assert cleared == (None, {"A": False, "B": True, "C": False, "none": False})
     assert sorted(matrix.locator(".pugh-changed").evaluate_all("nodes => nodes.map(n => n.dataset.pughMark || n.dataset.pughWeight)")) \
         == ["C:readable", "effort"]
     assert errors == []
@@ -273,7 +273,6 @@ def test_where_there_is_room_an_option_reads_as_its_letter_and_short_name(phone_
 
     heads = matrix.locator("thead [data-pugh-option]").evaluate_all(
         "cells => cells.map(cell => cell.querySelector('.pugh-column-name')?.textContent ?? '')")
-    said = page.locator(f'[data-pugh-proposed="{THREE}"] [data-pugh-part="statement"]').inner_text()
     listed = figure.locator(".pugh-option-list summary").first.inner_text()
     matrix.locator('[data-pugh-tab="sensitivity"]').click()
     share = matrix.locator("[data-pugh-share]").inner_text()
@@ -284,7 +283,6 @@ def test_where_there_is_room_an_option_reads_as_its_letter_and_short_name(phone_
 
     # A short name is the fence's short, else a label of at most 5 words; a longer label leaves the letter alone.
     assert heads == ["Comment export", "Artifact", "Answers file alone"]
-    assert "for B · Artifact" in said and "A · Comment export" in said
     assert listed == "A · Comment export"
     assert share.startswith("B · Artifact wins ")
     assert five[3] == "" and five[1] == "An object bucket"
@@ -424,8 +422,8 @@ LISTED = """anchor => [...document.querySelectorAll(`#${anchor} .pugh-option-lis
 
 
 @pytest.mark.parametrize("anchor, names", [
-    (THREE, ["A · Comment export", "B · Artifact winner", "C · Answers file alone"]),
-    (FIVE, ["A · A local disk", "B · An object bucket", "C · The repository winner", "D · A page of the team wiki",
+    (THREE, ["A · Comment export", "B · Artifact ★", "C · Answers file alone"]),
+    (FIVE, ["A · A local disk", "B · An object bucket", "C · The repository ★", "D · A page of the team wiki",
             "E · Mail to the owner"])])
 @pytest.mark.dom
 def test_the_options_list_says_each_name_once(fake_page, door_artifact, anchor, names):
@@ -461,7 +459,7 @@ def test_the_options_list_and_the_popover_say_each_name_once(fake_page, door_art
 
     said = page.evaluate(SAID, THREE)
 
-    assert said["list"] == ["A · Comment export", "B · Artifact winner", "C · Answers file alone"]
+    assert said["list"] == ["A · Comment export", "B · Artifact ★", "C · Answers file alone"]
     assert said["abouts"] == [
         ["A · Comment export (the datum)", "A document-level comment in the comment export."],
         ["B · Artifact (the winner)", "obs-document --answers builds the artifact with the answers in it."],
