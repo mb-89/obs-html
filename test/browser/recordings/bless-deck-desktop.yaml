@@ -14,23 +14,23 @@ steps:
 - open: page
 - open: chapter
   id: record
-artifactDigest: sha256:4368aeb115274aef143b8cb78cf4f834070b82bb8270b2db16d2d29a48802083
+artifactDigest: sha256:6940d435490c4959b1cd01bc7bab5ddd7d889a00163d0f3ce35d07ae2aeb4306
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#record > div:1'
-    - '#record > div:1 > div:2'
     - '#record--figure-1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     cascade:
-    - '#record > div:1 > div:2|paddingLeft'
-    - '#record > div:1 > div:2|paddingRight'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight
     - html:1|fontSize
     image-size:
     - '#record--figure-1 > button:1 > span:1 > img:1'
@@ -45,22 +45,16 @@ answers:
     - print
     - screen
     resize:
-    - '#record > div:1'
-    - '#record > div:1 > div:2'
     - '#record--figure-1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     sizes:
     - '#record--figure-1'
   box:
-    '#record > div:1':
-      border: [0, 64, 1265, 878.48]
-      rects: [[0, 64, 1265, 878.48]]
-    '#record > div:1 > div:2':
-      border: [28, 252.66, 1209, 129.38]
-      rects: [[28, 252.66, 1209, 129.38]]
     '#record--figure-1':
       border: [56.5, 252.66, 1152, 129.38]
       rects: [[56.5, 252.66, 1152, 129.38]]
@@ -79,6 +73,12 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 1265, 878.48]
+      rects: [[0, 64, 1265, 878.48]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
+      border: [28, 252.66, 1209, 129.38]
+      rects: [[28, 252.66, 1209, 129.38]]
   sizes:
     window:
       innerWidth: 1280
@@ -97,12 +97,6 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#record > div:1':
-      content: [1209, 830.48]
-      border: [1265, 878.48]
-    '#record > div:1 > div:2':
-      content: [1209, 129.38]
-      border: [1209, 129.38]
     '#record--figure-1':
       content: [1152, 103.38]
       border: [1152, 129.38]
@@ -118,6 +112,12 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1209, 830.48]
+      border: [1265, 878.48]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
+      content: [1209, 129.38]
+      border: [1209, 129.38]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -127,8 +127,8 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#record > div:1 > div:2|paddingLeft': 0px
-    '#record > div:1 > div:2|paddingRight': 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight: 0px
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false

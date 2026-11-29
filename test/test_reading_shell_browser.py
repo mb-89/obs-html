@@ -197,6 +197,21 @@ def test_the_contents_and_previous_next_walk_the_same_chapters(door_artifact, fa
     assert_contents_and_walk(fake_page, door_artifact, "reading-shell-walk", ["one", "one-a", "one-b", "two"])
 
 
+@pytest.mark.dom
+def test_a_chapter_opened_by_its_address_is_no_fragment_target(door_artifact, fake_page) -> None:
+    """A chapter opened by its address opens at its top (spec/artifact-ui.md, chapter navigation):
+    no element carries the chapter's slug as its id, so the browser's own fragment scroll has no
+    target to bring into view after the chapter's reset to scrollTop 0 (obs-html#37: on a phone it
+    left the chapter 16 px down once #74 dropped the startup focus())."""
+    errors: list[str] = []
+    frame = open_state(fake_page, door_artifact, "reading-shell-walk", errors)
+    for slug in ("one", "two"):
+        frame.evaluate(f"location.hash = '#{slug}'")
+        frame.wait_for_function(f"document.querySelector('[data-active-chapter]').dataset.chapter === '{slug}'")
+        assert frame.evaluate(f"document.querySelectorAll('[id=\"{slug}\"]').length") == 0, slug
+    assert errors == []
+
+
 def commented_manifest_artifact() -> str:
     """The state reading-shell-commented-manifest's artifact: a vault whose manifest comments lines
     out, built by obs-document and rendered by obs-html in the current folder."""

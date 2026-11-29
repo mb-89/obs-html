@@ -192,7 +192,7 @@ def test_a_word_only_in_a_hidden_field_finds_the_note_but_not_its_row(open_chapt
     assert notes
     page.locator(f"[data-search-hit='{notes[0]}']").click()
     # The note's page shows every field, its date on its front matter card in the Comments bar, highlighted.
-    page.locator("[data-active-chapter]#t1").wait_for()
+    page.locator("[data-active-chapter][data-chapter='t1']").wait_for()
     page.locator("[data-metadata-card='frontmatter:t1'] .search-highlight", has_text=DATE).wait_for()
 
 
