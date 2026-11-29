@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: register
-artifactDigest: sha256:abfb8dee7e20406cd1fac9c9d3dc47656df6e44dab9f44b44d3818d9425c4683
+artifactDigest: sha256:efecbccb7795da31ddea577c0f6b5e73fd6687e0237d97feb93c064d6f25b68a
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -197,6 +197,7 @@ answers:
       content: [390, 1600.11]
       border: [390, 1600.11]
   scroll-into-view: {}
+  hit: null
   text-width:
     14.6667px / 22.0001px Georgia, "Times New Roman", serif|1: 7.33
     14.6667px / 22.0001px Georgia, "Times New Roman", serif|2: 7.33
@@ -507,6 +508,7 @@ answers:
       scrollLeft: 0
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width:
     13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|1: 7.56
     13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|2: 7.56

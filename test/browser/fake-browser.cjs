@@ -30,6 +30,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const readline = require("node:readline");
 const util = require("node:util");
+const vm = require("node:vm");
 const {fileURLToPath} = require("node:url");
 const {resolveObjectURL} = require("node:buffer");
 const {doorKey, doorElement} = require("./door-key.js");
@@ -51,6 +52,13 @@ const CHARACTER_WIDTH = 7;
 // How many tasks the page may run at one instant of its clock before a wait gives up on it: a
 // timer loop of zero delays never lets the clock move.
 const TASKS_PER_INSTANT = 10000;
+// The wall-clock milliseconds one task of the page's clock may run before the fake stops it, as a
+// browser's hang monitor stops a page whose main thread locks: the page is then locked, and every
+// later wait on it ends unanswered (browser-door.md, The fake browser).
+const TASK_BOUND_MS = 10000;
+// Each task runs through this script in the page's context, so its bound interrupts the task.
+const TASK = Symbol.for("fake-browser.task");
+const BOUNDED_TASK = new vm.Script("globalThis[Symbol.for('fake-browser.task')]()");
 // How many turns of Node's event loop a settling page may wait for work it awaits outside happy-dom
 // (a stream, a digest, a local server's answer) before it counts as idle: a stream nobody ends
 // would otherwise hold every wait.
@@ -756,6 +764,78 @@ function globPattern(glob) {
     return new RegExp(`^${source}$`);
 }
 
+// The response headers a cross-origin CORS response shows the page without exposing them.
+const CORS_SAFELISTED = new Set(["cache-control", "content-language", "content-length", "content-type", "expires",
+    "last-modified", "pragma"]);
+
+function lowerHeaders(headers) {
+    return Object.fromEntries(Object.entries(headers || {}).map(([name, value]) => [name.toLowerCase(), String(value)]));
+}
+
+// A Content Security Policy header as the fake enforces it: its sandbox flags (null: no sandbox) and
+// whether its connect-src (else default-src) allows a request's URL.
+function parsePolicy(text) {
+    const directives = {};
+    for (const part of String(text).split(";")) {
+        const [name, ...values] = part.trim().split(/\s+/);
+        if (name && !(name.toLowerCase() in directives)) directives[name.toLowerCase()] = values;
+    }
+    const sources = directives["connect-src"] || directives["default-src"] || null;
+    const allowed = (source, url, origin) => {
+        const lower = source.toLowerCase();
+        if (lower === "'self'") return origin !== "null" && url.origin === origin;
+        if (lower === "*") return ["http:", "https:", "ws:", "wss:"].includes(url.protocol);
+        if (/^[a-z][a-z0-9+.-]*:$/.test(lower)) return url.protocol === lower;
+        if (lower.startsWith("'")) return false;
+        const found = /^(?:([a-z][a-z0-9+.-]*):\/\/)?(\*\.)?([^/:]+)(?::(\d+|\*))?(\/.*)?$/.exec(lower);
+        if (!found) return false;
+        const [, scheme, wildcard, host, port, path] = found;
+        if (scheme && `${scheme}:` !== url.protocol) return false;
+        if (!scheme && !["http:", "https:"].includes(url.protocol)) return false;
+        const hostname = url.hostname.toLowerCase();
+        if (wildcard ? !hostname.endsWith(`.${host}`) : hostname !== host) return false;
+        if (port && port !== "*" && url.port !== port) return false;
+        return !path || (path.endsWith("/") ? url.pathname.startsWith(path) : url.pathname === path);
+    };
+    return {
+        text: String(text),
+        sandbox: "sandbox" in directives ? directives.sandbox.map((flag) => flag.toLowerCase()) : null,
+        connects(address, window, origin) {
+            if (!sources) return true;
+            const url = new URL(address, String(window.location.href));
+            return sources.some((source) => allowed(source, url, origin));
+        },
+    };
+}
+
+// A sandboxed document without allow-same-origin has an opaque origin, whose storage throws on
+// every access, as Chromium's does.
+function sandboxStorage(window) {
+    for (const name of ["localStorage", "sessionStorage"]) {
+        Object.defineProperty(window, name, {configurable: true, get() {
+            throw new window.DOMException(`Failed to read the '${name}' property from 'Window': The document is ` +
+                "sandboxed and lacks the 'allow-same-origin' flag.", "SecurityError");
+        }});
+    }
+}
+
+// The routed requests waiting for the test's answer, by serial; the host's channel asks the facade
+// while a call runs and the facade's routeReply line answers (fake_page.py, FakeBrowser.call).
+const ROUTE_ANSWERS = new Map();
+let routeSerial = 0;
+
+function askRoute(page, handler, request) {
+    if (require.main !== module) {
+        return Promise.reject(new FakeError("unsupported", `${NAME}: a route needs the facade's channel (${NOTE}).`));
+    }
+    routeSerial += 1;
+    const serial = routeSerial;
+    return new Promise((resolve) => {
+        ROUTE_ANSWERS.set(serial, resolve);
+        process.stdout.write(JSON.stringify({route: serial, page, handler, request}) + "\n");
+    });
+}
+
 // The page's clock: timers, intervals, animation frames and idle callbacks as tasks at virtual times.
 class Clock {
     constructor(page) {
@@ -797,12 +877,17 @@ class Clock {
         this.now = Math.max(this.now, task.at);
         if (task.interval) this.tasks.push({...task, at: this.now + task.interval});
         const window = this.page.window;
-        try {
+        if (this.page.locked) return;
+        window[TASK] = () => {
             if (typeof task.handler === "string") window.eval(task.handler);
             else if (task.args === null) task.handler.call(window, this.now);
             else task.handler.apply(window, task.args);
+        };
+        try {
+            BOUNDED_TASK.runInContext(window, {timeout: TASK_BOUND_MS});
         } catch (error) {
-            this.page.uncaught(error);
+            if (error?.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") this.page.locked = true;
+            else this.page.uncaught(error);
         }
     }
 
@@ -842,6 +927,12 @@ class FakePage {
         // patterns whose requests fail as an aborted route fails them (route with route.abort()).
         this.initScripts = [];
         this.aborted = [];
+        // The routes a test gave (FakePage.route in fake_page.py): {pattern, handler}, the latest first
+        // to match; the cookies of the page's context; and the Content Security Policy of the document
+        // a route served (null: none).
+        this.routes = [];
+        this.cookies = [];
+        this.policy = null;
         this.media = {mediaType: "screen", prefersColorScheme: "light", prefersReducedMotion: "no-preference",
             forcedColors: "none", ...(options.media || {})};
         this.events = [];
@@ -983,10 +1074,7 @@ class FakePage {
             viewport: {width: this.viewport[0], height: this.viewport[1], devicePixelRatio: context.scale || 1},
             navigation: {disableMainFrameNavigation: true, disableChildPageNavigation: true},
             fetch: {interceptor: {
-                beforeAsyncRequest: ({request, window}) => {
-                    page.request(request, window);
-                    return undefined;
-                },
+                beforeAsyncRequest: ({request, window}) => page.intercept(request, window),
                 beforeSyncRequest: ({request, window}) => {
                     page.request(request, window);
                     return undefined;
@@ -1000,14 +1088,145 @@ class FakePage {
     // CORS preflight, which Playwright does not report. The interceptor cannot tell the preflight
     // from a page's own OPTIONS request, which the runtime never makes, so no OPTIONS request is
     // reported. One that leaves the machine is refused.
-    request(request, window) {
+    request(request, window, routed = false) {
         const url = String(request.url);
         if (request.method !== "OPTIONS") this.event({type: "request", url});
         if (this.aborted.some((pattern) => pattern.test(url))) {
             if (request.method !== "OPTIONS") this.event({type: "requestfailed", url});
             throw new (window || this.window).TypeError(`net::ERR_FAILED: the route aborted ${url}`);
         }
-        this.refuse(request.url, window);
+        if (!routed) this.refuse(request.url, window);
+    }
+
+    // The latest route whose glob matches the URL, or undefined.
+    routeOf(url) {
+        return [...this.routes].reverse().find((route) => route.pattern.test(String(url)));
+    }
+
+    // Asks the test's route handler for its answer to a request, over the host's channel while the
+    // call that made the request runs (fake_page.py, FakeBrowser.call).
+    async askHandler(route, request) {
+        this.pending += 1;
+        try {
+            return await askRoute(this.id, route.handler, request);
+        } finally {
+            this.pending -= 1;
+        }
+    }
+
+    // The document a route serves for a navigation: its text, with its headers' policy applied.
+    async routedDocument(url, route) {
+        this.event({type: "request", url});
+        const answer = await this.askHandler(route, {url, method: "GET", headers: {accept: "text/html"}});
+        if (answer.action !== "fulfill") {
+            throw new FakeError("error", `${NAME}: goto ${url}: its route answered ${answer.action}; a routed page must be fulfilled.`);
+        }
+        const headers = lowerHeaders(answer.headers);
+        this.policy = headers["content-security-policy"] ? parsePolicy(headers["content-security-policy"]) : null;
+        if (this.policy?.sandbox && !this.policy.sandbox.includes("allow-same-origin")) sandboxStorage(this.window);
+        return answer.base64 !== undefined ? Buffer.from(answer.base64, "base64").toString("utf8") : answer.body;
+    }
+
+    // The document's origin as a request names it: "null" for an opaque one (a file page, a
+    // sandboxed document without allow-same-origin).
+    origin(window) {
+        if (this.policy?.sandbox && !this.policy.sandbox.includes("allow-same-origin")) return "null";
+        const origin = window.location.origin;
+        return !origin || origin === "null" || window.location.protocol === "file:" ? "null" : origin;
+    }
+
+    // A request the page makes through happy-dom's fetch, as Chromium's network stack takes it: the
+    // document's connect-src refuses it with a securitypolicyviolation event; a routed one is answered
+    // by its route's handler, the answer held to the request's redirect mode and to CORS, whose
+    // response headers the page reads only where safelisted or exposed; an aborted one fails.
+    async intercept(request, window, redirects = 0) {
+        const url = String(request.url);
+        window = window || this.window;
+        const navigation = url === String(window.location.href) && request.destination === "document";
+        if (this.policy && !navigation && request.method !== "OPTIONS" && !this.policy.connects(url, window, this.origin(window))) {
+            const document = window.document;
+            // The violation is reported once the refused request has failed, as Chromium reports it.
+            window.queueMicrotask(() => {
+                const event = new window.Event("securitypolicyviolation", {bubbles: true, composed: true});
+                Object.assign(event, {blockedURI: url, violatedDirective: "connect-src", effectiveDirective: "connect-src",
+                    originalPolicy: this.policy.text, disposition: "enforce", documentURI: String(window.location.href)});
+                document.dispatchEvent(event);
+            });
+            throw new window.TypeError("Failed to fetch: refused by the page's Content Security Policy (connect-src)");
+        }
+        this.request(request, window, true);
+        const route = request.method === "OPTIONS" ? undefined : this.routeOf(url);
+        if (!route) {
+            this.refuse(url, window);
+            return undefined;
+        }
+        const answer = await this.askHandler(route, {url, method: request.method, headers: this.sentHeaders(request, window, url)});
+        if (answer.action === "abort") {
+            this.event({type: "requestfailed", url});
+            throw new window.TypeError(`net::ERR_FAILED: the route aborted ${url}`);
+        }
+        if (answer.action === "continue") {
+            this.refuse(url, window);
+            return undefined;
+        }
+        const headers = lowerHeaders(answer.headers);
+        const status = answer.status ?? 200;
+        if ([301, 302, 303, 307, 308].includes(status) && headers.location) {
+            if (request.redirect === "error") throw new window.TypeError(`Failed to fetch: ${url} redirected, and the request's redirect mode is error`);
+            if (request.redirect === "manual") throw new FakeError("unsupported", `${NAME}: a manual redirect is not one the fake follows (${NOTE}, The fake browser).`);
+            if (redirects >= 20) throw new window.TypeError(`Failed to fetch: too many redirects at ${url}`);
+            const next = new window.Request(new URL(headers.location, url).href, {method: status === 303 ? "GET" : request.method,
+                headers: request.headers, credentials: request.credentials, mode: request.mode, redirect: request.redirect,
+                referrerPolicy: request.referrerPolicy});
+            return this.intercept(next, window, redirects + 1);
+        }
+        const origin = this.origin(window);
+        let shown = headers;
+        if (origin !== new URL(url).origin && request.mode === "cors") {
+            const allowed = headers["access-control-allow-origin"];
+            const credentialed = request.credentials === "include";
+            if (!(allowed === origin || (allowed === "*" && !credentialed))) {
+                throw new window.TypeError(`Failed to fetch: ${url} allows no CORS request from ${origin}`);
+            }
+            const exposed = new Set((headers["access-control-expose-headers"] || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean));
+            shown = Object.fromEntries(Object.entries(headers).filter(([name]) =>
+                CORS_SAFELISTED.has(name) || exposed.has(name) || (exposed.has("*") && !credentialed)));
+        }
+        const body = [101, 204, 205, 304].includes(status) ? null
+            : answer.base64 !== undefined ? Buffer.from(answer.base64, "base64") : answer.body;
+        const response = new window.Response(body, {status, headers: shown});
+        Object.defineProperty(response, "url", {configurable: true, value: url});
+        Object.defineProperty(response, "redirected", {configurable: true, value: redirects > 0});
+        return response;
+    }
+
+    // The headers Chromium sends with a request, in lower case, as Playwright's request.headers shows
+    // them: the page's own, Origin on a cross-origin CORS request, Referer as the referrer policy
+    // allows (strict-origin-when-cross-origin by default) and the context's cookies as the
+    // request's credentials mode allows.
+    sentHeaders(request, window, url) {
+        const sent = {};
+        for (const [name, value] of request.headers) sent[name.toLowerCase()] = value;
+        const target = new URL(url);
+        const origin = this.origin(window);
+        const same = origin === target.origin;
+        if (!same && request.mode === "cors") sent.origin = origin;
+        const policy = request.referrerPolicy || "strict-origin-when-cross-origin";
+        const here = new URL(String(window.location.href));
+        if (policy !== "no-referrer" && ["http:", "https:"].includes(here.protocol) &&
+                !(here.protocol === "https:" && target.protocol === "http:")) {
+            here.hash = "";
+            const full = ["unsafe-url", "no-referrer-when-downgrade"].includes(policy) ||
+                (same && ["strict-origin-when-cross-origin", "origin-when-cross-origin", "same-origin"].includes(policy));
+            if (full) sent.referer = here.href;
+            else if (policy !== "same-origin") sent.referer = `${here.origin}/`;
+        }
+        const credentials = request.credentials || "same-origin";
+        if (credentials === "include" || (credentials === "same-origin" && same)) {
+            const cookies = this.cookies.filter((cookie) => cookie.host === target.hostname && target.pathname.startsWith(cookie.path));
+            if (cookies.length) sent.cookie = cookies.map((cookie) => `${cookie.name}=${cookie.value}`).join("; ");
+        }
+        return sent;
     }
 
     // Refuses a request that leaves the machine, as test/network_guard.py refuses a socket.
@@ -1057,7 +1276,9 @@ class FakePage {
     // Opens `url`; a file page shows `html` where it is given, in place of the file's own text.
     async open(url, timeout, html) {
         this.close();
-        const target = remote(url);
+        this.policy = null;
+        const route = this.routeOf(url);
+        const target = route ? null : remote(url);
         if (target) {
             this.event({type: "network", host: target.host, port: target.port, url});
             throw new FakeError("network", `${NAME}: goto ${url} leaves the machine; only a local server a test starts ` +
@@ -1066,6 +1287,7 @@ class FakePage {
         // The URL the page was opened at, which a reopen of a replayed viewer frame opens again.
         this.address = url;
         this.clock = new Clock(this);
+        this.locked = false;
         this.hovered = null;
         this.browser = new happyDom.Browser({settings: this.settings(), console: this.console()});
         const page = this.browser.newPage();
@@ -1084,6 +1306,17 @@ class FakePage {
             page.url = frame?.["location.href"]?.returns || url;
             this.restoreStorage(this.window, url);
             page.content = html;
+        } else if (route) {
+            // A page a route serves: its answer is the document, and the Content Security Policy
+            // its headers declare holds for it (routedDocument).
+            page.url = url;
+            const answer = await this.routedDocument(url, route);
+            try {
+                this.restoreStorage(this.window, url);
+            } catch {
+                // A sandboxed document's storage throws; it keeps nothing.
+            }
+            page.content = answer;
         } else if (url !== "about:blank") {
             page.url = url;
             this.restoreStorage(this.window, url);
@@ -1100,7 +1333,7 @@ class FakePage {
             await turns(2);
             for (let waited = 0; this.busy() && waited < BUSY_TURNS; waited += 1) await turns(1);
             const task = this.clock.next();
-            if (!task || task.at > this.clock.now) return;
+            if (this.locked || !task || task.at > this.clock.now) return;
             this.clock.run(task);
         }
     }
@@ -1117,6 +1350,7 @@ class FakePage {
         const deadline = this.clock.now + timeout;
         for (;;) {
             await this.settle();
+            if (this.locked) return null;
             const result = await check();
             if (result) return result;
             const task = this.clock.next();
@@ -1326,6 +1560,40 @@ function install(window, page) {
     for (const [name, value] of Object.entries(timers)) {
         Object.defineProperty(window, name, {value, writable: true, configurable: true});
     }
+    // A message posted on a MessageChannel's port is a task of the page's clock at its current
+    // instant, delivered to the other port, as a browser queues it; happy-dom has no MessageChannel.
+    class MessagePort {
+        constructor() {
+            this.other = null;
+            this.onmessage = null;
+            this.listeners = new Set();
+        }
+
+        postMessage(data) {
+            const target = this.other;
+            clock.add(() => {
+                if (target.closed) return;
+                const event = new window.MessageEvent("message", {data});
+                if (typeof target.onmessage === "function") target.onmessage.call(target, event);
+                for (const listener of target.listeners) listener.call(target, event);
+            }, 0, [], false);
+        }
+
+        addEventListener(type, listener) { if (type === "message") this.listeners.add(listener); }
+        removeEventListener(type, listener) { this.listeners.delete(listener); }
+        start() {}
+        close() { this.closed = true; }
+    }
+    class MessageChannel {
+        constructor() {
+            this.port1 = new MessagePort();
+            this.port2 = new MessagePort();
+            this.port1.other = this.port2;
+            this.port2.other = this.port1;
+        }
+    }
+    Object.defineProperty(window, "MessageChannel", {value: MessageChannel, writable: true, configurable: true});
+    Object.defineProperty(window, "MessagePort", {value: MessagePort, writable: true, configurable: true});
     // An uncaught error is the page error Playwright reports, not a console message as well.
     window[PropertySymbol.dispatchError] = (error) => {
         const message = error && error.message !== undefined ? String(error.message) : String(error);
@@ -1467,6 +1735,8 @@ function installRecorded(window, page) {
         // where no box is recorded it stays as happy-dom computes it.
         const used = (camel, value) => {
             if ((camel !== "width" && camel !== "height") || (value !== "" && value !== "auto" && !/%$/.test(value))) return null;
+            // The box it resolves from is listed, so the recorder records it at every step that reads it.
+            page.ask("box", key);
             const recorded = page.recorded("box", key);
             if (!recorded) return null;
             const sides = camel === "width" ? ["Left", "Right"] : ["Top", "Bottom"];
@@ -1708,6 +1978,25 @@ function installPopovers(window, page) {
 // Layout: the recorded answers of the latest step reached, else the door's defaults
 // (browser-door.md, Recording and replay).
 function installLayout(window, page) {
+    // Setting a scroll position that changes it fires the element's `scroll` event a frame later, at
+    // most once a frame, as Chromium does (happy-dom 21 fires none); the document's goes to the window.
+    const pending = new Set();
+    for (const name of ["scrollTop", "scrollLeft"]) {
+        const own = Object.getOwnPropertyDescriptor(window.Element.prototype, name)
+            || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(window.Element.prototype), name);
+        if (!own?.set) continue;
+        Object.defineProperty(window.Element.prototype, name, {configurable: true, get: own.get, set(value) {
+            const before = own.get.call(this);
+            own.set.call(this, value);
+            if (own.get.call(this) === before || pending.has(this)) return;
+            pending.add(this);
+            page.clock.frame(() => {
+                pending.delete(this);
+                const root = this === window.document.scrollingElement || this === window.document.documentElement;
+                (root ? window.document : this).dispatchEvent(new window.Event("scroll", {bubbles: root}));
+            });
+        }});
+    }
     // The root element's box is the viewport, the window's inner size, which happy-dom knows.
     const measure = (element) => element === window.document.documentElement
         ? {x: 0, y: 0, width: page.viewport[0], height: page.viewport[1]}
@@ -1772,10 +2061,10 @@ function installLayout(window, page) {
             Object.defineProperty(prototype, name, {configurable: true, get() { return recordedSize(this, name) ?? 0; }});
         }
     }
-    // The window's inner size, where the state's recording holds it.
-    for (const name of ["innerWidth", "innerHeight"]) {
-        const recorded = page.recorded("sizes", "window")?.[name];
-        if (recorded !== undefined) Object.defineProperty(window, name, {configurable: true, get: () => recorded});
+    // The window's inner size, where the latest step reached recorded it, else the viewport's.
+    for (const [index, name] of ["innerWidth", "innerHeight"].entries()) {
+        Object.defineProperty(window, name, {configurable: true,
+            get: () => page.recorded("sizes", "window")?.[name] ?? page.viewport[index]});
     }
     // The point under the pointer: the last shown element whose box holds it. An element whose box
     // the recording does not hold lies inside its nearest ancestor whose box it holds: where that box
@@ -1801,7 +2090,27 @@ function installLayout(window, page) {
         }
         return z;
     };
-    window.document.elementFromPoint = (x, y) => window.document.elementsFromPoint(x, y)[0] || null;
+    // A point at the centre of an element whose hit the recording holds (a state's `hits`) answers
+    // what Chromium found on top there; any other point walks the boxes in reverse document order.
+    const recordedHit = (x, y) => {
+        const hits = page.recorded("hit");
+        if (!hits) return undefined;
+        const near = (a, b) => Math.abs(a - b) < 0.02;
+        for (const [key, top] of Object.entries(hits)) {
+            const box = page.recorded("box", key);
+            if (!box) continue;
+            const [left, upper, width, height] = box.border;
+            if (near(left + width / 2, x) && near(upper + height / 2, y)) {
+                return top === null ? null : doorElement(top, window.document);
+            }
+        }
+        return undefined;
+    };
+    window.document.elementFromPoint = (x, y) => {
+        const hit = recordedHit(x, y);
+        if (hit !== undefined) return hit;
+        return window.document.elementsFromPoint(x, y)[0] || null;
+    };
     window.document.elementsFromPoint = (x, y) => {
         const found = [];
         for (const element of [...window.document.querySelectorAll("body *")].reverse()) {
@@ -2212,7 +2521,6 @@ class Input {
         if (!scroller || scroller === window.document.body) scroller = window.document.scrollingElement || window.document.documentElement;
         const by = Math.max(1, Math.round(scroller.clientHeight * 7 / 8));
         scroller.scrollTop = Math.max(0, scroller.scrollTop + sign * by);
-        scroller.dispatchEvent(new window.Event("scroll"));
     }
 
     up_key(key) {
@@ -2504,6 +2812,14 @@ const OPERATIONS = {
             await page.between();
         }
     },
+    // The open page's viewport resized in place, as Chromium resizes it: the window takes the new
+    // size, fires resize and answers its media queries anew; nothing reloads.
+    async resize(page, request) {
+        page.viewport = request.viewport;
+        opened(page);
+        page.happyPage.setViewport({width: request.viewport[0], height: request.viewport[1]});
+        await page.between();
+    },
     // A script that runs before the page's own at each open from the next on, as add_init_script.
     async add_init_script(page, request) {
         page.initScripts.push(request.script);
@@ -2511,6 +2827,19 @@ const OPERATIONS = {
     // Requests whose URL matches the glob fail from now on, as a route whose handler aborts them.
     async abort_route(page, request) {
         page.aborted.push(globPattern(request.url));
+    },
+    // Requests whose URL matches the glob go to the test's route handler (fake_page.py, route).
+    async route(page, request) {
+        page.routes.push({pattern: globPattern(request.url), handler: request.handler});
+    },
+    // Cookies of the page's context, as Playwright's add_cookies takes them (by url, or domain and path).
+    async add_cookies(page, request) {
+        for (const cookie of request.cookies) {
+            const url = cookie.url ? new URL(cookie.url) : null;
+            page.cookies.push({name: cookie.name, value: cookie.value,
+                host: url ? url.hostname : String(cookie.domain || "").replace(/^\./, ""),
+                path: cookie.path || (url ? "/" : "/")});
+        }
     },
     // What a print of the page holds, as the page shows it now: the @page size its stylesheets
     // declare and, for each paper sheet of its print book (or the body, where it has none), the
@@ -2817,6 +3146,15 @@ if (require.main === module) {
     const lines = readline.createInterface({input: process.stdin});
     let queue = Promise.resolve();
     lines.on("line", (line) => {
+        // The facade's answer to a routed request goes to it at once: the call that made the request
+        // is still running, so it cannot wait its turn.
+        if (line.startsWith('{"routeReply":')) {
+            const reply = JSON.parse(line);
+            const resolve = ROUTE_ANSWERS.get(reply.routeReply);
+            ROUTE_ANSWERS.delete(reply.routeReply);
+            if (resolve) resolve(reply.answer);
+            return;
+        }
         queue = queue.then(async () => {
             let request;
             try {

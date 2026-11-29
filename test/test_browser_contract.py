@@ -42,6 +42,34 @@ def _answers(name: str, artifact: Path, folder: Path, browser, phone_browser) ->
             for line in found]
 
 
+class FreshContexts:
+    """The one Chromium as the recorder opens it (test/browser/record.py): each page in a context of
+    its own, so a case meets no state an earlier case left in the page, and recording and check open
+    a state alike."""
+
+    def __init__(self, browser) -> None:
+        self._browser = browser
+        self._contexts = []
+
+    def new_page(self, viewport: dict | None = None, color_scheme: str | None = None, **context):
+        made = self._browser.new_context(viewport=viewport, color_scheme=color_scheme, **context)
+        self._contexts.append(made)
+        return made.new_page()
+
+    def close(self) -> None:
+        for context in self._contexts:
+            context.close()
+
+
+@pytest.fixture
+def fresh_contexts(full_page_pool):
+    """Pages of the one Chromium, each in a fresh context (FreshContexts)."""
+    full_page_pool.release(full_page_pool.lease(None))  # The pool's browser is up.
+    contexts = FreshContexts(full_page_pool._browser)
+    yield contexts
+    contexts.close()
+
+
 def _printed(pdf: Path) -> dict:
     """What the contract holds of a print: its page size, its named destinations and its link addresses."""
     reader = PdfReader(pdf)
@@ -66,8 +94,8 @@ def test_the_fake_browser_answers_as_the_one_chromium_does(name: str, tmp_path, 
                                                            monkeypatch) -> None:
     """One case per state and the fixture print, in the one Chromium."""
     if name != PRINT:
-        differences = _answers(name, door_artifact(name), tmp_path, request.getfixturevalue("full_chromium_browser"),
-                               request.getfixturevalue("full_phone_browser"))
+        browser = request.getfixturevalue("fresh_contexts")
+        differences = _answers(name, door_artifact(name), tmp_path, browser, browser)
     else:
         request.getfixturevalue("chromium_pdf_browser")
         real = _printed(door.print_fixture(tmp_path / "chromium"))
