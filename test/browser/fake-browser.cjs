@@ -266,14 +266,15 @@ function schemeOf(page) {
     };
 }
 
-// Logical margins and paddings (happy-dom 21 keeps `margin-block` and its longhands as written and
-// computes no length for them): in the horizontal, left-to-right writing mode of every page, block
-// start and end are top and bottom, and inline start and end left and right. A declaration of one is
-// set as its physical sides, and the computed logical property reads its physical side.
+// Logical margins, paddings and borders (happy-dom 21 keeps `margin-block` and its longhands as
+// written and computes no length for them, and drops `border-inline`): in the horizontal,
+// left-to-right writing mode of every page, block start and end are top and bottom, and inline start
+// and end left and right. A declaration of one is set as its physical sides, a border's whole value
+// on each side, and the computed logical property reads its physical side.
 const CSSPropertyManager = require(path.join(HAPPY_DOM, "lib", "css", "declaration", "property-manager",
     "CSSPropertyManager.js")).default;
 const LOGICAL_SIDES = {block: ["top", "bottom"], inline: ["left", "right"]};
-const LOGICAL = /^(margin|padding)-(block|inline)(?:-(start|end))?$/;
+const LOGICAL = /^(margin|padding|border)-(block|inline)(?:-(start|end))?$/;
 const setProperty = CSSPropertyManager.prototype.set;
 // A padding or margin shorthand whose sides hold CSS math (happy-dom 21 splits it at every space, so
 // `max(1.5rem, 84px)` broke it and the declaration was dropped): each side is set on its own.
@@ -295,6 +296,7 @@ CSSPropertyManager.prototype.set = function (name, value, important) {
     const [start, end] = LOGICAL_SIDES[axis];
     const values = topLevel(String(value).trim(), " ").filter(Boolean);
     const sides = edge ? [[edge === "start" ? start : end, String(value).trim()]]
+        : box === "border" ? [[start, String(value).trim()], [end, String(value).trim()]]
         : [[start, values[0]], [end, values[1] ?? values[0]]];
     return sides.flatMap(([side, each]) => setProperty.call(this, `${box}-${side}`, each, important) || []);
 };
