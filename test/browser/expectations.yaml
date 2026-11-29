@@ -23,11 +23,14 @@
 # Document file, or `<module>.py::<function>` for a Document a test module writes or the artifact's
 # HTML it builds. Step 0 is always the opened page. A step after it opens a chapter (`open: chapter`,
 # `id`), opens a reader bar (`bar`, `side`), sets inline styles (`style`: a selector, `set`), chooses a
-# select's value (`select`: a selector, `value`) or sets properties on every element a selector finds
-# (`assign`, `set`), as door.py's run_step takes it. A state's `reads` (`<selector>|<property>`) are
+# select's value (`select`: a selector, `value`), sets properties on every element a selector finds
+# (`assign`, `set`), clicks an element (`click`: a selector, `nth`, `until`: a page function the
+# click's work ends in) or runs a page function of no argument (`run`), as door.py's run_step takes it. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
 # computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
-# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. A hot test names the states it visits
+# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. Its `hits`
+# (selectors) record, for every element each selector finds after each step, its box and the element
+# Chromium's hit test finds on top at its centre (the expectation hit). A hot test names the states it visits
 # in its hot mark. test/browser/door.py records each state with `uv run pytest -m hot --record` into
 # test/browser/recordings/<state>.yaml.
 
@@ -509,6 +512,50 @@ states:
       - {open: page}
   # States of test_comments_browser.py, test_sandboxed_preview_browser.py, test_live_web_browser.py and
   # test_library_doors_browser.py.
+  comments-fields-cards:
+    artifact: test/test_comments_browser.py::fields_page
+    context: {viewport: [1200, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: comments, side: right}
+      - {click: "[data-comment-list] > [data-metadata-card][data-metadata-kind='block'] .metadata-target", nth: 1,
+         until: "() => document.querySelector('[data-active-chapter]')?.dataset.chapter === 'chapter'"}
+      - {assign: '[data-chapter-scroll]', set: {scrollTop: 0}}
+    # The chapter's scroll box and what it holds, whose boxes mark the cards on screen.
+    boxes:
+      - '[data-chapter-scroll]'
+      - '[data-chapter-scroll] *'
+  preview-viewer-chapters-pages:
+    artifact: test/preview.py::preview_document
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {open: chapter, id: two}
+      - {open: chapter, id: three}
+      - {open: chapter, id: home}
+    # The next arrow, the chapter chooser's toggle and Home at each chapter, and what lies on top at
+    # their centres: test_sandboxed_preview_browser.py clicks each where it is shown.
+    hits:
+      - '[data-step="1"] .chapter-nav-icon'
+      - .chapter-breadcrumb-toggle
+      - .chapter-home-link
+  preview-viewer-chapters-continuous:
+    artifact: test/preview.py::preview_document
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
+    steps:
+      - {open: page}
+      - {run: '() => globalThis.obsPages.setPaged(false)'}
+      - {open: chapter, id: one}
+      - {open: chapter, id: two}
+      - {open: chapter, id: three}
+      - {open: chapter, id: home}
+    # The next arrow, the chapter chooser's toggle and Home at each chapter, and what lies on top at
+    # their centres: test_sandboxed_preview_browser.py clicks each where it is shown.
+    hits:
+      - '[data-step="1"] .chapter-nav-icon'
+      - .chapter-breadcrumb-toggle
+      - .chapter-home-link
   library-door-plotting-real:
     artifact: test/test_library_doors_browser.py::plotting_real
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -615,6 +662,26 @@ expectations:
               answers[key] = {top: round(element.getBoundingClientRect().top), scrollTop: round(scroller.scrollTop)};
               scroller.scrollTop = top;
               scroller.scrollLeft = left;
+          }
+          return answers;
+      }
+
+  - name: hit
+    statement: >-
+      The element on top at an element's centre, as elementFromPoint finds it over the page's
+      stacking order: the element's own key where nothing covers it.
+    kind: supplied
+    given: {}
+    answer: {"<key>": "<key of the element on top>"}
+    probe: |
+      (door) => {
+          const answers = {};
+          for (const key of door.asked.hit || []) {
+              const element = door.element(key);
+              if (!element) continue;
+              const box = element.getBoundingClientRect();
+              const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+              answers[key] = top ? door.key(top) : null;
           }
           return answers;
       }

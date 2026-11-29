@@ -250,8 +250,10 @@ def run_step(target, step: dict) -> None:
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
     a chapter by its address, open a reader bar (``bar``, ``side``), lay the print book out as the
     PDF path prints it (``print: book``), set inline styles on an
-    element (``style``, ``set``), choose a select's value (``select``, ``value``) or set properties
-    on every element a selector finds (``assign``, ``set``)."""
+    element (``style``, ``set``), choose a select's value (``select``, ``value``), set properties
+    on every element a selector finds (``assign``, ``set``) or click an element (``click``: a
+    selector, ``nth``, and ``until``, a page function the click's work ends in) or run a page
+    function of no argument (``run``)."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -282,11 +284,21 @@ def run_step(target, step: dict) -> None:
         # Set properties on every element the selector finds, as a test opens every details element.
         target.evaluate("""([selector, values]) => document.querySelectorAll(selector)
             .forEach((element) => Object.assign(element, values))""", [step["assign"], step["set"]])
+    elif "run" in step:
+        # Run a page function of no argument, as a test switches the reader to its continuous view.
+        target.evaluate(step["run"])
+    elif "click" in step:
+        # Click the element the selector finds (its ``nth`` match, the first where none is given), as a
+        # reader clicks a card, and wait until the page function ``until`` holds, where given.
+        target.locator(step["click"]).nth(step.get("nth", 0)).click()
+        if step.get("until"):
+            target.wait_for_function(step["until"])
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
                          "bar: a reader bar with its side, print: book, style: a selector with set: its inline styles, "
-                         "select: a select's selector with its value, or assign: a selector with set: the "
-                         "properties of every element it finds); "
+                         "select: a select's selector with its value, assign: a selector with set: the "
+                         "properties of every element it finds, click: a selector with its nth and until, or run: a page "
+                         "function); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 
@@ -376,15 +388,22 @@ def listed(fake_page, name: str, artifact: Path, previous: dict | None) -> tuple
     own reads (``reads``: ``<selector>|<property>``, the computed values its hot tests check, such
     as an appearance's painted colours), each as the cascade read of the first element the
     selector finds at that step; and the boxes of every element each of its ``boxes`` selectors finds,
-    with their sizes: the geometry its tests read on the fake. Also whether the fake took every step on the last answers it had."""
+    with their sizes: the geometry its tests read on the fake; and, for every element each of its
+    ``hits`` selectors finds, its box and the element on top at its centre. Also whether the fake took every step on the last answers it had."""
     union: dict[int, dict[str, set[str]]] = {}
     reads = states()[name].get("reads") or []
     boxes = states()[name].get("boxes") or []
+    hits = states()[name].get("hits") or []
 
     def collect(index: int) -> None:
         if boxes:
             keys = fake_page.evaluate(page_function(BOXES), boxes)
             for kind in ("box", "sizes"):
+                union.setdefault(index, {}).setdefault(kind, set()).update(keys)
+        if hits:
+            # What lies on top at each element's centre: the hit test its tests ask on the fake.
+            keys = fake_page.evaluate(page_function(BOXES), hits)
+            for kind in ("box", "hit"):
                 union.setdefault(index, {}).setdefault(kind, set()).update(keys)
         union.setdefault(index, {}).setdefault("media", set()).update(fake_page.evaluate(MEDIA_RULES))
         images = fake_page.evaluate(page_function(IMAGES), {})

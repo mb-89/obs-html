@@ -54,10 +54,6 @@ RECORDS_NOTHING = {
     "test_chapter_sweep_browser.py": "its answer is that every chapter of every fixture Document opens and "
                                      "scrolls with no page error and no locked step, which no fake replays",
     # The real-browser tests hot-tests-on-change marked hot, as their rows say why no state records them.
-    "test_live_web_browser.py": "the browser's own network rules: CORS, redirects, credentials and a Content "
-                                "Security Policy, which the fake neither computes nor has a recording of",
-    "test_comments_browser.py": "a scroll box's contents after a scroll, and paged chapters holding an image "
-                                "figure, whose measuring pages are gone before a recording is taken",
     "test_table_headers_browser.py": "a tap with a coarse pointer on the emulated phone; the fake emulates no touch "
                                      "device",
 }

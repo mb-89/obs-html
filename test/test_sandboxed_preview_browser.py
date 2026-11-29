@@ -3,12 +3,11 @@ frame refuses: its canaries, its notices, printing, dialogs and the reader's key
 
 Reader: whoever changes the capability canaries, the notices, or a reader tool a sandbox limits.
 
-Every test but one runs on the fake browser: the scripts-only frame is the recorded viewer frame
+Every test runs on the fake browser: the scripts-only frame is the recorded viewer frame
 preview-viewer-frame (test/browser/viewer.py, ``open_fake_viewer``), whose refusals the one Chromium
 recorded (test/test_door_recordings_browser.py); the same-origin preview frame, granted the flags a
-preview host grants, refuses none of them, so it opens as the page itself. The one hot test is
-whether Home and the chapter chooser are covered where they are shown: Chromium's hit test over its
-stacking, which the fake's hit test (reverse document order over recorded boxes) does not answer.
+preview host grants, refuses none of them, so it opens as the page itself. Whether Home and the
+chapter chooser are covered where they are shown is Chromium's hit test, recorded at each chapter.
 """
 import os
 import re
@@ -22,7 +21,7 @@ from browser.fake_page import FakeBrowserError, expect
 from browser.viewer import open_fake_viewer
 from canaries import canaries, undecided_where_flags_hidden
 from documents import paragraph
-from preview import READY, SANDBOXES, click_where_visible, http_origin, open_preview, preview_document
+from preview import READY, SANDBOXES, preview_document
 
 # The recorded viewer frame the scripts-only preview frame replays: 1100 by 700, as open_preview's.
 STATE = "preview-viewer-frame"
@@ -198,31 +197,79 @@ def test_a_message_without_modal_dialogs_appears_beside_its_control(tmp_path: Pa
 
 
 
-@pytest.mark.hot("preview-viewer-frame")
-@pytest.mark.browser
+def open_chapters(tmp_path: Path, fake_page, errors: list[str], frame_kind: str, page_mode: str):
+    """The preview artifact in the preview frame ``frame_kind`` on the fake, replaying the state
+    preview-viewer-chapters-<page_mode>: at each chapter, the boxes of the next arrow, the chapter
+    chooser's toggle and Home, and what Chromium's hit test finds on top at their centres in the
+    scripts-only frame of the same size. The same-origin frame refuses nothing, so it replays them
+    without the frame's refusals. Returns the page and ``reach(chapter)``, which has the page answer
+    from the step that opened that chapter."""
+    name = f"preview-viewer-chapters-{page_mode}"
+    state = door.states()[name]
+    recording = door.load_recording(name)
+    if frame_kind != "null-origin":
+        recording = {**recording, "context": {**recording["context"], "frame": "top"},
+                     "answers": [{key: value for key, value in answer.items() if key != "viewer-frame"}
+                                 for answer in recording["answers"]]}
+    path = tmp_path / f"preview-{frame_kind}.html"
+    path.write_text(preview_artifact(), encoding="utf-8")
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    fake_page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+    fake_page.replay(recording)
+    door.fake_context(fake_page, state)
+    chapters = {step["id"]: index for index, step in enumerate(state["steps"]) if step.get("open") == "chapter"}
+    for index, step in enumerate(state["steps"]):
+        if step.get("open") == "chapter":
+            break
+        fake_page.reach(index)
+        if index == 0:
+            fake_page.goto(path.as_uri())
+        door.run_step(fake_page, step)
+
+    def reach(chapter: str) -> None:
+        fake_page.reach(chapters[chapter])
+
+    return fake_page, reach
+
+
+def click_where_visible(page, reach, selector: str) -> None:
+    """test/preview.py's click_where_visible on the fake, at the step of the chapter now open, so the
+    boxes and what covers them are Chromium's, recorded."""
+    reach(page.evaluate("() => document.querySelector('[data-active-chapter]').dataset.chapter"))
+    element = page.locator(selector).first
+    element.scroll_into_view_if_needed()
+    covering = element.evaluate("""(element) => {
+        const box = element.getBoundingClientRect();
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        if (!top || element.contains(top)) return "";
+        const owner = top.closest("[data-step], [data-bar], button, a") || top;
+        return owner.outerHTML.slice(0, 120);
+    }""")
+    assert covering == "", f"{selector} is covered at its visible position by {covering}"
+    box = element.bounding_box()
+    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+
+
+@pytest.mark.dom
 @pytest.mark.parametrize("frame_kind", SANDBOXES)
 @pytest.mark.parametrize("page_mode", ["pages", "continuous"])
 def test_home_and_the_chapter_chooser_are_not_covered_by_the_previous_arrow(
-        tmp_path: Path, reader_browser, frame_kind: str, page_mode: str) -> None:
-    """Home opens Home from every chapter when clicked where it is shown, in both preview frames."""
-    from playwright.sync_api import expect
-
+        tmp_path: Path, fake_page, frame_kind: str, page_mode: str) -> None:
+    """Home opens Home from every chapter when clicked where it is shown, in both preview frames. The
+    boxes and the hit test are Chromium's, recorded in preview-viewer-chapters-pages and -continuous."""
     errors: list[str] = []
-    with http_origin(tmp_path) as origin:
-        page, frame = open_preview(tmp_path, reader_browser, errors, preview_artifact(), frame_kind,
-                                   origin if frame_kind == "same-origin" else None)
-        if page_mode == "continuous":
-            frame.locator("html").evaluate("() => globalThis.obsPages.setPaged(false)")
-        chapter_element = frame.locator("[data-active-chapter]")
-        for steps in (1, 2, 3):
-            for _ in range(steps):
-                click_where_visible(page, frame, '[data-step="1"] .chapter-nav-icon')
-            expect(chapter_element).not_to_have_attribute("data-chapter", "home")
-            click_where_visible(page, frame, ".chapter-breadcrumb-toggle")
-            expect(frame.locator(".chapter-breadcrumb-chooser[open]")).to_have_count(1)
-            page.keyboard.press("Escape")
-            click_where_visible(page, frame, ".chapter-home-link")
-            expect(chapter_element).to_have_attribute("data-chapter", "home")
+    page, reach = open_chapters(tmp_path, fake_page, errors, frame_kind, page_mode)
+    frame = page
+    chapter_element = frame.locator("[data-active-chapter]")
+    for steps in (1, 2, 3):
+        for _ in range(steps):
+            click_where_visible(page, reach, '[data-step="1"] .chapter-nav-icon')
+        expect(chapter_element).not_to_have_attribute("data-chapter", "home")
+        click_where_visible(page, reach, ".chapter-breadcrumb-toggle")
+        expect(frame.locator(".chapter-breadcrumb-chooser[open]")).to_have_count(1)
+        page.keyboard.press("Escape")
+        click_where_visible(page, reach, ".chapter-home-link")
+        expect(chapter_element).to_have_attribute("data-chapter", "home")
     assert errors == []
 
 
