@@ -512,6 +512,10 @@ that the fake answers like the browser for what obs-html relies on.
 - **Nightly.** CI runs the hot tests against main and fails, naming each expectation whose answer
   changed, so a drift in the installed browser shows before a landing meets it.
 
+The hot tests are the browser door's contract, and only they start a real browser: a pool's launch
+in any other test fails it, naming the test (`refuse_browser_start` in `test/conftest.py`). SE's
+spawn guard does not see that start, since Playwright's driver makes it outside the test's own calls.
+
 The hot tests share one xdist group, so one worker starts the one Chromium for all of them, as the
 core's diagram tests share one session. It is full Chromium, the browser the PDF path finds and the
 one a reader opens. The phone is a context of the same instance. The overlay-scrollbar sweep of
