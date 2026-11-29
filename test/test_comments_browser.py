@@ -74,6 +74,7 @@ def test_every_review_item_of_a_fixture_is_a_block_of_its_chapter(path, tmp_path
 @pytest.mark.browser
 @pytest.mark.parametrize("path", [path for path in DOCUMENTS if path.stem in PAGED_FIGURES],
                          ids=lambda path: path.stem)
+@pytest.mark.hot
 def test_every_review_item_of_a_paged_figure_fixture_is_a_block_of_its_chapter(path, tmp_path,
                                                                                reader_browser) -> None:
     _review_items_are_blocks(path, tmp_path, lambda artifact: _open_real(reader_browser, artifact))
@@ -126,6 +127,7 @@ STATES = """async () => {
 }"""
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 def test_the_bar_shows_the_resolved_model_and_a_reviewed_copy_shows_the_same_states(tmp_path, reader_browser) -> None:
     document = _reviewed(json.loads(FIXTURE.read_text(encoding="utf-8")))
@@ -166,6 +168,7 @@ SELECT_ACROSS = """async () => {
 }"""
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 def test_a_selection_across_blocks_targets_the_block_it_starts_in(tmp_path, reader_browser) -> None:
     """Nothing targets a chapter and a quote: the heading the selection starts in is its target, and
@@ -199,6 +202,7 @@ RESOLVE_AS_BOB = """async () => {
 }"""
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 def test_a_readers_resolve_of_anothers_comment_is_their_own_state_entry_and_only_own_bodies_edit(
         tmp_path, reader_browser) -> None:
@@ -256,6 +260,7 @@ PAINTED = """async ({chapter, bar}) => {
     ("intro", "paragraph-957766ff", "the de"),
     ("appendix", None, "heading he"),
 ], ids=["marked paragraph", "unmarked paragraph"])
+@pytest.mark.hot
 def test_a_reopened_reviewed_copy_paints_a_comment_on_its_quote(chapter, node, quote, tmp_path, reader_browser) -> None:
     """A comment's positions count the block's own text, not the review gutter's controls, so the copy
     reopens with its highlight on the quoted characters, with the Comments bar closed and open."""
@@ -283,6 +288,7 @@ def _old_island() -> dict:
     return json.loads(text.split("data-comment-island>", 1)[1].rsplit("</script>", 1)[0])
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 def test_a_copy_saved_by_3_9_0_reopens_with_each_highlight_on_its_quote(tmp_path, reader_browser) -> None:
     """Release 3.9.0's positions counted the open bar's review gutter: its copy, rebuilt with its
@@ -499,6 +505,7 @@ def test_each_block_with_fields_has_a_card_in_order_with_its_path_and_its_click_
     assert errors == []
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 def test_a_cards_click_scrolls_its_block_into_view_and_scrolling_marks_the_cards_on_screen(
         fields_artifact, reader_browser) -> None:

@@ -91,6 +91,7 @@ def test_on_a_desktop_a_header_hover_shows_no_card_and_click_shift_click_and_ent
     assert errors == []
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 def test_on_a_phone_a_tap_on_a_header_sorts_and_opens_no_card(phone_browser, artifact):
     viewport = {"width": 390, "height": 844}

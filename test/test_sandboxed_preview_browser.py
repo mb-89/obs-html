@@ -122,6 +122,7 @@ def test_a_sandboxed_frame_lists_its_limits_as_warning_notices(tmp_path: Path, f
     assert errors == []
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 def test_the_same_artifact_opened_normally_shows_no_notice(tmp_path: Path, reader_browser) -> None:
     from playwright.sync_api import expect
@@ -212,6 +213,7 @@ def test_home_and_the_chapter_chooser_are_not_covered_by_the_previous_arrow(
     assert errors == []
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 @pytest.mark.parametrize("frame_kind", SANDBOXES)
 def test_applying_or_clearing_a_filter_does_not_claim_the_html_changed(
@@ -258,6 +260,7 @@ def test_each_canary_says_what_it_observed(shared_sandboxed) -> None:
     assert errors == []
 
 
+@pytest.mark.hot
 @pytest.mark.browser
 @pytest.mark.parametrize("frame_kind", list(SANDBOXES))
 def test_opening_a_preview_fails_at_once_when_the_artifact_cannot_start(
