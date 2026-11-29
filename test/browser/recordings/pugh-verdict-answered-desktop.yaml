@@ -14,13 +14,12 @@ steps:
 - open: page
 - open: chapter
   id: decisions
-artifactDigest: sha256:46985bf93df9476f6addb373bedc40c8615d29beec78ef9c823c32207fb34639
+artifactDigest: sha256:0f4afd3ad0f0f47b1419800a4e9dc93449fce578c24afcda29a8fa199bb1656a
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#decisions > div:1'
     - '#decisions--block-gated'
     - '#decisions--block-option'
     - '#decisions--block-wide'
@@ -29,9 +28,10 @@ answers:
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     cascade:
-    - '#decisions > div:1|paddingLeft'
-    - '#decisions > div:1|paddingRight'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingRight
     - html:1|fontSize
     image-size:
     - '#decisions--block-gated > button:1 > span:1 > img:1'
@@ -48,7 +48,6 @@ answers:
     - print
     - screen
     resize:
-    - '#decisions > div:1'
     - '#decisions--block-gated'
     - '#decisions--block-option'
     - '#decisions--block-wide'
@@ -56,14 +55,12 @@ answers:
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     sizes:
     - '#decisions--block-gated'
     - '#decisions--block-option'
     - '#decisions--block-wide'
   box:
-    '#decisions > div:1':
-      border: [0, 64, 1265, 2714.92]
-      rects: [[0, 64, 1265, 2714.92]]
     '#decisions--block-gated':
       border: [56.5, 1979.45, 1152, 747.47]
       rects: [[56.5, 1979.45, 1152, 747.47]]
@@ -88,6 +85,9 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 1265, 2714.92]
+      rects: [[0, 64, 1265, 2714.92]]
   sizes:
     window:
       innerWidth: 1280
@@ -132,9 +132,6 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#decisions > div:1':
-      content: [1209, 2666.92]
-      border: [1265, 2714.92]
     '#decisions--block-gated':
       content: [1152, 721.47]
       border: [1152, 747.47]
@@ -156,6 +153,9 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1209, 2666.92]
+      border: [1265, 2714.92]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -167,8 +167,8 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#decisions > div:1|paddingLeft': 28px
-    '#decisions > div:1|paddingRight': 28px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingLeft: 28px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|paddingRight: 28px
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false

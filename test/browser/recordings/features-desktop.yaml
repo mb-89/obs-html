@@ -16,18 +16,18 @@ steps:
   id: figures
 - open: chapter
   id: prose
-artifactDigest: sha256:57ee121fb4d1b5c10f24c7e89a65aa0ce016c307c79839475ef9b008dbb98897
+artifactDigest: sha256:bd000d053e5fc97a38d162e49503ff4632780dde1fd22993bc95df9e604a06ba
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#overview > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     - section:1 > div:1
     - section:1 > div:2
     cascade:
@@ -45,11 +45,11 @@ answers:
     - print
     - screen
     resize:
-    - '#overview > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     - section:1 > div:1
     - section:1 > div:1 > table:1
     - section:1 > div:2
@@ -169,9 +169,6 @@ answers:
     - 16px Georgia, "Times New Roman", serif|widgets-1
     - 16px Georgia, "Times New Roman", serif|widgets-2
   box:
-    '#overview > div:1':
-      border: [0, 64, 1265, 316.52]
-      rects: [[0, 64, 1265, 316.52]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -187,14 +184,14 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 1265, 316.52]
+      rects: [[0, 64, 1265, 316.52]]
   sizes:
     window:
       innerWidth: 1280
       innerHeight: 720
   resize:
-    '#overview > div:1':
-      content: [1209, 268.52]
-      border: [1265, 316.52]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]
@@ -207,6 +204,9 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1209, 268.52]
+      border: [1265, 316.52]
   scroll-into-view: {}
   text-width:
     16px Georgia, "Times New Roman", serif|1: 8
@@ -553,12 +553,12 @@ answers:
 - step: 2
   asked:
     box:
-    - '#prose > div:1 > div:8'
     - '#prose--block-decision-figure'
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:8
     cascade:
-    - '#prose > div:1 > div:8|paddingLeft'
-    - '#prose > div:1 > div:8|paddingRight'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:8|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:8|paddingRight
     - html:1|fontSize
     image-size:
     - '#mark-prose-risk-limit > span:1 > img:1'
@@ -574,20 +574,20 @@ answers:
     - print
     - screen
     resize:
-    - '#prose > div:1 > div:8'
     - '#prose--block-decision-figure'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:8
     sizes:
     - '#prose--block-decision-figure'
   box:
-    '#prose > div:1 > div:8':
-      border: [28, 764.95, 1209, 250]
-      rects: [[28, 764.95, 1209, 250]]
     '#prose--block-decision-figure':
       border: [56.5, 764.95, 1152, 250]
       rects: [[56.5, 764.95, 1152, 250]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:8:
+      border: [28, 764.95, 1209, 250]
+      rects: [[28, 764.95, 1209, 250]]
   sizes:
     window:
       innerWidth: 1280
@@ -606,12 +606,12 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#prose > div:1 > div:8':
-      content: [1209, 250]
-      border: [1209, 250]
     '#prose--block-decision-figure':
       content: [1152, 224]
       border: [1152, 250]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:8:
+      content: [1209, 250]
+      border: [1209, 250]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -622,8 +622,8 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#prose > div:1 > div:8|paddingLeft': 0px
-    '#prose > div:1 > div:8|paddingRight': 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:8|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:8|paddingRight: 0px
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false

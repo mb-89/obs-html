@@ -819,6 +819,10 @@ SHARED_POOLS = {
     # Full Chromium whose pages are phones: the browser door records a phone's state there
     # (test/test_door_recordings_browser.py), and the hot tests' phones lease it under --record.
     "full_phone_pool": (f"{FULL_CHROMIUM_ENGINE} (phone)", "full_page_pool", PHONE_CONTEXT, None),
+    # Full Chromium whose pages are phones drawn at device scale 1: the chapter sweep's phone
+    # (test/chapter_sweep.py, PHONE_SCALE), which looks for a page that stops answering, not at pixels.
+    "sweep_phone_pool": (f"{FULL_CHROMIUM_ENGINE} (phone at scale 1)", "full_page_pool",
+                         {**PHONE_CONTEXT, "device_scale_factor": 1}, None),
     # Full Chromium whose scrollbars take no room, for the hot tests of the overlay-scrollbar pool
     # under --record.
     "full_overlay_scrollbar_pool": (f"{FULL_CHROMIUM_ENGINE} (hidden scrollbars)", "full_page_pool", None,
@@ -995,6 +999,22 @@ def shared_full_chromium_browser(full_page_pool):
 def phone_browser(phone_pool):
     """As ``reader_browser``, on an emulated phone (``phone_pool``)."""
     lease = BrowserLease(phone_pool)
+    try:
+        yield lease
+    finally:
+        lease.close()
+
+
+@pytest.fixture(scope="session")
+def sweep_phone_pool(worker_playwright, page_patches):
+    """The test process's page pool whose pages are phones at device scale 1, contexts of the one full Chromium (SHARED_POOLS)."""
+    return process_pool("sweep_phone_pool")
+
+
+@pytest.fixture
+def sweep_phone_browser(sweep_phone_pool):
+    """As ``reader_browser``, on a phone drawn at device scale 1 (``sweep_phone_pool``): the chapter sweep's phone."""
+    lease = BrowserLease(sweep_phone_pool)
     try:
         yield lease
     finally:

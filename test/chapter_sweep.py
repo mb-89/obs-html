@@ -1,23 +1,22 @@
-"""The chapter sweep: open every chapter of a built artifact and scroll through it, in a process of its own.
+"""The chapter sweep: open every chapter of a built artifact and scroll through it, in pages of the one Chromium.
 
 Reader: a test that checks every chapter of an artifact opens and settles, and whoever compares
 an artifact's screenshots before and after a change that should not change what it shows.
 
-A ``Sweeper`` starts this file as a child process, which launches its own headless shell
-(test/conftest.py, ``headless_shell``) and sweeps the artifacts it is sent one after another,
-keeping its browser. The child opens
-an artifact at each viewport (VIEWPORTS: a desktop and a phone) without and with
-``prefers-reduced-motion: reduce`` (MOTIONS), each pair in a browser context of its own. For each chapter of
-``obsArtifact.navigationChapters()`` it calls ``activateChapter``, awaits ``whenChapterReady()``
-and scrolls the chapter scroller (``[data-chapter-scroll]``) one viewport at a time, waiting two
-animation frames per step. Each console error and uncaught page error is reported. The child
-prints one JSON line per step, so where the page's main thread locks and no Playwright call
-returns, the parent's hard timeout ends the child's process tree and names the chapter, step,
-viewport and motion preference it was on; the next sweep starts a fresh child. A hang in one
-artifact therefore cannot outlast its timeout or touch another test's browser. The child also says
-how long each page took to open, from its new browser context to its chapter list; with ``stall``,
-a step after that which runs past ``stall`` times that time ends the child the same way, so a
-locked page fails at a bound that a busy host stretches as it stretches the opening. obs quality.md, Testing boundaries, owns why the sweep does not lease the pool's pages.
+``sweep`` takes what gives it a page at a viewport: in a test, a lease of the one full Chromium
+(test/conftest.py, ``reader_browser`` and ``sweep_phone_browser``); from the command line, a
+context of a browser it launches. It opens an artifact at each viewport (VIEWPORTS: a desktop and
+a phone) without and with ``prefers-reduced-motion: reduce`` (MOTIONS), each pair in a page of
+its own. For each chapter of ``obsArtifact.navigationChapters()`` it calls ``activateChapter``,
+awaits ``whenChapterReady()`` and scrolls the chapter scroller (``[data-chapter-scroll]``) one
+viewport at a time, waiting two animation frames per step. Each console error and uncaught page
+error is reported. Each step runs in the page as a task of its own and the sweep waits for its answer
+with a timeout Playwright keeps outside the page, so where the page's main thread locks, the
+step's wait ends at its bound and names the chapter, step, viewport and motion preference it was
+on, and the sweep closes that page, which ends its renderer; the browser and the next sweep go on.
+The sweep also notes how long each page took to open, from its lease to its chapter list; with
+``stall``, a step after that which runs past ``stall`` times that time fails the same way, so a
+locked page fails at a bound that a busy host stretches as it stretches the opening.
 
 With ``screenshots``, each step is saved as ``<folder>/<viewport>/<motion>/<NN>-<chapter>-<step>.png``;
 ``compare`` counts the pixels that differ between two such folders. From the adapter's folder:
@@ -28,19 +27,15 @@ import argparse
 import dataclasses
 import functools
 import json
-import os
-import signal
-import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
 # The emulated motion preferences the sweep opens an artifact with: none, and reduced motion.
 MOTIONS = ("no-preference", "reduce")
 # The viewports the sweep opens an artifact at, by name: each one's size and whether it is a phone,
-# whose context is the phone pool's (test/conftest.py, PHONE_CONTEXT) at device scale 1
-# (PHONE_SCALE). The phone is an iPhone 13's.
+# a phone's context (test/conftest.py, PHONE_CONTEXT) at device scale 1 (PHONE_SCALE). The phone
+# is an iPhone 13's.
 VIEWPORTS = {
     "desktop": ({"width": 1280, "height": 720}, False),
     "phone": ({"width": 390, "height": 844}, True),
@@ -51,8 +46,6 @@ VIEWPORTS = {
 PHONE_SCALE = 1
 # The multiple of a page's own opening time a sweep with a stall bound lets one step after it take.
 STALL = 10
-# How the child marks its output lines from anything else on its stdout.
-LINE = "chapter-sweep "
 # Resolves once the artifact has started, at once if it has; rejects on a failed startup.
 READY = """() => new Promise((resolve, reject) => {
     if (document.documentElement.dataset.artifactStatus === "ready") return resolve();
@@ -93,180 +86,96 @@ class Swept:
                         for viewport, motion, error in self.errors]
 
 
-class Sweeper:
-    """A child process that sweeps artifacts one after another, launched at its first sweep and
-    kept for the next: each sweep after the first starts no process and no browser.
+# Starts ``step`` (a function's source) on ``argument`` in the page as a task of its own (a message
+# posted to itself), so the call that starts it returns even where the step then locks the page's main thread; its answer lands in
+# globalThis.__chapterSweep. The step's source is part of the evaluated function, not an eval in the
+# page, which the artifact's content security policy refuses.
+START = """(argument) => {{
+    const step = {step};
+    globalThis.__chapterSweep = undefined;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = async () => {{
+        try {{
+            globalThis.__chapterSweep = {{value: await step(argument)}};
+        }} catch (error) {{
+            globalThis.__chapterSweep = {{error: String(error)}};
+        }}
+    }};
+    channel.port2.postMessage(null);
+}}"""
+ANSWER = "() => globalThis.__chapterSweep"
 
-    A sweep still running after its ``timeout`` ends the child with every process it started,
-    and the next sweep starts a fresh child; so does a sweep the child could not finish, and, with
-    ``stall``, one whose step after a page opened took ``stall`` times that page's opening time."""
 
-    def __init__(self):
-        self._process = None
-        self._lines = None
+class Stopped(Exception):
+    """A step of the sweep got no answer within its bound, or its page failed."""
 
-    def sweep(self, artifact: Path, timeout: float, motions=MOTIONS, screenshots: Path | None = None,
-              viewports=tuple(VIEWPORTS), stall: float | None = None) -> Swept:
-        """Sweep ``artifact`` at each of ``viewports`` with each of ``motions``, in the child, within
-        ``timeout`` seconds and, with ``stall``, each step after a page opened within ``stall`` times
-        the seconds that page took to open."""
-        import queue
 
-        if self._process is None:
-            self._start()
-        job = {"artifact": str(Path(artifact).resolve()), "motions": list(motions), "viewports": list(viewports),
-               "screenshots": str(screenshots) if screenshots else None}
-        self._process.stdin.write(json.dumps(job) + "\n")
-        self._process.stdin.flush()
-        lines, timed_out, ended = [], False, False
-        deadline = time.monotonic() + timeout
-        # The current page's opening time and its step's deadline, once the page has opened.
-        opening, step_deadline = None, None
-        while True:
-            until = deadline if step_deadline is None else min(deadline, step_deadline)
+def sweep(new_page, artifact: Path, timeout: float, motions=MOTIONS, screenshots: Path | None = None,
+          viewports=tuple(VIEWPORTS), stall: float | None = None) -> Swept:
+    """Sweep ``artifact`` at each of ``viewports`` with each of ``motions``, each pair in a page
+    ``new_page(viewport_name, size)`` gives, within ``timeout`` seconds and, with ``stall``, each
+    step after a page opened within ``stall`` times the seconds that page took to open."""
+    from playwright.sync_api import Error as PlaywrightError
+
+    artifact = Path(artifact)
+    deadline = time.monotonic() + timeout
+    chapters = {(viewport, motion): [] for viewport in viewports for motion in motions}
+    errors: list[tuple[str, str, str]] = []
+    remedy = ("A loop or wait on the page's main thread never ended there. Remedy: open that chapter with the "
+              "same motion preference and pause the page in DevTools (CDP Debugger.pause) to see the stack")
+    for viewport in viewports:
+        for motion in motions:
+            started = time.monotonic()
+            page = new_page(viewport, VIEWPORTS[viewport][0])
+            page.on("console", lambda message, v=viewport, m=motion: message.type == "error"
+                    and errors.append((v, m, message.text)))
+            page.on("pageerror", lambda error, v=viewport, m=motion: errors.append((v, m, str(error))))
+            page.emulate_media(reduced_motion=motion)
+            state = {"place": "opening the artifact", "opening": None}
+
+            def run(step: str, argument=None, doing: str | None = None, slug: str | None = None,
+                    v=viewport, m=motion, state=state):
+                if slug is not None:
+                    state["place"] = f"chapter {slug!r} ({v}, prefers-reduced-motion: {m}), {doing}"
+                bound = deadline
+                if stall is not None and state["opening"] is not None:
+                    bound = min(deadline, time.monotonic() + stall * state["opening"])
+                try:
+                    page.evaluate(START.format(step=step), argument)
+                    answer = page.wait_for_function(ANSWER, timeout=max(1, (bound - time.monotonic()) * 1000))
+                    answer = answer.json_value()
+                except PlaywrightError as error:
+                    if "Timeout" not in type(error).__name__ and "Timeout" not in str(error):
+                        raise Stopped(f"the sweep stopped at {state['place']}: {str(error).splitlines()[0]}") from None
+                    if bound < deadline:
+                        raise Stopped(f"the page stopped answering at {state['place']}: no answer within {stall:g} "
+                                      f"times the page's opening time of {state['opening']:.2f} s. {remedy}") from None
+                    raise Stopped(f"did not finish within {timeout:g} s; the page stopped answering at "
+                                  f"{state['place']}. {remedy}") from None
+                if "error" in answer:
+                    raise Stopped(f"the sweep stopped at {state['place']}: {answer['error']}")
+                return answer.get("value")
+
             try:
-                line = self._lines.get(timeout=max(0.0, until - time.monotonic()))
-            except queue.Empty:
-                timed_out = True
-                break
-            if line is None:
-                ended = True
-                break
-            lines.append(line)
-            if "opening" in line:
-                opening, step_deadline = None, None
-            elif "opened" in line:
-                opening = line["opened"]
-            if stall is not None and opening is not None:
-                step_deadline = time.monotonic() + stall * opening
-            if "finished" in line:
-                break
-        returncode, error_output = None, ""
-        if timed_out or ended:
-            returncode, error_output = self._stop()
-        chapters = {(viewport, motion): [line["done"] for line in lines if "done" in line
-                                         and (line["viewport"], line["motion"]) == (viewport, motion)]
-                    for viewport in viewports for motion in motions}
-        errors = [(line["viewport"], line["motion"], line["error"]) for line in lines if "error" in line]
-        at = next((line for line in reversed(lines) if "at" in line), None)
-        place = (f"chapter {at['at']!r} ({at['viewport']}, prefers-reduced-motion: {at['motion']}), {at['doing']}"
-                 if at else "opening the artifact")
-        failure = None
-        remedy = ("A loop or wait on the page's main thread never ended there. Remedy: open that chapter with the "
-                  "same motion preference and pause the page in DevTools (CDP Debugger.pause) to see the stack")
-        if timed_out and step_deadline is not None and step_deadline < deadline:
-            failure = (f"the page stopped answering at {place}: no answer within {stall:g} times the page's opening "
-                       f"time of {opening:.2f} s. {remedy}")
-        elif timed_out:
-            failure = f"did not finish within {timeout:g} s; the page stopped answering at {place}. {remedy}"
-        elif ended:
-            failure = (f"the sweep stopped at {place} (exit code {returncode}): "
-                       f"{error_output.strip().splitlines()[-1] if error_output.strip() else 'no message'}")
-        return Swept(Path(artifact), chapters, errors, failure)
-
-    def close(self) -> None:
-        """End the child, if one runs; it closes its browser as its input ends."""
-        if self._process is not None:
-            self._process.stdin.close()
-            try:
-                self._process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                pass
-            self._stop()
-
-    def _start(self) -> None:
-        import queue
-        import threading
-
-        options = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
-                   else {"start_new_session": True})
-        self._errors = tempfile.TemporaryFile("w+", encoding="utf-8")
-        self._process = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--child"],
-                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self._errors,
-                                         text=True, encoding="utf-8", **options)
-        self._lines = queue.Queue()
-
-        def read(stdout, lines):
-            for line in stdout:
-                if line.startswith(LINE):
-                    lines.put(json.loads(line[len(LINE):]))
-            lines.put(None)
-        threading.Thread(target=read, args=(self._process.stdout, self._lines), daemon=True).start()
-
-    def _stop(self) -> tuple[int | None, str]:
-        """End the child's process tree; its exit code and what it wrote to its standard error."""
-        process, self._process = self._process, None
-        _end_tree(process)
-        returncode = process.wait()
-        self._errors.seek(0)
-        error_output = self._errors.read()
-        self._errors.close()
-        return returncode, error_output
-
-
-def _end_tree(process: subprocess.Popen) -> None:
-    """End the child and every process it started (its browser), without asking any of them."""
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
-    else:
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-
-
-def _say(**fields) -> None:
-    print(LINE + json.dumps(fields), flush=True)
-
-
-def child() -> None:
-    """The child's sweeps: one headless shell; for each job read from standard input (Sweeper),
-    a page per (viewport, motion preference), every chapter, a line per step (``_say``)."""
-    from playwright.sync_api import sync_playwright
-
-    import conftest
-
-    with sync_playwright() as playwright:
-        browser = conftest.launcher(playwright, conftest.HEADLESS_SHELL_ENGINE,
-                                    conftest.headless_shell(conftest.suite.playwright_browsers()))()
-        for line in sys.stdin:
-            job = json.loads(line)
-            screenshots = Path(job["screenshots"]) if job["screenshots"] else None
-            for name in job["viewports"]:
-                size, phone = VIEWPORTS[name]
-                context = {**conftest.PHONE_CONTEXT, "device_scale_factor": PHONE_SCALE} if phone else {}
-                for motion in job["motions"]:
-                    _say(opening=True, viewport=name, motion=motion)
-                    started = time.monotonic()
-                    _sweep_page(browser.new_context(reduced_motion=motion, viewport=size, **context).new_page(),
-                                Path(job["artifact"]), name, motion, screenshots, started)
-            _say(finished=True)
-        browser.close()
-
-
-def _sweep_page(page, artifact: Path, viewport: str, motion: str, screenshots: Path | None, started: float) -> None:
-    """Open ``artifact`` in ``page`` and open and scroll each of its chapters, saying each step and,
-    once its chapters are listed, the seconds since ``started`` (before its context was made) it took to open."""
-    say = functools.partial(_say, viewport=viewport, motion=motion)
-    page.on("console", lambda message: message.type == "error" and say(error=message.text))
-    page.on("pageerror", lambda error: say(error=str(error)))
-    page.goto(artifact.resolve().as_uri())
-    page.evaluate(READY)
-    slugs = [chapter["slug"] for chapter in page.evaluate("obsArtifact.navigationChapters()")]
-    say(opened=time.monotonic() - started)
-    for number, slug in enumerate(slugs, 1):
-        say(at=slug, doing="opening it")
-        steps = page.evaluate(OPEN, slug)
-        for step in range(steps):
-            say(at=slug, doing=f"scrolling to step {step + 1} of {steps}")
-            page.evaluate(SCROLL, step)
-            if screenshots:
-                folder = screenshots / viewport / motion
-                folder.mkdir(parents=True, exist_ok=True)
-                page.screenshot(path=folder / f"{number:02d}-{slug}-{step}.png", animations="disabled",
-                                caret="hide")
-        say(done=slug)
-    page.context.close()
+                page.goto(artifact.resolve().as_uri(), timeout=max(1, (deadline - time.monotonic()) * 1000))
+                run(READY)
+                slugs = [chapter["slug"] for chapter in run("() => obsArtifact.navigationChapters()")]
+                state["opening"] = time.monotonic() - started
+                for number, slug in enumerate(slugs, 1):
+                    steps = run(OPEN, slug, "opening it", slug)
+                    for step in range(steps):
+                        run(SCROLL, step, f"scrolling to step {step + 1} of {steps}", slug)
+                        if screenshots:
+                            folder = screenshots / viewport / motion
+                            folder.mkdir(parents=True, exist_ok=True)
+                            page.screenshot(path=folder / f"{number:02d}-{slug}-{step}.png", animations="disabled",
+                                            caret="hide")
+                    chapters[(viewport, motion)].append(slug)
+            except Stopped as stopped:
+                # Closing the page ends its renderer, locked or not; the lease gives back a closed page.
+                page.close(run_before_unload=False)
+                return Swept(artifact, chapters, errors, str(stopped))
+    return Swept(artifact, chapters, errors, None)
 
 
 def compare(before: Path, after: Path) -> dict[str, int | None]:
@@ -292,7 +201,6 @@ def compare(before: Path, after: Path) -> dict[str, int | None]:
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("artifacts", nargs="*", type=Path)
-    parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--motion", choices=MOTIONS, action="append",
                         help="the motion preference to sweep with; both where none is named")
     parser.add_argument("--viewport", choices=VIEWPORTS, action="append",
@@ -303,25 +211,31 @@ def main(arguments: list[str]) -> int:
     options = parser.parse_args(arguments)
     viewports = options.viewport or list(VIEWPORTS)
     motions = options.motion or list(MOTIONS)
-    if options.child:
-        child()
-        return 0
     if not options.artifacts:
         parser.error("name at least one artifact")
     if options.compare and not options.screenshots:
         parser.error("--compare needs --screenshots")
+    from playwright.sync_api import sync_playwright
+
+    import conftest
+
     problems = []
-    sweeper = Sweeper()
-    try:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=conftest._full_chromium())
+
+        def new_page(viewport: str, size: dict):
+            context = ({**conftest.PHONE_CONTEXT, "device_scale_factor": PHONE_SCALE}
+                       if VIEWPORTS[viewport][1] else {})
+            return browser.new_context(viewport=size, **context).new_page()
+
         for artifact in options.artifacts:
             folder = options.screenshots / artifact.stem if options.screenshots else None
-            swept = sweeper.sweep(artifact, options.timeout, motions, folder, viewports)
+            swept = sweep(new_page, artifact, options.timeout, motions, folder, viewports)
             problems += swept.problems()
             print(f"{artifact.name}: " + ", ".join(f"{viewport} {motion} {len(done)} chapters"
                                                     for (viewport, motion), done in swept.chapters.items())
                   + (", failed" if swept.problems() else ""))
-    finally:
-        sweeper.close()
+        browser.close()
     if options.compare:
         counts = compare(options.compare, options.screenshots)
         differing = {name: count for name, count in counts.items() if count != 0}

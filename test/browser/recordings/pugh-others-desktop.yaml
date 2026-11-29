@@ -14,14 +14,12 @@ steps:
 - open: page
 - open: chapter
   id: others
-artifactDigest: sha256:f3f2e3295a0aa81e90de918434bb4fd6c1afc194acb5346815452da57920d1b6
+artifactDigest: sha256:0c7dd7d30d6a80ffe613e45d1b1a8c40891f1598af2b895542a2c91eb1a98bda
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#others > div:1'
-    - '#others > div:1 > div:4'
     - '#others--figure-1'
     - '#others--figure-2'
     - '#others--what-others-do > table:1'
@@ -32,9 +30,11 @@ answers:
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4
     cascade:
-    - '#others > div:1 > div:4|paddingLeft'
-    - '#others > div:1 > div:4|paddingRight'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingRight
     - html:1|fontSize
     image-size:
     - '#others--figure-1 > button:1 > span:1 > img:1'
@@ -51,8 +51,6 @@ answers:
     - print
     - screen
     resize:
-    - '#others > div:1'
-    - '#others > div:1 > div:4'
     - '#others--figure-1'
     - '#others--figure-2'
     - '#others--what-others-do > table:1'
@@ -60,6 +58,8 @@ answers:
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4
     sizes:
     - '#others--figure-2'
     - '#others--what-others-do > table:1 > tbody:1 > tr:1 > td:1 > div:1'
@@ -69,12 +69,6 @@ answers:
     - '#others--what-others-do > table:1 > tbody:1 > tr:2 > td:2 > div:1'
     - '#others--what-others-do > table:1 > tbody:1 > tr:2 > td:3 > div:1'
   box:
-    '#others > div:1':
-      border: [0, 64, 1265, 736.16]
-      rects: [[0, 64, 1265, 736.16]]
-    '#others > div:1 > div:4':
-      border: [28, 394.42, 1209, 137.8]
-      rects: [[28, 394.42, 1209, 137.8]]
     '#others--figure-1':
       border: [56.5, 252.66, 1152, 89]
       rects: [[56.5, 252.66, 1152, 89]]
@@ -105,6 +99,12 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 1265, 736.16]
+      rects: [[0, 64, 1265, 736.16]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4:
+      border: [28, 394.42, 1209, 137.8]
+      rects: [[28, 394.42, 1209, 137.8]]
   sizes:
     window:
       innerWidth: 1280
@@ -201,12 +201,6 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#others > div:1':
-      content: [1209, 688.16]
-      border: [1265, 736.16]
-    '#others > div:1 > div:4':
-      content: [1209, 137.8]
-      border: [1209, 137.8]
     '#others--figure-1':
       content: [1152, 63]
       border: [1152, 89]
@@ -228,6 +222,12 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1209, 688.16]
+      border: [1265, 736.16]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4:
+      content: [1209, 137.8]
+      border: [1209, 137.8]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -239,8 +239,8 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#others > div:1 > div:4|paddingLeft': 0px
-    '#others > div:1 > div:4|paddingRight': 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4|paddingRight: 0px
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false
