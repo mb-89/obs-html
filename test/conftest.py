@@ -103,34 +103,21 @@ def pytest_addoption(parser, pluginmanager):
         spawn_guard.register(pluginmanager)
     else:
         parser.addini("spawn_guard", "the spawn guard's level, read once SE is installed (SE_ROOT)")
-    parser.addoption("--record", action="store_true", default=False,
-                     help="the hot tests that record write the browser door's recordings, "
-                          "test/browser/recordings/<state>.yaml (test/browser/browser-door.md, Recording and replay); "
-                          "run as `uv run pytest -m hot --record`")
-
-
-@pytest.fixture
-def recording(request) -> bool:
-    """Whether this run records the browser door's states (``--record``); a hot test that records
-    skips without it, so a run without it starts no browser for one (browser-door.md, When hot tests run)."""
-    if not request.config.getoption("--record"):
-        pytest.skip(f"records the browser door's states only with --record: run `{door.REMEDY}`")
-    return True
 
 
 # The xdist group of the hot tests: one worker, and so one Chromium, runs them all.
 HOT_GROUP = "hot"
-# Why a run without ``-m hot`` or --record skips the hot tests (browser-door.md, When hot tests run).
+# Why a run without ``-m hot`` skips the hot tests (browser-door.md, When hot tests run).
 HOT_SKIP = ("a hot test runs only when a recording is stale, when the browser changes, and nightly: "
             f"`{door.REMEDY}` records, `uv run pytest -m hot` checks (test/browser/browser-door.md, When hot tests run)")
 NOT_HOT = re.compile(r"\bnot\s+hot\b")
 
 
-def hot_runs(markexpr: str, record: bool) -> bool:
-    """Whether a run with the marker expression ``markexpr`` runs the hot tests: under --record, or
-    where the expression asks for them (``-m hot``). Every other run, a landing's among them,
-    starts no browser."""
-    return record or (re.search(r"\bhot\b", markexpr) is not None and NOT_HOT.search(markexpr) is None)
+def hot_runs(markexpr: str) -> bool:
+    """Whether a run with the marker expression ``markexpr`` runs the hot tests, the browser door's
+    contract test: where the expression asks for them (``-m hot``). Every other run, a landing's
+    among them, starts no browser."""
+    return re.search(r"\bhot\b", markexpr) is not None and NOT_HOT.search(markexpr) is None
 
 
 def pytest_sessionstart(session):
@@ -324,21 +311,13 @@ def pytest_collection_modifyitems(config, items):
     heaviest_first). It runs before
     xdist's own hook, which reads the groups as it collects."""
     bounds.mark(items)
-    record = config.getoption("--record")
-    runs = hot_runs(config.getoption("markexpr") or "", record)
+    runs = hot_runs(config.getoption("markexpr") or "")
     for item in items:
-        if not record and "recording" in getattr(item, "fixturenames", ()):
-            item.add_marker(pytest.mark.skip(
-                reason=f"records the browser door's states only with --record: run `{door.REMEDY}`"))
         if item.get_closest_marker("hot") is None:
             continue
         if not runs:
             item.add_marker(pytest.mark.skip(reason=HOT_SKIP))
         else:
-            if record and item.get_closest_marker("hot").kwargs.get("own_browser"):
-                item.add_marker(pytest.mark.skip(
-                    reason="its browser is its own, the subject of its test; the one Chromium of --record holds the "
-                           "hot tests that record (test/browser/browser-door.md, When hot tests run)"))
             # The hot tests share one xdist group, so one worker holds the one Chromium (HOT_GROUP);
             # prepended, so it is the closest group mark.
             item.add_marker(pytest.mark.xdist_group(HOT_GROUP), append=False)
@@ -845,17 +824,17 @@ def hide_scrollbars(page) -> None:
 
 # The pools whose pages are contexts of another pool's browser: pool -> (its engine, the pool whose
 # browser it shares, its pages' context, what each of its pages sets). The phone is a context of
-# the one full Chromium, and so are scrollbars that take no room under --record.
+# the one full Chromium, and so are scrollbars that take no room.
 SHARED_POOLS = {
     # Full Chromium whose pages are phones: the browser door records a phone's state there
-    # (test/test_door_recordings_browser.py), and the hot tests' phones lease it under --record.
+    # (test/browser/record.py), and the contract test's phones lease it.
     "full_phone_pool": (f"{FULL_CHROMIUM_ENGINE} (phone)", "full_page_pool", PHONE_CONTEXT, None),
     # Full Chromium whose pages are phones drawn at device scale 1: the chapter sweep's phone
     # (test/chapter_sweep.py, PHONE_SCALE), which looks for a page that stops answering, not at pixels.
     "sweep_phone_pool": (f"{FULL_CHROMIUM_ENGINE} (phone at scale 1)", "full_page_pool",
                          {**PHONE_CONTEXT, "device_scale_factor": 1}, None),
     # Full Chromium whose scrollbars take no room, for the hot tests of the overlay-scrollbar pool
-    # under --record.
+    # in the contract test.
     "full_overlay_scrollbar_pool": (f"{FULL_CHROMIUM_ENGINE} (hidden scrollbars)", "full_page_pool", None,
                                     hide_scrollbars),
 }

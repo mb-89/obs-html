@@ -12,7 +12,7 @@ directly or through a fixture of its own module, or that carries the ``browser``
 
 A hot test names, as its ``hot`` mark's arguments, the recordings of the pages it visits: a state of
 test/browser/expectations.yaml with its committed recording, or a recording file of
-test/browser/recordings (``fixture-print``, the printed PDF), which ``uv run pytest -m hot --record``
+test/browser/recordings (``fixture-print``, the printed PDF), which ``uv run python test/browser/record.py``
 writes. Only the hot tests RECORDS_NOTHING names, with why, name none.
 
 A hot row's Package reads ``recorded by `<package>` `` once its package has landed: every test of
@@ -48,7 +48,6 @@ RECORDINGS = TESTS / "browser" / "recordings"
 # The hot tests that name no recording, by file (every hot test of it) and why: what only a real
 # browser shows of them is no answer the fake replays (browser-door.md, The browser door's expectations).
 RECORDS_NOTHING = {
-    "test_door_recordings_browser.py": "it is the recorder: it records every top-level state the hot tests name",
     "test_startup_browser.py": "real paint timing, which no fake has",
     "test_page_pool_browser.py": "the door's own pool: a real browser's reuse, crash and hang",
     "test_chapter_sweep_browser.py": "its answer is that every chapter of every fixture Document opens and "
@@ -127,7 +126,7 @@ def test_each_hot_test_names_the_recordings_of_the_pages_it_visits() -> None:
     wrong = [line for path in sorted(TESTS.rglob("test_*.py")) if "node_modules" not in path.parts
              for line in recordings_wrong(path, states, recordings)]
     assert not wrong, (f"{wrong}. Remedy: name in the hot mark each state the test visits "
-                       f"(test/browser/expectations.yaml), record it with `uv run pytest -m hot --record` and "
+                       f"(test/browser/expectations.yaml), record it with `uv run python test/browser/record.py` and "
                        f"commit its recording ({NOTE.relative_to(ROOT).as_posix()}, Recording and replay).")
 
 

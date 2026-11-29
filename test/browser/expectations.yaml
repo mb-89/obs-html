@@ -28,7 +28,7 @@
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
 # computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
 # and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. A hot test names the states it visits
-# in its hot mark. test/browser/door.py records each state with `uv run pytest -m hot --record` into
+# in its hot mark. test/browser/door.py records each state with `uv run python test/browser/record.py` into
 # test/browser/recordings/<state>.yaml.
 
 states:

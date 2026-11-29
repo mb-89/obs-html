@@ -72,9 +72,6 @@ FULL_CHROMIUM_TESTS = {
     # The viewer fixture's sandboxed frame: what a scripts-only, out-of-process frame limits, when a
     # stand-in in it runs, and its print.
     "test_features_browser.py": {"test_a_host_stand_in_is_in_place_before_the_artifacts_first_script"},
-    # The browser door's recordings, the viewer frame's among them: the one Chromium is full Chromium
-    # (browser/browser-door.md, When hot tests run).
-    "test_door_recordings_browser.py": EVERY_TEST,
     # The startup marks: the first chapter's paint in the browser a reader opens.
     "test_startup_browser.py": {"test_the_spec_artifact_shows_its_first_chapter_within_a_second"},
 }

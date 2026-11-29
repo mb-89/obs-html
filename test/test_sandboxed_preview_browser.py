@@ -5,7 +5,7 @@ Reader: whoever changes the capability canaries, the notices, or a reader tool a
 
 Every test but one runs on the fake browser: the scripts-only frame is the recorded viewer frame
 preview-viewer-frame (test/browser/viewer.py, ``open_fake_viewer``), whose refusals the one Chromium
-recorded (test/test_door_recordings_browser.py); the same-origin preview frame, granted the flags a
+recorded (test/browser/record.py); the same-origin preview frame, granted the flags a
 preview host grants, refuses none of them, so it opens as the page itself. The one hot test is
 whether Home and the chapter chooser are covered where they are shown: Chromium's hit test over its
 stacking, which the fake's hit test (reverse document order over recorded boxes) does not answer.
