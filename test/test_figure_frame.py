@@ -11,8 +11,7 @@ from pathlib import Path
 import pytest
 
 import library_fakes
-from conftest import ROOT, built_once
-from obs_html import cli
+from conftest import ROOT
 from obs_html.artifact_data import decode_artifact_data
 from obs_html.config import load_config
 from obs_html.errors import InputError
@@ -54,25 +53,16 @@ def scrolling_figures() -> dict:
     return document
 
 
-@pytest.fixture(scope="module")
-def figures_artifact(tmp_path_factory) -> Path:
-    def build(folder: Path) -> None:
-        assert cli.main([str(FIGURES), str(folder / "artifact.html")]) == 0
+def scrolling_figures_real() -> str:
+    """The artifact of ``scrolling_figures`` with the real libraries, whose legend Plotly lays out and
+    draws: the browser door's state figures-legend-real (test/browser/expectations.yaml). It is
+    built in the current folder, as the door builds every state's artifact."""
+    import os
 
-    with library_fakes.real():  # Its subject is the legend Plotly lays out and draws.
-        return built_once(tmp_path_factory, "figures-artifact", build) / "artifact.html"
+    from obs_html import build_time
 
-
-def _open(reader_browser, artifact: Path):
-    page = reader_browser.new_page(viewport={"width": 1200, "height": 1000})
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate("obsPages.setPaged(false); obsArtifact.activateChapter('gallery')")
-    page.wait_for_selector(".obs-figure[data-figure-kind='plot'].figure-plot-ready")
-    page.wait_for_selector(".obs-figure[data-figure-kind='equations'].figure-plot-ready")
-    return page, errors
+    with library_fakes.real():
+        return render(scrolling_figures(), load_config(), built=build_time.instant(os.environ), target_root=Path.cwd())
 
 
 FRAME = """() => [...document.querySelectorAll('.obs-figure')].map(figure => {
@@ -93,12 +83,26 @@ FRAME = """() => [...document.querySelectorAll('.obs-figure')].map(figure => {
 })"""
 
 
-@pytest.mark.hot("figures-scrolling-desktop")
-@pytest.mark.browser
-def test_every_kind_shows_the_same_frame_caption_position_and_expand_button(
-    figures_artifact, reader_browser,
-) -> None:
-    page, errors = _open(reader_browser, figures_artifact)
+# The browser door's state the frame's checks open: the figures Document in the scrolling layout at
+# 1200 by 1000, its gallery opened (test/browser/expectations.yaml), with the library doors' fakes;
+# the boxes of each figure's caption and body are Chromium's, from its recording.
+STATE = "figures-scrolling-desktop"
+
+
+def _open(fake_page, door_artifact):
+    from browser import door
+
+    errors: list[str] = []
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    door.open_recorded(fake_page, STATE, door_artifact(STATE))
+    fake_page.wait_for_selector(".obs-figure[data-figure-kind='plot'].figure-plot-ready")
+    fake_page.wait_for_selector(".obs-figure[data-figure-kind='equations'].figure-plot-ready")
+    return fake_page, errors
+
+
+@pytest.mark.dom
+def test_every_kind_shows_the_same_frame_caption_position_and_expand_button(fake_page, door_artifact) -> None:
+    page, errors = _open(fake_page, door_artifact)
 
     frames = page.evaluate(FRAME)
 
@@ -112,10 +116,9 @@ def test_every_kind_shows_the_same_frame_caption_position_and_expand_button(
     assert errors == []
 
 
-@pytest.mark.hot("figures-scrolling-desktop")
-@pytest.mark.browser
-def test_a_border_token_set_once_frames_every_kind(figures_artifact, reader_browser) -> None:
-    page, errors = _open(reader_browser, figures_artifact)
+@pytest.mark.dom
+def test_a_border_token_set_once_frames_every_kind(fake_page, door_artifact) -> None:
+    page, errors = _open(fake_page, door_artifact)
 
     page.evaluate("document.documentElement.style.setProperty("
                   "'--figure-frame-border-inline', '3px solid rgb(200, 0, 0)')")
@@ -123,11 +126,6 @@ def test_a_border_token_set_once_frames_every_kind(figures_artifact, reader_brow
 
     assert [frame["left"] for frame in frames] == ["3px solid rgb(200, 0, 0)"] * len(KINDS)
     assert errors == []
-
-
-# The browser door's state the logic test opens: the figures Document in the scrolling layout at 1200
-# by 1000, its gallery opened (test/browser/expectations.yaml), with the library doors' fakes.
-STATE = "figures-scrolling-desktop"
 
 
 @pytest.mark.dom
@@ -195,20 +193,28 @@ LEGEND_INSIDE = f"""() => {{
 }}"""
 
 
-@pytest.mark.hot("figures-scrolling-desktop")
-@pytest.mark.browser
-def test_a_legend_laid_out_past_the_plot_is_moved_back_inside_again_after_a_resize(
-    figures_artifact, reader_browser,
-) -> None:
-    page, errors = _open(reader_browser, figures_artifact)
-    page.locator(PLOT).scroll_into_view_if_needed()
+LEGEND_STATE = "figures-legend-real"
+"""The browser door's state of the real Plotly build: the legend laid out past the plot's right side
+(step 3), the reader's column narrowed so the chart resizes (step 5), the legend laid out past its
+left side (step 7); its recording holds the chart's and the legend's boxes Chromium laid out."""
+LEGEND_WAITS = {4: LEGEND_INSIDE, 6: f"() => document.querySelector(\"{PLOT}\")._fullLayout.width < 900", 8: LEGEND_INSIDE}
+"""What the test waits for after the state's steps: the legend inside after each relayout, the chart
+narrower than 900 px after the resize."""
 
-    page.evaluate(f"Plotly.relayout(document.querySelector(\"{PLOT}\"), {{'legend.x': 3, 'legend.y': 1}})")
-    page.wait_for_function(LEGEND_INSIDE, timeout=3000)
-    page.set_viewport_size({"width": 900, "height": 900})
-    page.wait_for_function(f"document.querySelector(\"{PLOT}\")._fullLayout.width < 900")
-    page.evaluate(f"Plotly.relayout(document.querySelector(\"{PLOT}\"), {{'legend.x': -2, 'legend.y': 1}})")
-    page.wait_for_function(LEGEND_INSIDE, timeout=3000)
+
+@pytest.mark.dom
+def test_a_legend_laid_out_past_the_plot_is_moved_back_inside_again_after_a_resize(fake_page, door_artifact) -> None:
+    from browser import door
+
+    page, errors = fake_page, []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def after_step(index: int) -> None:
+        if index in LEGEND_WAITS:
+            page.wait_for_function(LEGEND_WAITS[index], timeout=3000)
+
+    door.open_state(page, LEGEND_STATE, door_artifact(LEGEND_STATE), door.load_recording(LEGEND_STATE),
+                    after_step=after_step)
 
     assert errors == [], page.evaluate(LEGEND_AND_CHART)
 
@@ -223,10 +229,11 @@ FRAMES_LATER = """async () => {
 }"""
 
 
-@pytest.mark.hot("figures-scrolling-desktop")
-@pytest.mark.browser
-def test_a_legend_whose_box_never_moves_leaves_the_page_answering(figures_artifact, reader_browser) -> None:
-    page, errors = _open(reader_browser, figures_artifact)
+@pytest.mark.dom
+def test_a_legend_whose_box_never_moves_leaves_the_page_answering(fake_page, door_artifact) -> None:
+    """On the plotting library door's fake, whose afterplot the door's on() hands to figures.js: the
+    correction under test is figures.js's."""
+    page, errors = _open(fake_page, door_artifact)
     page.locator(PLOT).scroll_into_view_if_needed()
     # The legend's box reads the same, out of the chart's bounds, whatever the correction does:
     # every relayout re-runs the correction, which must notice that it changed nothing.
@@ -237,12 +244,12 @@ def test_a_legend_whose_box_never_moves_leaves_the_page_answering(figures_artifa
             return new DOMRect(bounds.left - 400, bounds.top - 300, 100, 60);
         }};
         globalThis.legendRelayouts = 0;
-        chart.on("plotly_afterplot", () => globalThis.legendRelayouts++);
-        globalThis.legendRelayout = Plotly.relayout(chart, {{"legend.x": 0.5}});
+        obsPlotly.on(chart, "afterplot", () => globalThis.legendRelayouts++);
+        globalThis.legendRelayout = obsPlotly.relayout(chart, {{"legend.x": 0.5}});
     }}""")
 
-    # A page whose main thread locks never answers: the test then runs past its tier's timeout
-    # (test/bounds.py), which fails it and ends the pool's browser (test/conftest.py, PagePool).
+    # A correction that loops never lets the fake page's clock settle: the wait then ends at its
+    # timeout, which fails the test.
     settled = page.evaluate(FRAMES_LATER)
     page.evaluate(FRAMES_LATER)
 

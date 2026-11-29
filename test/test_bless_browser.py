@@ -13,10 +13,9 @@ shows each verdict read-only.
 The logic tests run on the fake browser (test/browser/browser-door.md) from the recorded states
 bless-deck-desktop, bless-deck-phone and bless-plain-phone (test/browser/expectations.yaml). The
 band's fits read Chromium's boxes on the fake, from states whose steps take the reader's actions:
-bless-band-phone, bless-screens-phone-360 and -390, bless-nested-phone and bless-pill-<width>. Two
-stay hot in the real browser, the band with every notice and the pill with its text, since they
-read the pill's font size, which bless.css computes from container query units the fake does not
-compute.
+bless-band-phone, bless-notices-phone-360 and -390, bless-pill-text-desktop, bless-screens-phone-360
+and -390, bless-nested-phone and bless-pill-<width>; the pill's font size, which bless.css computes
+from container query units, is the fake's cascade at the band's recorded box.
 """
 import json
 import re
@@ -101,17 +100,6 @@ def deck(built) -> Path:
     return built / "deck.html"
 
 
-def _open(reader_browser, url: str, viewport: dict | None = None, chapter: str = "record"):
-    page = reader_browser.new_page(viewport=viewport)
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("dialog", lambda dialog: errors.append(f"dialog: {dialog.message}"))
-    page.goto(f"{url}#{chapter}")
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate("obsPages.setPaged(false)")
-    return page, errors
-
-
 def _opened(fake_page, door_artifact, state: str, url: str | None = None, paged: bool | None = False,
             through: int | None = None):
     """The fake page with the state opened from its recording (``url`` in place of its artifact's
@@ -189,7 +177,7 @@ SWIPE = """([selector, across]) => {
 @pytest.mark.dom
 def test_the_pill_and_keys_show_only_on_asking_chapters_and_the_page_fits_a_phone(door_artifact, fake_page) -> None:
     """The state bless-band-phone: the deck on its first bless chapter at 390 px, the pages view off
-    (step 2), then screens on Home (step 3)."""
+    (step 2), then screens on Home (steps 3 to 5)."""
     def asking(page) -> None:
         expect(page.locator("[data-bless-pill]")).to_have_text("Bless pending")
         assert page.locator("[data-bless-key]:visible").evaluate_all(
@@ -205,43 +193,44 @@ def test_the_pill_and_keys_show_only_on_asking_chapters_and_the_page_fits_a_phon
         expect(page.locator("[data-bless-send]")).to_be_visible()
         _fits(page)
 
-    assert _checked(fake_page, door_artifact, "bless-band-phone", {2: asking, 3: home}) == []
+    assert _checked(fake_page, door_artifact, "bless-band-phone", {2: asking, 5: home}) == []
 
 
-@pytest.mark.hot("bless-deck-phone")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", [360, 390])
-def test_the_band_holds_every_key_in_one_row_at_phone_width_with_the_notices_shown(deck, reader_browser,
+def test_the_band_holds_every_key_in_one_row_at_phone_width_with_the_notices_shown(door_artifact, fake_page,
                                                                                    width: int) -> None:
-    """The band of a chapter with a decision figure, all three notice icons shown, as in a real deck."""
-    page, errors = _open(reader_browser, deck.as_uri(), {"width": width, "height": 800})
-    page.evaluate("""() => obsNotices.severities.forEach(severity =>
-        obsNotices.post({id: severity, severity, title: severity}))""")
-    names = [item["name"] for item in _fits(page)]
-    assert names == ["Home", "Choose chapter", PENDING, "Bless", "Decline", "Ask", "Pick", "Comment",
-                     "Send 0 of 2 verdicts",
-                     "Errors: 1 notice", "Warnings: 1 notice", "Information: 1 notice", "Open bars menu"]
-    # Short of space, the breadcrumb has shrunk and the pill is a square of the band's size showing
-    # only its state colour, its label its tooltip and accessible name.
-    pill = page.locator("[data-bless-pill]")
-    assert pill.get_attribute("title") == PENDING
-    box, menu = pill.bounding_box(), page.locator("[data-menu-button]").bounding_box()
-    assert (round(box["width"]), round(box["height"])) == (round(menu["width"]), round(menu["height"]))
-    assert pill.evaluate("node => parseFloat(getComputedStyle(node).fontSize)") == 0
-    assert errors == []
+    """The band of a chapter with a decision figure, all three notice icons shown, as in a real deck.
+    The state bless-notices-phone-<width>: the deck's first bless chapter, the pages view off (step 2)
+    and a notice of each severity posted (step 3)."""
+    def shown(page) -> None:
+        names = [item["name"] for item in _fits(page)]
+        assert names == ["Home", "Choose chapter", PENDING, "Bless", "Decline", "Ask", "Pick", "Comment",
+                         "Send 0 of 2 verdicts",
+                         "Errors: 1 notice", "Warnings: 1 notice", "Information: 1 notice", "Open bars menu"]
+        # Short of space, the breadcrumb has shrunk and the pill is a square of the band's size showing
+        # only its state colour, its label its tooltip and accessible name.
+        pill = page.locator("[data-bless-pill]")
+        assert pill.get_attribute("title") == PENDING
+        box, menu = pill.bounding_box(), page.locator("[data-menu-button]").bounding_box()
+        assert (round(box["width"]), round(box["height"])) == (round(menu["width"]), round(menu["height"]))
+        assert pill.evaluate("node => parseFloat(getComputedStyle(node).fontSize)") == 0
+
+    assert _checked(fake_page, door_artifact, f"bless-notices-phone-{width}", {3: shown}) == []
 
 
-@pytest.mark.hot("bless-deck-desktop")
-@pytest.mark.browser
-def test_the_pill_keeps_its_text_while_the_band_has_room(deck, reader_browser) -> None:
-    """The breadcrumb shrinks first: on a wide band the pill shows its label."""
-    page, errors = _open(reader_browser, deck.as_uri(), {"width": 1100, "height": 800})
-    pill = page.locator("[data-bless-pill]")
-    assert pill.evaluate(
-        "node => node.scrollWidth <= node.clientWidth && parseFloat(getComputedStyle(node).fontSize) > 0")
-    assert pill.bounding_box()["width"] > page.locator("[data-menu-button]").bounding_box()["width"] * 1.5
-    _fits(page)
-    assert errors == []
+@pytest.mark.dom
+def test_the_pill_keeps_its_text_while_the_band_has_room(door_artifact, fake_page) -> None:
+    """The breadcrumb shrinks first: on a wide band the pill shows its label. The state
+    bless-pill-text-desktop: the deck's first bless chapter at 1100 px, the pages view off (step 2)."""
+    def wide(page) -> None:
+        pill = page.locator("[data-bless-pill]")
+        assert pill.evaluate(
+            "node => node.scrollWidth <= node.clientWidth && parseFloat(getComputedStyle(node).fontSize) > 0")
+        assert pill.bounding_box()["width"] > page.locator("[data-menu-button]").bounding_box()["width"] * 1.5
+        _fits(page)
+
+    assert _checked(fake_page, door_artifact, "bless-pill-text-desktop", {2: wide}) == []
 
 
 @pytest.mark.dom

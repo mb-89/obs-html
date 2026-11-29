@@ -75,6 +75,8 @@ class ConsoleMessage:
     def __init__(self, type_: str, text: str) -> None:
         self.type = type_
         self.text = text
+        # Playwright's message names the script and line it came from; the fake knows neither.
+        self.location = {"url": "", "lineNumber": 0, "columnNumber": 0}
 
     def __repr__(self) -> str:
         return f"ConsoleMessage({self.type!r}, {self.text!r})"
@@ -170,7 +172,7 @@ class ExpectedPopup:
 
 
 # The page events a test may listen to with ``on`` and ``once``.
-EVENTS = ("pageerror", "console", "request", "dialog")
+EVENTS = ("pageerror", "console", "request", "requestfailed", "dialog")
 
 
 class FakeBrowser:
@@ -474,6 +476,19 @@ class FakeLocator:
         raise unsupported("locator", name)
 
 
+class _AbortProbe:
+    """The route a fake page's ``route`` hands its handler once: it notes whether it was aborted."""
+
+    def __init__(self) -> None:
+        self.aborted = False
+
+    def abort(self, error_code: str | None = None) -> None:
+        self.aborted = True
+
+    def __getattr__(self, name: str):
+        raise unsupported("route", name)
+
+
 class FakePage:
     """A page of the fake browser: one happy-dom window at a time, reopened by goto and set_viewport_size."""
 
@@ -505,6 +520,8 @@ class FakePage:
                 self._emit("console", ConsoleMessage(event["level"], event["text"]))
             elif event["type"] == "request":
                 self._emit("request", Request(event["url"]))
+            elif event["type"] == "requestfailed":
+                self._emit("requestfailed", Request(event["url"]))
             elif event["type"] == "dialog":
                 self._emit("dialog", Dialog(event["kind"], event["message"]))
 
@@ -529,6 +546,30 @@ class FakePage:
 
     def goto(self, url: str, timeout: float | None = None, wait_until: str | None = None, **_) -> None:
         self._call("goto", url=url, timeout=self._timeout(timeout))
+
+    def add_init_script(self, script: str | None = None, path=None) -> None:
+        """``script`` runs before the page's own scripts at each open from the next ``goto`` on."""
+        if script is None:
+            raise unsupported("page", "add_init_script(path=...)")
+        self._call("add_init_script", script=script)
+
+    def route(self, url, handler) -> None:
+        """A route whose handler aborts: requests whose URL matches the glob ``url`` fail from now on,
+        each a ``requestfailed`` event. The fake asks the handler once, when it is routed, so a
+        handler that does anything but abort is refused."""
+        if not isinstance(url, str):
+            raise unsupported("page", "route with a predicate (route by a URL glob)")
+        probe = _AbortProbe()
+        handler(probe)
+        if not probe.aborted:
+            raise unsupported("page", "route whose handler does not abort")
+        self._call("abort_route", url=url)
+
+    def pdf(self, print_background: bool = False, prefer_css_page_size: bool = False, **_) -> bytes:
+        """The page printed as test/browser/fake_pdf.py writes it from the page's print book."""
+        from browser import fake_pdf
+
+        return fake_pdf.write(self._call("print_layout"))
 
     def reload(self, timeout: float | None = None, **_) -> None:
         self.goto(self.url, timeout)
