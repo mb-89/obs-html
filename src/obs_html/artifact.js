@@ -390,6 +390,18 @@
     const activeChapter = document.querySelector("[data-active-chapter]");
     const chapterBody = document.querySelector("[data-chapter-body]");
     const chapterScroll = document.querySelector("[data-chapter-scroll]");
+    // The reader's first gesture gives the chapter the keyboard focus a startup focus() may not
+    // take (obs-html#74): a key press or click that lands on no focusable part moves it there.
+    const focusChapterOnFirstGesture = (event) => {
+        document.removeEventListener("keydown", focusChapterOnFirstGesture, true);
+        document.removeEventListener("pointerdown", focusChapterOnFirstGesture, true);
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== document.documentElement) return;
+        if (event.type === "pointerdown" && event.target.closest?.("a, button, input, select, textarea, [tabindex]")) return;
+        chapterScroll?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", focusChapterOnFirstGesture, true);
+    document.addEventListener("pointerdown", focusChapterOnFirstGesture, true);
     const bandPath = document.querySelector("[data-top-band-path]");
     const tocTree = document.querySelector("[data-toc-tree]");
     const stepButtons = [...document.querySelectorAll("[data-step]")];
@@ -1507,7 +1519,10 @@
         chapterScroll.scrollTop = 0;
         chapterScroll.scrollLeft = 0;
         previousScrollTop = 0;
-        chapterScroll.focus({ preventScroll: true });
+        // The chapter takes keyboard focus only once the reader has acted on the page: a startup
+        // focus() in a sandboxed frame is a permissions-policy violation on Chrome 158
+        // (focus-without-user-activation, obs-html#74); focusChapterOnFirstGesture covers the start.
+        if (navigator.userActivation?.hasBeenActive) chapterScroll.focus({ preventScroll: true });
         const revealHeading = () => {
             if (!heading) return;
             const target = heading.startsWith("@") ? heading.slice(1)

@@ -1,5 +1,5 @@
 # se:template se/python-module 1.0.0
-"""Prove a release of obs-html before its tag (README "Release").
+"""Prove a release of obs-html before its tag (docs/maintaining.md "Release").
 
 The release kind is the version step from the last tag to the version se.toml carries: major where
 the major number rises, or the minor number below 1.0.0; minor or patch otherwise. Against the last

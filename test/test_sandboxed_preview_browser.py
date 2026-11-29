@@ -7,6 +7,7 @@ import pytest
 from artifacts import artifact_html
 from browser import door
 from canaries import canaries, undecided_where_flags_hidden
+from documents import paragraph
 from preview import SANDBOXES, click_where_visible, http_origin, open_preview, preview_document
 
 
@@ -293,3 +294,25 @@ def test_the_viewer_frame_and_its_refusals_are_recorded(name: str, tmp_path: Pat
     refusals = recorded["answers"][0]["viewer-frame"]
     assert refusals["window.localStorage"] == {"throws": "SecurityError"}
     assert refusals["window.open()"] == {"returns": None}
+
+
+@pytest.mark.browser
+def test_the_reader_in_a_sandbox_starts_without_a_focus_error_and_scrolls_by_key_after_a_click(
+        tmp_path: Path, reader_browser) -> None:
+    """obs-html#74: no startup focus() in the sandboxed frame (Chrome 158 reports it as
+    focus-without-user-activation); the reader's first click gives the chapter its keys."""
+    from playwright.sync_api import expect
+
+    from documents import chapter, document, heading
+
+    long_document = document("Long", chapter("one", "One", heading(1, "One"),
+                                             *(paragraph(f"Line {n} of a long chapter.") for n in range(200))))
+    errors: list[str] = []
+    page, frame = open_preview(tmp_path, reader_browser, errors, artifact_html(long_document), "null-origin")
+    expect(frame.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "home")
+    assert errors == []
+    frame.locator('[data-step="1"]').first.click()
+    expect(frame.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "one")
+    page.keyboard.press("PageDown")
+    frame.wait_for_function("document.querySelector('[data-chapter-scroll]').scrollTop > 0")
+    assert errors == []

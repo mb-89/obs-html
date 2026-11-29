@@ -29,13 +29,13 @@ FIXTURE = ROOT / "test" / "fixtures" / "documents" / "document.json"
 # The browser tier's feature fixture (obs quality.md, Testing boundaries): every registered feature
 # in a few chapters (test/fixtures/build_documents.py, features).
 FEATURE_FIXTURE = ROOT / "test" / "fixtures" / "documents" / "features.json"
-# The core's checkout beside this repository, at the tag pyproject.toml's obs source pins (README
+# The core's checkout beside this repository, at the tag pyproject.toml's obs source pins (docs/maintaining.md
 # "Core"); OBS_CORE_ROOT names another.
 CORE_ROOT = Path(os.environ.get("OBS_CORE_ROOT") or ROOT.parent / "obs").resolve()
 if not (CORE_ROOT / "src" / "obs" / "document.schema.json").is_file():
     raise pytest.UsageError(f"test/conftest.py: {CORE_ROOT} holds no checkout of obs. Remedy: clone obs at the tag "
                             "pyproject.toml's [tool.uv.sources] obs names beside this repository, as ../obs, or name "
-                            "the checkout in OBS_CORE_ROOT (README, Core).")
+                            "the checkout in OBS_CORE_ROOT (docs/maintaining.md, Core).")
 # The made-up local themes the feature fixture carries (spec/configuration.md, Local themes).
 LOCAL_THEMES = door.LOCAL_THEMES
 # No test, and no build a test starts, reads the build machine's local themes: the folder named
@@ -367,6 +367,9 @@ PINNED_BROWSERS = {
         "darwin": "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
     }.get(sys.platform, "chrome")),
 }
+# Runs the browser tests on another installed revision of both browsers instead of the pinned one,
+# as the newest Chrome a host holds (obs-html#74: OBS_HTML_BROWSER_REVISION=1243 in a cloud container).
+BROWSER_REVISION = "OBS_HTML_BROWSER_REVISION"
 PLAYWRIGHT_INSTALL = [sys.executable, "-m", "playwright", "install"]
 
 
@@ -752,11 +755,11 @@ def page_patches():
 
 
 def _shell() -> str:
-    return headless_shell(suite.playwright_browsers())
+    return headless_shell(suite.playwright_browsers(), os.environ.get(BROWSER_REVISION))
 
 
 def _full_chromium() -> str:
-    return full_chromium(suite.playwright_browsers())
+    return full_chromium(suite.playwright_browsers(), os.environ.get(BROWSER_REVISION))
 
 
 # The PDF path's browser in a test process: the pinned full Chromium (full_chromium), not the one it

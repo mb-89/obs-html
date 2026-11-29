@@ -1,7 +1,7 @@
 # Copy this file and set branches to your integration branch: uses calls the copy of se's
 # release.yml that se writes into your repository at its pin (se's README "Release tags").
 # The prove job runs first: scripts/release_check.py compares the public surface and required
-# components with the last tag and runs SE's suite against the candidate (README "Release").
+# components with the last tag and runs SE's suite against the candidate (docs/maintaining.md "Release").
 name: release-tag
 
 on:

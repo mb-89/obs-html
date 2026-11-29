@@ -1,8 +1,8 @@
-"""No link of the README or the specification leaves this repository.
+"""No link of the README, docs/maintaining.md or the specification leaves this repository.
 
 Reader: whoever links a note of obs, the core, from this repository's README or specification.
 
-This repository stands alone beside the core (README "Core"), so a relative link that climbs out of
+This repository stands alone beside the core (docs/maintaining.md "Core"), so a relative link that climbs out of
 it, such as `../../spec/design_input/input-model.md`, leads nowhere. A note of the core is named in
 the text as obs's <note> (<section>), the note in the core checked out beside as `../obs` at the
 pinned tag; inside the specification it goes through the reference note `obs-specification`
@@ -60,13 +60,14 @@ def leaving(root: Path, notes: list[Path]) -> list[str]:
 
 
 def _authored(root: Path) -> list[Path]:
-    return [root / "README.md", *sorted((root / "spec").rglob("*.md"))]
+    documentation = [note for note in (root / "docs" / "maintaining.md",) if note.is_file()]
+    return [root / "README.md", *documentation, *sorted((root / "spec").rglob("*.md"))]
 
 
 def test_no_link_of_the_readme_or_the_specification_leaves_the_repository() -> None:
     found = leaving(ROOT, _authored(ROOT))
     assert not found, ("these links leave the repository and lead nowhere beside the core; name the core's "
-                       "note as obs's <note> (<section>), as README \"Core\" says:\n" + "\n".join(found))
+                       "note as obs's <note> (<section>), as docs/maintaining.md \"Core\" says:\n" + "\n".join(found))
 
 
 def test_a_link_that_leaves_the_repository_is_named_by_file_line_and_link(tmp_path: Path) -> None:

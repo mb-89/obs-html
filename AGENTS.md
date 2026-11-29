@@ -2,7 +2,7 @@
 
 This repository is obs's HTML adapter, the component `obs-html`. obs's `AGENTS.md` applies here in full:
 its public safety policy, authored-prose rule, invariants and commit identity. This file adds only
-what is specific to the adapter. The [README](README.md#core) owns how the adapter depends on a core
+what is specific to the adapter. [Maintaining obs-html](docs/maintaining.md#core) owns how the adapter depends on a core
 release and how its tests reach the core's checkout.
 
 ## Commands

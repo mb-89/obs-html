@@ -6,12 +6,13 @@ the pinned full Chromium in a test process.
 Reader: whoever changes how the browser tests find their browsers.
 """
 import json
+import os
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from conftest import (PINNED_BROWSERS, PLAYWRIGHT_INSTALL, BrowserEngineError, full_chromium, headless_shell,
+from conftest import (BROWSER_REVISION, PINNED_BROWSERS, PLAYWRIGHT_INSTALL, BrowserEngineError, full_chromium, headless_shell,
                       install_pinned_browsers, pinned_revision, suite)
 
 
@@ -55,7 +56,7 @@ def test_the_pinned_full_chromium_is_the_full_chromium_beside_a_newer_one(tmp_pa
 def test_the_pdf_path_launches_the_pinned_full_chromium_in_a_test_process() -> None:
     from obs_html import pdf
 
-    assert pdf._executable() == full_chromium(suite.playwright_browsers())
+    assert pdf._executable() == full_chromium(suite.playwright_browsers(), os.environ.get(BROWSER_REVISION))
 
 
 def test_a_missing_headless_shell_names_the_revision_the_folder_and_the_remedy(tmp_path: Path) -> None:
