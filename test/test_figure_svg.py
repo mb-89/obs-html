@@ -40,8 +40,9 @@ def test_the_same_descriptor_exports_identical_bytes(document, name) -> None:
     assert figure_svg(_reordered(descriptor), SOURCE).encode("utf-8") == first
 
 
-@pytest.mark.spawns("contract: command line, an export is the same in processes of different hash seeds, "
-                    "which one process cannot show")
+# The interpreter-hash-seed door: one process has one hash seed, so only processes of different
+# seeds show that an export does not depend on it. This test is its contract.
+@pytest.mark.spawns("contract: interpreter hash seed, an export is the same in processes of different hash seeds")
 def test_exports_are_identical_across_processes_with_different_hash_seeds(document, tmp_path) -> None:
     path = tmp_path / "descriptors.json"
     path.write_text(json.dumps(list(_descriptors(document).values())), encoding="utf-8")
