@@ -306,6 +306,12 @@ states:
     context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
     steps:
       - {open: page}
+  table-headers-phone:
+    artifact: test/test_table_headers_browser.py::headers_document
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: register}
   fixture-scrolling-desktop:
     artifact: test/test_artifact_browser.py::scrolling_fixture
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
