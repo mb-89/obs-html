@@ -48,7 +48,7 @@ from conftest import spec_build
 
 TESTS = Path(__file__).parents[1]
 # The fixtures that hand a test a browser page; test/conftest.py owns them. A test of the PDF
-# path (``pdf_browser``) runs the CLI, whose build is what it tests.
+# path (``pdf_browser``, ``chromium_pdf_browser``) runs the CLI, whose build is what it tests.
 BROWSER_FIXTURES = {"reader_browser", "shared_reader_browser", "overlay_scrollbar_browser", "page_pool",
                     "overlay_scrollbar_pool", "worker_playwright", "full_chromium_browser",
                     "shared_full_chromium_browser", "full_page_pool", "phone_browser", "phone_pool",
@@ -57,17 +57,17 @@ BROWSER_FIXTURES = {"reader_browser", "shared_reader_browser", "overlay_scrollba
 # browser-door.md); test/conftest.py owns them. They start no Chromium.
 FAKE_BROWSER_FIXTURES = {"fake_page"}
 # The fixtures that run a test on full Chromium instead of the headless shell; test/conftest.py
-# owns them. The PDF path's browser (``pdf_browser``) is full Chromium too.
-FULL_CHROMIUM_FIXTURES = {"full_chromium_browser", "shared_full_chromium_browser", "full_page_pool", "pdf_browser",
+# owns them. The PDF path's real browser (``chromium_pdf_browser``) is full Chromium too; its
+# ``pdf_browser`` is the fake browser.
+FULL_CHROMIUM_FIXTURES = {"full_chromium_browser", "shared_full_chromium_browser", "full_page_pool", "chromium_pdf_browser",
                           "full_phone_browser", "full_phone_pool"}
 # Every test of the module.
 EVERY_TEST = "every test"
 # The named set that runs on full Chromium, by module: the checks whose behaviour can differ in the
 # headless shell (obs quality.md, Testing boundaries). Every other browser test runs on the shell.
 FULL_CHROMIUM_TESTS = {
-    # Print and PDF export: the PDF path prints with the browser it finds, and print media.
-    "test_pdf.py": EVERY_TEST,
-    "test_columns_browser.py": {"test_a_printed_block_stays_side_by_side"},
+    # The browser door's one contract test: the one Chromium is full Chromium, and the PDF path prints with it.
+    "test_browser_contract.py": EVERY_TEST,
     "test_notice_center_browser.py": {"test_icon_opens_its_list_an_entry_expands_and_escape_closes"},
     # The viewer fixture's sandboxed frame: what a scripts-only, out-of-process frame limits, when a
     # stand-in in it runs, and its print.
@@ -273,8 +273,8 @@ def engine_violations(path: Path, named=None) -> list[str]:
 
 
 # The fixtures that hand a test the real browser: every pool fixture and what leases from one, and
-# the PDF path's browser. Only a hot test takes one (test/browser/browser-door.md, When hot tests run).
-REAL_BROWSER_FIXTURES = BROWSER_FIXTURES | {"pdf_browser", "overlay_scrollbar_browser"}
+# the PDF path's real browser. Only a hot test takes one (test/browser/browser-door.md, When hot tests run).
+REAL_BROWSER_FIXTURES = BROWSER_FIXTURES | {"chromium_pdf_browser", "overlay_scrollbar_browser"}
 
 
 def hot(node) -> bool:
@@ -442,7 +442,7 @@ def test_the_engine_check_names_a_full_chromium_test_outside_the_set(tmp_path: P
     module fixture, a named test on the shell and a named test the module lacks are each named."""
     (tmp_path / "test_engines.py").write_text('''
 @pytest.fixture(scope="module")
-def printed(pdf_browser):
+def printed(chromium_pdf_browser):
     return None
 
 

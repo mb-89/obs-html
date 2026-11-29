@@ -34,8 +34,8 @@ from structure.test_quality import BROWSER_FIXTURES, FAKE_BROWSER_FIXTURES, fixt
 ROOT = Path(__file__).parents[2]
 TESTS = ROOT / "test"
 NOTE = TESTS / "browser" / "browser-door.md"
-# The fixtures that open a real browser for a test: the pages' pools, and the PDF path's browser.
-REAL_BROWSER = BROWSER_FIXTURES | {"pdf_browser"}
+# The fixtures that open a real browser for a test: the pages' pools, and the PDF path's real browser.
+REAL_BROWSER = BROWSER_FIXTURES | {"chromium_pdf_browser"}
 CLASSES = {"logic", "hot"}
 ROW = re.compile(r"^\| `(?P<file>[^`]+)` \| (?P<cls>[^|]*?) \| (?P<package>[^|]*?) \| (?P<reason>[^|]*?) \|$")
 # The Package of a row whose file the package moved to the fake browser, or added there.

@@ -349,6 +349,16 @@ states:
     # The block's columns, whose boxes test_columns_browser.py reads on the fake.
     boxes:
       - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-print:
+    artifact: test/fixtures/documents/columns.json
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: print, frame: top}
+    steps:
+      - {open: page}
+      - {print: book}
+    # The print book's sheets and everything in its columns block, whose boxes test_columns_browser.py reads.
+    boxes:
+      - .print-book .paper-sheet
+      - '.print-book [data-content-columns="1:2"] *'
   columns-paged:
     artifact: test/test_columns_browser.py::paged_columns
     context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}

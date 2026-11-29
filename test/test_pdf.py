@@ -21,8 +21,7 @@ from obs_html import cli, pdf
 PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_the_fixtures_printed_pdf_is_recorded(recording, pdf_browser, tmp_path) -> None:
     """The print expectation's supplied answer (test/browser/browser-door.md, The browser door's
     expectations): the fixture Document printed by the PDF path, which the PDF inspection tools read
@@ -34,8 +33,7 @@ def test_the_fixtures_printed_pdf_is_recorded(recording, pdf_browser, tmp_path) 
     shutil.copyfile(printed, door.PRINTED_PDF)
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_pdf_destination_prints_the_rendered_document(pdf_browser, tmp_path, capsys) -> None:
     destination = tmp_path / "artifact.pdf"
     (tmp_path / "images").mkdir()
@@ -49,8 +47,7 @@ def test_pdf_destination_prints_the_rendered_document(pdf_browser, tmp_path, cap
     assert sorted(path.name for path in tmp_path.iterdir()) == ["artifact.pdf", "images"]
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_export_pdf_and_rendered_check_read_existing_html(pdf_browser, fixture_artifact, tmp_path, capsys) -> None:
     html = fixture_artifact
     cli.main(["--export-pdf", str(html), "--output", str(tmp_path / "artifact.pdf")])
@@ -59,8 +56,7 @@ def test_export_pdf_and_rendered_check_read_existing_html(pdf_browser, fixture_a
     assert "status ready, 0 console errors," in capsys.readouterr().out
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_rendered_check_fails_on_console_errors(pdf_browser, tmp_path, capsys) -> None:
     html = tmp_path / "broken.html"
     html.write_text('<!doctype html><html data-artifact-status="ready"><script>console.error("bad")</script>',
@@ -89,8 +85,7 @@ def _live_tracker(status: str) -> dict:
     return document("Tracker", chapter("tracker", "Tracker", node("bases", source="", spec=spec)), records=records)
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_rendered_check_fails_on_a_live_source_that_does_not_reproduce_a_row_and_passes_once_corrected(
         pdf_browser, tmp_path, capsys) -> None:
     """generic-tables.md, Current data, The check: a row whose status the declaration's derive does
@@ -133,8 +128,7 @@ def _recording(monkeypatch) -> dict[str, list[str]]:
     return seen
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_the_headless_page_turns_live_routes_off_and_aborts_only_a_declared_origin(
         pdf_browser, fixture_artifact, tmp_path) -> None:
     """generic-tables.md, The web route (Headless printing): the flag is set before the page loads,
@@ -155,8 +149,7 @@ def test_the_headless_page_turns_live_routes_off_and_aborts_only_a_declared_orig
                 assert failed == ["https://api.example.test/repos"]
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_printing_a_page_with_a_web_route_reads_nothing_and_prints_only_its_saved_rows(
         pdf_browser, fixture_artifact, tmp_path, capsys, monkeypatch) -> None:
     """The PDF build, --export-pdf and --check-rendered make no request to the declared origin, log
@@ -182,8 +175,7 @@ def test_printing_a_page_with_a_web_route_reads_nothing_and_prints_only_its_save
     assert seen["failed"] == []
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_two_pdf_prints_under_one_build_time_are_equal_and_carry_its_date(
         pdf_browser, fixture_artifact, tmp_path, monkeypatch) -> None:
     """SOURCE_DATE_EPOCH sets both document information dates (architecture.md, Build time)."""
@@ -217,8 +209,7 @@ def _links(pdf: Path) -> tuple[list[str], list[str]]:
     return named, uris
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_pdf_links_name_no_folder_and_two_prints_from_two_folders_are_equal(
         pdf_browser, fixture_artifact, tmp_path, monkeypatch) -> None:
     """Links to places the PDF holds jump inside it, the others name the companion HTML beside it
@@ -239,8 +230,7 @@ def test_pdf_links_name_no_folder_and_two_prints_from_two_folders_are_equal(
         assert not any(uri.startswith("file:") or tmp_path.as_posix() in uri for uri in uris), (name, uris)
 
 
-@pytest.mark.hot("fixture-print")
-@pytest.mark.browser
+@pytest.mark.dom
 def test_a_pdf_link_to_a_file_beside_the_notes_names_its_path_from_the_page(pdf_browser, tmp_path) -> None:
     document = json.loads(FIXTURE.read_text(encoding="utf-8"))
     [site] = [link for link in document["links"] if link["id"] == "the-site"]

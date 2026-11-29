@@ -11,12 +11,10 @@ with a card on the left and a heading, a marked paragraph and a Base table on th
 import copy
 import json
 
-import pypdfium2 as pdfium
 import pytest
 
 from browser import door
 from conftest import ROOT
-from obs_html import cli
 
 FIXTURE = ROOT / "test" / "fixtures" / "documents" / "columns.json"
 COLUMNS = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -193,36 +191,33 @@ def test_search_finds_a_columns_text_and_the_filter_reads_its_marked_paragraph(f
     assert errors == []
 
 
-@pytest.fixture(scope="module")
-def printed(pdf_browser, tmp_path_factory):
-    """The columns fixture printed once by this adapter's own PDF path."""
-    pdf = tmp_path_factory.mktemp("columns-printed") / "columns.pdf"
-    assert cli.main([str(FIXTURE), str(pdf)]) == 0
-    return pdf
+# Where a text stands in the print book: its sheet's index and its element's box, the smallest element
+# of the columns block whose text starts with it.
+PRINTED_AT = """(text) => {
+    const sheets = [...document.querySelectorAll('.print-book .paper-sheet')];
+    const found = [...document.querySelectorAll('.print-book [data-content-columns="1:2"] *')]
+        .filter((element) => element.textContent.trim().startsWith(text))
+        .sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+    if (!found) return null;
+    const box = found.getBoundingClientRect();
+    return [sheets.indexOf(found.closest('.paper-sheet')), {left: box.left, right: box.right, bottom: box.bottom}];
+}"""
 
 
-def _box(document, text: str) -> tuple[int, tuple[float, float, float, float]]:
-    """The page index and the box (left, bottom, right, top, in points) of the first ``text``."""
-    for index in range(len(document)):
-        page = document[index].get_textpage()
-        found = page.search(text, match_case=True, match_whole_word=True).get_next()
-        if found:
-            return index, page.get_charbox(found[0])
-    raise AssertionError(f"{text!r} is on no page of the printed PDF")
-
-
-@pytest.mark.hot("columns-desktop")
-@pytest.mark.browser
-def test_a_printed_block_stays_side_by_side(printed) -> None:
+@pytest.mark.dom
+def test_a_printed_block_stays_side_by_side(fake_page, door_artifact) -> None:
     """On paper the card's title, left, and the right column's marked paragraph stand side by side: the
-    paragraph starts right of the card and above the card's end."""
-    document = pdfium.PdfDocument(str(printed))
-    (left_page, left), (right_page, right) = _box(document, "Coverage"), _box(document, "Question")
-    _, below = _box(document, "See")  # The card body's link, the card's last line.
+    paragraph starts right of the card and above the card's end. The boxes are Chromium's print book,
+    recorded in the state columns-print."""
+    door.open_recorded(fake_page, "columns-print", door_artifact("columns-print"))
+    (left_page, left), (right_page, right) = (fake_page.evaluate(PRINTED_AT, text) for text in ("Coverage", "Question"))
+    _, below = fake_page.evaluate(PRINTED_AT, "See")  # The card body's link, the card's last line.
 
     assert left_page == right_page
-    assert right[0] > left[2] + 72  # The right column starts well right of the card's title.
-    assert right[1] > below[1]  # The paragraph stands higher on the page than the card's last line.
+    # The right column starts well right of the card's title: more than an inch right of where it starts
+    # (the PDF's check read the box of the title's first letter, an inch to its right).
+    assert right["left"] > left["left"] + 96
+    assert right["bottom"] < below["bottom"]  # The paragraph stands higher on the page than the card's last line.
 
 
 @pytest.mark.dom

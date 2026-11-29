@@ -972,12 +972,45 @@ class PoolChromium:
         return BrowserLease(self._pool)
 
 
-@pytest.fixture(scope="session")
-def pdf_browser(full_page_pool):
-    """The PDF path's browser for the rest of the test process: a lease on the full-Chromium pool (PoolChromium)."""
+@pytest.fixture
+def chromium_pdf_browser(full_page_pool):
+    """The PDF path's real browser, for the browser door's contract test alone: a lease on the
+    full-Chromium pool (PoolChromium)."""
     from obs_html import pdf
 
     chromium = types.SimpleNamespace(chromium=PoolChromium(full_page_pool))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(pdf, "sync_playwright", lambda: contextlib.nullcontext(chromium))
+        yield
+
+
+class FakeChromium:
+    """``chromium`` of the PDF path's Playwright on the fake browser: its launch gives a browser whose
+    pages are fake pages, whose ``pdf`` test/browser/fake_pdf.py writes (browser-door.md, The fake
+    browser: printing). It starts no Chromium."""
+
+    def launch(self, executable_path: str | None = None):
+        pages = []
+
+        def new_page(**_):
+            page = FAKE_BROWSER.new_page()
+            FAKE_PAGES.append(page)
+            pages.append(page)
+            return page
+
+        def close():
+            for page in pages:
+                page.close()
+
+        return types.SimpleNamespace(new_page=new_page, close=close)
+
+
+@pytest.fixture
+def pdf_browser():
+    """The PDF path's browser for one test: the fake browser (FakeChromium)."""
+    from obs_html import pdf
+
+    chromium = types.SimpleNamespace(chromium=FakeChromium())
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(pdf, "sync_playwright", lambda: contextlib.nullcontext(chromium))
         yield
