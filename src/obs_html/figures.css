@@ -434,7 +434,7 @@
     }
 }
 
-/* Decision figures (pugh-figure.js): the options list, the Proposed winner box, then
+/* Decision figures (pugh-figure.js): the options list, the optional bottom line, then
    the tabs in the table detail tabs' look, each chart after its question; the Matrix tab's table fills the width, its criterion column taking what the
    narrow option columns leave, every row one line, in its own scrolling box with the criterion
    names held at its left where it is wider than the view. */
@@ -531,17 +531,14 @@ details[open] > summary > .pugh-arrow::before {
     line-height: var(--pugh-line);
 }
 
-.pugh-tag-winner {
-    background: var(--color-success-soft);
-    border-radius: var(--radius-small);
-    color: var(--color-success);
-    font-size: 0.85em;
-    font-weight: 600;
-    padding: 0 0.35rem;
+/* The suggested option's star in its row (pugh-figure.js, solutions). */
+.pugh-star {
+    color: var(--color-warning);
+    font-size: 0.9em;
 }
 
-/* The Proposed winner box is the bottom-line-up-front box (base.css, .content-emphasis); its lines wrap. */
-.pugh-proposed-box > p {
+/* The optional bottom line after the options list; its lines wrap. */
+.pugh-bottom-line > p {
     overflow-wrap: anywhere;
 }
 

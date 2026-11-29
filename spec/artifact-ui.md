@@ -349,13 +349,12 @@ tells an author what to write and is never text they wrote.
   needs (`features.py`); adding one never changes the frame.
 
   Who places a figure. The page layout (`pages.js`, `placeNode`) calls `obsFigures.place` for
-  every figure it places, live or as a print copy, and for a decision figure's details and
-  Proposed winner box; a decision figure's `reveal` (`pugh-figure.js`) calls it for a figure not
+  every figure it places, live or as a print copy, and for a decision figure's details; a decision figure's `reveal` (`pugh-figure.js`) calls it for a figure not
   drawn yet.
 
   `place` draws at once a kind that draws its body in the page, so the layout measures the height
-  the reader will see: a timeline, a decision figure not drawn yet, and a decision figure's details
-  and Proposed winner box. A print copy is drawn as it prints. Every other kind `place` leaves to
+  the reader will see: a timeline, a decision figure not drawn yet, and a decision figure's
+  details. A print copy is drawn as it prints. Every other kind `place` leaves to
   `initialize` and `preparePrint`.
 
   A page layout may move or copy a node it already drew, so such a kind checks what it drew before
@@ -649,7 +648,7 @@ plot labels its axis in numbers already.
 Every option carries its letter, A, B, C and on in the order the fence lists them, wherever the
 figure names it, its label and its short name (obs input-model, Pugh decision figures). Where
 there is room, an option reads as its letter and short name, "B · Close": in the options list,
-the table's column heads, the Y-statement, the Sensitivity lines and an answer's record.
+the table's column heads, the Sensitivity lines and an answer's record.
 Without a short name the letter stands alone.
 
 Every option also has its own colour, the same wherever the page shows it: its letter chip, its
@@ -659,60 +658,46 @@ order and repeated after the eighth option.
 
 Decided by the user, 6 Nov 2026 (work issue `feat/decision-solutions-and-details-20261106`): a
 decision page reads top to bottom as a person thinks: the current situation, the problem, the
-potential solutions with the one to pick, then the details. In a chapter whose main content is a
-decision figure (its one figure at the top level is a decision figure), the page draws
+potential solutions with the one to pick, then the details. In a chapter whose one decision figure
+is at the top level, beside any other figures, the page draws
 second-level headings around it, which fold and stand in the chapter's contents as the note's own
 headings do (`render.py`, decision chapter); the note writes only its text before the fence.
-Decided by the user, 6 Nov 2026 (work issue `feat/decision-success-and-winner-box-20261106`): the
-proposed winner is a sub-section of its own, so the page reads Current situation, The problem
-(the note's text), then:
+Decided by the user, 29 Nov 2026 (work issue `decision-card-selection`): the suggested option is
+shown once, in the options list, so the page reads Current situation, The problem (the note's
+text), then:
 
-1. **Potential solutions**, after the note's text: the options list, in the figure's frame.
-2. **Proposed winner**, after it: one box drawn as the report's bottom-line-up-front box (the
-   `> [!important]` emphasis box, [[#Takeaways and orientation]]), holding the Y-statement and, under it, the
-   proposed option's success criterion, "Success criterion: ‹text›", where it has one, and, with
-   the computed verdict on, the engine's bottom line ([[#The engine's bottom line]]).
-3. **Details**, after it: the tabs, in the adapter's tab control (the look of a table's detail
-   tabs), Matrix shown at the start, then one tab for each of the chapter's sections after the
-   figure ([[#Decision tabs from the chapter]]).
+1. **Potential solutions**, after the note's text: the options list, in the figure's frame, and
+   under it, with the computed verdict on, the engine's bottom line ([[#The engine's bottom line]]).
+2. **Details**, after it: the tabs, in the adapter's tab control (the look of a table's detail
+   tabs), Matrix shown at the start, then one tab for the chapter's What others do section and
+   each of its sections after the figure ([[#Decision tabs from the chapter]]).
+
+There is no Proposed winner section, box or Y-statement: they repeated the option's card and
+could disagree with the reader's choice.
 
 A chapter with more than one decision figure has no such headings; each figure shows the same
-parts in the same order in its own frame, the box under its options list.
+parts in the same order in its own frame.
 
 **The options list:** one row per option. A row is its letter chip, its short name and an
 expander; expanding it shows the option's label where that says more, its `what` sentence, its
 wins and losses, and its success criterion, "Success criterion: ‹text›", where the fence gives
 the option a `success` (obs input-model, Pugh decision figures), and, with the computed verdict on,
-the option's changes ([[#The reader's vetoes and datum]]). The computed winner's row carries a "winner" mark; the fence's `chosen` option,
-where it is another, a "chosen" mark.
+the option's changes ([[#The reader's vetoes and datum]]). The computed winner's row carries a
+small star, an image named "suggested option" to assistive technology, and starts expanded; what
+the reader expands or folds stays so while the figure redraws. The fence's `chosen` option, where
+it is another, carries a "chosen" mark.
 
 Where the chapter asks for a bless, each row carries a radio, and the list ends with a row "None
 of the above" with one too. A radio is the band's pick state ([[#Bless verdicts]],
 `obsBless.pick` and `obsBless.picked`): it picks its option, `none` for None of the above, the
 band shows it, a pick in the band checks the radio, and the checked radio chosen again clears the
-verdict to pending.
+verdict to pending. Until the reader picks, the winner's radio is checked: a visual default that
+records no verdict. Choosing the winner's radio accepts the proposal, a Bless that records the
+figure and its winner ([[capabilities/bless#Contract]]); choosing another option's radio is a
+Pick, and None of the above records `none` only when the reader chooses it.
 
 In every row, the None of the above row included, the radio, the expander's arrow, the letter
 chip and the short name sit on one vertical centre line, at phone width and on a desktop alike.
-
-**The Y-statement:** one sentence in the Proposed winner box, not bold, the decision bottom line up front:
-"In the context of ‹context›, facing ‹concern›, we decided for ‹option› and against ‹the
-others›, to achieve ‹gains›, accepting ‹losses›." ‹context› and ‹concern› are the fence's
-`context` and `concern`; without them the sentence starts at "We decided for", and without one
-of them its clause is left out. ‹option› is the winner, or the reader's pick where there is one,
-and the sentence follows a new pick at once; for None of the above it reads "we decided against
-all of …". ‹gains› are the criteria on which the option's weighted mark against the datum is
-highest, at most three; ‹losses› those where it is below the datum. A clause with nothing to name
-is left out. The box follows the pick as the sentence does: its success criterion is the picked
-option's, and None of the above has none.
-
-A criterion's label spliced into the sentence starts lower-case ("to achieve places that hold the
-verdict"), unless it is an acronym or a code span. An acronym is a first word (up to the first
-space) of two or more characters with a capital and no lower-case letter: "CI checks" and "P99
-latency" keep their case, "A second line" does not. A code span is a label that starts with a
-backtick. Decided by the integrator's
-review of work issue `feat/decision-solutions-and-details-20261106`, carried into work issue
-`feat/decision-success-and-winner-box-20261106`.
 
 **Superseded:** where the fence has `supersededBy`, the chapter shows "Superseded by ‹ref›" at its
 top, under its heading. There are no status, date or decision-maker fields.
@@ -763,7 +748,7 @@ The verdict is its own module, `src/obs_html/pugh-verdict.js`, the pugh feature'
 overrides; the engine's result to the bottom line's lines), and thin wiring the figure calls only
 inside its `part verdict` regions ([[architecture#Rendering and runtime]]).
 
-Under the Y-statement and the success criterion, the Proposed winner box holds what the upstream engine computed
+Under the options list, the bottom line holds what the upstream engine computed
 (its `sensitivity` and each option's `vetoes`; obs capabilities/pugh-decisions, The rules), one
 line each, in this order:
 
@@ -771,7 +756,7 @@ line each, in this order:
   where the engine's verdict is `holds`, else "The choice depends on the weights: ‹winner› wins
   ‹share› of the weight draws within ±‹step›." ‹winner› is the engine's suggestion, whatever the
   reader picked. With one option that fits it reads "‹winner› is the only option that fits.";
-  with none the Y-statement already says "No option fits." and the line is left out.
+  with none the line is left out.
 - **Each runner-up**, the engine's `runnersUp` in its order (at most `runnersUp`, 3 by default),
   with its single-weight tie: "‹option› ties if ‹criterion› goes ‹from› → ‹to›: a reasonable
   change." or "…: not a reasonable change." by the engine's `reasonable`; "‹option› ties it now."
@@ -898,8 +883,7 @@ figure anchor while the artifact is open, and readable by the page as `obsPugh.r
 figure anchor and with options by letter, with the winner they give, for whatever sends a reader's
 verdict ([[#Bless verdicts]]).
 
-Print and PDF show the options list with every option expanded, the Proposed winner box
-and the Matrix tab as the reader left it, the weights and marks as text, and Wins and Losses as their texts;
+Print and PDF show the options list with every option expanded and the Matrix tab as the reader left it, the weights and marks as text, and Wins and Losses as their texts;
 where weights or marks changed, the caption ends with the note *View changed by the reader.*
 
 Inside its frame the view keeps to the prose around the figure, clear of the chapter controls. A
@@ -973,9 +957,13 @@ width draws the other form with the reader's changes kept. Print shows the table
 Decided by the user, 6 Nov 2026 (work issue `feature/decision-figure-on-phones-20261106`): a
 decision chapter's long material sits in its own tab, not under the one-pager.
 
-In a chapter whose main content is a decision figure, its one figure at the top level a decision
-figure, each second-level section after the figure, up to a first-level one, becomes one more tab
-of the figure under Details, named by its heading; "## The record" becomes a tab "The record".
+In a chapter whose one decision figure is at the top level, each second-level section after the
+figure, up to a first-level one, becomes one more tab of the figure under Details, named by its
+heading; "## The record" becomes a tab "The record". The chapter's "## What others do" section,
+which a decision note writes before the figure, becomes the first such tab, its authored table of
+links, descriptions and lessons as written. Another figure in the chapter, a Mermaid diagram say,
+stays where it is and keeps these tabs (decided by the user, 29 Nov 2026, work issue
+`decision-card-selection`).
 `render.py` moves the section into the figure's details when it renders the chapter, so its text
 no longer runs below.
 

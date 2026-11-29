@@ -16,7 +16,6 @@ band's and the pill's fits, the screens on a phone and their print stay hot in t
 """
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -30,6 +29,7 @@ from browser.fake_page import expect
 from conftest import CORE_ROOT, built_once
 from documents import chapter, document, heading, paragraph
 from obs_html import cli
+import command_line
 
 DECK = CORE_ROOT / "spec" / "examples" / "bless-deck" / "manifest.md"
 ANSWERS_SCHEMA = CORE_ROOT / "src" / "obs" / "answers.schema.json"
@@ -47,7 +47,7 @@ first bless chapter, and a plain artifact on a phone."""
 
 def _artifact(folder: Path, name: str, answers: Path | None = None) -> Path:
     """The deck's Document, as obs-document builds it (with ``answers``, --answers), and its artifact."""
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(folder / f"{name}.json"),
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(folder / f"{name}.json"),
                     *(["--answers", str(answers)] if answers else [])], check=True)
     assert cli.main([str(folder / f"{name}.json"), str(folder / f"{name}.html")]) == 0
     return folder / f"{name}.html"
@@ -64,7 +64,8 @@ def _answers(versions: dict[str, str]) -> dict:
         {"chapter": "record", "version": versions["record"], "verdict": "pick", "comment": "C needs no second place.",
          "pick": {"figure": FIGURE, "option": "C"},
          "figures": {FIGURE: {"weights": {"places": 1}, "marks": {}, "rulings": {}, "winner": "B"}}},
-        {"chapter": "swipe", "version": versions["swipe"], "verdict": "bless"}]}
+        {"chapter": "swipe", "version": versions["swipe"], "verdict": "bless",
+         "figures": {"swipe--figure-1": {"winner": "B"}}}]}
 
 
 def _build(folder: Path) -> None:
@@ -571,7 +572,9 @@ def test_a_verdict_never_walks_and_a_second_press_clears_it(door_artifact, fake_
     expect(pill).to_have_text(PENDING)
     expect(entry).to_be_hidden()
     assert page.evaluate(f"obsBless.picked('{FIGURE}')") is None
-    expect(page.locator(f'#{FIGURE} [data-pugh-pick]:checked')).to_have_count(0)
+    # Cleared, the radios show the winner again, its visual default, which records no verdict.
+    winner = page.locator(f"#{FIGURE}").get_attribute("data-pugh-winner")
+    expect(page.locator(f'#{FIGURE} [data-pugh-pick]:checked')).to_have_attribute("data-pugh-pick", winner)
     page.evaluate(f"obsBless.pick('{FIGURE}', 'C')")
     expect(pill).to_have_text("Picked C · Answers file alone")  # The comment given before is kept.
     page.evaluate(f"obsBless.pick('{FIGURE}', 'C')")
@@ -752,7 +755,8 @@ def test_a_comment_with_no_verdict_is_sent_and_a_confirmed_send_clears_the_draft
     versions = _versions(built)
     assert payload == {"verdicts": [
         {"chapter": "record", "version": versions["record"], "comment": "Only a thought."},
-        {"chapter": "swipe", "version": versions["swipe"], "verdict": "bless", "comment": "Reads well."}]}
+        {"chapter": "swipe", "version": versions["swipe"], "verdict": "bless", "comment": "Reads well.",
+         "figures": {"swipe--figure-1": {"winner": "B"}}}]}
     notice = page.locator('[data-notice="bless-send"]')
     expect(notice.locator("[data-notice-details]")).to_have_text("1 verdict and 2 comments sent.", use_inner_text=False)
     assert "answers.json" not in notice.text_content() and "obs-html serve" not in notice.text_content()
@@ -760,7 +764,7 @@ def test_a_comment_with_no_verdict_is_sent_and_a_confirmed_send_clears_the_draft
     expect(page.locator("[data-bless-pill]")).to_have_text("Blessed · sent")
     assert _typed(page) == ""
 
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(tmp_path / "read.json"),
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(tmp_path / "read.json"),
                     "--answers", str(tmp_path / "answers.json")], check=True)
     chapters = {chapter["id"]: chapter for chapter in json.loads((tmp_path / "read.json").read_text())["chapters"]}
     assert chapters["record"]["bless"] == {"version": versions["record"], "comment": payload["verdicts"][0]}

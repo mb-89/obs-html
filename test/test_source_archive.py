@@ -34,6 +34,7 @@ from obs_html.errors import InputError
 from obs_html.render import render
 from obs_html import reproduce
 from obs_html.source_archive import ARCHIVE_NAME, attach, embedded
+import command_line
 
 CONFIG = load_config()
 SCRIPT = b"print('rebuilt')\n"
@@ -226,7 +227,7 @@ def rebuilt(folder: Path, *recorded: dict[str, str]) -> subprocess.CompletedProc
     with zipfile.ZipFile(io.BytesIO(embedded(render(source, CONFIG), "artifact.html"))) as opened:
         opened.extractall(folder)
     command = json.loads((folder / "build-config.json").read_text(encoding="utf-8"))["command"]
-    return subprocess.run([sys.executable, "-m", "obs.document", *command[1:]], capture_output=True, text=True,
+    return command_line.run([sys.executable, "-m", "obs.document", *command[1:]], capture_output=True, text=True,
                           cwd=folder, env=os.environ)
 
 
@@ -259,7 +260,7 @@ def test_a_failed_clone_names_the_commit_and_the_remedy(tmp_path: Path) -> None:
     here = extracted(tmp_path / "archive")
     missing = tmp_path / "no-such-repository"
 
-    result = subprocess.run([sys.executable, "-I", str(here / "reproduce.py"), "--repository", str(missing)],
+    result = command_line.run([sys.executable, "-I", str(here / "reproduce.py"), "--repository", str(missing)],
                             capture_output=True, text=True, cwd=tmp_path)
 
     assert result.returncode != 0

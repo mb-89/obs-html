@@ -56,7 +56,7 @@ tests go. The reason names each test that goes the other way.
 | `test_browser_door.py` | logic | added by `browser-door-recorder` | The conformance check: the fake's computed answers held to the recordings, and the fake answering a recorded box, text width and refusal. |
 | `test_callouts_embeds_attachments.py` | hot | recorded by `hot-tests-record` | Two of its three browser tests are painted tones and a bottom line that leads its page in every layout. Except `test_a_parent_s_preview_begins_with_its_bottom_line_and_holds_no_child_s_lead`, which moves to the fake. |
 | `test_cards_counts_quantities_browser.py` | logic | moved by `fake-browser-door` | Counts and drill-downs over the selection chain: pure runtime logic. |
-| `test_chapter_sweep_browser.py` | hot | recorded by `hot-tests-record` | Every chapter opens and scrolls at real viewports with and without reduced motion, and a locked page fails its sweep: the browser's scrolling and main thread. Its pages open in its own sweep child, which stays a process of its own to stop a page that locks, so it names no recording and `--record` skips it. |
+| `test_chapter_sweep_browser.py` | hot | recorded by `hot-tests-record` | Every chapter opens and scrolls at real viewports with and without reduced motion, and a locked page fails its sweep: the browser's scrolling and main thread. Since `hot-tests-on-change` its pages are leases of the one Chromium, a phone's drawn at device scale 1: each step runs as a task of the page and Playwright bounds its answer, so a locked page fails at its bound and its page is closed. Its answer is that every step answers with no page error, which is no measurement the fake replays, so it names no recording. |
 | `test_columns_browser.py` | hot | recorded by `hot-tests-record` | Side by side at the weights, stacked when narrow and printed side by side are layout. Except `test_a_comment_on_a_block_in_the_right_column_anchors_to_it_after_a_reload` and `test_search_finds_a_columns_text_and_the_filter_reads_its_marked_paragraph`, which move to the fake. |
 | `test_comments_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | The resolved model, review items, selections, resolve state and painted quotes are DOM and runtime state; selections are made with the fake's Selection API, not by dragging the mouse. Except `test_a_cards_click_scrolls_its_block_into_view_and_scrolling_marks_the_cards_on_screen`, which stays on the real browser: what lies inside the chapter's scroll box after a scroll is layout, and no state records its page. And the tests that open a fixture whose paged chapter holds an image figure (`document.json`, `figures.json`, `figure-references.json`) stay on the real browser for now: `test_every_review_item_of_a_paged_figure_fixture_is_a_block_of_its_chapter`, `test_the_bar_shows_the_resolved_model_and_a_reviewed_copy_shows_the_same_states`, `test_a_selection_across_blocks_targets_the_block_it_starts_in`, `test_a_readers_resolve_of_anothers_comment_is_their_own_state_entry_and_only_own_bodies_edit`, `test_a_reopened_reviewed_copy_paints_a_comment_on_its_quote` and `test_a_copy_saved_by_3_9_0_reopens_with_each_highlight_on_its_quote`. With computed block margins, no default box holds a paged figure, and pagination's measuring pages are gone before a recording is taken. |
 | `test_document_number_browser.py` | logic | moved by `more-logic-to-fake-browser` | The running footer's text and the copied comments: DOM and clipboard on a top-level page. |
@@ -512,6 +512,10 @@ that the fake answers like the browser for what obs-html relies on.
 - **Nightly.** CI runs the hot tests against main and fails, naming each expectation whose answer
   changed, so a drift in the installed browser shows before a landing meets it.
 
+The hot tests are the browser door's contract, and only they start a real browser: a pool's launch
+in any other test fails it, naming the test (`refuse_browser_start` in `test/conftest.py`). SE's
+spawn guard does not see that start, since Playwright's driver makes it outside the test's own calls.
+
 The hot tests share one xdist group, so one worker starts the one Chromium for all of them, as the
 core's diagram tests share one session. It is full Chromium, the browser the PDF path finds and the
 one a reader opens. The phone is a context of the same instance. The overlay-scrollbar sweep of
@@ -523,9 +527,9 @@ As built by `hot-tests-on-change`, the pools are reduced to the one instance in 
 pool fixture leases from the one full Chromium (`test/conftest.py`, ONE_INSTANCE), the phone and
 the hidden scrollbars contexts of it. A run without `-m hot` or `--record` skips every hot test
 (`hot_runs`), and `test/test_hot_recordings.py` is the landing's staleness check. Under `--record`
-a hot test whose browser is its own subject (`hot(own_browser=True)`) skips: the chapter sweep,
-whose child process stops a page that locks, and the page pool's own checks; `uv run pytest -m hot`
-runs them. CI's job `hot` compares the answers it records with the committed ones with
+a hot test whose browser is its own subject (`hot(own_browser=True)`) skips: the page pool's own
+checks; `uv run pytest -m hot` runs them. The chapter sweep leases pages of the one Chromium and
+runs under `--record` too. CI's job `hot` compares the answers it records with the committed ones with
 `test/browser/answers_changed.py`.
 
 ## Packages

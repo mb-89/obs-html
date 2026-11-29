@@ -16,10 +16,17 @@ from filelock import FileLock
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+import command_line
+import git_fake
 import library_fakes
 import network_guard
 import style_component
 from browser import door
+from obs_html import git_door
+
+# The git door's fake answers every test's git query in-process; only test/test_git_door.py, its
+# contract, runs the real git (SE's guidance note tests-spawn-no-processes).
+git_door.output = git_fake.output
 
 network_guard.install()
 library_fakes.install()
@@ -101,6 +108,14 @@ def pytest_addoption(parser, pluginmanager):
                      help="the hot tests that record write the browser door's recordings, "
                           "test/browser/recordings/<state>.yaml (test/browser/browser-door.md, Recording and replay); "
                           "run as `uv run pytest -m hot --record`")
+
+
+@pytest.fixture(autouse=True)
+def _command_line_in_process():
+    """The command-line door's fake (test/command_line.py) for every test: the core's adapter call
+    and obs-html's call of the core run in the test's process."""
+    with command_line.installed():
+        yield
 
 
 @pytest.fixture
@@ -275,6 +290,8 @@ def document() -> dict[str, object]:
 def pytest_runtest_protocol(item, nextitem):
     """Launch the browsers of the pools the test needs before its timeout starts (warm), then run it.
     This wrapper is outside pytest-timeout's, whose timer covers setup, call and teardown."""
+    global BROWSER_TEST
+    BROWSER_TEST = item
     warm(item)
     with network_guard.running(item.nodeid), bounds.running(item, os.environ.get(spec_build.RUN_FOLDER)):
         return (yield)
@@ -456,12 +473,35 @@ FULL_CHROMIUM_ENGINE = "Chromium"
 LAUNCH_TIMEOUT_MS = 30_000
 
 
+# The test running in this process, which a browser launch checks (refuse_browser_start).
+BROWSER_TEST = None
+
+
+def browser_contract(item) -> bool:
+    """Whether ``item`` may start a real browser: a hot test, the browser door's contract
+    (test/browser/browser-door.md, When hot tests run); every other test meets the fake browser."""
+    return item is not None and item.get_closest_marker("hot") is not None
+
+
+def refuse_browser_start(engine: str) -> None:
+    """Refuse a real browser start outside the browser door's contract. SE's spawn guard does not
+    see it, since Playwright's driver starts the browser outside the test's own calls."""
+    if not browser_contract(BROWSER_TEST):
+        name = getattr(BROWSER_TEST, "nodeid", "a test outside a run")
+        raise BrowserEngineError(
+            f"test/conftest.py: {name} starts the real {engine} browser, and only the browser door's contract, "
+            "a hot test, does. Remedy: use the fake browser (the fake_page fixture), or mark it hot "
+            "(test/browser/browser-door.md, When hot tests run).")
+
+
 def launcher(playwright, engine: str, executable: str, args: tuple[str, ...] = ()):
     """What launches a pool's browser: ``executable``, with an explicit launch timeout; a failed
-    launch names the engine and the executable."""
+    launch names the engine and the executable, and a launch outside a hot test is refused
+    (refuse_browser_start)."""
     from playwright.sync_api import Error as PlaywrightError
 
     def launch():
+        refuse_browser_start(engine)
         try:
             return playwright.chromium.launch(executable_path=executable, args=list(args),
                                               timeout=LAUNCH_TIMEOUT_MS)
@@ -820,6 +860,10 @@ SHARED_POOLS = {
     # Full Chromium whose pages are phones: the browser door records a phone's state there
     # (test/test_door_recordings_browser.py), and the hot tests' phones lease it under --record.
     "full_phone_pool": (f"{FULL_CHROMIUM_ENGINE} (phone)", "full_page_pool", PHONE_CONTEXT, None),
+    # Full Chromium whose pages are phones drawn at device scale 1: the chapter sweep's phone
+    # (test/chapter_sweep.py, PHONE_SCALE), which looks for a page that stops answering, not at pixels.
+    "sweep_phone_pool": (f"{FULL_CHROMIUM_ENGINE} (phone at scale 1)", "full_page_pool",
+                         {**PHONE_CONTEXT, "device_scale_factor": 1}, None),
     # Full Chromium whose scrollbars take no room, for the hot tests of the overlay-scrollbar pool
     # under --record.
     "full_overlay_scrollbar_pool": (f"{FULL_CHROMIUM_ENGINE} (hidden scrollbars)", "full_page_pool", None,
@@ -996,6 +1040,22 @@ def shared_full_chromium_browser(full_page_pool):
 def phone_browser(phone_pool):
     """As ``reader_browser``, on an emulated phone (``phone_pool``)."""
     lease = BrowserLease(phone_pool)
+    try:
+        yield lease
+    finally:
+        lease.close()
+
+
+@pytest.fixture(scope="session")
+def sweep_phone_pool(worker_playwright, page_patches):
+    """The test process's page pool whose pages are phones at device scale 1, contexts of the one full Chromium (SHARED_POOLS)."""
+    return process_pool("sweep_phone_pool")
+
+
+@pytest.fixture
+def sweep_phone_browser(sweep_phone_pool):
+    """As ``reader_browser``, on a phone drawn at device scale 1 (``sweep_phone_pool``): the chapter sweep's phone."""
+    lease = BrowserLease(sweep_phone_pool)
     try:
         yield lease
     finally:

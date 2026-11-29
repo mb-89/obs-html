@@ -203,10 +203,17 @@ globalThis.obsBless = (() => {
     const verdict = verdicts.get(chapterOf(anchor));
     return verdict?.verdict === "pick" && verdict.pick?.figure === anchor ? verdict.pick.option : null;
   }
-  /** Pick an option of a decision figure, from the band or the figure's options list; the active pick clears. */
+  /** Pick an option of a decision figure, from the band or the figure's options list; the active pick
+      clears. The winner's own radio is a Bless, toggling as its key does. */
   function pick(anchor, option) {
     const slug = chapterOf(anchor);
     if (!slug) return;
+    if (option === document.getElementById(anchor)?.dataset.pughWinner) {
+      // The winner's radio accepts the proposal: a Bless, which records the figure's winner (payload).
+      decide(slug, verdicts.get(slug)?.verdict === "bless" ? null : {verdict: "bless"});
+      if (slug === active) closeEntry();
+      return;
+    }
     if (picked(anchor) === option) { decide(slug, null); return; }
     decide(slug, {verdict: "pick", pick: {figure: anchor, option}});
     if (slug !== active) return;
@@ -274,8 +281,11 @@ globalThis.obsBless = (() => {
       const draft = verdicts.get(slug), version = requests.get(slug).version;
       const text = commented(draft) ? {comment: draft.comment.trim()} : {};
       if (!complete(draft)) return {chapter: slug, version, ...text};
-      const figures = Object.fromEntries(requests.get(slug).figures.filter(figure => changes[figure.anchor])
-        .map(figure => [figure.anchor, changes[figure.anchor]]));
+      // A Bless accepts each figure's winner, so it records that letter with the figure, changed or not.
+      const accepted = figure => (draft.verdict === "bless" && document.getElementById(figure.anchor)?.dataset.pughWinner
+        ? {winner: document.getElementById(figure.anchor).dataset.pughWinner} : null);
+      const figures = Object.fromEntries(requests.get(slug).figures.filter(figure => changes[figure.anchor] || accepted(figure))
+        .map(figure => [figure.anchor, {...accepted(figure), ...changes[figure.anchor]}]));
       return {chapter: slug, version, verdict: draft.verdict, ...text, ...(draft.pick ? {pick: draft.pick} : {}),
         ...(Object.keys(figures).length ? {figures} : {})};
     })};

@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError
 from pathlib import Path
@@ -17,9 +16,10 @@ import pytest
 from artifacts import artifact_html
 from conftest import CORE_ROOT, ROOT
 from documents import chapter, document, heading, paragraph
-from obs_html import artifact_data, cli, exposure, provenance, render as renderer
+from obs_html import artifact_data, cli, exposure, git_door, provenance, render as renderer
 from obs_html.errors import InputError
 from obs_html.provenance import CheckException, excepted, findings, local_list, local_terms, reported
+import command_line
 
 OWNER = "architecture.md, Provenance check"
 PLANTED = ("Built in /home/someone/vault, from https://claude.ai/code/session_PLANTEDabc123 "
@@ -94,7 +94,7 @@ def test_the_example_bless_deck_shows_only_the_documented_exemption(tmp_path: Pa
     """obs's example deck (spec/examples/bless-deck), its Document built by the core as
     test_bless_browser.py builds it, then the artifact by the CLI."""
     document = tmp_path / "deck.json"
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(document)],
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(document)],
                    check=True, capture_output=True)
     assert cli.main([str(document), str(tmp_path / "deck.html")]) == 0
     found = findings((tmp_path / "deck.html").read_text(encoding="utf-8"))
@@ -183,10 +183,10 @@ def test_git_output_observes_a_new_head_on_the_next_query(tmp_path: Path, monkey
         calls.append(command)
         return SimpleNamespace(returncode=0, stdout=next(commits))
 
-    monkeypatch.setattr(renderer.subprocess, "run", run)
+    monkeypatch.setattr(git_door.subprocess, "run", run)
 
-    assert renderer._git_output(tmp_path, "rev-parse", "HEAD") == "first-commit"
-    assert renderer._git_output(tmp_path, "rev-parse", "HEAD") == "second-commit"
+    assert git_door.real(tmp_path, "rev-parse", "HEAD") == "first-commit"
+    assert git_door.real(tmp_path, "rev-parse", "HEAD") == "second-commit"
     assert len(calls) == 2
 
 
@@ -547,7 +547,7 @@ def test_a_vault_with_a_comment_builds_without_a_provenance_warning(tmp_path: Pa
         {"version": 1, "principal": "alice", "names": ["Alice"], "comments": [comment], "decisions": []}),
         encoding="utf-8")
     document = tmp_path / "document.json"
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"),
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"),
                     "--document", str(document)], check=True, capture_output=True)
     assert cli.main([str(document), str(tmp_path / "page.html")]) == 0
     assert "carries provenance" not in capsys.readouterr().err
@@ -655,7 +655,7 @@ def test_a_one_call_build_with_the_finding_digests_option_prints_each_digest(tmp
     vault.mkdir()
     (vault / "manifest.md").write_text("---\ntitle: Digests\n---\n- [[chapter]]\n", encoding="utf-8")
     (vault / "chapter.md").write_text(f"# Chapter\n\nMet at {TIME}.\n", encoding="utf-8")
-    completed = subprocess.run(
+    completed = command_line.run(
         [sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"), "--adapter", "obs-html",
          "--destination", str(tmp_path / "page.html"),
          "--adapter-option", "finding-digests=true"],

@@ -14,52 +14,70 @@ steps:
 - open: page
 - open: chapter
   id: columns
-artifactDigest: sha256:7d61887e0bc902d4a5785ab4c64b99ed4ca581ddc28fa01deabd83a645fbebb9
+artifactDigest: sha256:3cbf42c96c85346a26837c18e3bb617ad7dd4039410edfbdcd38d9046f465682
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#columns > div:1 > div:2 > div:1 > table:1'
-    - '#columns > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1'
-    - '#home > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2'
     - div:1 > div:2 > section:1 > div:1
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1
     - section:1 > div:1
     cascade:
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1|display'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|--table-cell-padding'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|--table-toggle-gap'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|--table-toggle-size'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|--table-tree-indent'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|borderCollapse'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|font'
-    - '#home > div:1 > div:1 > section:2 > div:1 > h1:1|display'
-    - '#home > div:1 > div:1 > section:2 > div:1|display'
-    - '#home > div:1 > div:1 > section:3 > div:1 > h1:1|display'
-    - '#home > div:1 > div:1 > section:3 > div:1|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|--table-cell-padding
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|--table-toggle-gap
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|--table-toggle-size
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|--table-tree-indent
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|borderCollapse
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1|display
     - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr:1 > td:1|borderInlineEndWidth
     - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr:1 > td:1|borderInlineStartWidth
     - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:2 > table:1 > tbody:1 > tr:1 > td:1|font
@@ -103,9 +121,10 @@ answers:
     - html:1 > body:1|font
     - html:1|fontSize
     image-size:
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > aside:1 > span:1 > span:1 > img:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
-      > button:1 > span:2 > img:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > aside:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
     media:
@@ -115,33 +134,37 @@ answers:
     - print
     - screen
     resize:
-    - '#columns > div:1 > div:2 > div:1 > table:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1'
-    - '#home > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1
     - section:1 > div:1
     - section:1 > div:1 > table:1
     sizes:
-    - '#columns > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1'
-    - '#columns > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:1 > div:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
-    - '#home > div:1 > div:1 > section:1 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1
-      > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1
-      > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3 > td:1 > div:1
-      > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1'
-    - '#home > div:1 > div:1 > section:3 > div:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:2 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1 > div:1 > div:2 > table:1
     - html:1 > body:1 > div:3 > section:1 > div:1 > pre:1
@@ -173,33 +196,6 @@ answers:
     - 700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|file.name
     - 700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|rank
   box:
-    '#home > div:1':
-      border: [0, 80, 1265, 1792.41]
-      rects: [[0, 80, 1265, 1792.41]]
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1':
-      border: [648.48, 1343.67, 275.25, 135.77]
-      rects: [[648.48, 1343.67, 275.25, 135.77]]
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1':
-      border: [648.48, 1343.67, 275.25, 135.77]
-      rects: [[648.48, 1343.67, 275.25, 135.77]]
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1':
-      border: [648.98, 1375.16, 274.25, 34.59]
-      rects: [[648.98, 1375.16, 274.25, 34.59]]
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2':
-      border: [648.98, 1409.75, 274.25, 34.59]
-      rects: [[648.98, 1409.75, 274.25, 34.59]]
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3':
-      border: [648.98, 1444.34, 274.25, 34.59]
-      rects: [[648.98, 1444.34, 274.25, 34.59]]
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2':
-      border: [734.98, 1344.17, 188.25, 30.98]
-      rects: [[734.98, 1344.17, 188.25, 30.98]]
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1':
-      border: [888.34, 1348.46, 22.39, 22.39]
-      rects: [[888.34, 1348.46, 22.39, 22.39]]
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2':
-      border: [913.14, 1344.67, 9.59, 29.98]
-      rects: [[913.14, 1344.67, 9.59, 29.98]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -215,11 +211,46 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 836]
       rects: [[0, 64, 1280, 836]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 80, 1265, 1792.41]
+      rects: [[0, 80, 1265, 1792.41]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1
+    : border: [648.48, 1343.67, 275.25, 135.77]
+      rects: [[648.48, 1343.67, 275.25, 135.77]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1
+    : border: [648.48, 1343.67, 275.25, 135.77]
+      rects: [[648.48, 1343.67, 275.25, 135.77]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1
+    : border: [648.98, 1375.16, 274.25, 34.59]
+      rects: [[648.98, 1375.16, 274.25, 34.59]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2
+    : border: [648.98, 1409.75, 274.25, 34.59]
+      rects: [[648.98, 1409.75, 274.25, 34.59]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3
+    : border: [648.98, 1444.34, 274.25, 34.59]
+      rects: [[648.98, 1444.34, 274.25, 34.59]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2
+    : border: [736.98, 1344.17, 186.25, 30.98]
+      rects: [[736.98, 1344.17, 186.25, 30.98]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
+    : border: [888.34, 1348.46, 22.39, 22.39]
+      rects: [[888.34, 1348.46, 22.39, 22.39]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    : border: [913.14, 1344.67, 9.59, 29.98]
+      rects: [[913.14, 1344.67, 9.59, 29.98]]
   sizes:
     window:
       innerWidth: 1280
       innerHeight: 900
-    '#home > div:1 > div:1 > section:1 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
       clientWidth: 583
       clientHeight: 70
       scrollWidth: 583
@@ -232,7 +263,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:2 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
       clientWidth: 583
       clientHeight: 227
       scrollWidth: 583
@@ -245,8 +276,9 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1':
-      clientWidth: 275
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1
+    : clientWidth: 275
       clientHeight: 136
       scrollWidth: 275
       scrollHeight: 136
@@ -258,8 +290,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1
-      > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1 > div:1
     : clientWidth: 38
       clientHeight: 20
       scrollWidth: 38
@@ -272,12 +304,13 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1':
-      clientWidth: 171
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1
+    : clientWidth: 169
       clientHeight: 20
-      scrollWidth: 171
+      scrollWidth: 169
       scrollHeight: 20
-      offsetWidth: 171
+      offsetWidth: 169
       offsetHeight: 20
       offsetLeft: 8
       offsetTop: 5
@@ -285,8 +318,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1
-      > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1 > div:1
     : clientWidth: 38
       clientHeight: 20
       scrollWidth: 38
@@ -299,12 +332,13 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1':
-      clientWidth: 171
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1
+    : clientWidth: 169
       clientHeight: 20
-      scrollWidth: 171
+      scrollWidth: 169
       scrollHeight: 20
-      offsetWidth: 171
+      offsetWidth: 169
       offsetHeight: 20
       offsetLeft: 8
       offsetTop: 5
@@ -312,8 +346,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3 > td:1 > div:1
-      > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3 > td:1 > div:1 > div:1
     : clientWidth: 38
       clientHeight: 20
       scrollWidth: 38
@@ -326,12 +360,13 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1':
-      clientWidth: 171
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1
+    : clientWidth: 169
       clientHeight: 20
-      scrollWidth: 171
+      scrollWidth: 169
       scrollHeight: 20
-      offsetWidth: 171
+      offsetWidth: 169
       offsetHeight: 20
       offsetLeft: 8
       offsetTop: 5
@@ -339,7 +374,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:3 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
       clientWidth: 583
       clientHeight: 108
       scrollWidth: 583
@@ -353,9 +388,6 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#home > div:1':
-      content: [1265, 1792.41]
-      border: [1265, 1792.41]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]
@@ -368,6 +400,9 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1265, 1792.41]
+      border: [1265, 1792.41]
   scroll-into-view: {}
   text-width:
     13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|1: 7.56
@@ -395,39 +430,56 @@ answers:
     700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|file.name: 57.14
     700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|rank: 30.01
   image-size:
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > aside:1 > span:1 > span:1 > img:1': [150, 150]
-    ? '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
-      > button:1 > span:2 > img:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > aside:1 > span:1 > span:1 > img:1
+    : [150, 150]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
     : [150, 150]
     html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
     html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
   fonts:
     status: loaded
   cascade:
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1|display': flow-root
-    ? '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth'
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display: flow-root
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
     : 1px
-    ? '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
     : 1px
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font': 700
-      13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
-    ? '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|font
+    : 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
     : 40px
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|--table-cell-padding': '0.5'
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|--table-toggle-gap': '0.35'
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|--table-toggle-size': '1.5'
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|--table-tree-indent': '1.2'
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|borderCollapse': collapse
-    '#home > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1 > div:1 > table:1|font': 13.6px / 20.4px Arial,
-      "Helvetica Neue", sans-serif
-    '#home > div:1 > div:1 > section:2 > div:1 > h1:1|display': block
-    '#home > div:1 > div:1 > section:2 > div:1|display': flow-root
-    '#home > div:1 > div:1 > section:3 > div:1 > h1:1|display': block
-    '#home > div:1 > div:1 > section:3 > div:1|display': flow-root
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|--table-cell-padding
+    : '0.5'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|--table-toggle-gap
+    : '0.35'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|--table-toggle-size
+    : '1.5'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|--table-tree-indent
+    : '1.2'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|borderCollapse
+    : collapse
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
+      > div:1 > table:1|font
+    : 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1|display: flow-root
     html:1 > body:1|font: 16px Georgia, "Times New Roman", serif
     html:1|fontSize: 16px
   media:
@@ -477,49 +529,63 @@ answers:
 - step: 1
   asked:
     box:
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2 > span:2'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1'
-    - '#columns > div:1 > div:2 > div:1 > table:1'
-    - '#columns > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1'
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 >
+      tbody:1 > tr:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 >
+      tbody:1 > tr:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1
     cascade:
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:1|borderLeftWidth'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2|borderRightWidth'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2|font'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2|paddingInlineEnd'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|--table-cell-padding'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|--table-toggle-gap'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|--table-toggle-size'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|--table-tree-indent'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|borderCollapse'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|font'
-    - '#columns > div:1 > div:1 > section:1 > div:1|display'
     - '#columns--columns|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|--table-cell-padding
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|--table-toggle-gap
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|--table-toggle-size
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|--table-tree-indent
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|borderCollapse
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display
     - html:1 > body:1|font
     - html:1|fontSize
     image-size:
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > aside:1 > span:1 > span:1 > img:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2 > div:1 > button:1 > span:2 > img:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > aside:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
     media:
@@ -529,33 +595,38 @@ answers:
     - print
     - screen
     resize:
-    - '#columns > div:1 > div:2 > div:1 > table:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1
     - section:1 > div:1
     - section:1 > div:1 > table:1
     sizes:
-    - '#columns > div:1 > div:1 > section:1 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1
-      > td:1 > div:1 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1
-      > td:2 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2
-      > td:1 > div:1 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2
-      > td:2 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3
-      > td:1 > div:1 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3
-      > td:2 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:1 > div:1'
-    - '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
-    - '#columns > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1'
-    - '#columns > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:1 > div:1'
-    - '#columns > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 >
+      tbody:1 > tr:1 > td:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 >
+      tbody:1 > tr:1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 >
+      tbody:1 > tr:1 > td:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 >
+      tbody:1 > tr:1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:2 > div:1
     - section:1 > div:1
     text-width:
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|1
@@ -575,52 +646,60 @@ answers:
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|rank
   box:
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1':
-      border: [556.73, 323.59, 367, 135.77]
-      rects: [[556.73, 323.59, 367, 135.77]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1':
-      border: [556.73, 323.59, 367, 135.77]
-      rects: [[556.73, 323.59, 367, 135.77]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1':
-      border: [557.23, 355.08, 366, 34.59]
-      rects: [[557.23, 355.08, 366, 34.59]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2':
-      border: [557.23, 389.67, 366, 34.59]
-      rects: [[557.23, 389.67, 366, 34.59]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3':
-      border: [557.23, 424.27, 366, 34.59]
-      rects: [[557.23, 424.27, 366, 34.59]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2':
-      border: [643.23, 324.09, 280, 30.98]
-      rects: [[643.23, 324.09, 280, 30.98]]
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2 > div:1'
-    : border: [888.34, 328.38, 22.39, 22.39]
-      rects: [[888.34, 328.38, 22.39, 22.39]]
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2 > span:2'
-    : border: [913.14, 324.59, 9.59, 29.98]
-      rects: [[913.14, 324.59, 9.59, 29.98]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1':
-      border: [341.23, 684.11, 275.25, 72.56]
-      rects: [[341.23, 684.11, 275.25, 72.56]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1':
-      border: [341.73, 720.39, 274.25, 35.78]
-      rects: [[341.73, 720.39, 274.25, 35.78]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1':
-      border: [648.48, 684.11, 275.25, 72.56]
-      rects: [[648.48, 684.11, 275.25, 72.56]]
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1':
-      border: [648.98, 720.39, 274.25, 35.78]
-      rects: [[648.98, 720.39, 274.25, 35.78]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 836]
       rects: [[0, 64, 1280, 836]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1
+    : border: [556.73, 323.59, 367, 135.77]
+      rects: [[556.73, 323.59, 367, 135.77]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1
+    : border: [556.73, 323.59, 367, 135.77]
+      rects: [[556.73, 323.59, 367, 135.77]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1
+    : border: [557.23, 355.08, 366, 34.59]
+      rects: [[557.23, 355.08, 366, 34.59]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2
+    : border: [557.23, 389.67, 366, 34.59]
+      rects: [[557.23, 389.67, 366, 34.59]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3
+    : border: [557.23, 424.27, 366, 34.59]
+      rects: [[557.23, 424.27, 366, 34.59]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2
+    : border: [643.23, 324.09, 280, 30.98]
+      rects: [[643.23, 324.09, 280, 30.98]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
+    : border: [888.34, 328.38, 22.39, 22.39]
+      rects: [[888.34, 328.38, 22.39, 22.39]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    : border: [913.14, 324.59, 9.59, 29.98]
+      rects: [[913.14, 324.59, 9.59, 29.98]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1:
+      border: [341.23, 684.11, 275.25, 72.56]
+      rects: [[341.23, 684.11, 275.25, 72.56]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 >
+      tbody:1 > tr:1
+    : border: [341.73, 720.39, 274.25, 35.78]
+      rects: [[341.73, 720.39, 274.25, 35.78]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1:
+      border: [648.48, 684.11, 275.25, 72.56]
+      rects: [[648.48, 684.11, 275.25, 72.56]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 >
+      tbody:1 > tr:1
+    : border: [648.98, 720.39, 274.25, 35.78]
+      rects: [[648.98, 720.39, 274.25, 35.78]]
   sizes:
     window:
       innerWidth: 1280
       innerHeight: 900
-    '#columns > div:1 > div:1 > section:1 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
       clientWidth: 583
       clientHeight: 654
       scrollWidth: 583
@@ -633,8 +712,9 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1':
-      clientWidth: 367
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1
+    : clientWidth: 367
       clientHeight: 136
       scrollWidth: 367
       scrollHeight: 136
@@ -646,8 +726,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1
-      > td:1 > div:1 > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1 > div:1
     : clientWidth: 38
       clientHeight: 20
       scrollWidth: 38
@@ -660,8 +740,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:1
-      > td:2 > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1
     : clientWidth: 263
       clientHeight: 20
       scrollWidth: 263
@@ -674,8 +754,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2
-      > td:1 > div:1 > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1 > div:1
     : clientWidth: 38
       clientHeight: 20
       scrollWidth: 38
@@ -688,8 +768,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:2
-      > td:2 > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1
     : clientWidth: 263
       clientHeight: 20
       scrollWidth: 263
@@ -702,8 +782,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3
-      > td:1 > div:1 > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3 > td:1 > div:1 > div:1
     : clientWidth: 38
       clientHeight: 20
       scrollWidth: 38
@@ -716,8 +796,8 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > tbody:1 > tr:3
-      > td:2 > div:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > tbody:1 > tr:3 > td:2 > div:1
     : clientWidth: 263
       clientHeight: 20
       scrollWidth: 263
@@ -730,8 +810,9 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1':
-      clientWidth: 123
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 >
+      tbody:1 > tr:1 > td:1 > div:1
+    : clientWidth: 123
       clientHeight: 22
       scrollWidth: 123
       scrollHeight: 22
@@ -743,8 +824,9 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1':
-      clientWidth: 123
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:1 > table:1 >
+      tbody:1 > tr:1 > td:2 > div:1
+    : clientWidth: 123
       clientHeight: 22
       scrollWidth: 123
       scrollHeight: 22
@@ -756,8 +838,9 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:1 > div:1':
-      clientWidth: 123
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 >
+      tbody:1 > tr:1 > td:1 > div:1
+    : clientWidth: 123
       clientHeight: 22
       scrollWidth: 123
       scrollHeight: 22
@@ -769,8 +852,9 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 > tbody:1 > tr:1 > td:2 > div:1':
-      clientWidth: 123
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > div:2 > table:1 >
+      tbody:1 > tr:1 > td:2 > div:1
+    : clientWidth: 123
       clientHeight: 22
       scrollWidth: 123
       scrollHeight: 22
@@ -802,37 +886,49 @@ answers:
     700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name: 58.93
     700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|rank: 28.71
   image-size:
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > aside:1 > span:1 > span:1 > img:1': [
-      150, 150]
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2 > div:1 > button:1 > span:2 > img:1'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > aside:1 > span:1 > span:1 > img:1
+    : [150, 150]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
     : [150, 150]
     html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
     html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
   fonts:
     status: loaded
   cascade:
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:1|borderLeftWidth'
-    : 1px
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2|borderRightWidth'
-    : 1px
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2|font'
-    : 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
-    ? '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1 > thead:1 > tr:1
-      > th:2|paddingInlineEnd'
-    : 40px
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|--table-cell-padding': '0.5'
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|--table-toggle-gap': '0.35'
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|--table-toggle-size': '1.5'
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|--table-tree-indent': '1.2'
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|borderCollapse': collapse
-    '#columns > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1 > div:1 > table:1|font': 13.6px / 20.4px
-      Arial, "Helvetica Neue", sans-serif
-    '#columns > div:1 > div:1 > section:1 > div:1|display': flow-root
     '#columns--columns|display': block
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|font
+    : 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    : 40px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|--table-cell-padding
+    : '0.5'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|--table-toggle-gap
+    : '0.35'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|--table-toggle-size
+    : '1.5'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|--table-tree-indent
+    : '1.2'
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|borderCollapse
+    : collapse
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1|font
+    : 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display: flow-root
     html:1 > body:1|font: 16px Georgia, "Times New Roman", serif
     html:1|fontSize: 16px
   media:

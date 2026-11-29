@@ -38,7 +38,9 @@ writes it and `obs-document --answers` reads it back, so the answered artifact i
   typed, trimmed at its ends.
 - `figures` holds, by figure anchor, what `obsPugh.readerState()` gives for the chapter's
   decision figures the reader changed: weights, marks, rulings with their tripwires, and the
-  winner they give ([[artifact-ui#Decision figures]]).
+  winner they give ([[artifact-ui#Decision figures]]). A Bless accepts each decision figure's
+  winner, so it carries every one of the chapter's figures with at least its `winner`, changed or
+  not, and the answer's record names that option, "Blessed B · Artifact".
 - `bless.js` keeps which verdicts were sent in browser storage, per chapter and version; the
   feature's canary (`canaries/bless.js`) reports a host that refuses it, where a sent verdict
   shows as unsent after a reload.

@@ -21,6 +21,7 @@ from conftest import CORE_ROOT
 from obs_html import reproduce
 from obs_html.source_archive import embedded
 from test_spec_archive_rebuild import _offline
+import command_line
 
 RUNTIME = "globalThis.trustedFixture = '</script>';\n"
 OPTION = "trusted-runtime-bundle=app-v1=apps/runtime.js"
@@ -37,7 +38,7 @@ def _vault(folder: Path) -> Path:
 
 
 def _one_call(vault: Path, destination: Path, *options: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
+    return command_line.run(
         [sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"), "--adapter", "obs-html",
          "--destination", str(destination), *options],
         capture_output=True, text=True, env={**os.environ, "UV_OFFLINE": "1"}, check=False)
@@ -93,7 +94,7 @@ def test_the_archive_keeps_the_bundle_and_its_rebuild_embeds_the_same_bundle(bui
     environment.update({name: value.replace(str(checkout), str(CORE_ROOT))
                         for name, value in rebuild.environment.items()})
 
-    result = subprocess.run(_offline(rebuild.command, checkout), cwd=here, env=environment, text=True,
+    result = command_line.run(_offline(rebuild.command, checkout), cwd=here, env=environment, text=True,
                             encoding="utf-8", capture_output=True, timeout=300)
 
     assert result.returncode == 0, f"{result.stdout[-2000:]}{result.stderr[-2000:]}"

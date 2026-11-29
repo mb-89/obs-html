@@ -14,18 +14,18 @@ steps:
 - open: page
 - open: chapter
   id: references
-artifactDigest: sha256:c0873571763e39b9dc5d45c0abb043c49f8765d19bb8a7b946c5b9c71bb114b4
+artifactDigest: sha256:bd000d053e5fc97a38d162e49503ff4632780dde1fd22993bc95df9e604a06ba
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#overview > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     - section:1 > div:1
     - section:1 > div:2
     cascade:
@@ -43,11 +43,11 @@ answers:
     - print
     - screen
     resize:
-    - '#overview > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     - section:1 > div:1
     - section:1 > div:1 > table:1
     - section:1 > div:2
@@ -167,9 +167,6 @@ answers:
     - 16px Georgia, "Times New Roman", serif|widgets-1
     - 16px Georgia, "Times New Roman", serif|widgets-2
   box:
-    '#overview > div:1':
-      border: [0, 64, 345, 389.75]
-      rects: [[0, 64, 345, 389.75]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -185,14 +182,14 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 360, 736]
       rects: [[0, 64, 360, 736]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 345, 389.75]
+      rects: [[0, 64, 345, 389.75]]
   sizes:
     window:
       innerWidth: 360
       innerHeight: 800
   resize:
-    '#overview > div:1':
-      content: [289, 341.75]
-      border: [345, 389.75]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]
@@ -205,6 +202,9 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [289, 341.75]
+      border: [345, 389.75]
   scroll-into-view: {}
   text-width:
     16px Georgia, "Times New Roman", serif|1: 8
@@ -398,30 +398,33 @@ answers:
 - step: 1
   asked:
     box:
-    - '#references > div:1 > section:1 > div:1'
-    - '#references > div:1 > section:1 > div:1 > table:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2'
-    - '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3'
-    - '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 > div:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 > span:2'
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 >
+      div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 >
+      span:2
     cascade:
-    - '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth'
-    - '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|borderRightWidth'
-    - '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|font'
-    - '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|paddingInlineEnd'
-    - '#references > div:1 > section:1 > div:1 > table:1|--table-cell-padding'
-    - '#references > div:1 > section:1 > div:1 > table:1|--table-toggle-gap'
-    - '#references > div:1 > section:1 > div:1 > table:1|--table-toggle-size'
-    - '#references > div:1 > section:1 > div:1 > table:1|--table-tree-indent'
-    - '#references > div:1 > section:1 > div:1 > table:1|borderCollapse'
-    - '#references > div:1 > section:1 > div:1 > table:1|font'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|borderRightWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|--table-cell-padding
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|--table-toggle-gap
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|--table-toggle-size
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|--table-tree-indent
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|borderCollapse
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|font
     - html:1 > body:1|font
     - html:1|fontSize
     image-size:
-    - '#references > div:1 > section:1 > aside:1 > span:1 > span:1 > img:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 > div:1 > button:1 > span:2 > img:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > aside:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 >
+      div:1 > button:1 > span:2 > img:1
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
     media:
@@ -436,13 +439,19 @@ answers:
     - section:1 > div:1
     - section:1 > div:1 > table:1
     sizes:
-    - '#references > div:1 > section:1 > div:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1 > div:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:3 > div:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1 > div:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1'
-    - '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:3 > div:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:1 >
+      div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:2 >
+      div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:3 >
+      div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:1 >
+      div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:2 >
+      div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:3 >
+      div:1
     - section:1 > div:1
     text-width:
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|A source of the fixture.
@@ -462,35 +471,36 @@ answers:
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|description
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|document
   box:
-    '#references > div:1 > section:1 > div:1':
-      border: [28, 133.31, 289, 101.17]
-      rects: [[28, 133.31, 289, 101.17]]
-    '#references > div:1 > section:1 > div:1 > table:1':
-      border: [28, 133.31, 289, 101.17]
-      rects: [[28, 133.31, 289, 101.17]]
-    '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1':
-      border: [28.5, 164.8, 288, 34.59]
-      rects: [[28.5, 164.8, 288, 34.59]]
-    '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2':
-      border: [28.5, 199.39, 288, 34.59]
-      rects: [[28.5, 199.39, 288, 34.59]]
-    '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3':
-      border: [191.5, 133.81, 125, 30.98]
-      rects: [[191.5, 133.81, 125, 30.98]]
-    '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 > div:1':
-      border: [281.61, 138.1, 22.39, 22.39]
-      rects: [[281.61, 138.1, 22.39, 22.39]]
-    '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 > span:2':
-      border: [306.41, 134.31, 9.59, 29.98]
-      rects: [[306.41, 134.31, 9.59, 29.98]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 360, 736]
       rects: [[0, 64, 360, 736]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1:
+      border: [28, 133.31, 289, 101.17]
+      rects: [[28, 133.31, 289, 101.17]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1:
+      border: [28, 133.31, 289, 101.17]
+      rects: [[28, 133.31, 289, 101.17]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1:
+      border: [28.5, 164.8, 288, 34.59]
+      rects: [[28.5, 164.8, 288, 34.59]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2:
+      border: [28.5, 199.39, 288, 34.59]
+      rects: [[28.5, 199.39, 288, 34.59]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3:
+      border: [191.5, 133.81, 125, 30.98]
+      rects: [[191.5, 133.81, 125, 30.98]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 > div:1:
+      border: [281.61, 138.1, 22.39, 22.39]
+      rects: [[281.61, 138.1, 22.39, 22.39]]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 >
+      span:2
+    : border: [306.41, 134.31, 9.59, 29.98]
+      rects: [[306.41, 134.31, 9.59, 29.98]]
   sizes:
     window:
       innerWidth: 360
       innerHeight: 800
-    '#references > div:1 > section:1 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1:
       clientWidth: 289
       clientHeight: 101
       scrollWidth: 289
@@ -503,8 +513,9 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1 > div:1':
-      clientWidth: 15
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:1 >
+      div:1 > div:1
+    : clientWidth: 15
       clientHeight: 20
       scrollWidth: 15
       scrollHeight: 20
@@ -516,7 +527,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1:
       clientWidth: 83
       clientHeight: 20
       scrollWidth: 83
@@ -529,7 +540,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:3 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:1 > td:3 > div:1:
       clientWidth: 108
       clientHeight: 20
       scrollWidth: 108
@@ -542,8 +553,9 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1 > div:1':
-      clientWidth: 15
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:1 >
+      div:1 > div:1
+    : clientWidth: 15
       clientHeight: 20
       scrollWidth: 15
       scrollHeight: 20
@@ -555,7 +567,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1:
       clientWidth: 83
       clientHeight: 20
       scrollWidth: 83
@@ -568,7 +580,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#references > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:3 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > tbody:1 > tr:2 > td:3 > div:1:
       clientWidth: 108
       clientHeight: 20
       scrollWidth: 108
@@ -601,25 +613,30 @@ answers:
     700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|description: 73.27
     700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|document: 64.95
   image-size:
-    '#references > div:1 > section:1 > aside:1 > span:1 > span:1 > img:1': [150, 150]
-    '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 > div:1 > button:1 > span:2 > img:1': [150,
-      150]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > aside:1 > span:1 > span:1 > img:1: [150, 150]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3 >
+      div:1 > button:1 > span:2 > img:1
+    : [150, 150]
     html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
     html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
   fonts:
     status: loaded
   cascade:
-    '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth': 1px
-    '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|borderRightWidth': 1px
-    '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|font': 700 13.6px / 20.4px Arial, "Helvetica
-      Neue", sans-serif
-    '#references > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|paddingInlineEnd': 40px
-    '#references > div:1 > section:1 > div:1 > table:1|--table-cell-padding': '0.5'
-    '#references > div:1 > section:1 > div:1 > table:1|--table-toggle-gap': '0.35'
-    '#references > div:1 > section:1 > div:1 > table:1|--table-toggle-size': '1.5'
-    '#references > div:1 > section:1 > div:1 > table:1|--table-tree-indent': '1.2'
-    '#references > div:1 > section:1 > div:1 > table:1|borderCollapse': collapse
-    '#references > div:1 > section:1 > div:1 > table:1|font': 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|borderRightWidth
+    : 1px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|font: 700
+      13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:3|paddingInlineEnd
+    : 40px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|--table-cell-padding: '0.5'
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|--table-toggle-gap: '0.35'
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|--table-toggle-size: '1.5'
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|--table-tree-indent: '1.2'
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|borderCollapse: collapse
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > section:1 > div:1 > table:1|font: 13.6px / 20.4px Arial,
+      "Helvetica Neue", sans-serif
     html:1 > body:1|font: 16px Georgia, "Times New Roman", serif
     html:1|fontSize: 16px
   media:

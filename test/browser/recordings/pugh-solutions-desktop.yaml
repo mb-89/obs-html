@@ -16,23 +16,23 @@ steps:
   id: three
 - open: chapter
   id: five
-artifactDigest: sha256:9c10cbd168c0a5a189618ee218e788473500133e45fc72d990a7d8d84aecdbfc
+artifactDigest: sha256:d72e98a8cb913bc2a640cda8c1e80fa1061fc5702c44d108c56df6f02ae7e257
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#three > div:1'
-    - '#three > div:1 > div:2'
     - '#three--figure-1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     cascade:
-    - '#three > div:1 > div:2|paddingLeft'
-    - '#three > div:1 > div:2|paddingRight'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight
     - html:1|fontSize
     image-size:
     - '#three--figure-1 > button:1 > span:1 > img:1'
@@ -47,25 +47,19 @@ answers:
     - print
     - screen
     resize:
-    - '#three > div:1'
-    - '#three > div:1 > div:2'
     - '#three--figure-1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     sizes:
     - '#three--figure-1'
   box:
-    '#three > div:1':
-      border: [0, 64, 1265, 944.72]
-      rects: [[0, 64, 1265, 944.72]]
-    '#three > div:1 > div:2':
-      border: [28, 252.66, 1209, 129.38]
-      rects: [[28, 252.66, 1209, 129.38]]
     '#three--figure-1':
-      border: [56.5, 252.66, 1152, 129.38]
-      rects: [[56.5, 252.66, 1152, 129.38]]
+      border: [56.5, 252.66, 1152, 228.64]
+      rects: [[56.5, 252.66, 1152, 228.64]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -81,17 +75,23 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 1265, 829.23]
+      rects: [[0, 64, 1265, 829.23]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
+      border: [28, 252.66, 1209, 228.64]
+      rects: [[28, 252.66, 1209, 228.64]]
   sizes:
     window:
       innerWidth: 1280
       innerHeight: 720
     '#three--figure-1':
       clientWidth: 1152
-      clientHeight: 127
+      clientHeight: 227
       scrollWidth: 1152
-      scrollHeight: 127
+      scrollHeight: 227
       offsetWidth: 1152
-      offsetHeight: 129
+      offsetHeight: 229
       offsetLeft: 57
       offsetTop: 189
       clientLeft: 0
@@ -99,15 +99,9 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#three > div:1':
-      content: [1209, 896.72]
-      border: [1265, 944.72]
-    '#three > div:1 > div:2':
-      content: [1209, 129.38]
-      border: [1209, 129.38]
     '#three--figure-1':
-      content: [1152, 103.38]
-      border: [1152, 129.38]
+      content: [1152, 202.64]
+      border: [1152, 228.64]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]
@@ -120,6 +114,12 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1209, 781.23]
+      border: [1265, 829.23]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
+      content: [1209, 228.64]
+      border: [1209, 228.64]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -129,8 +129,8 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#three > div:1 > div:2|paddingLeft': 0px
-    '#three > div:1 > div:2|paddingRight': 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight: 0px
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false
@@ -257,12 +257,12 @@ answers:
 - step: 2
   asked:
     box:
-    - '#five > div:1 > div:2'
     - '#five--figure-1'
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     cascade:
-    - '#five > div:1 > div:2|paddingLeft'
-    - '#five > div:1 > div:2|paddingRight'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight
     - html:1|fontSize
     image-size:
     - '#five--figure-1 > button:1 > span:1 > img:1'
@@ -277,31 +277,31 @@ answers:
     - print
     - screen
     resize:
-    - '#five > div:1 > div:2'
     - '#five--figure-1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
     sizes:
     - '#five--figure-1'
   box:
-    '#five > div:1 > div:2':
-      border: [28, 300.16, 1209, 180.56]
-      rects: [[28, 300.16, 1209, 180.56]]
     '#five--figure-1':
-      border: [56.5, 300.16, 1152, 180.56]
-      rects: [[56.5, 300.16, 1152, 180.56]]
+      border: [56.5, 300.16, 1152, 214.58]
+      rects: [[56.5, 300.16, 1152, 214.58]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
+      border: [28, 300.16, 1209, 214.58]
+      rects: [[28, 300.16, 1209, 214.58]]
   sizes:
     window:
       innerWidth: 1280
       innerHeight: 720
     '#five--figure-1':
       clientWidth: 1152
-      clientHeight: 179
+      clientHeight: 213
       scrollWidth: 1152
-      scrollHeight: 179
+      scrollHeight: 213
       offsetWidth: 1152
-      offsetHeight: 181
+      offsetHeight: 215
       offsetLeft: 57
       offsetTop: 236
       clientLeft: 0
@@ -309,12 +309,12 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#five > div:1 > div:2':
-      content: [1209, 180.56]
-      border: [1209, 180.56]
     '#five--figure-1':
-      content: [1152, 154.56]
-      border: [1152, 180.56]
+      content: [1152, 188.58]
+      border: [1152, 214.58]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
+      content: [1209, 214.58]
+      border: [1209, 214.58]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -324,8 +324,8 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#five > div:1 > div:2|paddingLeft': 0px
-    '#five > div:1 > div:2|paddingRight': 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2|paddingRight: 0px
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false

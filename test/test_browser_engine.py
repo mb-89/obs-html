@@ -8,6 +8,7 @@ Reader: whoever changes how the browser tests find their browsers.
 import json
 import os
 import subprocess
+import types
 from pathlib import Path
 
 import pytest
@@ -101,3 +102,14 @@ def test_a_failed_install_names_the_command_and_its_output(tmp_path: Path, monke
 
 def test_playwrights_folder_is_the_one_its_variable_names(tmp_path: Path) -> None:
     assert suite.playwright_browsers({"PLAYWRIGHT_BROWSERS_PATH": str(tmp_path)}) == tmp_path
+
+
+def test_a_browser_start_outside_a_hot_test_is_refused_and_a_hot_test_may_start_one(monkeypatch) -> None:
+    import conftest
+    plain = types.SimpleNamespace(nodeid="test_x.py::test_plain", get_closest_marker=lambda name: None)
+    monkeypatch.setattr(conftest, "BROWSER_TEST", plain)
+    with pytest.raises(conftest.BrowserEngineError, match="test_plain starts the real Chromium browser"):
+        conftest.refuse_browser_start("Chromium")
+    hot = types.SimpleNamespace(nodeid="test_x.py::test_hot", get_closest_marker=lambda name: name == "hot" or None)
+    monkeypatch.setattr(conftest, "BROWSER_TEST", hot)
+    conftest.refuse_browser_start("Chromium")

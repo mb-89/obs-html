@@ -11,7 +11,6 @@ labels starts with an acronym, another with a code span. The logic tests open it
 at its recorded states, a desktop (1280 by 720) and a phone (390 by 844); the hot tests in the real
 browser, a desktop reader (1200 px) or an emulated phone (390 px, conftest.py, PHONE_CONTEXT).
 """
-import subprocess
 import sys
 from pathlib import Path
 
@@ -20,8 +19,11 @@ import pytest
 from browser import door
 from conftest import ROOT
 from obs_html import cli
+import command_line
 
 DECK = ROOT / "test" / "fixtures" / "phone-deck" / "manifest.md"
+OTHERS_DECK = ROOT / "test" / "fixtures" / "others-deck" / "manifest.md"
+OTHERS_STATE = "pugh-others-desktop"
 THREE, FIVE = "three--figure-1", "five--figure-1"
 CARD = "#hover-card"
 
@@ -33,11 +35,16 @@ STEPS = {(DESKTOP, "three"): 1, (DESKTOP, "five"): 2, (PHONE, "three"): 1}
 """The step of each state that opens a chapter."""
 
 
-def phone_deck() -> str:
+def phone_deck(source: Path = DECK) -> str:
     """The artifact of both states: the phone deck, built through the core in the current folder."""
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", "deck.json"], check=True)
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(source), "--document", "deck.json"], check=True)
     assert cli.main(["deck.json", "deck.html"]) == 0
     return Path("deck.html").read_text(encoding="utf-8")
+
+
+def others_deck() -> str:
+    """The artifact of the decision tabs' state: a decision beside a Mermaid figure, built as phone_deck builds."""
+    return phone_deck(OTHERS_DECK)
 
 
 @pytest.fixture
@@ -104,47 +111,46 @@ def test_a_decision_chapter_reads_potential_solutions_then_details(fake_page, do
 
     # The note's text, then the three sections the page draws, which fold like the note's own headings.
     assert [heading for heading in sections["headings"] if heading[0] == "H2"] == [
-        ["H2", "Potential solutions", True], ["H2", "Proposed winner", True], ["H2", "Details", True]]
+        ["H2", "Potential solutions", True], ["H2", "Details", True]]
     assert sections["figure"] == "three--potential-solutions" and sections["options"]
     assert sections["tabs"] == "three--details"
     assert sections["winnerLine"] == 0
     # They stand in the chapter's contents; the sections after the figure, now tabs, under Details.
     assert ["Potential solutions", "Three options and the record"] in sections["contents"]
-    assert ["Proposed winner", "Three options and the record"] in sections["contents"]
     assert ["Details", "Three options and the record"] in sections["contents"]
     assert ["The record", "Details"] in sections["contents"] and ["Earlier attempts", "Details"] in sections["contents"]
     assert folded == 0
+    assert page.locator("[data-pugh-proposed], [data-pugh-part='proposed']").count() == 0
     assert errors == []
 
 
-# The options list: each row's letter, short name, radio and marks; then the Proposed winner box: the
-# Y-statement and the success criterion.
+# The options list: each row's letter, short name, radio, marks and whether it is expanded, and the
+# reader's verdict.
 SOLUTIONS = """anchor => {
     const figure = document.getElementById(anchor), list = figure.querySelector('[data-pugh-part="options"]');
-    const box = document.querySelector(`[data-pugh-proposed="${anchor}"]`) ?? figure;
     return {rows: [...list.querySelectorAll('[data-pugh-option]')].map(row => ({option: row.dataset.pughOption,
                 line: row.querySelector('summary, .pugh-none-line')?.textContent.trim().replace(/\\s+/g, ' '),
                 radio: row.querySelector('input[type="radio"][data-pugh-pick]')?.value ?? null,
                 checked: row.querySelector('[data-pugh-pick]')?.checked ?? null,
-                tags: [...row.querySelectorAll('[data-pugh-tag]')].map(tag => tag.dataset.pughTag)})),
-            statement: box.querySelector('[data-pugh-part="statement"]')?.textContent.trim(),
-            success: box.querySelector('[data-pugh-part="success"]')?.textContent.trim() ?? null,
-            inFigure: figure.querySelectorAll('[data-pugh-part="statement"], [data-pugh-part="proposed"]').length,
+                open: row.querySelector('details')?.open ?? null,
+                tags: [...row.querySelectorAll('[data-pugh-tag]')].map(tag => [tag.dataset.pughTag, tag.getAttribute('role'),
+                    tag.getAttribute('aria-label')])})),
+            verdict: document.querySelector('[data-bless-pill]')?.textContent.trim() ?? null,
+            proposed: document.querySelectorAll(`[data-pugh-proposed="${anchor}"], [data-pugh-part="proposed"], [data-pugh-part="statement"]`).length,
             matrixPicks: document.querySelectorAll(`[data-pugh-details="${anchor}"] [data-pugh-pick], #${anchor} .pugh-matrix [data-pugh-pick], #${anchor} [data-pugh-form] [data-pugh-pick]`).length};
 }"""
-STATEMENT = ("In the context of a deck read on phones, facing where a verdict is kept, we decided for B · Artifact "
-             "and against A · Comment export and C · Answers file alone, to achieve readable as the decision it answers, "
-             "places that hold the verdict and effort for the reader.")
-SUCCESS_B = "Success criterion: The answers check refuses an artifact without its answers."
-SUCCESS_C = "Success criterion: The server keeps every answers file it writes."
+STAR = [["winner", "img", "suggested option"]]
 
 
 @pytest.mark.dom
-def test_the_options_list_carries_the_pick_the_winner_mark_and_the_y_statement(fake_page, door_artifact):
+def test_the_options_list_checks_stars_and_expands_the_winner_and_records_no_verdict_for_it(fake_page, door_artifact):
     page, errors = _open(fake_page, door_artifact, PHONE, "three")
     figure = page.locator(f"#{THREE}")
 
-    shown = page.evaluate(SOLUTIONS, THREE)
+    shown = page.evaluate(SOLUTIONS, THREE), page.evaluate(f"obsBless.picked('{THREE}')"), page.evaluate("obsBless.payload()")
+    figure.locator('[data-pugh-option="B"] summary').tap()
+    figure.locator('[data-pugh-option="A"] summary').tap()
+    folded = page.evaluate(SOLUTIONS, THREE)
     figure.locator('[data-pugh-option="C"] [data-pugh-pick]').tap()
     picked = page.evaluate(SOLUTIONS, THREE), page.evaluate(f"obsBless.picked('{THREE}')")
     page.evaluate(f"obsBless.pick('{THREE}', 'none')")  # The band's pick, as its Pick key gives it.
@@ -152,45 +158,59 @@ def test_the_options_list_carries_the_pick_the_winner_mark_and_the_y_statement(f
     figure.locator('[data-pugh-pick="none"]').tap()
     cleared = page.evaluate(SOLUTIONS, THREE), page.evaluate(f"obsBless.picked('{THREE}')")
 
-    assert [row["option"] for row in shown["rows"]] == ["A", "B", "C", "none"]
-    assert [row["line"] for row in shown["rows"]] == [
-        "A · Comment export", "B · Artifact winner", "C · Answers file alone", "None of the above"]
-    assert [row["radio"] for row in shown["rows"]] == ["A", "B", "C", "none"]
-    assert [row["tags"] for row in shown["rows"]] == [[], ["winner"], [], []]
-    assert shown["matrixPicks"] == 0
-    assert shown["statement"] == STATEMENT
-    assert shown["success"] == SUCCESS_B and shown["inFigure"] == 0
-    # A pick is the band's pick; the sentence follows it; the band's pick checks its radio.
+    rows = shown[0]["rows"]
+    assert [row["option"] for row in rows] == ["A", "B", "C", "none"]
+    assert [row["line"] for row in rows] == [
+        "A · Comment export", "B · Artifact ★", "C · Answers file alone", "None of the above"]
+    assert [row["radio"] for row in rows] == ["A", "B", "C", "none"]
+    # The winner: a small accessible star, its radio checked and its card expanded, with no Proposed winner box.
+    assert [row["tags"] for row in rows] == [[], STAR, [], []]
+    assert [row["checked"] for row in rows] == [False, True, False, False]
+    assert [row["open"] for row in rows] == [False, True, False, None]
+    assert shown[0]["proposed"] == 0 and shown[0]["matrixPicks"] == 0
+    # The default radio records nothing: no pick, no verdict, nothing to send.
+    assert shown[1] is None and shown[0]["verdict"] == "Bless pending" and shown[2] == {"verdicts": []}
+    # What the reader expands or folds stays so through the redraws a pick makes.
+    assert [row["open"] for row in folded["rows"]] == [True, False, False, None]
+    assert [row["open"] for row in picked[0]["rows"]] == [True, False, False, None]
+    # A pick is the band's pick; the band's pick checks its radio.
     assert picked[1] == "C" and [row["checked"] for row in picked[0]["rows"]] == [False, False, True, False]
-    assert picked[0]["statement"] == (
-        "In the context of a deck read on phones, facing where a verdict is kept, we decided for C · Answers file alone "
-        "and against A · Comment export and B · Artifact, to achieve places that hold the verdict and effort for the reader, "
-        "accepting readable as the decision it answers.")
-    assert picked[0]["success"] == SUCCESS_C
     assert [row["checked"] for row in none["rows"]] == [False, False, False, True]
-    assert none["statement"] == ("In the context of a deck read on phones, facing where a verdict is kept, we decided "
-                                 "against all of A · Comment export, B · Artifact and C · Answers file alone.")
-    assert none["success"] is None
-    assert cleared[1] is None and not any(row["checked"] for row in cleared[0]["rows"])
-    assert cleared[0]["statement"] == STATEMENT and cleared[0]["success"] == SUCCESS_B
+    assert none["verdict"].startswith("None of the above")
+    # Cleared, the winner's radio is checked again and no verdict stands.
+    assert cleared[1] is None and [row["checked"] for row in cleared[0]["rows"]] == [False, True, False, False]
+    assert cleared[0]["verdict"] == "Bless pending"
     assert errors == []
 
 
 @pytest.mark.dom
-def test_a_superseded_decision_says_so_at_its_top_and_its_statement_needs_no_context(fake_page, door_artifact):
+def test_the_winners_radio_accepts_the_proposal_as_a_bless_and_a_second_press_clears_it(fake_page, door_artifact):
+    page, errors = _open(fake_page, door_artifact, PHONE, "three")
+    figure = page.locator(f"#{THREE}")
+
+    figure.locator('[data-pugh-option="B"] [data-pugh-pick]').tap()
+    blessed = page.evaluate(SOLUTIONS, THREE), page.evaluate("obsBless.payload()")
+    figure.locator('[data-pugh-option="B"] [data-pugh-pick]').tap()
+    cleared = page.evaluate(SOLUTIONS, THREE), page.evaluate("obsBless.payload()")
+
+    assert blessed[0]["verdict"] == "Blessed"
+    [verdict] = blessed[1]["verdicts"]
+    assert verdict["verdict"] == "bless" and "pick" not in verdict and verdict["figures"] == {THREE: {"winner": "B"}}
+    assert [row["checked"] for row in blessed[0]["rows"]] == [False, True, False, False]
+    assert cleared[0]["verdict"] == "Bless pending" and cleared[1] == {"verdicts": []}
+    assert errors == []
+
+
+@pytest.mark.dom
+def test_a_superseded_decision_says_so_at_its_top(fake_page, door_artifact):
     page, errors = _open(fake_page, door_artifact, DESKTOP, "five")
 
     top = page.evaluate("""() => { const body = document.querySelector('[data-active-chapter] [data-chapter-body]');
         const note = body.querySelector('[data-pugh-superseded]'), heading = body.querySelector('h1');
         return {text: note?.textContent.trim(), after: Boolean(note && heading.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING),
                 before: Boolean(note && [...body.querySelectorAll('p')].indexOf(note) === 0)}; }""")
-    statement = page.locator(f'[data-pugh-proposed="{FIVE}"] [data-pugh-part="statement"]').inner_text()
 
     assert top == {"text": "Superseded by Decision 7, the deck moves to the wiki", "after": True, "before": True}
-    assert statement.startswith("We decided for C · The repository and against ")
-    # A label spliced in keeps its case where it starts with an acronym or a code span.
-    assert statement.endswith(", to achieve `serve` reach from a phone and CI upkeep.")
-    assert page.locator(f'[data-pugh-proposed="{FIVE}"] [data-pugh-part="success"]').count() == 0
     assert errors == []
 
 
@@ -320,7 +340,7 @@ def test_the_pareto_plot_colours_each_option_as_its_chip_and_labels_its_axes(fak
 
 @pytest.mark.dom
 def test_a_print_shows_the_solutions_expanded_and_the_matrix_under_details(fake_page, door_artifact):
-    """artifact-ui.md, Decision figures: print shows every option expanded, the Proposed winner box,
+    """artifact-ui.md, Decision figures: print shows every option expanded, no Proposed winner box,
     then under Details the Matrix tab and the chapter's sections, with no tabs; the
     reader's view is as before afterwards."""
     page, errors = _open(fake_page, door_artifact, DESKTOP, "three")
@@ -351,47 +371,25 @@ def test_a_print_shows_the_solutions_expanded_and_the_matrix_under_details(fake_
     # Details may run over more than one sheet; the matrix and each section print once.
     assert printed["details"] >= 1
     assert {key: value for key, value in printed.items() if key != "details"} == {
-        "open": 3, "parts": ["options"], "proposed": [["statement", "success"]], "matrix": 1, "tabs": 0, "record": 1}
+        "open": 3, "parts": ["options"], "proposed": [], "matrix": 1, "tabs": 0, "record": 1}
     assert after == "pareto"
     assert errors == []
 
 
-# The Proposed winner section: its box, how it is drawn beside a real bottom-line-up-front box, and
-# an option's success criterion in its expander.
-PROPOSED = """anchor => {
-    const holder = document.querySelector(`[data-pugh-proposed="${anchor}"]`);
-    const box = holder?.querySelector('[data-pugh-part="proposed"]'), statement = box?.querySelector('[data-pugh-part="statement"]');
-    const bluf = Object.assign(document.createElement('aside'), {className: 'content-card content-emphasis'});
-    bluf.append(Object.assign(document.createElement('p'), {textContent: 'Bottom line.'}));
-    holder.closest('[data-chapter-body]').append(bluf);
-    const look = node => { const style = getComputedStyle(node);
-        return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderRadius, style.paddingTop]; };
-    const said = {section: holder?.closest('[data-heading-section]')?.dataset.headingSection ?? null,
-            classes: box ? [...box.classList].filter(name => name.startsWith('content-')) : [],
-            sameLook: Boolean(box) && JSON.stringify(look(box)) === JSON.stringify(look(bluf)),
-            parts: box ? [...box.children].map(part => part.dataset.pughPart) : [],
-            bold: statement ? Number(getComputedStyle(statement).fontWeight) >= 600 || Boolean(statement.querySelector('strong, b')) : null,
-            expanded: Object.fromEntries([...document.getElementById(anchor).querySelectorAll('[data-pugh-option] details')].map(details =>
-                [details.closest('[data-pugh-option]').dataset.pughOption,
-                 details.querySelector('[data-pugh-part="option-success"]')?.textContent.trim() ?? null]))};
-    bluf.remove();
-    return said;
-}"""
+# Each option's success criterion in its expander.
+SUCCESSES = """anchor => Object.fromEntries([...document.getElementById(anchor).querySelectorAll('[data-pugh-option] details')]
+    .map(details => [details.closest('[data-pugh-option]').dataset.pughOption,
+                     details.querySelector('[data-pugh-part="option-success"]')?.textContent.trim() ?? null]))"""
+SUCCESS_B = "Success criterion: The answers check refuses an artifact without its answers."
+SUCCESS_C = "Success criterion: The server keeps every answers file it writes."
 
 
 @pytest.mark.dom
-def test_the_proposed_winner_is_a_box_like_the_bottom_line_and_each_option_says_its_success(fake_page, door_artifact):
-    """artifact-ui.md, Decision figures: after Potential solutions, the Proposed winner section holds
-    one box drawn as the report's bottom-line-up-front box, the Y-statement, not bold, then the
-    proposed option's success criterion; each option's expander shows its own."""
+def test_each_option_says_its_success_in_its_expander(fake_page, door_artifact):
+    """artifact-ui.md, Decision figures: each option's expander shows its own success criterion."""
     page, errors = _open(fake_page, door_artifact, PHONE, "three")
 
-    shown = page.evaluate(PROPOSED, THREE)
-
-    assert shown["section"] == "three--proposed-winner"
-    assert shown["classes"] == ["content-card", "content-emphasis"] and shown["sameLook"]
-    assert shown["parts"] == ["statement", "success"] and shown["bold"] is False
-    assert shown["expanded"] == {"A": None, "B": SUCCESS_B, "C": SUCCESS_C}
+    assert page.evaluate(SUCCESSES, THREE) == {"A": None, "B": SUCCESS_B, "C": SUCCESS_C}
     assert errors == []
 
 
@@ -461,4 +459,37 @@ def test_each_chart_opens_with_the_question_it_answers(fake_page, door_artifact,
     assert questions["matrix"] == [[MATRIX_QUESTION, form]]
     assert questions["sensitivity"] == [[SHARE_QUESTION, "share"], [GRID_QUESTION, grid]]
     assert questions["checklist"] == [] and questions["pareto"] == []
+    assert errors == []
+
+
+# The details tabs of a decision chapter with another figure: each tab's label, and the What others
+# do tab's table rows with their links.
+OTHERS = """anchor => {
+    const details = document.querySelector(`[data-pugh-details="${anchor}"]`);
+    const section = details?.querySelector('[data-pugh-extra="What others do"]');
+    return {tabs: [...(details?.querySelectorAll('[data-pugh-tab]') ?? [])].map(tab => tab.textContent.trim()),
+            rows: [...(section?.querySelectorAll('tbody tr') ?? [])].map(row => [...row.cells].map(cell => cell.textContent.trim())),
+            links: [...(section?.querySelectorAll('a[href^="http"]') ?? [])].map(link => link.getAttribute('href')),
+            mermaid: Boolean(document.querySelector('[data-chapter-body] [data-figure-kind="mermaid"], [data-chapter-body] .figure-mermaid, [data-chapter-body] figure:not([data-figure-kind="pugh"])'))};
+}"""
+
+
+@pytest.mark.dom
+def test_a_decision_beside_a_mermaid_figure_shows_what_others_do_as_a_details_tab(fake_page, door_artifact):
+    """artifact-ui.md, Decision figures: the chapter's What others do section, before the figure,
+    is a details tab holding its authored rows, links, descriptions and lessons, though the chapter
+    also has a Mermaid figure."""
+    errors = _opened(fake_page, "others")
+    door.open_recorded(fake_page, OTHERS_STATE, door_artifact(OTHERS_STATE), through=1)
+    fake_page.wait_for_selector('[data-active-chapter] [data-figure-kind="pugh"].figure-pugh-ready')
+    anchor = fake_page.evaluate("document.querySelector('[data-active-chapter] [data-figure-kind=\"pugh\"]').id")
+
+    shown = fake_page.evaluate(OTHERS, anchor)
+
+    assert shown["tabs"][-1] == "What others do"
+    assert shown["rows"] == [
+        ["Architecture decision records", "One short file per decision with its status.", "One decision fits one page."],
+        ["Python Enhancement Proposals", "One document per proposal, accepted by a named team.", "The answer stays with the proposal."]]
+    assert shown["links"] == ["https://adr.github.io/", "https://peps.python.org/"]
+    assert shown["mermaid"]
     assert errors == []

@@ -12,7 +12,6 @@ import importlib
 import inspect
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -24,6 +23,7 @@ from obs_html.render import render
 
 from documents import chapter, document, paragraph
 from obs_html.config import load_config
+import command_line
 
 CONFIG = load_config()
 
@@ -228,7 +228,7 @@ def test_a_one_call_build_prints_a_core_warning_once_by_the_core(tmp_path, core_
     (vault / "chapter.md").write_text("# Chapter\n\n```figure\nversion: 1\nkind: image\nsource: img.svg\n"
                                       "caption: A drawing.\n```\n", encoding="utf-8")
 
-    completed = subprocess.run(
+    completed = command_line.run(
         [sys.executable, "-m", "obs.document", "--source", str(vault / "manifest.md"), "--adapter", "obs-html",
          "--destination", str(tmp_path / "once.html")],
         capture_output=True, text=True, env={**os.environ, "UV_OFFLINE": "1"}, check=False)

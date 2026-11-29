@@ -12,7 +12,6 @@ from its recording (test/browser/browser-door.md); the hot tests, the anchor's p
 width, open it in the real browser.
 """
 import json
-import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -22,6 +21,7 @@ import pytest
 from browser import door
 from conftest import built_once
 from obs_html import cli
+import command_line
 
 PLAN, EMPTY = "plan", "empty"
 STATE = "timeline-desktop"
@@ -85,7 +85,7 @@ def timeline_document() -> dict:
     """The Document of the browser door's state timeline-desktop (test/browser/expectations.yaml): the
     vault ``_vault`` writes, built through the core in the current folder."""
     _vault(Path("vault"))
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(Path("vault") / "manifest.md"),
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(Path("vault") / "manifest.md"),
                     "--document", "timeline.json"], check=True)
     return json.loads(Path("timeline.json").read_text(encoding="utf-8"))
 
@@ -95,7 +95,7 @@ def timeline(tmp_path_factory) -> Path:
     """The artifact the hot tests open, built as the logic tests' state is."""
     def build(folder: Path) -> None:
         _vault(folder / "vault")
-        subprocess.run([sys.executable, "-m", "obs.document", "--source", str(folder / "vault" / "manifest.md"),
+        command_line.run([sys.executable, "-m", "obs.document", "--source", str(folder / "vault" / "manifest.md"),
                         "--document", str(folder / "timeline.json")], check=True)
         assert cli.main([str(folder / "timeline.json"), str(folder / "timeline.html")]) == 0
 

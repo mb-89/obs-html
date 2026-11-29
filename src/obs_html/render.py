@@ -11,7 +11,6 @@ from __future__ import annotations
 import base64
 import json
 import re
-import subprocess
 import tomllib
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -32,6 +31,7 @@ from latex2mathml.converter import convert as mathml
 
 from obs_html.base_rules import FILE_PROPERTIES, first_breach, unsupported_property
 from obs_html.bars import BarDefinition, discover_bars
+from obs_html import git_door
 from obs_html.config import Config, paper
 from obs_html.errors import DOCUMENT_OF, InputError, field_path, schema_error, warn
 from obs_html import build_time, libraries, source_files
@@ -1445,17 +1445,21 @@ def _check_bottom_lines(document: dict[str, object]) -> None:
                              f"{found[1]} of {name}", _rebuild(document))
 
 
-DECISION_SECTIONS = ("Potential solutions", "Proposed winner", "Details")
+DECISION_SECTIONS = ("Potential solutions", "Details")
 """The sections a decision chapter's figure shows as (artifact-ui.md, Decision figures)."""
+
+OTHERS_SECTION = "What others do"
+"""The decision note's section on outside solutions, which shows as a details tab though it comes
+before the figure (SE's decision template; artifact-ui.md, Decision figures)."""
 
 
 def _decision_tabs(nodes: list[dict[str, object]], html: list[str], context: Context) -> None:
-    """A chapter whose main content is a decision figure, its one figure at the top level a decision,
+    """A chapter whose one decision figure is at the top level
     reads as the sections the page draws, DECISION_SECTIONS: the figure under the first; under the
-    second the place the figure draws its proposed winner's box; under the third the figure's
-    details, into which each second-level section after the figure, up to a
-    first-level one, moves as one more tab, named by its heading (pugh-figure.js; obs input-model,
-    Pugh decision figures). A decision superseded says so under the chapter's heading. ``html``
+    second the figure's details, into which the chapter's OTHERS_SECTION before the figure and each
+    second-level section after the figure, up to a first-level one, move as one more tab each, named
+    by its heading; other figures of the chapter stay where they are (pugh-figure.js; obs
+    input-model, Pugh decision figures). A decision superseded says so under the chapter's heading. ``html``
     holds each node's rendering; the moved ones are emptied."""
     figures = [index for index, node in enumerate(nodes)
                if node["type"] == "figures" and node["attrs"].get("kind") == "pugh"]
@@ -1470,15 +1474,22 @@ def _decision_tabs(nodes: list[dict[str, object]], html: list[str], context: Con
             else:
                 html[top] += note
             break
-    if len(figures) != 1 or sum(node["type"] == "figures" for node in nodes) != 1:
+    if len(figures) != 1:
         return
     def level(node: dict[str, object]) -> int:
         return int(node["attrs"].get("level", 1)) if node["type"] == "section" else 0
 
     end = next((index for index in range(figures[0] + 1, len(nodes)) if level(nodes[index]) == 1), len(nodes))
     starts = [index for index in range(figures[0] + 1, end) if level(nodes[index]) == 2]
+    spans = list(zip(starts, [*starts[1:], end]))
+    before = next((index for index in range(figures[0]) if level(nodes[index]) == 2
+                   and _plain(nodes[index]) == OTHERS_SECTION), None)
+    if before is not None:
+        stop = next(index for index in range(before + 1, len(nodes))
+                    if index == figures[0] or level(nodes[index]) in (1, 2))
+        spans.insert(0, (before, stop))
     sections = []
-    for start, stop in zip(starts, [*starts[1:], end]):
+    for start, stop in spans:
         heading = nodes[start]
         anchor = context.headings.get(f"{context.chapter or HOME}#{_identifier(_plain(heading))}", "")
         title = re.fullmatch(r"<h2[^>]*>(.*)</h2>\n", html[start], re.S).group(1)
@@ -1495,7 +1506,6 @@ def _decision_tabs(nodes: list[dict[str, object]], html: list[str], context: Con
         return f"<h2{identifier}>{title}</h2>\n"
     figure = figure.replace(f' id="{figure_id}"', f' id="{figure_id}" data-pugh-anchor="{figure_id}"', 1)
     html[figures[0]] = (heading(DECISION_SECTIONS[0]) + figure + heading(DECISION_SECTIONS[1])
-                        + f'<div class="pugh-proposed" data-pugh-proposed="{figure_id}"></div>\n' + heading(DECISION_SECTIONS[2])
                         + f'<div class="pugh-details" data-pugh-details="{figure_id}">{"".join(sections)}</div>\n')
 
 
@@ -1579,15 +1589,8 @@ def _document_identity(manifest: dict[str, object]) -> str:
 
 
 def _git_output(directory: Path, *arguments: str) -> str | None:
-    """Run a bounded read-only Git query; unavailable Git or a non-checkout resolves to None."""
-    try:
-        result = subprocess.run(["git", "-C", str(directory), *arguments], capture_output=True, text=True,
-                                encoding="utf-8", check=False)
-    except FileNotFoundError:
-        return None
-    if result.returncode:
-        return None
-    return result.stdout.strip() or None
+    """A bounded read-only Git query through the git door; unavailable Git or a non-checkout is None."""
+    return git_door.output(directory, *arguments)
 
 
 def _project_name(path: Path) -> str | None:

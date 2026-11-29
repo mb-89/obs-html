@@ -1464,7 +1464,9 @@
         activeIndex = nextIndex;
         scrollIntent = 0;
         clearScrollCues();
-        activeChapter.id = record.slug;
+        // The chapter carries its slug as data-chapter, never as its id: an element whose id is the
+        // address's fragment is the browser's own fragment target, which it scrolls into view after
+        // the reset below (obs-html#37).
         activeChapter.dataset.chapter = record.slug;
         activeChapter.dataset.tableFilter = tableFilter || "";
         activeChapter.dataset.tableProjection = tableProjection;
