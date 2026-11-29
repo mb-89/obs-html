@@ -27,9 +27,8 @@ limit_seconds = 480
 # Hosts differ by minutes for the same tree, so an overrun warns rather than refuses a landing.
 over_limit = "warn"
 
-[modules.se]
-url = "../SE.git"
-version = "^5.0"
+[components.se]
+version = "^21.0"
 
 # The default style (README "Default style", spec/configuration.md): obs-html builds none in, and
 # installing obs-html installs this component with it.
