@@ -22,6 +22,8 @@ from conftest import ROOT
 from obs_html import cli
 
 DECK = ROOT / "test" / "fixtures" / "phone-deck" / "manifest.md"
+OTHERS_DECK = ROOT / "test" / "fixtures" / "others-deck" / "manifest.md"
+OTHERS_STATE = "pugh-others-desktop"
 THREE, FIVE = "three--figure-1", "five--figure-1"
 CARD = "#hover-card"
 
@@ -33,11 +35,16 @@ STEPS = {(DESKTOP, "three"): 1, (DESKTOP, "five"): 2, (PHONE, "three"): 1}
 """The step of each state that opens a chapter."""
 
 
-def phone_deck() -> str:
+def phone_deck(source: Path = DECK) -> str:
     """The artifact of both states: the phone deck, built through the core in the current folder."""
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", "deck.json"], check=True)
+    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(source), "--document", "deck.json"], check=True)
     assert cli.main(["deck.json", "deck.html"]) == 0
     return Path("deck.html").read_text(encoding="utf-8")
+
+
+def others_deck() -> str:
+    """The artifact of the decision tabs' state: a decision beside a Mermaid figure, built as phone_deck builds."""
+    return phone_deck(OTHERS_DECK)
 
 
 @pytest.fixture
@@ -452,4 +459,37 @@ def test_each_chart_opens_with_the_question_it_answers(fake_page, door_artifact,
     assert questions["matrix"] == [[MATRIX_QUESTION, form]]
     assert questions["sensitivity"] == [[SHARE_QUESTION, "share"], [GRID_QUESTION, grid]]
     assert questions["checklist"] == [] and questions["pareto"] == []
+    assert errors == []
+
+
+# The details tabs of a decision chapter with another figure: each tab's label, and the What others
+# do tab's table rows with their links.
+OTHERS = """anchor => {
+    const details = document.querySelector(`[data-pugh-details="${anchor}"]`);
+    const section = details?.querySelector('[data-pugh-extra="What others do"]');
+    return {tabs: [...(details?.querySelectorAll('[data-pugh-tab]') ?? [])].map(tab => tab.textContent.trim()),
+            rows: [...(section?.querySelectorAll('tbody tr') ?? [])].map(row => [...row.cells].map(cell => cell.textContent.trim())),
+            links: [...(section?.querySelectorAll('a[href^="http"]') ?? [])].map(link => link.getAttribute('href')),
+            mermaid: Boolean(document.querySelector('[data-chapter-body] [data-figure-kind="mermaid"], [data-chapter-body] .figure-mermaid, [data-chapter-body] figure:not([data-figure-kind="pugh"])'))};
+}"""
+
+
+@pytest.mark.dom
+def test_a_decision_beside_a_mermaid_figure_shows_what_others_do_as_a_details_tab(fake_page, door_artifact):
+    """artifact-ui.md, Decision figures: the chapter's What others do section, before the figure,
+    is a details tab holding its authored rows, links, descriptions and lessons, though the chapter
+    also has a Mermaid figure."""
+    errors = _opened(fake_page, "others")
+    door.open_recorded(fake_page, OTHERS_STATE, door_artifact(OTHERS_STATE), through=1)
+    fake_page.wait_for_selector('[data-active-chapter] [data-figure-kind="pugh"].figure-pugh-ready')
+    anchor = fake_page.evaluate("document.querySelector('[data-active-chapter] [data-figure-kind=\"pugh\"]').id")
+
+    shown = fake_page.evaluate(OTHERS, anchor)
+
+    assert shown["tabs"][-1] == "What others do"
+    assert shown["rows"] == [
+        ["Architecture decision records", "One short file per decision with its status.", "One decision fits one page."],
+        ["Python Enhancement Proposals", "One document per proposal, accepted by a named team.", "The answer stays with the proposal."]]
+    assert shown["links"] == ["https://adr.github.io/", "https://peps.python.org/"]
+    assert shown["mermaid"]
     assert errors == []
