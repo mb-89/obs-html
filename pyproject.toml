@@ -54,6 +54,8 @@ packages = ["src/obs_html"]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
+# SE's spawn guard (test/conftest.py): warn while the suite's tests still start processes.
+spawn_guard = "warn"
 markers = [
     "dom: runs the embedded artifact runtime in Node (needs `npm --prefix test/browser ci`).",
     "browser: opens a real Chromium through Playwright.",
