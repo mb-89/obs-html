@@ -21,6 +21,7 @@ answers:
   asked:
     box:
     - div:1 > div:2 > section:1 > div:1
+    - html:1
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
@@ -144,6 +145,8 @@ answers:
     - section:1 > div:1
     - section:1 > div:1 > table:1
     sizes:
+    - html:1
+    - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > div:1 > div:2 > section:1
@@ -196,6 +199,9 @@ answers:
     - 700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|file.name
     - 700 14.6091px / 21.9137px Georgia, "Times New Roman", serif|rank
   box:
+    html:1:
+      border: [0, 0, 390, 844]
+      rects: [[0, 0, 390, 844]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -250,6 +256,32 @@ answers:
     window:
       innerWidth: 390
       innerHeight: 844
+    html:1:
+      clientWidth: 390
+      clientHeight: 844
+      scrollWidth: 390
+      scrollHeight: 844
+      offsetWidth: 390
+      offsetHeight: 844
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:1:
+      clientWidth: 375
+      clientHeight: 780
+      scrollWidth: 375
+      scrollHeight: 1870
+      offsetWidth: 390
+      offsetHeight: 780
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
       clientWidth: 241
       clientHeight: 73
@@ -529,7 +561,10 @@ answers:
 - step: 1
   asked:
     box:
+    - html:1
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
       > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
@@ -600,7 +635,11 @@ answers:
     - section:1 > div:1
     - section:1 > div:1 > table:1
     sizes:
+    - html:1
+    - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
       > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
@@ -646,9 +685,18 @@ answers:
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|rank
   box:
+    html:1:
+      border: [0, 0, 390, 844]
+      rects: [[0, 0, 390, 844]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 390, 780]
       rects: [[0, 64, 390, 780]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1:
+      border: [67.19, 246.89, 240.63, 169.31]
+      rects: [[67.19, 246.89, 240.63, 169.31]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2:
+      border: [67.19, 432.2, 240.63, 242.2]
+      rects: [[67.19, 432.2, 240.63, 242.2]]
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
       > div:1
     : border: [67.19, 512.64, 240.63, 135.77]
@@ -699,6 +747,32 @@ answers:
     window:
       innerWidth: 390
       innerHeight: 844
+    html:1:
+      clientWidth: 390
+      clientHeight: 844
+      scrollWidth: 390
+      scrollHeight: 844
+      offsetWidth: 390
+      offsetHeight: 844
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:1:
+      clientWidth: 375
+      clientHeight: 780
+      scrollWidth: 375
+      scrollHeight: 1115
+      offsetWidth: 390
+      offsetHeight: 780
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
       clientWidth: 241
       clientHeight: 931
@@ -708,6 +782,32 @@ answers:
       offsetHeight: 931
       offsetLeft: 67
       offsetTop: 76
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1:
+      clientWidth: 241
+      clientHeight: 169
+      scrollWidth: 241
+      scrollHeight: 169
+      offsetWidth: 241
+      offsetHeight: 169
+      offsetLeft: 67
+      offsetTop: 167
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2:
+      clientWidth: 241
+      clientHeight: 242
+      scrollWidth: 241
+      scrollHeight: 242
+      offsetWidth: 241
+      offsetHeight: 242
+      offsetLeft: 67
+      offsetTop: 352
       clientLeft: 0
       clientTop: 0
       scrollTop: 0

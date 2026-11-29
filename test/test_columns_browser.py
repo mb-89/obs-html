@@ -1,4 +1,4 @@
-"""Native-browser tier: a two-column block stands side by side at its weights and stacks in a narrow
+"""A two-column block stands side by side at its weights and stacks in a narrow
 reader, in every layout and on paper, and the reader's tools reach the blocks in its columns.
 
 Reader: whoever changes columns.css, render.py's _columns, or a reader tool that walks a chapter's blocks.
@@ -14,7 +14,6 @@ import json
 import pypdfium2 as pdfium
 import pytest
 
-from artifacts import artifact_html
 from browser import door
 from conftest import ROOT
 from obs_html import cli
@@ -24,33 +23,11 @@ COLUMNS = json.loads(FIXTURE.read_text(encoding="utf-8"))
 BLOCK = '[data-chapter-body] [data-content-columns="1:2"]'
 STATE = "columns-desktop"
 """The browser door's state the logic tests open: the columns fixture's chapter at 1280 by 900."""
-COLUMN_BOXES = f"""async () => {{
-    await obsArtifact.activateChapter("columns");
-    await obsArtifact.whenChapterReady();
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return [...document.querySelector('{BLOCK}').children].map((column) => {{
-        const box = column.getBoundingClientRect();
-        return {{left: box.left, top: box.top, width: box.width, bottom: box.bottom}};
-    }});
-}}"""
-
-
 def _with_layout(layout: str | None) -> dict:
     source = copy.deepcopy(COLUMNS)
     if layout:
         source["manifest"]["metadata"]["obsHtml"] = {"layout": layout}
     return source
-
-
-def _open(tmp_path, browser, source: dict, width: int):
-    artifact = tmp_path / "artifact.html"
-    artifact.write_text(artifact_html(source), encoding="utf-8")
-    page = browser.new_page(viewport={"width": width, "height": 900})
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    return page, errors, artifact
 
 
 def _side_by_side(columns: list[dict]) -> bool:
@@ -63,37 +40,64 @@ def _stacked(columns: list[dict]) -> bool:
     return abs(first["left"] - second["left"]) < 1 and first["bottom"] <= second["top"]
 
 
-@pytest.mark.hot("columns-desktop", "columns-narrow")
-@pytest.mark.browser
-def test_a_weighted_block_stands_at_its_ratio_and_stacks_in_a_narrow_reader(tmp_path, reader_browser) -> None:
+def paged_columns() -> dict:
+    """The columns fixture in the paged layout: the browser door's state columns-paged."""
+    return _with_layout("paged")
+
+
+def scrolling_columns() -> dict:
+    """The columns fixture in the scrolling layout: the browser door's state columns-scrolling."""
+    return _with_layout("scrolling")
+
+
+def screens_columns() -> dict:
+    """The columns fixture in the screens layout: the browser door's state columns-screens."""
+    return _with_layout("screens")
+
+
+# The block's columns' boxes as the page reads them now, with no step of its own: each state's
+# recording answers them at the step the test has reached.
+BOXES_NOW = f"""() => [...(document.querySelector('{BLOCK}')?.children ?? [])].map((column) => {{
+    const box = column.getBoundingClientRect();
+    return {{left: box.left, top: box.top, width: box.width, bottom: box.bottom}};
+}})"""
+SIDEWAYS = """() => [document.documentElement, document.querySelector('.chapter-scroll')]
+    .map((element) => element && element.scrollWidth - element.clientWidth)"""
+
+
+def _steps(fake_page, door_artifact, name: str, read: str) -> tuple[list, list[str]]:
+    """``read`` after each step of the state ``name`` on the fake, with its recording, and the page's errors."""
+    errors: list[str] = []
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    taken: list = []
+    door.open_state(fake_page, name, door_artifact(name), door.load_recording(name),
+                    after_step=lambda index: taken.append(fake_page.evaluate(read)))
+    return taken, errors
+
+
+@pytest.mark.dom
+def test_a_weighted_block_stands_at_its_ratio_and_stacks_in_a_narrow_reader(fake_page, door_artifact) -> None:
     """At 1280 px the columns are side by side at 1:2; narrowing the reader alone, the chapter scroll,
     stacks them at the same viewport; at 390 px they are stacked, first above second, and nothing scrolls
-    sideways."""
-    page, errors, _ = _open(tmp_path, reader_browser, COLUMNS, 1280)
-    wide = page.evaluate(COLUMN_BOXES)
-    page.evaluate("() => { document.querySelector('.chapter-scroll').style.width = '600px'; }")
-    narrowed = page.evaluate(COLUMN_BOXES)
-    page.set_viewport_size({"width": 390, "height": 844})
-    page.evaluate("() => { document.querySelector('.chapter-scroll').style.width = ''; }")
-    phone = page.evaluate(COLUMN_BOXES)
-    sideways = page.evaluate("""() => [document.documentElement, document.querySelector('.chapter-scroll')]
-        .map((element) => element.scrollWidth - element.clientWidth)""")
+    sideways. The boxes are Chromium's, recorded in the states columns-desktop and columns-narrow."""
+    desktop, errors = _steps(fake_page, door_artifact, "columns-desktop", BOXES_NOW)
+    wide, narrowed = desktop[1], desktop[2]
+    phone, phone_errors = _steps(fake_page, door_artifact, "columns-narrow", f"() => [({BOXES_NOW})(), ({SIDEWAYS})()]")
 
     assert _side_by_side(wide), wide
     assert wide[1]["width"] / wide[0]["width"] == pytest.approx(2, abs=0.01)
     assert _stacked(narrowed), narrowed
-    assert _stacked(phone), phone
-    assert sideways == [0, 0]
-    assert errors == []
+    assert _stacked(phone[-1][0]), phone[-1][0]
+    assert phone[-1][1] == [0, 0]
+    assert errors == [] and phone_errors == []
 
 
-@pytest.mark.hot("columns-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("layout", ["paged", "scrolling", "screens"])
-def test_the_block_stands_side_by_side_in_each_layout(tmp_path, reader_browser, layout: str) -> None:
-    page, errors, _ = _open(tmp_path, reader_browser, _with_layout(layout), 1280)
-    columns = page.evaluate(COLUMN_BOXES)
-    shown = page.evaluate(f"() => document.querySelector('{BLOCK}').checkVisibility()")
+def test_the_block_stands_side_by_side_in_each_layout(fake_page, door_artifact, layout: str) -> None:
+    taken, errors = _steps(fake_page, door_artifact, f"columns-{layout}",
+                           f"() => [({BOXES_NOW})(), document.querySelector('{BLOCK}')?.checkVisibility()]")
+    columns, shown = taken[-1]
 
     assert shown and _side_by_side(columns), (layout, columns)
     assert errors == []
@@ -221,15 +225,13 @@ def test_a_printed_block_stays_side_by_side(printed) -> None:
     assert right[1] > below[1]  # The paragraph stands higher on the page than the card's last line.
 
 
-@pytest.mark.hot("columns-desktop")
-@pytest.mark.browser
-def test_in_review_mode_the_columns_stand_one_below_the_other(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_in_review_mode_the_columns_stand_one_below_the_other(fake_page, door_artifact) -> None:
     """The one review gutter left of the prose column holds every item's controls, so the columns stack
-    there, as card groups do, and their review buttons never share a line."""
-    page, errors, _ = _open(tmp_path, reader_browser, COLUMNS, 1280)
-    reading = page.evaluate(COLUMN_BOXES)
-    page.evaluate("obsArtifact.openBar('comments', 'right')")
-    reviewing = page.evaluate(COLUMN_BOXES)
+    there, as card groups do, and their review buttons never share a line. The boxes are Chromium's,
+    recorded in the state columns-review."""
+    taken, errors = _steps(fake_page, door_artifact, "columns-review", BOXES_NOW)
+    reading, reviewing = taken[1], taken[2]
 
     assert _side_by_side(reading), reading
     assert _stacked(reviewing), reviewing

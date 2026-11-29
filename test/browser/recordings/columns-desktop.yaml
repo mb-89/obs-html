@@ -14,6 +14,9 @@ steps:
 - open: page
 - open: chapter
   id: columns
+- style: .chapter-scroll
+  set:
+    width: 600px
 artifactDigest: sha256:3cbf42c96c85346a26837c18e3bb617ad7dd4039410edfbdcd38d9046f465682
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
@@ -530,6 +533,8 @@ answers:
   asked:
     box:
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
       > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
@@ -601,6 +606,8 @@ answers:
     - section:1 > div:1 > table:1
     sizes:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
       > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
@@ -649,6 +656,12 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 836]
       rects: [[0, 64, 1280, 836]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1:
+      border: [341.23, 243.16, 183.5, 169.31]
+      rects: [[341.23, 243.16, 183.5, 169.31]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2:
+      border: [556.73, 243.16, 367, 242.2]
+      rects: [[556.73, 243.16, 367, 242.2]]
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
       > div:1
     : border: [556.73, 323.59, 367, 135.77]
@@ -708,6 +721,32 @@ answers:
       offsetHeight: 654
       offsetLeft: 106
       offsetTop: 76
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1:
+      clientWidth: 184
+      clientHeight: 169
+      scrollWidth: 184
+      scrollHeight: 169
+      offsetWidth: 184
+      offsetHeight: 169
+      offsetLeft: 106
+      offsetTop: 163
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2:
+      clientWidth: 367
+      clientHeight: 242
+      scrollWidth: 367
+      scrollHeight: 242
+      offsetWidth: 367
+      offsetHeight: 242
+      offsetLeft: 321
+      offsetTop: 163
       clientLeft: 0
       clientTop: 0
       scrollTop: 0
@@ -931,6 +970,124 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display: flow-root
     html:1 > body:1|font: 16px Georgia, "Times New Roman", serif
     html:1|fontSize: 16px
+  media:
+    '(max-width: 30rem)': false
+    '(max-width: 44rem)': false
+    '(prefers-reduced-motion: reduce)': false
+    print: false
+    screen: true
+  events:
+  - button:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:true
+  - label:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:false
+  - summary:click
+  - open:true
+  focus:
+    button: button:0
+    input: input:1
+    disabled: input:1
+    tabindex: span:3
+    plain: span:3
+    dialog: button:7
+    closed: span:3
+  popover:
+    shown: true
+    another:
+    - false
+    - true
+    - true
+    hidden: false
+    toggled:
+    - true
+    - true
+  frames:
+  - first
+  - second
+  - nested
+  storage:
+    local: kept
+    session: kept
+- step: 2
+  asked:
+    box:
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2
+    cascade: []
+    image-size:
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > aside:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
+    - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
+    media:
+    - '(max-width: 30rem)'
+    - '(max-width: 44rem)'
+    - '(prefers-reduced-motion: reduce)'
+    - print
+    - screen
+    sizes:
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2
+  box:
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1:
+      border: [105.59, 243.16, 373.81, 169.31]
+      rects: [[105.59, 243.16, 373.81, 169.31]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2:
+      border: [105.59, 428.47, 373.81, 242.2]
+      rects: [[105.59, 428.47, 373.81, 242.2]]
+  sizes:
+    window:
+      innerWidth: 1280
+      innerHeight: 900
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:1:
+      clientWidth: 374
+      clientHeight: 169
+      scrollWidth: 374
+      scrollHeight: 169
+      offsetWidth: 374
+      offsetHeight: 169
+      offsetLeft: 106
+      offsetTop: 163
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2:
+      clientWidth: 374
+      clientHeight: 242
+      scrollWidth: 374
+      scrollHeight: 242
+      offsetWidth: 374
+      offsetHeight: 242
+      offsetLeft: 106
+      offsetTop: 348
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+  resize: {}
+  scroll-into-view: {}
+  text-width: {}
+  image-size:
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > aside:1 > span:1 > span:1 > img:1
+    : [150, 150]
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > div:2 > div:2 > section:1
+      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
+    : [150, 150]
+    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
+    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  fonts:
+    status: loaded
+  cascade: {}
   media:
     '(max-width: 30rem)': false
     '(max-width: 44rem)': false

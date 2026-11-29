@@ -23,7 +23,8 @@
 # Document file, or `<module>.py::<function>` for a Document a test module writes or the artifact's
 # HTML it builds. Step 0 is always the opened page. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
-# computed values its hot tests check, such as painted colours. A hot test names the states it visits
+# computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
+# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. A hot test names the states it visits
 # in its hot mark. test/browser/door.py records each state with `uv run pytest -m hot --record` into
 # test/browser/recordings/<state>.yaml.
 
@@ -334,12 +335,58 @@ states:
     steps:
       - {open: page}
       - {open: chapter, id: columns}
+      - {style: .chapter-scroll, set: {width: 600px}}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-review:
+    artifact: test/fixtures/documents/columns.json
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+      - {bar: comments, side: right}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-paged:
+    artifact: test/test_columns_browser.py::paged_columns
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-scrolling:
+    artifact: test/test_columns_browser.py::scrolling_columns
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-screens:
+    artifact: test/test_columns_browser.py::screens_columns
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
   columns-narrow:
     artifact: test/fixtures/documents/columns.json
     context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
     steps:
       - {open: page}
       - {open: chapter, id: columns}
+    # The block's columns, and the root and the chapter scroll that must not scroll sideways, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+      - html
+      - .chapter-scroll
   equations-desktop:
     artifact: test/fixtures/documents/equations.json
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}

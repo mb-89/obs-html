@@ -78,6 +78,10 @@ READS = """(door) => door.asked.flatMap((read) => {
     return element ? [`${door.key(element)}|${read.slice(separator + 1)}`] : [];
 })"""
 
+# A state's own boxes (expectations.yaml, ``boxes``): the keys of every element each selector finds
+# now, so the recording answers the boxes and sizes (client and scroll) its tests read on the fake.
+BOXES = """(door) => door.asked.flatMap((selector) => [...document.querySelectorAll(selector)].map(door.key))"""
+
 
 @functools.cache
 def _loaded() -> dict:
@@ -242,16 +246,25 @@ def write_recording(recording: dict) -> Path:
 # ---- Steps, in either engine: a Playwright Page or Frame, or a FakePage
 
 def run_step(target, step: dict) -> None:
-    """Take a state's step in the page: open the page (it waits for the artifact's ready mark) or
-    open a chapter by its address."""
+    """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
+    a chapter by its address, open a reader bar (``bar``, ``side``), or set inline styles on an
+    element (``style``, ``set``)."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
         target.evaluate(f"() => {{ location.hash = {json.dumps('#' + step['id'])}; }}")
         target.wait_for_function(
             f"() => document.querySelector('[data-active-chapter]')?.dataset.chapter === {json.dumps(step['id'])}")
+    elif "bar" in step:
+        # Open a reader bar, as a reader opens the comments bar to review.
+        target.evaluate("([bar, side]) => obsArtifact.openBar(bar, side)", [step["bar"], step.get("side")])
+    elif "style" in step:
+        # Set inline styles on the element the selector finds, as a test narrows a reader's column.
+        target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
+                        [step["style"], step["set"]])
     else:
-        raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, or open: chapter with an id); "
+        raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
+                         "bar: a reader bar with its side, or style: a selector with set: its inline styles); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 
@@ -340,11 +353,17 @@ def listed(fake_page, name: str, artifact: Path, previous: dict | None) -> tuple
     send the runtime down other branches; with each step's stylesheet media rules and the state's
     own reads (``reads``: ``<selector>|<property>``, the computed values its hot tests check, such
     as an appearance's painted colours), each as the cascade read of the first element the
-    selector finds at that step. Also whether the fake took every step on the last answers it had."""
+    selector finds at that step; and the boxes of every element each of its ``boxes`` selectors finds,
+    with their sizes: the geometry its tests read on the fake. Also whether the fake took every step on the last answers it had."""
     union: dict[int, dict[str, set[str]]] = {}
     reads = states()[name].get("reads") or []
+    boxes = states()[name].get("boxes") or []
 
     def collect(index: int) -> None:
+        if boxes:
+            keys = fake_page.evaluate(page_function(BOXES), boxes)
+            for kind in ("box", "sizes"):
+                union.setdefault(index, {}).setdefault(kind, set()).update(keys)
         union.setdefault(index, {}).setdefault("media", set()).update(fake_page.evaluate(MEDIA_RULES))
         images = fake_page.evaluate(page_function(IMAGES), {})
         if images:
