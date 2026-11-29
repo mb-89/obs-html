@@ -105,7 +105,7 @@ def test_the_home_chooser_closes_on_a_click_on_the_menu_or_a_docked_bar(door_art
 # The left edge of each heading's text below the chapter title and of the body text beside it:
 # paragraphs, lists and tables that are a chapter's or a heading section's own blocks.
 EDGES = """() => {
-    const body = document.querySelector('#prose .chapter-body');
+    const body = document.querySelector('[data-chapter="prose"] .chapter-body');
     const own = ':is(.chapter-body, .heading-section-body) >';
     const left = (element) => Math.round(element.getBoundingClientRect().left * 10) / 10;
     const headings = [...body.querySelectorAll('h2, h3, h4, h5, h6')].map((heading) => {

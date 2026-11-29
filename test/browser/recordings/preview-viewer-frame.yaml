@@ -12,28 +12,28 @@ context:
   frame: viewer
 steps:
 - open: page
-artifactDigest: sha256:1b919cf2372f1f7bc070c61076764f96ffb36d77c5cd675fdbe3757cff15ca2d
+artifactDigest: sha256:4d15e608f8eef844be711632d7806702859db3099a251df9768dacf6f291d030
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#home > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     cascade:
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1|display'
-    - '#home > div:1 > div:1 > section:2 > div:1 > h1:1|display'
-    - '#home > div:1 > div:1 > section:2 > div:1|display'
-    - '#home > div:1 > div:1 > section:3 > div:1 > h1:1|display'
-    - '#home > div:1 > div:1 > section:3 > div:1|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1|display
     - html:1|fontSize
     image-size:
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
@@ -44,20 +44,17 @@ answers:
     - '(prefers-reduced-motion: reduce)'
     - print
     resize:
-    - '#home > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     sizes:
-    - '#home > div:1 > div:1 > section:1 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1'
-    - '#home > div:1 > div:1 > section:3 > div:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1
   box:
-    '#home > div:1':
-      border: [0, 80, 1085, 1636.64]
-      rects: [[0, 80, 1085, 1636.64]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -73,11 +70,14 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1100, 636]
       rects: [[0, 64, 1100, 636]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 80, 1085, 1636.64]
+      rects: [[0, 80, 1085, 1636.64]]
   sizes:
     window:
       innerWidth: 1100
       innerHeight: 700
-    '#home > div:1 > div:1 > section:1 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
       clientWidth: 608
       clientHeight: 70
       scrollWidth: 608
@@ -90,7 +90,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:2 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
       clientWidth: 608
       clientHeight: 50
       scrollWidth: 608
@@ -103,7 +103,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:3 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
       clientWidth: 608
       clientHeight: 130
       scrollWidth: 608
@@ -117,9 +117,6 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#home > div:1':
-      content: [1085, 1636.64]
-      border: [1085, 1636.64]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]
@@ -132,6 +129,9 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1085, 1636.64]
+      border: [1085, 1636.64]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -173,15 +173,15 @@ answers:
     history.replaceState():
       throws: SecurityError
   cascade:
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1|display': flow-root
-    '#home > div:1 > div:1 > section:2 > div:1 > h1:1|display': block
-    '#home > div:1 > div:1 > section:2 > div:1|display': flow-root
-    '#home > div:1 > div:1 > section:3 > div:1 > h1:1|display': block
-    '#home > div:1 > div:1 > section:3 > div:1|display': flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false

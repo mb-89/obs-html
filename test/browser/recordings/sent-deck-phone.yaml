@@ -14,19 +14,19 @@ steps:
 - open: page
 - open: chapter
   id: one
-artifactDigest: sha256:b804ee566899b22ae9373dd260f1c41061aa94bc7f771bc35afa74ad945cff66
+artifactDigest: sha256:91f20e89ea23b99b8adb17b86c0ee88ff12c351365777f9f60c87ce11afd2af0
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#one > div:1'
     - '#one--figure-1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     cascade:
     - html:1|fontSize
     image-size:
@@ -43,16 +43,13 @@ answers:
     - print
     - screen
     resize:
-    - '#one > div:1'
     - '#one--figure-1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
   box:
-    '#one > div:1':
-      border: [0, 64, 390, 257.55]
-      rects: [[0, 64, 390, 257.55]]
     '#one--figure-1':
       border: [16, 183.55, 358, 86]
       rects: [[16, 183.55, 358, 86]]
@@ -71,14 +68,14 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 390, 780]
       rects: [[0, 64, 390, 780]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 64, 390, 257.55]
+      rects: [[0, 64, 390, 257.55]]
   sizes:
     window:
       innerWidth: 390
       innerHeight: 844
   resize:
-    '#one > div:1':
-      content: [366, 209.55]
-      border: [390, 257.55]
     '#one--figure-1':
       content: [358, 60]
       border: [358, 86]
@@ -94,6 +91,9 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [366, 209.55]
+      border: [390, 257.55]
   scroll-into-view: {}
   text-width: {}
   image-size:
