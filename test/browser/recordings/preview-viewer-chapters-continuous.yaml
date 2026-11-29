@@ -12,7 +12,9 @@ context:
   frame: viewer
 steps:
 - open: page
-- run: () => globalThis.obsPages.setPaged(false)
+- call: obsPages.setPaged
+  args:
+  - false
 - open: chapter
   id: one
 - open: chapter

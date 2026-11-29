@@ -24,14 +24,19 @@
 # HTML it builds. Step 0 is always the opened page. A step after it opens a chapter (`open: chapter`,
 # `id`), opens a reader bar (`bar`, `side`), sets inline styles (`style`: a selector, `set`), chooses a
 # select's value (`select`: a selector, `value`), sets properties on every element a selector finds
-# (`assign`, `set`), clicks an element (`click`: a selector, `nth`, `until`: a page function the
-# click's work ends in) or runs a page function of no argument (`run`), as door.py's run_step takes it. A state's `reads` (`<selector>|<property>`) are
+# (`assign`, `set`), clicks (`click`: a selector, `nth`, `until`: a page function the click's work ends in), scrolls an element into view (`reveal`), calls and
+# awaits a page global (`call`: its dotted name, `args`, `{element: selector}` for an element) or
+# waits for a page function (`wait`), as door.py's run_step takes it. In a state with `within: true`,
+# within each step after the first, the box each
+# getBoundingClientRect call answered in Chromium, where it differs from the step's last box, and
+# the scroll positions a scrollIntoView left, are recorded in the order the page asked
+# (`box-sequence`, `scrolled`), and the fake answers them in that order. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
 # computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
 # and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. Its `hits`
 # (selectors) record, for every element each selector finds after each step, its box and the element
 # Chromium's hit test finds on top at its centre (the expectation hit). A hot test names the states it visits
-# in its hot mark. test/browser/door.py records each state with `uv run pytest -m hot --record` into
+# in its hot mark. test/browser/door.py records each state with `uv run python test/browser/record.py` into
 # test/browser/recordings/<state>.yaml.
 
 states:
@@ -364,6 +369,26 @@ states:
     # Each figure's caption and body, whose boxes test_figure_frame.py reads on the fake.
     boxes:
       - .obs-figure > *
+  figures-legend-real:
+    artifact: test/test_figure_frame.py::scrolling_figures_real
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The plot's legend laid out past the plot, then the reader's column narrowed, then the legend
+    # laid out past the other side: each time the legend correction moves it back inside.
+    within: true
+    steps:
+      - {open: page}
+      - {open: chapter, id: gallery}
+      - {reveal: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}
+      - {call: Plotly.relayout, args: [{element: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}, {legend.x: 3, legend.y: 1}]}
+      - {wait: "() => { const chart = document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\"); const legend = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom + 1; }"}
+      - {style: .chapter-scroll, set: {width: 700px}}
+      - {wait: "() => document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\")._fullLayout.width < 900"}
+      - {call: Plotly.relayout, args: [{element: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}, {legend.x: -2, legend.y: 1}]}
+      - {wait: "() => { const chart = document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\"); const legend = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom + 1; }"}
+    # The chart and its legend, whose boxes test_figure_frame.py reads on the fake.
+    boxes:
+      - ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"
+      - ".obs-figure[data-figure-kind='plot'] .js-plotly-plot g.legend"
   timeline-desktop:
     artifact: test/test_timeline_figure_browser.py::timeline_document
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -371,6 +396,24 @@ states:
       - {open: page}
       - {open: chapter, id: plan}
       - {open: chapter, id: empty}
+  timeline-anchor:
+    artifact: test/test_timeline_figure_browser.py::timeline_document
+    context: {viewport: [1200, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The plan's chapter opened at its top, which centres its anchor row; then scrolled back to its
+    # top and its block link followed.
+    within: true
+    steps:
+      - {open: page}
+      - {open: chapter, id: plan}
+      - {assign: '[data-chapter-scroll]', set: {scrollTop: 0}}
+      - {click: "[data-active-chapter] a.internal-link[href$='closing']"}
+    # The rows, the anchor row, the chapter scroll and the closing block, whose boxes
+    # test_timeline_figure_browser.py reads on the fake.
+    boxes:
+      - .timeline-summary
+      - '[data-active-chapter] [data-timeline-anchor]'
+      - '[data-chapter-scroll]'
+      - '#plan--block-closing'
   timeline-phone-light:
     artifact: test/test_timeline_figure_browser.py::timeline_document
     context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -495,6 +538,78 @@ states:
     context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
     steps:
       - {open: page}
+  bars-dock-left:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the left dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: left}
+      - {bar: filter, side: left}
+      - {bar: search, side: left}
+      - {drag: "[data-dock-region='left'] > [data-bar-resize]", by: [0, 36]}
+      - {bar: settings, side: left}
+      - {press: "[data-dock-region='left'] > [data-bar-resize]", nth: 1, key: ArrowDown}
+      - {dblclick: "[data-dock-region='left'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='left'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='left'] > [data-bar-resize]"
+      - "[data-dock-region='left'] > .dock-bar"
+  bars-dock-right:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the right dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: right}
+      - {bar: filter, side: right}
+      - {bar: search, side: right}
+      - {drag: "[data-dock-region='right'] > [data-bar-resize]", by: [0, 36]}
+      - {bar: settings, side: right}
+      - {press: "[data-dock-region='right'] > [data-bar-resize]", nth: 1, key: ArrowDown}
+      - {dblclick: "[data-dock-region='right'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='right'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='right'] > [data-bar-resize]"
+      - "[data-dock-region='right'] > .dock-bar"
+  bars-dock-top:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the top dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: top}
+      - {bar: filter, side: top}
+      - {bar: search, side: top}
+      - {drag: "[data-dock-region='top'] > [data-bar-resize]", by: [36, 0]}
+      - {bar: settings, side: top}
+      - {press: "[data-dock-region='top'] > [data-bar-resize]", nth: 1, key: ArrowRight}
+      - {dblclick: "[data-dock-region='top'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='top'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='top'] > [data-bar-resize]"
+      - "[data-dock-region='top'] > .dock-bar"
+  bars-dock-bottom:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the bottom dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: bottom}
+      - {bar: filter, side: bottom}
+      - {bar: search, side: bottom}
+      - {drag: "[data-dock-region='bottom'] > [data-bar-resize]", by: [36, 0]}
+      - {bar: settings, side: bottom}
+      - {press: "[data-dock-region='bottom'] > [data-bar-resize]", nth: 1, key: ArrowRight}
+      - {dblclick: "[data-dock-region='bottom'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='bottom'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='bottom'] > [data-bar-resize]"
+      - "[data-dock-region='bottom'] > .dock-bar"
   preview-viewer-frame:
     artifact: test/preview.py::preview_document
     context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
@@ -521,6 +636,8 @@ states:
       - {click: "[data-comment-list] > [data-metadata-card][data-metadata-kind='block'] .metadata-target", nth: 1,
          until: "() => document.querySelector('[data-active-chapter]')?.dataset.chapter === 'chapter'"}
       - {assign: '[data-chapter-scroll]', set: {scrollTop: 0}}
+    # The scroll positions the card's click left (scrolled).
+    within: true
     # The chapter's scroll box and what it holds, whose boxes mark the cards on screen.
     boxes:
       - '[data-chapter-scroll]'
@@ -545,7 +662,7 @@ states:
     context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
     steps:
       - {open: page}
-      - {run: '() => globalThis.obsPages.setPaged(false)'}
+      - {call: obsPages.setPaged, args: [false]}
       - {open: chapter, id: one}
       - {open: chapter, id: two}
       - {open: chapter, id: three}
@@ -675,6 +792,8 @@ expectations:
     answer: {"<key>": "<key of the element on top>"}
     probe: |
       (door) => {
+          // A state that names no hits asks none, and its recording holds none.
+          if (!(door.asked.hit || []).length) return null;
           const answers = {};
           for (const key of door.asked.hit || []) {
               const element = door.element(key);

@@ -834,6 +834,28 @@ class FakePage {
         this.recording = null;
         this.reached = 0;
         this.asked = new Map();
+        // Within a step: how many of a key's recorded box-sequence answers the page took, by key,
+        // and the resize observers' elements with the answer they last reported.
+        this.taken = new Map();
+        this.observed = new Set();
+    }
+
+    // The next of the boxes Chromium answered `key` within the step reached, in the order the page
+    // asked (`box-sequence`), or undefined once the page has taken them all.
+    nextBox(key) {
+        const answer = (this.recording?.answers || []).find((each) => each.step === this.reached);
+        const sequence = answer?.["box-sequence"]?.[key];
+        if (!sequence) return undefined;
+        const taken = this.taken.get(key) || 0;
+        if (taken >= sequence.length) return undefined;
+        this.taken.set(key, taken + 1);
+        return sequence[taken];
+    }
+
+    // Where a scrollIntoView of `key` within the step reached left each scroller (`scrolled`).
+    scrolled(key) {
+        const answer = (this.recording?.answers || []).find((each) => each.step === this.reached);
+        return answer?.scrolled?.[key];
     }
 
     // The page asked `kind` (an expectation's name) of `key`: listed for the recorder by step.
@@ -1241,6 +1263,7 @@ const INITIAL_VALUES = Object.fromEntries([
     ...["padding", "margin"].flatMap((box) => ["Top", "Right", "Bottom", "Left"].map((side) => [`${box}${side}`, "0px"])),
     ...["Top", "Right", "Bottom", "Left"].map((side) => [`border${side}Width`, "0px"]),
     ["visibility", "visible"], ["overflowX", "visible"], ["overflowY", "visible"], ["backgroundColor", "rgba(0, 0, 0, 0)"],
+    ["transform", "none"], ["webkitTransform", "none"], ["WebkitTransform", "none"],
 ]);
 
 // The fake's own reading of a computed style, which the page's `asked` does not list.
@@ -1553,11 +1576,11 @@ function installRecorded(window, page) {
         if (!element || element.nodeType !== 1 || pseudo) return style;
         const key = doorKey(element);
         const initial = (property, value) => value === "" && INITIAL_VALUES[property] !== undefined ? INITIAL_VALUES[property] : value;
-        // An auto width or height resolves, as in Chromium, to the used size: the recorded border
-        // box's, less its paddings and borders where its box-sizing is content-box; where no box is
-        // recorded it stays as happy-dom computes it.
+        // An auto or percentage width or height resolves, as in Chromium, to the used size: the
+        // recorded border box's, less its paddings and borders where its box-sizing is content-box;
+        // where no box is recorded it stays as happy-dom computes it.
         const used = (camel, value) => {
-            if ((camel !== "width" && camel !== "height") || (value !== "" && value !== "auto")) return null;
+            if ((camel !== "width" && camel !== "height") || (value !== "" && value !== "auto" && !/%$/.test(value))) return null;
             const recorded = page.recorded("box", key);
             if (!recorded) return null;
             const sides = camel === "width" ? ["Left", "Right"] : ["Top", "Bottom"];
@@ -1617,13 +1640,9 @@ function installRecorded(window, page) {
         const recorded = page.recorded("scroll-into-view", key);
         const scroller = window.document.scrollingElement || window.document.documentElement;
         if (recorded && scroller) scroller.scrollTop = recorded.scrollTop;
-        // Each scrolling ancestor takes the scroll position recorded at this step, as Chromium
-        // scrolled every box between the element and the viewport.
-        for (let ancestor = this.parentElement; ancestor; ancestor = ancestor.parentElement) {
-            const sizes = page.recorded("sizes", doorKey(ancestor));
-            if (!sizes) continue;
-            if (typeof sizes.scrollTop === "number") ancestor.scrollTop = sizes.scrollTop;
-            if (typeof sizes.scrollLeft === "number") ancestor.scrollLeft = sizes.scrollLeft;
+        for (const [scrollerKey, [top, left]] of Object.entries(page.scrolled(key) || {})) {
+            const element = doorElement(scrollerKey, window.document);
+            if (element) Object.assign(element, {scrollTop: top, scrollLeft: left});
         }
     };
     const fonts = page.recorded("fonts");
@@ -1822,6 +1841,8 @@ function installLayout(window, page) {
     const box = (element, call) => {
         const key = doorKey(element);
         if (call !== "elementFromPoint") page.ask("box", key);
+        const next = call === "getBoundingClientRect" ? page.nextBox(key) : undefined;
+        if (next) return {x: next[0], y: next[1], width: next[2], height: next[3]};
         const recorded = fromRecording(element);
         if (recorded) return recorded;
         const answer = measure(element);
@@ -1906,7 +1927,8 @@ function installLayout(window, page) {
         }
         return found.length ? [...found, window.document.body, window.document.documentElement] : [];
     };
-    // A ResizeObserver reports each observed element once, a frame after observe, with its box.
+    // A ResizeObserver reports each observed element a frame after observe, with its box, and again
+    // a frame after a step is reached whose recording changes the element's resize answer.
     window.ResizeObserver = class ResizeObserver {
         constructor(callback) {
             this.callback = callback;
@@ -1916,10 +1938,17 @@ function installLayout(window, page) {
         observe(element) {
             this.observed.add(element);
             page.ask("resize", doorKey(element));
-            page.clock.frame(() => {
+            const entry = {last: undefined, again: () => {
+                if (!this.observed.has(element) || !element.isConnected) { page.observed.delete(entry); return; }
+                const now = JSON.stringify(page.recorded("resize", doorKey(element)) ?? null);
+                if (entry.last !== undefined && now !== entry.last) report();
+            }};
+            page.observed.add(entry);
+            const report = () => page.clock.frame(() => {
                 if (!this.observed.has(element)) return;
                 const answer = box(element, "ResizeObserver");
                 const recorded = page.recorded("resize", doorKey(element));
+                entry.last = JSON.stringify(recorded ?? null);
                 const [contentWidth, contentHeight] = recorded?.content || [answer.width, answer.height];
                 const [borderWidth, borderHeight] = recorded?.border || [answer.width, answer.height];
                 const content = [{inlineSize: contentWidth, blockSize: contentHeight}];
@@ -1927,6 +1956,7 @@ function installLayout(window, page) {
                 this.callback([{target: element, contentRect: rect({x: 0, y: 0, width: contentWidth, height: contentHeight}),
                     borderBoxSize: border, contentBoxSize: content, devicePixelContentBoxSize: content}], this);
             });
+            report();
         }
 
         unobserve(element) { this.observed.delete(element); }
@@ -2862,6 +2892,9 @@ const OPERATIONS = {
     // The test begins a state's step: from now on the page answers from that step's recording.
     async reach(page, request) {
         page.reached = request.step;
+        page.taken.clear();
+        // An observed element whose recorded resize answer the new step changes is reported again.
+        for (const each of page.observed) each.again();
     },
     // What the page asked since the last call, by step, expectation and key, each list sorted.
     async asked(page) {

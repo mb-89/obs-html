@@ -453,7 +453,9 @@ def _fields_vault(folder: Path, core_root: Path) -> None:
 def fields_page() -> dict:
     """The block-fields Document the core builds in the current folder, in the scrolling layout: the
     browser door's state comments-fields-cards. Its chapter is one scroll box, so the fake holds the
-    same elements as Chromium; the paged layout's sheets are cut where the fake cannot measure."""
+    same elements as Chromium. In the paged layout pages.js cuts a sheet where its content's
+    scrollHeight passes its clientHeight, read as it fills a measuring sheet that is gone before the
+    step ends, so the recording holds no such read and the fake cuts nowhere."""
     from conftest import CORE_ROOT
 
     _fields_vault(Path.cwd(), CORE_ROOT)
