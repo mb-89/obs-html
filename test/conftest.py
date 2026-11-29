@@ -112,15 +112,19 @@ def recording(request) -> bool:
     return True
 
 
-# The xdist group of the hot tests under --record: one worker, and so one Chromium, runs them all.
+# The xdist group of the hot tests: one worker, and so one Chromium, runs them all.
 HOT_GROUP = "hot"
-# Whether this test process records (--record): its hot tests lease every page from the one full
-# Chromium (RECORD_POOLS).
-RECORDING: list[bool] = [False]
+# Why a run without ``-m hot`` or --record skips the hot tests (browser-door.md, When hot tests run).
+HOT_SKIP = ("a hot test runs only when a recording is stale, when the browser changes, and nightly: "
+            f"`{door.REMEDY}` records, `uv run pytest -m hot` checks (test/browser/browser-door.md, When hot tests run)")
+NOT_HOT = re.compile(r"\bnot\s+hot\b")
 
 
-def pytest_configure(config):
-    RECORDING[0] = bool(config.getoption("--record"))
+def hot_runs(markexpr: str, record: bool) -> bool:
+    """Whether a run with the marker expression ``markexpr`` runs the hot tests: under --record, or
+    where the expression asks for them (``-m hot``). Every other run, a landing's among them,
+    starts no browser."""
+    return record or (re.search(r"\bhot\b", markexpr) is not None and NOT_HOT.search(markexpr) is None)
 
 
 def pytest_sessionstart(session):
@@ -312,16 +316,18 @@ def pytest_collection_modifyitems(config, items):
     heaviest_first). It runs before
     xdist's own hook, which reads the groups as it collects."""
     bounds.mark(items)
-    if not config.getoption("--record"):
-        for item in items:
-            if "recording" in getattr(item, "fixturenames", ()):
-                item.add_marker(pytest.mark.skip(
-                    reason=f"records the browser door's states only with --record: run `{door.REMEDY}`"))
-    else:
-        for item in items:
-            if item.get_closest_marker("hot") is None:
-                continue
-            if item.get_closest_marker("hot").kwargs.get("own_browser"):
+    record = config.getoption("--record")
+    runs = hot_runs(config.getoption("markexpr") or "", record)
+    for item in items:
+        if not record and "recording" in getattr(item, "fixturenames", ()):
+            item.add_marker(pytest.mark.skip(
+                reason=f"records the browser door's states only with --record: run `{door.REMEDY}`"))
+        if item.get_closest_marker("hot") is None:
+            continue
+        if not runs:
+            item.add_marker(pytest.mark.skip(reason=HOT_SKIP))
+        else:
+            if record and item.get_closest_marker("hot").kwargs.get("own_browser"):
                 item.add_marker(pytest.mark.skip(
                     reason="its browser is its own, the subject of its test; the one Chromium of --record holds the "
                            "hot tests that record (test/browser/browser-door.md, When hot tests run)"))
@@ -766,10 +772,6 @@ def page_patches():
         yield
 
 
-def _shell() -> str:
-    return headless_shell(suite.playwright_browsers(), os.environ.get(BROWSER_REVISION))
-
-
 def _full_chromium() -> str:
     return full_chromium(suite.playwright_browsers(), os.environ.get(BROWSER_REVISION))
 
@@ -796,17 +798,10 @@ PHONE_CONTEXT = {"is_mobile": True, "has_touch": True, "device_scale_factor": 3}
 # artifact and the tests draws frames as fast as the CPU allows; in the complete suite, which keeps
 # every CPU busy, that cost the adapter's part about a quarter of its CPU time and the suite about 20 s.
 POOL_KINDS = {
-    # One headless shell (HEADLESS_SHELL); tests lease its pages through ``reader_browser``.
-    "page_pool": (HEADLESS_SHELL_ENGINE, _shell, (), None),
-    # One full Chromium, the pinned one the PDF path launches in a test process (_patch_pdf_browser),
-    # for the named set of checks whose behaviour can differ in the headless shell (test/structure/test_quality.py, FULL_CHROMIUM_TESTS).
+    # The one full Chromium of the hot tests (test/browser/browser-door.md, When hot tests run), the
+    # pinned one the PDF path launches in a test process (_patch_pdf_browser). Every other pool
+    # fixture leases a context of it (ONE_INSTANCE).
     "full_page_pool": (FULL_CHROMIUM_ENGINE, _full_chromium, (), None),
-    # A second headless shell with overlay scrollbars, as on touch devices and macOS: scrollbars
-    # take no room, so the reader's clearance for the chapter arrows is at its narrowest.
-    "overlay_scrollbar_pool": (f"{HEADLESS_SHELL_ENGINE} (overlay scrollbars)", _shell,
-                               ("--enable-features=OverlayScrollbar",), None),
-    # A further headless shell whose pages are phones (PHONE_CONTEXT).
-    "phone_pool": (f"{HEADLESS_SHELL_ENGINE} (phone)", _shell, (), PHONE_CONTEXT),
 }
 
 
@@ -829,18 +824,17 @@ SHARED_POOLS = {
     "full_overlay_scrollbar_pool": (f"{FULL_CHROMIUM_ENGINE} (hidden scrollbars)", "full_page_pool", None,
                                     hide_scrollbars),
 }
-# Under --record, the pool that serves each pool fixture: the hot tests share one full Chromium
-# (test/browser/browser-door.md, When hot tests run), its phones and hidden scrollbars contexts of it.
-RECORD_POOLS = {"page_pool": "full_page_pool", "phone_pool": "full_phone_pool",
+# The pool that serves each pool fixture: the hot tests share one full Chromium (test/browser/
+# browser-door.md, When hot tests run), its phones and hidden scrollbars contexts of it.
+ONE_INSTANCE = {"page_pool": "full_page_pool", "phone_pool": "full_phone_pool",
                 "overlay_scrollbar_pool": "full_overlay_scrollbar_pool"}
 
 
 def process_pool(name: str) -> PagePool:
     """The test process's pool of the fixture ``name`` (POOL_KINDS, SHARED_POOLS), made on first use;
-    under --record, the pool of the one full Chromium that serves it (RECORD_POOLS). A missing
-    engine raises BrowserEngineError."""
-    if RECORDING[0]:
-        name = RECORD_POOLS.get(name, name)
+    the pool of the one full Chromium that serves it (ONE_INSTANCE). A missing engine raises
+    BrowserEngineError."""
+    name = ONE_INSTANCE.get(name, name)
     if name not in PROCESS_POOLS:
         if name in SHARED_POOLS:
             engine, host, context, prepare = SHARED_POOLS[name]
@@ -859,14 +853,14 @@ def warm(item) -> None:
     first lease fails the test, naming the engine. A test that skips starts none."""
     if item.get_closest_marker("skip"):
         return
-    for name in (POOL_KINDS.keys() | SHARED_POOLS.keys()) & set(getattr(item, "fixturenames", ())):
+    for name in (POOL_KINDS.keys() | SHARED_POOLS.keys() | ONE_INSTANCE.keys()) & set(getattr(item, "fixturenames", ())):
         with contextlib.suppress(BrowserEngineError):
             process_pool(name).warm()
 
 
 @pytest.fixture(scope="session")
 def page_pool(worker_playwright, page_patches):
-    """The test process's page pool over one headless shell (POOL_KINDS)."""
+    """The test process's page pool: pages of the one full Chromium (ONE_INSTANCE)."""
     return process_pool("page_pool")
 
 
@@ -879,13 +873,13 @@ def full_page_pool(worker_playwright, page_patches):
 
 @pytest.fixture(scope="session")
 def overlay_scrollbar_pool(worker_playwright, page_patches):
-    """The test process's page pool over a headless shell with overlay scrollbars (POOL_KINDS)."""
+    """The test process's page pool whose scrollbars take no room, a context of the one full Chromium (ONE_INSTANCE)."""
     return process_pool("overlay_scrollbar_pool")
 
 
 @pytest.fixture(scope="session")
 def phone_pool(worker_playwright, page_patches):
-    """The test process's page pool whose pages are phones (POOL_KINDS); tests lease its pages
+    """The test process's page pool whose pages are phones, a context of the one full Chromium (ONE_INSTANCE); tests lease its pages
     through ``phone_browser``."""
     return process_pool("phone_pool")
 
@@ -956,8 +950,8 @@ def pdf_browser(full_page_pool):
 
 @pytest.fixture
 def reader_browser(page_pool):
-    """The native-browser tier's browser for one test: pages leased from the worker's pool, on the
-    headless shell (HEADLESS_SHELL)."""
+    """The native-browser tier's browser for one test: pages leased from the worker's pool, of
+    the one full Chromium (ONE_INSTANCE)."""
     lease = BrowserLease(page_pool)
     try:
         yield lease

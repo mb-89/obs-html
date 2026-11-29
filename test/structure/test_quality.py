@@ -272,6 +272,75 @@ def engine_violations(path: Path, named=None) -> list[str]:
     return found
 
 
+# The fixtures that hand a test the real browser: every pool fixture and what leases from one, and
+# the PDF path's browser. Only a hot test takes one (test/browser/browser-door.md, When hot tests run).
+REAL_BROWSER_FIXTURES = BROWSER_FIXTURES | {"pdf_browser", "overlay_scrollbar_browser"}
+
+
+def hot(node) -> bool:
+    return any("mark.hot" in ast.unparse(decorator) for decorator in getattr(node, "decorator_list", ()))
+
+
+def hot_violations(path: Path) -> list[str]:
+    """Each test of the module that takes a real-browser fixture, directly or through a module
+    fixture, and carries no ``hot`` mark, on itself or on the module (``pytestmark``)."""
+    module = ast.parse(path.read_text(encoding="utf-8"))
+    if any(isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "pytestmark" for t in node.targets)
+           and "mark.hot" in ast.unparse(node.value) for node in module.body):
+        return []
+    functions = {node.name: node for node in module.body if isinstance(node, ast.FunctionDef)}
+    real = set(REAL_BROWSER_FIXTURES)
+    fixtures = {name: function for name, function in functions.items() if is_fixture(function)}
+    while True:  # a module fixture that takes the real browser hands it on
+        more = {name for name, function in fixtures.items() if fixture_names(function) & real} - real
+        if not more:
+            break
+        real |= more
+    return [f"{name}: {path.name}:{test.lineno} takes the real browser ({', '.join(sorted(fixture_names(test) & real))}) "
+            "outside the hot set; take fake_page, or mark it pytest.mark.hot with the recordings it visits "
+            "(test/browser/browser-door.md, When hot tests run)"
+            for name, test in functions.items()
+            if name.startswith("test_") and fixture_names(test) & real and not hot(test)]
+
+
+def test_only_a_hot_test_takes_a_real_browser() -> None:
+    found = [violation for path in sorted(TESTS.glob("test_*.py")) for violation in hot_violations(path)]
+    assert found == [], "test/structure/test_quality.py: " + "\n".join(found)
+
+
+def test_the_hot_check_names_a_real_browser_test_outside_the_hot_set(tmp_path: Path) -> None:
+    """The check is not vacuous: a test that takes a real browser, directly or through a module
+    fixture, outside the hot set fails; a hot one and a fake one pass."""
+    path = tmp_path / "test_example_browser.py"
+    path.write_text('''import pytest
+
+
+@pytest.fixture
+def opened(reader_browser):
+    return reader_browser.new_page()
+
+
+def test_real(phone_browser):
+    pass
+
+
+def test_through_a_fixture(opened):
+    pass
+
+
+@pytest.mark.hot("features-desktop")
+def test_hot(reader_browser):
+    pass
+
+
+def test_fake(fake_page):
+    pass
+''', encoding="utf-8")
+    found = hot_violations(path)
+    assert [line.split(":")[0] for line in found] == ["test_real", "test_through_a_fixture"], found
+    assert "outside the hot set" in found[0]
+
+
 def test_no_browser_test_builds_an_artifact_or_starts_a_browser() -> None:
     found = [violation for path in sorted(TESTS.glob("test_*.py")) for violation in violations(path)]
     assert found == [], "test/structure/test_quality.py: " + "\n".join(found)

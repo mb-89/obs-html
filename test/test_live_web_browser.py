@@ -29,7 +29,7 @@ from artifacts import artifact_html
 from browser.viewer import open_viewer
 from live_viewer import LINE, SHOW, stand_in, tracker
 
-pytestmark = pytest.mark.browser
+pytestmark = [pytest.mark.browser, pytest.mark.hot]
 PAGE = "https://pages.example.test/tracker.html"
 API = "https://api.example.test/"
 SECOND = "https://api.example.test/repos/example-org/widgets/issues?page=2"

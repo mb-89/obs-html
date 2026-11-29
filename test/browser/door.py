@@ -38,6 +38,11 @@ REMEDY = "uv run pytest -m hot --record"
 # The build instant of every state's artifact (SOURCE_DATE_EPOCH), so that its digest changes
 # exactly when the page does.
 BUILD_EPOCH = "1700000000"
+# The obs-html version every state's artifact names in its generation stamp, so that a version bump
+# alone leaves every digest as it was (browser-door.md, When hot tests run).
+STAMP_VERSION = "0.1.0"
+# The lockfile whose Playwright pin gives the hot tests' Chromium revision.
+LOCK = ROOT / "uv.lock"
 # The local themes the feature fixture carries (spec/configuration.md, Local themes), as
 # test/conftest.py's feature_artifact builds it.
 LOCAL_THEMES = ROOT / "test" / "fixtures" / "local-themes"
@@ -141,7 +146,7 @@ def build_artifact(name: str, folder: Path) -> Path:
     source = states()[name]["artifact"]
     folder = folder.resolve()
     target = folder / "artifact.html"
-    with _environment(SOURCE_DATE_EPOCH=BUILD_EPOCH), contextlib.chdir(folder):
+    with _environment(SOURCE_DATE_EPOCH=BUILD_EPOCH), contextlib.chdir(folder), _stamp_version():
         if "::" in source:
             from obs_html import build_time
             from obs_html.config import load_config
@@ -157,6 +162,18 @@ def build_artifact(name: str, folder: Path) -> Path:
         else:
             build_feature_file(ROOT / source, target)
     return target
+
+
+@contextlib.contextmanager
+def _stamp_version():
+    """The generation stamp names STAMP_VERSION as obs-html's version while a state's artifact builds."""
+    from unittest import mock
+
+    from obs_html import render
+
+    real = render.version
+    with mock.patch.object(render, "version", lambda name: STAMP_VERSION if name == "obs-html" else real(name)):
+        yield
 
 
 def digest(path: Path) -> str:
@@ -439,11 +456,24 @@ def conformance(fake_page, name: str, artifact: Path, recording: dict) -> list[s
     return compare(name, recording, computed)
 
 
-def stale(name: str, artifact: Path, recording: dict | None) -> str:
-    """Why the state's recording no longer fits its artifact, or "" where it does."""
+def pinned_playwright(lock: Path = LOCK) -> str:
+    """The Playwright version uv.lock pins: it fixes the Chromium revision the hot tests run."""
+    import tomllib
+
+    packages = tomllib.loads(lock.read_text(encoding="utf-8"))["package"]
+    return next(package["version"] for package in packages if package["name"] == "playwright")
+
+
+def stale(name: str, artifact: Path, recording: dict | None, playwright: str | None = None) -> str:
+    """Why the state's recording no longer fits its artifact or the hot tests' Chromium, or "" where
+    it does. The Chromium is the one the Playwright that uv.lock pins installs (``playwright``)."""
     if recording is None:
         return f"the state {name} has no recording {recording_path(name).relative_to(ROOT).as_posix()}"
     if recording["artifactDigest"] != digest(artifact):
         return (f"the recording of {name} was taken of an artifact with the digest {recording['artifactDigest']}; "
                 f"its artifact now builds to {digest(artifact)}")
+    playwright = playwright or pinned_playwright()
+    if not recording["chromium"].endswith(f"(Playwright {playwright})"):
+        return (f"the recording of {name} was taken in Chromium {recording['chromium']}; uv.lock now pins "
+                f"Playwright {playwright}")
     return ""
