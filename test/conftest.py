@@ -367,6 +367,9 @@ PINNED_BROWSERS = {
         "darwin": "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
     }.get(sys.platform, "chrome")),
 }
+# Runs the browser tests on another installed revision of both browsers instead of the pinned one,
+# as the newest Chrome a host holds (obs-html#74: OBS_HTML_BROWSER_REVISION=1243 in a cloud container).
+BROWSER_REVISION = "OBS_HTML_BROWSER_REVISION"
 PLAYWRIGHT_INSTALL = [sys.executable, "-m", "playwright", "install"]
 
 
@@ -752,11 +755,11 @@ def page_patches():
 
 
 def _shell() -> str:
-    return headless_shell(suite.playwright_browsers())
+    return headless_shell(suite.playwright_browsers(), os.environ.get(BROWSER_REVISION))
 
 
 def _full_chromium() -> str:
-    return full_chromium(suite.playwright_browsers())
+    return full_chromium(suite.playwright_browsers(), os.environ.get(BROWSER_REVISION))
 
 
 # The PDF path's browser in a test process: the pinned full Chromium (full_chromium), not the one it
