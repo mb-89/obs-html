@@ -364,6 +364,36 @@ the fake, each held by `test_fake_browser.py` or the conformance check:
 - **The cascade's cache.** happy-dom keeps a computed style only through a `WeakRef`, so the
   garbage collector dropped it between reads; the fake holds it until happy-dom invalidates it.
 
+**As built** (`spawn-free-browser-tests`, the decision and equation figures): the hot tests of
+`test_pugh_figures_browser.py`, `test_pugh_solutions_browser.py`, `test_pugh_phone_browser.py` and
+`test_equation_figures_browser.py` run on `fake_page` from states of their own, the phone deck's at
+360, 390 and 1200 px on an emulated phone and the equations fixture's built with the real math.js
+and Plotly (`equations-sweeps`). A state's steps may also click or tap an element, scroll one into
+view or its content, wait for an element the page draws later, or press a key (door.py, run_step),
+so the recording holds the boxes after a reader's action. What the moved files asked of the fake,
+each held by `test_fake_browser.py`:
+
+- **Scripts as Chromium runs them.** happy-dom 21 rewrites each `import(` it finds in a script's
+  text by scanning it, and its scan of minified math.js lost a string's end, so the script no
+  longer parsed; where the rewritten script does not parse, it runs as written. A classic script's
+  `this` is its window, so a UMD library sets its global there.
+- **A value returned twice** is serialized twice, as two Plotly traces that share their x values;
+  only a value that holds itself is refused.
+- **Logical shorthands.** `padding-inline` and `margin-inline`, `-block` compute as their two sides,
+  or one where they are equal. `transform` is `none` where no rule sets it.
+- **A width or height that is no length** (a percentage, auto) is layout: it resolves to
+  Chromium's recorded answer, else to the recorded box less its paddings and borders, as Plotly
+  reads its chart's width.
+- **Pointer capture.** The element that captured the pointer receives its moves and its release
+  wherever the pointer is, then loses the capture, so a dragged axis label can pass another axis.
+
+Three hot tests stay in the real browser. Two read the lines of a text through a `Range`'s client
+rects (a decision option's short name beside its letter chip, and a matrix head's lines at 1100
+px); the recordings hold the boxes of elements, not of text runs, so the fake has no text geometry
+to answer them from. The third prints the equation figures: the print book's images exist only
+while the artifact prints and Chromium empties the book afterwards, so no state's recording can hold
+the decoded sizes the fake answers an image's size from.
+
 ## The browser door's expectations
 
 An expectation is one thing obs-html relies on the browser for. They live in

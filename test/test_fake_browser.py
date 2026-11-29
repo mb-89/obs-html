@@ -318,3 +318,32 @@ def test_a_table_section_lists_its_rows_and_enter_in_a_changed_field_fires_chang
     field.press("Enter")
     field.press("Enter")
     assert page.evaluate("() => changes") == ["1"]
+
+
+def test_a_library_script_and_a_drag_run_as_in_chromium(tmp_path, fake_page) -> None:
+    """What the equation and decision figures asked of the fake (browser-door.md, As built by
+    spawn-free-browser-tests): a script whose strings name `import(` runs as written, and a classic
+    script's `this` is its window, as a UMD library such as math.js takes it; a value the page
+    returns twice is serialized twice; `padding-inline` computes as its two sides; and the element
+    that captured the pointer receives its moves and its release, wherever the pointer is."""
+    page = _open(tmp_path, fake_page, '<div id="drag" style="padding-inline: 12px"></div><p id="away"></p>',
+                 """<script>var t = "import({a: f(x)=x^2})"; /x/.test(t); this.library = {ok: t.length};</script>""")
+    assert page.evaluate("[typeof window.library, window.library && window.library.ok]") == ["object", 21]
+    assert page.evaluate("() => { const shared = [1, 2]; return [shared, shared]; }") == [[1, 2], [1, 2]]
+    assert page.evaluate("getComputedStyle(document.getElementById('drag')).paddingInline") == "12px"
+    page.evaluate("""() => {
+        window.heard = [];
+        const drag = document.getElementById('drag');
+        for (const type of ['pointermove', 'pointerup', 'lostpointercapture']) {
+            drag.addEventListener(type, () => heard.push(type));
+        }
+    }""")
+    page.mouse.move(5, 5)
+    page.mouse.down()
+    page.locator("#drag").evaluate("node => node.setPointerCapture(1)")
+    page.mouse.move(900, 700)
+    page.mouse.up()
+    page.mouse.move(901, 701)
+    assert page.evaluate("heard.filter((type, index, all) => all.indexOf(type) === index)") == [
+        "pointermove", "pointerup", "lostpointercapture"]
+    assert page.evaluate("document.getElementById('drag').hasPointerCapture(1)") is False

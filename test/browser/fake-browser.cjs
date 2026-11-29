@@ -89,6 +89,35 @@ HTMLParser.prototype.parseRawTextElementContent = function (tagName, text) {
     }
 };
 
+// A script whose text names `import(` in a string (happy-dom 21 rewrites each `import(...)` it finds
+// into its own dynamic import by scanning the text, and its scan of minified math.js lost a string's
+// end, so the rewritten script no longer parsed): where the rewritten script does not parse, the
+// script runs as written, as Chromium runs it. And a classic script's `this` is its window, as in
+// Chromium (happy-dom 21 called it with its own compiled object as `this`, so a UMD library such as
+// math.js set its global on that object instead of the window).
+const JavaScriptCompiler = require(path.join(HAPPY_DOM, "lib", "javascript", "JavaScriptCompiler.js")).default;
+const compileScript = JavaScriptCompiler.prototype.compile;
+JavaScriptCompiler.prototype.compile = function (sourceURL, code) {
+    const evaluate = this.window[PropertySymbol.evaluateScript];
+    const own = Object.prototype.hasOwnProperty.call(this.window, PropertySymbol.evaluateScript);
+    this.window[PropertySymbol.evaluateScript] = function (rewritten, options) {
+        try {
+            return evaluate.call(this, rewritten, options);
+        } catch (error) {
+            if (!(error instanceof SyntaxError) && error?.name !== "SyntaxError") throw error;
+            return evaluate.call(this, `(function anonymous($happy_dom) {try {${code}\n} catch (error) { $happy_dom.dispatchError(error); }})`, options);
+        }
+    };
+    try {
+        const compiled = compileScript.call(this, sourceURL, code);
+        const window = this.window;
+        return {execute: (...given) => compiled.execute.call(window, ...given)};
+    } finally {
+        if (own) this.window[PropertySymbol.evaluateScript] = evaluate;
+        else delete this.window[PropertySymbol.evaluateScript];
+    }
+};
+
 // The Popover API stand-in (happy-dom 21 has none): which popovers are open, and `:popover-open`
 // in every selector match, the stylesheets' and the page's alike.
 const openPopovers = new WeakSet();
@@ -297,6 +326,14 @@ CSSPropertyManager.prototype.set = function (name, value, important) {
 const PHYSICAL = Object.fromEntries(["margin", "padding"].flatMap((box) => Object.entries({
     BlockStart: "Top", BlockEnd: "Bottom", InlineStart: "Left", InlineEnd: "Right"})
     .map(([logical, side]) => [`${box}${logical}`, `${box}${side}`])));
+// A logical shorthand's computed value, as Chromium writes it: its two physical sides, or one where
+// they are equal (`padding-inline`, which the screens layout's text margins set).
+const LOGICAL_PAIRS = Object.fromEntries(["margin", "padding"].flatMap((box) => [
+    [`${box}Block`, [`${box}Top`, `${box}Bottom`]], [`${box}Inline`, [`${box}Left`, `${box}Right`]]]));
+const logicalPair = (style, name) => {
+    const [first, second] = LOGICAL_PAIRS[name].map((side) => resolvedValue(style[side] || "0px"));
+    return first === second ? first : `${first} ${second}`;
+};
 
 // Chromium's user-agent rules happy-dom 21 lacks: `[hidden]` and a closed `[popover]` are display
 // none, at the user-agent level, so an author's display still wins. happy-dom's element defaults
@@ -898,6 +935,7 @@ const INITIAL_VALUES = Object.fromEntries([
     ...["padding", "margin"].flatMap((box) => ["Top", "Right", "Bottom", "Left"].map((side) => [`${box}${side}`, "0px"])),
     ...["Top", "Right", "Bottom", "Left"].map((side) => [`border${side}Width`, "0px"]),
     ["visibility", "visible"], ["overflowX", "visible"], ["overflowY", "visible"], ["backgroundColor", "rgba(0, 0, 0, 0)"],
+    ["transform", "none"], ["WebkitTransform", "none"],
 ]);
 
 // The fake's own reading of a computed style, which the page's `asked` does not list.
@@ -1202,16 +1240,32 @@ function installRecorded(window, page) {
         if (!element || element.nodeType !== 1 || pseudo) return style;
         const key = doorKey(element);
         const initial = (property, value) => value === "" && INITIAL_VALUES[property] !== undefined ? INITIAL_VALUES[property] : value;
+        // A width or height that is no length (a percentage, auto) resolves, as in Chromium, to the
+        // used content size, which is layout: Chromium's own answer where the recording holds it,
+        // else the recorded border box less its paddings and borders (Plotly reads its chart's
+        // width so).
+        const used = (property, value) => {
+            if ((property !== "width" && property !== "height") || /^-?[\d.]+px$/.test(value)) return value;
+            const answered = page.recorded("cascade", `${key}|${property}`);
+            if (typeof answered === "string" && answered) return answered;
+            const recorded = page.recorded("box", key);
+            if (!recorded) return value;
+            const sides = property === "width" ? ["Left", "Right"] : ["Top", "Bottom"];
+            const less = sides.reduce((total, side) => total + (parseFloat(resolvedValue(style[`padding${side}`])) || 0)
+                + (parseFloat(resolvedValue(style[`border${side}Width`])) || 0), 0);
+            return `${Math.round((recorded.border[property === "width" ? 2 : 3] - less) * 1000) / 1000}px`;
+        };
         return new Proxy(style, {get(target, name) {
             if (name === "getPropertyValue") {
                 return (property) => {
                     page.ask("cascade", `${key}|${property}`);
                     const camel = String(property).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
                     if (PHYSICAL[camel]) return initial(PHYSICAL[camel], target[PHYSICAL[camel]]);
+                    if (LOGICAL_PAIRS[camel]) return logicalPair(target, camel);
                     if (camel === "font") return computedFont(window, element, target);
                     if (camel === "fontWeight") return FONT_WEIGHTS[target.fontWeight] || target.fontWeight;
                     const value = target.getPropertyValue(property);
-                    return initial(camel, String(property).startsWith("--") ? value : resolvedValue(value));
+                    return used(camel, initial(camel, String(property).startsWith("--") ? value : resolvedValue(value)));
                 };
             }
             const value = resolvedValue(typeof name === "string" && PHYSICAL[name] ? target[PHYSICAL[name]] : target[name]);
@@ -1220,7 +1274,8 @@ function installRecorded(window, page) {
                 page.ask("cascade", `${key}|${name}`);
                 if (name === "font") return computedFont(window, element, target);
                 if (name === "fontWeight") return FONT_WEIGHTS[value] || value;
-                return initial(PHYSICAL[name] || name, value);
+                if (LOGICAL_PAIRS[name]) return logicalPair(target, name);
+                return used(name, initial(PHYSICAL[name] || name, value));
             }
             return value;
         }});
@@ -1477,6 +1532,13 @@ function installLayout(window, page) {
         const recorded = page.recorded("sizes", "window")?.[name];
         if (recorded !== undefined) Object.defineProperty(window, name, {configurable: true, get: () => recorded});
     }
+    // Pointer capture (happy-dom 21 has none): the element that captures the pointer receives its
+    // moves and its release, wherever the pointer is, until the release ends the capture, as in
+    // Chromium; a drag that leaves the element it started on (an axis label dragged past another
+    // axis) still ends there.
+    window.Element.prototype.setPointerCapture = function () { page.captured = this; };
+    window.Element.prototype.releasePointerCapture = function () { if (page.captured === this) page.captured = null; };
+    window.Element.prototype.hasPointerCapture = function () { return page.captured === this; };
     // The point under the pointer: the last shown element whose box holds it.
     window.document.elementFromPoint = (x, y) => window.document.elementsFromPoint(x, y)[0] || null;
     window.document.elementsFromPoint = (x, y) => {
@@ -1633,18 +1695,27 @@ function pageValue(window, value) {
     return value === undefined ? undefined : window.JSON.parse(JSON.stringify(value));
 }
 
+// A value the page returns, as Playwright serializes it: a value met twice is written twice, as
+// Chromium writes it (two traces of one plot that share their x values); only a value that holds
+// itself is refused.
 function serialized(value) {
-    const seen = new WeakSet();
-    return JSON.parse(JSON.stringify(value === undefined ? null : value, (key, item) => {
-        if (item && typeof item === "object") {
-            if (typeof item.nodeType === "number" && typeof item.nodeName === "string") return {};
-            if (seen.has(item)) throw new FakeError("error", `${NAME}: evaluate returned a value that refers to itself.`);
-            seen.add(item);
-            if (item instanceof Map || Object.prototype.toString.call(item) === "[object Map]") return Object.fromEntries(item);
-            if (Object.prototype.toString.call(item) === "[object Set]") return [...item];
+    let text;
+    try {
+        text = JSON.stringify(value === undefined ? null : value, (key, item) => {
+            if (item && typeof item === "object") {
+                if (typeof item.nodeType === "number" && typeof item.nodeName === "string") return {};
+                if (item instanceof Map || Object.prototype.toString.call(item) === "[object Map]") return Object.fromEntries(item);
+                if (Object.prototype.toString.call(item) === "[object Set]") return [...item];
+            }
+            return item === undefined ? null : item;
+        });
+    } catch (error) {
+        if (error instanceof TypeError && /circular/i.test(error.message)) {
+            throw new FakeError("error", `${NAME}: evaluate returned a value that refers to itself.`);
         }
-        return item === undefined ? null : item;
-    }) ?? "null");
+        throw error;
+    }
+    return JSON.parse(text ?? "null");
 }
 
 // Evaluates a Playwright page function: an expression, or a function called with its arguments. A
@@ -1732,6 +1803,9 @@ class Input {
 
     pointer(type, target, init = {}) {
         const window = this.window;
+        const captured = this.page.captured;
+        if (captured && !captured.isConnected) this.page.captured = null;
+        else if (captured && /^(pointer|mouse)(move|up)$/.test(type)) target = captured;
         const Event = type.startsWith("pointer") ? window.PointerEvent || window.MouseEvent : window.MouseEvent;
         const options = {bubbles: !type.endsWith("enter") && !type.endsWith("leave"), cancelable: true, composed: true,
             view: window, button: 0, buttons: type.endsWith("down") ? 1 : 0, clientX: 0, clientY: 0, detail: 1,
@@ -1777,6 +1851,11 @@ class Input {
     up(target, init) {
         this.pointer("pointerup", target, init);
         this.pointer("mouseup", target, init);
+        const captured = this.page.captured;
+        if (captured) {
+            this.page.captured = null;
+            this.pointer("lostpointercapture", captured, init);
+        }
     }
 
     activate(target, init) {

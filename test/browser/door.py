@@ -247,8 +247,10 @@ def write_recording(recording: dict) -> Path:
 
 def run_step(target, step: dict) -> None:
     """Take a state's step in the page: open the page (it waits for the artifact's ready mark), open
-    a chapter by its address, open a reader bar (``bar``, ``side``), or set inline styles on an
-    element (``style``, ``set``)."""
+    a chapter by its address, open a reader bar (``bar``, ``side``), set inline styles on an
+    element (``style``, ``set``), click or tap an element (``click`` or ``tap``, with ``text``),
+    scroll an element into view or its content (``scroll``, with ``into`` or ``to``), wait for an
+    element the page draws (``wait``), or press a key (``press``)."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -262,10 +264,36 @@ def run_step(target, step: dict) -> None:
         # Set inline styles on the element the selector finds, as a test narrows a reader's column.
         target.evaluate("([selector, styles]) => Object.assign(document.querySelector(selector).style, styles)",
                         [step["style"], step["set"]])
+    elif "click" in step or "tap" in step:
+        # Click or tap the first element the selector finds (that holds ``text``, where given), as a
+        # reader opens a menu or presses one of its buttons.
+        action = "click" if "click" in step else "tap"
+        found = target.locator(step[action])
+        if "text" in step:
+            found = found.filter(has_text=step["text"])
+        getattr(found.first, action)()
+    elif "scroll" in step:
+        # Scroll the element the selector finds into view (``into``: start, center or end), or
+        # scroll its own content to ``to`` ([left, top], which the browser clamps to its scroll range).
+        if "to" in step:
+            target.evaluate("([selector, [left, top]]) => document.querySelector(selector).scrollTo(left, top)",
+                            [step["scroll"], step["to"]])
+        else:
+            target.evaluate("([selector, block]) => document.querySelector(selector).scrollIntoView({block})",
+                            [step["scroll"], step.get("into", "start")])
+    elif "wait" in step:
+        # Wait until the selector finds an element, as a test waits for a figure the page draws
+        # after the step before it ended.
+        target.wait_for_selector(step["wait"], state="attached")
+    elif "press" in step:
+        # Press a key or a chord on the page, as a reader presses Control+P to print.
+        keyboard = target.keyboard if hasattr(target, "keyboard") else target.page.keyboard
+        keyboard.press(step["press"])
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, open: chapter with an id, "
-                         "bar: a reader bar with its side, or style: a selector with set: its inline styles); "
-                         f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
+                         "bar: a reader bar with its side, style: a selector with set: its inline styles, click or "
+                         "tap: a selector with an optional text, scroll: a selector with into or to, wait: a "
+                         f"selector, or press: a key); see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 
 def page_function(function: str) -> str:

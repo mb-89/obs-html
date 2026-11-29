@@ -24,7 +24,11 @@
 # HTML it builds. Step 0 is always the opened page. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
 # computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
-# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. A hot test names the states it visits
+# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake.
+# Beyond `open`, a step can open a reader bar (`bar`, `side`), set inline styles (`style`, `set`), click
+# or tap an element (`click` or `tap`: a selector, with `text` it holds), scroll an element into view
+# or its own content (`scroll`: a selector, with `into: start|center|end` or `to: [left, top]`), wait
+# for an element the page draws later (`wait`: a selector) or press a key (`press`, such as Escape). A hot test names the states it visits
 # in its hot mark. test/browser/door.py records each state with `uv run pytest -m hot --record` into
 # test/browser/recordings/<state>.yaml.
 
@@ -145,6 +149,195 @@ states:
     steps:
       - {open: page}
       - {open: chapter, id: others}
+  # The states of test_pugh_figures_browser.py, test_pugh_solutions_browser.py, test_pugh_phone_browser.py
+  # and test_equation_figures_browser.py, beyond the pugh and equations states above.
+  pugh-figures-phone:
+    artifact: test/test_pugh_figures_browser.py::pugh_artifact
+    context: {viewport: [390, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: decisions}
+    # The wide matrix's rows and the cells of its first row, and the root, whose boxes the phone-width test reads.
+    boxes:
+      - '#decisions--block-wide [data-pugh-form="rows"]'
+      - '#decisions--block-wide .pugh-row-cells > *'
+      - html
+  pugh-figures-900:
+    artifact: test/test_pugh_figures_browser.py::pugh_artifact
+    context: {viewport: [900, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: decisions}
+      - {scroll: '#decisions--block-wide .pugh-scroll', to: [100000, 0]}
+    # The wide matrix's scroll box and its criteria, before and after it scrolls to its end, and the root.
+    boxes:
+      - '#decisions--block-wide .pugh-scroll'
+      - '#decisions--block-wide tbody .pugh-criterion'
+      - html
+  pugh-solutions-card-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {scroll: '[data-pugh-details="three--figure-1"] [data-pugh-texts="losses"] [data-pugh-count="C"]', into: center}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-texts="losses"] [data-pugh-count="C"]'}
+    # The hover card a losses count shows, Details below it, and the root, whose boxes test_pugh_solutions_browser.py reads on the fake.
+    boxes:
+      - '#hover-card'
+      - '#hover-card *'
+      - '[data-pugh-details="three--figure-1"] *'
+      - 'html'
+  pugh-solutions-card-1200:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [1200, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {scroll: '[data-pugh-details="three--figure-1"] [data-pugh-texts="losses"] [data-pugh-count="C"]', into: center}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-texts="losses"] [data-pugh-count="C"]'}
+    # The hover card a losses count shows, Details below it, and the root, whose boxes test_pugh_solutions_browser.py reads on the fake.
+    boxes:
+      - '#hover-card'
+      - '#hover-card *'
+      - '[data-pugh-details="three--figure-1"] *'
+      - 'html'
+  pugh-phone-360:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-tab="extra-1"]'}
+      - {open: chapter, id: five}
+    # The decision figures' and their Details' elements, the walk arrows over them and the root, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '#three--figure-1 *'
+      - '[data-pugh-details="three--figure-1"] *'
+      - '#five--figure-1 *'
+      - '[data-pugh-details="five--figure-1"] *'
+      - '.chapter-nav-zone'
+      - 'html'
+  pugh-phone-tabs-360:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: five}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-tab="sensitivity"]'}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-cell]'}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-tab="pareto"]'}
+    # The shown tab's elements and the root, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '[data-pugh-details="five--figure-1"] [role="tabpanel"]:not([hidden]) *'
+      - 'html'
+  pugh-phone-letter-360:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-mark="B:places"] [data-pugh-head]'}
+    # The hover card a letter shows, whose box test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '#hover-card'
+  pugh-phone-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-tab="extra-1"]'}
+      - {open: chapter, id: five}
+    # The decision figures' and their Details' elements, the walk arrows over them and the root, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '#three--figure-1 *'
+      - '[data-pugh-details="three--figure-1"] *'
+      - '#five--figure-1 *'
+      - '[data-pugh-details="five--figure-1"] *'
+      - '.chapter-nav-zone'
+      - 'html'
+  pugh-phone-tabs-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: five}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-tab="sensitivity"]'}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-cell]'}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-tab="pareto"]'}
+    # The shown tab's elements and the root, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '[data-pugh-details="five--figure-1"] [role="tabpanel"]:not([hidden]) *'
+      - 'html'
+  pugh-phone-letter-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-mark="B:places"] [data-pugh-head]'}
+    # The hover card a letter shows, whose box test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '#hover-card'
+  pugh-phone-wide:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [1200, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {open: chapter, id: five}
+    # The root: the phone at 1200 px, where an option reads as its letter and short name.
+    boxes:
+      - 'html'
+  pugh-phone-screens:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {scroll: '[data-chapter-scroll]', to: [0, 600]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 1200]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 1800]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 2400]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 3000]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 3600]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 4200]}
+    # The chapter's texts and matrix elements, the walk arrows and the chapter's scroll, after each scroll of 600 px, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '[data-active-chapter] .chapter-body h1, [data-active-chapter] .chapter-body h2, [data-active-chapter] .chapter-body h3, [data-active-chapter] .chapter-body p, [data-active-chapter] .chapter-body li, [data-active-chapter] .chapter-body dt, [data-active-chapter] .chapter-body dd, [data-active-chapter] .chapter-body th, [data-active-chapter] .chapter-body td, [data-active-chapter] .chapter-body button, [data-active-chapter] .chapter-body [data-pugh-head], [data-active-chapter] .chapter-body [data-pugh-mark]'
+      - '.chapter-nav-zone'
+      - '[data-chapter-scroll]'
+  pugh-phone-mouse:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [1200, 780], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+    # The walk arrows, whose widths test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '.chapter-nav-zone'
+  equations-sweeps:
+    artifact: test/test_equation_figures_browser.py::real_equations
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: sweeps}
+      - {wait: '#sweeps--block-step .parallel-axis-line'}
+      - {scroll: '#sweeps--block-cap', into: start}
+      - {click: '#sweeps--block-cap > .options-menu-toggle'}
+      - {click: '#sweeps--block-cap .options-menu button', text: Parallel coordinates}
+      - {wait: '#sweeps--block-cap .parallel-axis-line'}
+      - {press: Escape}
+    # The parallel plots and their axes' lines, labels and strips, whose boxes test_equation_figures_browser.py
+    # reads and drags on the fake, and the charts beside them.
+    boxes:
+      - '#sweeps--block-step .figure-chart'
+      - '#sweeps--block-cap .figure-chart'
+      - '.equation-parallel svg'
+      - '.equation-parallel .parallel-axis-line'
+      - '.equation-parallel .parallel-axis-label'
+      - '.equation-parallel .parallel-strip'
   bless-deck-desktop:
     artifact: test/test_bless_browser.py::deck_html
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
