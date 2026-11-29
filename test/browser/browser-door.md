@@ -571,7 +571,7 @@ it updates the Package column of the rows it moves.
    `test_pugh_phone_browser.py` and `test_table_rows_one_line_browser.py`.
 7. **`hot-tests-on-change`**: the run rules above. The staleness check in the landing, CI's job
    `hot` and its nightly run, `structure/test_quality.py` refusing a real-browser fixture outside
-   the hot set, the pools reduced to the one instance, and the README's Browser tests.
+   the hot set, the pools reduced to the one instance, and docs/maintaining.md's Browser tests.
 8. **`dom-tier-on-fake-browser`**: the DOM tier (`artifact-harness.cjs`, `artifact-ui.cjs` and the
    tests that run them) moves from linkedom to the fake browser and its recordings, and linkedom
    and its constant geometry go.

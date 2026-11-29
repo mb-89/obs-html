@@ -1,4 +1,4 @@
-"""The branch cleanup (.github/workflows/clean-branches.yml, README "Branch cleanup"): a closed pull
+"""The branch cleanup (.github/workflows/clean-branches.yml, docs/maintaining.md "Branch cleanup"): a closed pull
 request's head branch goes, and a run by hand removes every branch whose pull request and work issue
 are closed, unless a guard holds the branch; each outcome is one line of the run's summary.
 
@@ -267,7 +267,7 @@ def test_a_dry_run_by_hand_lists_what_it_would_delete_and_deletes_nothing(tmp_pa
     assert github.deleted == [] and not any(method == "DELETE" for method, _ in github.calls)
 
 
-# The workflow's triggers and permissions, and requirement 3: the README says what it deletes and how
+# The workflow's triggers and permissions, and requirement 3: docs/maintaining.md says what it deletes and how
 # to switch it off.
 
 def test_the_workflow_runs_on_a_closed_pull_request_and_by_hand_only():
@@ -284,8 +284,8 @@ def test_the_workflow_is_owned_here_not_a_copy_se_regenerates():
     assert WORKFLOW.name != "branch-cleanup.yml"
 
 
-def test_the_readme_says_what_the_cleanup_deletes_and_how_to_switch_it_off():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+def test_the_documentation_says_what_the_cleanup_deletes_and_how_to_switch_it_off():
+    readme = (ROOT / "docs" / "maintaining.md").read_text(encoding="utf-8")
     section = readme.split("\n## Branch cleanup\n", 1)[1].split("\n## ", 1)[0]
     assert ".github/workflows/clean-branches.yml" in section
     for words in ("head branch", "run by hand", "work issue", "`main`", "Disable workflow", "dry run"):

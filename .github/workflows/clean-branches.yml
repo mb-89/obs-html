@@ -1,4 +1,4 @@
-# Deletes obs-html's spent branches (README "Branch cleanup"). Cloud sessions cannot delete a ref
+# Deletes obs-html's spent branches (docs/maintaining.md "Branch cleanup"). Cloud sessions cannot delete a ref
 # themselves (HTTP 403), so branches go only through this workflow, with the run's token. The
 # commits stay reachable through the closed pull requests.
 #
