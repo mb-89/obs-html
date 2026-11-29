@@ -5,7 +5,7 @@ Reader: whoever writes or moves a logic test onto the fake browser, or changes w
 test/conftest.py's ``fake_page`` fixture hands a test a :class:`FakePage`, served by the test
 worker's one Node process, test/browser/fake-browser.cjs. The facade has what the design lists:
 ``goto``, ``evaluate``, ``wait_for_function``, ``keyboard.press``, ``mouse``,
-``set_viewport_size`` (it reopens the page), ``emulate_media`` and ``set_java_script_enabled``; and ``locator`` with CSS
+``set_viewport_size`` (it reopens the page), ``resize`` (in place), ``emulate_media`` and ``set_java_script_enabled``; and ``locator`` with CSS
 selectors, its ``first``, ``nth`` and ``filter`` (``has_text``, ``has``), its actions and reads, and
 ``expect`` for its retried assertions; ``expect_download`` for a file the page downloads and
 ``expect_popup`` for a new page a link opens; and the browser door's ``replay``, ``reach`` and ``asked``,
@@ -610,6 +610,12 @@ class FakePage:
         self._viewport = dict(viewport_size)
         self._call("set_viewport_size", viewport=[viewport_size["width"], viewport_size["height"]],
                    timeout=self._default_timeout)
+
+    def resize(self, viewport_size: dict) -> None:
+        """Resize the open page's viewport in place, as Chromium does: it fires resize and answers its
+        media queries anew, and nothing reloads (a state's ``viewport`` step)."""
+        self._viewport = dict(viewport_size)
+        self._call("resize", viewport=[viewport_size["width"], viewport_size["height"]], timeout=self._default_timeout)
 
     @property
     def viewport_size(self) -> dict:

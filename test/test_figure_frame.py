@@ -195,7 +195,7 @@ LEGEND_INSIDE = f"""() => {{
 
 LEGEND_STATE = "figures-legend-real"
 """The browser door's state of the real Plotly build: the legend laid out past the plot's right side
-(step 3), the reader's column narrowed so the chart resizes (step 5), the legend laid out past its
+(step 3), the viewport resized to 900 by 900 (step 5), the legend laid out past its
 left side (step 7); its recording holds the chart's and the legend's boxes Chromium laid out."""
 LEGEND_WAITS = {4: LEGEND_INSIDE, 6: f"() => document.querySelector(\"{PLOT}\")._fullLayout.width < 900", 8: LEGEND_INSIDE}
 """What the test waits for after the state's steps: the legend inside after each relayout, the chart

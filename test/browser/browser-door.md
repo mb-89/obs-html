@@ -66,7 +66,7 @@ tests go. The reason names each test that goes the other way.
 | `test_fake_browser.py` | logic | added by `fake-browser-door` | The fake browser's own contract: the facade's refusals, the stand-ins, the page's clock, the default answers in the report and the blocked network. |
 | `test_feature_layout_browser.py` | hot | recorded by `hot-tests-record` | The faults the feature fixture's card group found at their widths: buttons apart, clear of the arrow, scrolled into view. Except `test_the_home_chooser_closes_on_a_click_on_the_menu_or_a_docked_bar`, which moves to the fake. |
 | `test_features_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | What each canary says about a refusing host, from the viewer frame's recorded refusals, address, windows and permissions policy. Except `test_a_host_stand_in_is_in_place_before_the_artifacts_first_script`, which is the order of scripts in a srcdoc frame and stays hot. |
-| `test_figure_frame.py` | logic | moved by `hot-tests-record` | One frame and caption position for every kind, a border token, a legend correction that converges and the options menu read the recorded state `figures-scrolling-desktop`; a legend moved back inside after a resize reads the boxes real Plotly laid out, recorded in the state `figures-legend-real`, whose steps relayout the legend and narrow the reader's column. |
+| `test_figure_frame.py` | logic | moved by `hot-tests-record` | One frame and caption position for every kind, a border token, a legend correction that converges and the options menu read the recorded state `figures-scrolling-desktop`; a legend moved back inside after a resize reads the boxes real Plotly laid out, recorded in the state `figures-legend-real`, whose steps relayout the legend and resize the viewport to 900 by 900 in place. |
 | `test_figure_links.py` | logic | moved by `layout-logic-to-fake-browser` | A link inside a figure shows its hover card and navigates: the card's place comes from recorded boxes, its content and the navigation are runtime logic. |
 | `test_file_offers_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | Every offer saves through the host's save path, or is hidden with its warning: runtime logic against the viewer frame's recorded refusals, at 1100 and 390 px. |
 | `test_images_from_assets.py` | logic | moved by `viewer-logic-to-fake-browser` | An image renders from its asset's bytes and a failed one shows its label. The decoded size is the recorded state `remote-images-viewer-frame`'s. |
@@ -169,7 +169,7 @@ page pool hosts Chromium. A `fake_page` fixture in `test/conftest.py` hands each
 facade:
 
 - `goto`, `evaluate`, `wait_for_function`, `keyboard.press`, `mouse` at a recorded box,
-  `set_viewport_size` (it reopens the page) and `emulate_media`;
+  `set_viewport_size` (it reopens the page), `resize` (it resizes the open page in place, firing `resize`) and `emulate_media`;
 - `locator` with CSS selectors and `click`, `fill`, `press`, `text_content`, `get_attribute`,
   `count` and `is_visible`, where visible means a computed display and visibility that are not
   hidden and a box that is not empty.

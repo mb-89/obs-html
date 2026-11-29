@@ -332,3 +332,16 @@ def test_a_table_section_lists_its_rows_and_enter_in_a_changed_field_fires_chang
     field.press("Enter")
     field.press("Enter")
     assert page.evaluate("() => changes") == ["1"]
+
+
+def test_a_resize_keeps_the_open_page_fires_resize_and_answers_media_queries_anew(tmp_path, fake_page) -> None:
+    """As Chromium resizes a window: the page is not reloaded, its inner size and media queries follow."""
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    page.evaluate("""() => {
+        globalThis.kept = true;
+        globalThis.resized = 0;
+        addEventListener("resize", () => globalThis.resized++);
+    }""")
+    page.resize({"width": 900, "height": 700})
+    assert page.evaluate("() => [globalThis.kept, globalThis.resized > 0, innerWidth, innerHeight, "
+                         "matchMedia('(max-width: 950px)').matches]") == [True, True, 900, 700, True]
