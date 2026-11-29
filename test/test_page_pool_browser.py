@@ -94,6 +94,7 @@ def test_runs_on_a_fresh_browser(reader_browser):
 """
 
 
+@pytest.mark.spawns("contract: browser, a pool's browser crash and launch in a fresh test process")
 def test_a_test_whose_browser_crashes_fails_naming_itself_and_the_next_gets_a_fresh_browser(tmp_path: Path) -> None:
     output = run_inner(tmp_path, CRASHING)
 
@@ -138,11 +139,16 @@ def run_inner(tmp_path: Path, source: str, plugins: dict[str, str] | None = None
         loaded += ["-p", name]
     environment = {**os.environ, "PYTHONPATH": os.pathsep.join([str(Path(__file__).parent), str(tmp_path),
                                                                 os.environ.get("PYTHONPATH", "")])}
+    # The inner tests are hot, the browser door's contract, so their pools may start the real browser
+    # (conftest.refuse_browser_start); `-m hot` runs them.
+    (tmp_path / "test_inner.py").write_text("import pytest\npytestmark = pytest.mark.hot\n\n" + source, encoding="utf-8")
     return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "conftest", *loaded,
+                           "-m", "hot",
                            "--rootdir", str(tmp_path), str(tmp_path / "test_inner.py")],
                           cwd=tmp_path, env=environment, capture_output=True, text=True, timeout=120).stdout
 
 
+@pytest.mark.spawns("contract: browser, a pool's browser crash and launch in a fresh test process")
 @pytest.mark.skipif(not hasattr(__import__("signal"), "SIGSTOP"), reason="Windows cannot stop a process (SIGSTOP)")
 def test_a_test_whose_browser_stops_answering_fails_by_its_timeout_and_the_next_gets_a_fresh_browser(
         tmp_path: Path) -> None:
@@ -177,6 +183,7 @@ def test_first_to_need_the_shell(reader_browser, request):
 """
 
 
+@pytest.mark.spawns("contract: browser, a pool's browser crash and launch in a fresh test process")
 def test_a_cold_browser_launch_is_done_before_the_timeout_of_the_first_test_that_needs_it(tmp_path: Path) -> None:
     output = run_inner(tmp_path, FIRST_LEASE, {"timer_probe": TIMER_PROBE})
 

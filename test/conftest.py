@@ -281,6 +281,8 @@ def document() -> dict[str, object]:
 def pytest_runtest_protocol(item, nextitem):
     """Launch the browsers of the pools the test needs before its timeout starts (warm), then run it.
     This wrapper is outside pytest-timeout's, whose timer covers setup, call and teardown."""
+    global BROWSER_TEST
+    BROWSER_TEST = item
     warm(item)
     with network_guard.running(item.nodeid), bounds.running(item, os.environ.get(spec_build.RUN_FOLDER)):
         return (yield)
@@ -461,12 +463,35 @@ FULL_CHROMIUM_ENGINE = "Chromium"
 LAUNCH_TIMEOUT_MS = 30_000
 
 
+# The test running in this process, which a browser launch checks (refuse_browser_start).
+BROWSER_TEST = None
+
+
+def browser_contract(item) -> bool:
+    """Whether ``item`` may start a real browser: a hot test, the browser door's contract
+    (test/browser/browser-door.md, When hot tests run); every other test meets the fake browser."""
+    return item is not None and item.get_closest_marker("hot") is not None
+
+
+def refuse_browser_start(engine: str) -> None:
+    """Refuse a real browser start outside the browser door's contract. SE's spawn guard does not
+    see it, since Playwright's driver starts the browser outside the test's own calls."""
+    if not browser_contract(BROWSER_TEST):
+        name = getattr(BROWSER_TEST, "nodeid", "a test outside a run")
+        raise BrowserEngineError(
+            f"test/conftest.py: {name} starts the real {engine} browser, and only the browser door's contract, "
+            "a hot test, does. Remedy: use the fake browser (the fake_page fixture), or mark it hot "
+            "(test/browser/browser-door.md, When hot tests run).")
+
+
 def launcher(playwright, engine: str, executable: str, args: tuple[str, ...] = ()):
     """What launches a pool's browser: ``executable``, with an explicit launch timeout; a failed
-    launch names the engine and the executable."""
+    launch names the engine and the executable, and a launch outside a hot test is refused
+    (refuse_browser_start)."""
     from playwright.sync_api import Error as PlaywrightError
 
     def launch():
+        refuse_browser_start(engine)
         try:
             return playwright.chromium.launch(executable_path=executable, args=list(args),
                                               timeout=LAUNCH_TIMEOUT_MS)
