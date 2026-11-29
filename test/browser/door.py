@@ -448,11 +448,21 @@ def probe_function(expectation: dict) -> str:
 
 
 # Within a step (after the opened page): each box getBoundingClientRect answered, by key in the order
-# the page asked, and the scrollers each scrollIntoView moved, which the fake answers in that order.
+# the page asked, each client and scroll size an element answered (``<key>|<name>``, in order), and the
+# scrollers each scrollIntoView moved, which the fake answers in that order.
 WITHIN_INSTALL = """(door) => {
     const round = (value) => Math.round(value * 100) / 100;
-    const within = globalThis.__doorWithin = {boxes: {}, revealed: {}, box: Element.prototype.getBoundingClientRect,
+    const within = globalThis.__doorWithin = {boxes: {}, revealed: {}, sizes: {}, getters: {},
+                                              box: Element.prototype.getBoundingClientRect,
                                               reveal: Element.prototype.scrollIntoView};
+    for (const name of ["clientWidth", "clientHeight", "scrollWidth", "scrollHeight"]) {
+        const getter = within.getters[name] = Object.getOwnPropertyDescriptor(Element.prototype, name);
+        Object.defineProperty(Element.prototype, name, {configurable: true, get() {
+            const value = getter.get.call(this);
+            (within.sizes[`${door.key(this)}|${name}`] ||= []).push(round(value));
+            return value;
+        }});
+    }
     Element.prototype.getBoundingClientRect = function () {
         const box = within.box.call(this);
         (within.boxes[door.key(this)] ||= []).push([box.x, box.y, box.width, box.height].map(round));
@@ -474,17 +484,19 @@ WITHIN_COLLECT = """(door) => {
     if (!within) return {};
     Element.prototype.getBoundingClientRect = within.box;
     Element.prototype.scrollIntoView = within.reveal;
+    for (const [name, getter] of Object.entries(within.getters)) Object.defineProperty(Element.prototype, name, getter);
     delete globalThis.__doorWithin;
     const scrolled = Object.fromEntries(Object.entries(within.revealed).map(([key, scrollers]) => [key,
         Object.fromEntries(scrollers.map((element) => [door.key(element), [element.scrollTop, element.scrollLeft]]))]));
-    return {boxes: within.boxes, scrolled};
+    return {boxes: within.boxes, scrolled, sizes: within.sizes};
 }"""
 
 
 def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
     """Take the state's step ``index`` in Chromium and answer what the recording holds for it: every
     expectation's answer after it, and, within it where the state names ``within: true``, ``box-sequence`` (each box the page asked of a key,
-    in order, where one differs from the key's box after the step) and ``scrolled`` (the scroll
+    in order, where one differs from the key's box after the step), ``size-sequence`` (each client or
+    scroll size, ``<key>|<name>``, in order, where one differs from the size after the step) and ``scrolled`` (the scroll
     positions each scrollIntoView left its scrollers at)."""
     logged = bool(index and state.get("within"))
     if logged:
@@ -498,6 +510,14 @@ def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
                 if key in after and any(box != after[key] for box in boxes)}
     if sequence:
         answer["box-sequence"] = sequence
+    sizes = answer.get("sizes") or {}
+    size_sequence = {}
+    for read, values in sorted((within.get("sizes") or {}).items()):
+        key, name = read.rsplit("|", 1)
+        if key not in sizes or any(value != sizes[key].get(name) for value in values):
+            size_sequence[read] = values
+    if size_sequence:
+        answer["size-sequence"] = size_sequence
     if within.get("scrolled"):
         answer["scrolled"] = dict(sorted(within["scrolled"].items()))
     return answer
@@ -533,6 +553,7 @@ def open_state(fake_page, name: str, artifact: Path, recording: dict | None, thr
         if index == 0:
             fake_page.goto(url or artifact.as_uri())
         run_step(fake_page, step)
+        fake_page.end_step()
         if after_step is not None:
             after_step(index)
 

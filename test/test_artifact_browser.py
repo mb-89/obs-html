@@ -22,19 +22,6 @@ def scrolling_fixture() -> dict:
     return document
 
 
-@pytest.fixture
-def artifact_page(fixture_artifact, reader_browser):
-    artifact = fixture_artifact
-    page = reader_browser.new_page(viewport={"width": 1200, "height": 1000})
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("console", lambda message: message.type == "error" and errors.append(message.text))
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    yield page
-    assert errors == []
-
-
 def _recorded(fake_page, door_artifact, chapter: str) -> list[str]:
     """Open the fixture artifact from its state in the fake browser through the step that opens
     ``chapter`` (STEPS); the page errors and console errors that arise, which a check holds empty."""
@@ -68,13 +55,18 @@ def test_base_tables_evaluate_document_records_and_marks_show_their_icon(fake_pa
     assert errors == []
 
 
-@pytest.mark.hot("fixture-scrolling-desktop")
-@pytest.mark.browser
-def test_the_print_book_holds_every_front_page_and_chapter(artifact_page) -> None:
-    artifact_page.evaluate("window.print = () => {}; globalThis.obsPages.exportPDF()")
-    text = artifact_page.locator(".print-book").inner_text()
+@pytest.mark.dom
+def test_the_print_book_holds_every_front_page_and_chapter(fake_page, door_artifact) -> None:
+    """The state fixture-print-book exports to PDF with printing itself stubbed, as the reader's Export
+    to PDF builds the print book."""
+    errors = []
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    fake_page.on("console", lambda message: message.type == "error" and errors.append(message.text))
+    door.open_recorded(fake_page, "fixture-print-book", door_artifact("fixture-print-book"))
+    text = fake_page.locator(".print-book").inner_text()
     for expected in ("Fixture document", "Contents", "Abstract", "Intro", "Usage", "Appendix"):
         assert expected in text
+    assert errors == []
 
 
 def title_page_fixture() -> dict:

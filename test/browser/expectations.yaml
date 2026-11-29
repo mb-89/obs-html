@@ -35,7 +35,8 @@
 # waits (`wait`: a selector until it finds an element, or a page function until it holds), as door.py's
 # run_step takes it; any other step may also name `wait`, which it waits for after its action. In a state with `within: true`,
 # within each step after the first, the box each
-# getBoundingClientRect call answered in Chromium, where it differs from the step's last box, and
+# getBoundingClientRect call answered in Chromium, where it differs from the step's last box, each client
+# and scroll size an element answered where one differs from its size after the step (`size-sequence`), and
 # the scroll positions a scrollIntoView left, are recorded in the order the page asked
 # (`box-sequence`, `scrolled`), and the fake answers them in that order. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
@@ -1737,6 +1738,28 @@ states:
       - {wait: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='child']"}
       - {run: "() => document.dispatchEvent(new CustomEvent('obs-canonical-property-change'))"}
     boxes: *table-rows-boxes
+  table-rows-search:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "() => obsArtifact.openBar('search')"}
+      - {run: "async () => { const input = document.querySelector('[data-search-input]'); input.value = \"zanzibar\"; input.dispatchEvent(new Event('input', {bubbles: true})); while (!obsSearch.hits.length) await new Promise((resolve) => requestAnimationFrame(resolve)); document.querySelector(`[data-search-hit='${obsSearch.hits.findIndex((hit) => hit.slug === \"grouped\" && hit.kind === \"row\")}']`).click(); }", wait: "[data-active-chapter] .data-table-shell tr[data-row-key='note:t1'][data-row-open] .search-highlight"}
+      - {run: "async () => { const input = document.querySelector('[data-search-input]'); input.value = \"wombat\"; input.dispatchEvent(new Event('input', {bubbles: true})); while (!obsSearch.hits.length) await new Promise((resolve) => requestAnimationFrame(resolve)); document.querySelector(`[data-search-hit='${obsSearch.hits.findIndex((hit) => hit.slug === \"pipes\")}']`).click(); }", wait: "[data-active-chapter] tr[data-node-id='row-long'][data-pipe-row-open] .search-highlight"}
+    boxes: *table-rows-boxes
+  table-rows-comments:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {bar: comments, side: right}
+      - {click: "[data-comment-id='base-comment'] .comment-target", wait: "[data-active-chapter] tr[data-row-key='note:t1'][data-row-open], [data-active-chapter] tr[data-row-key='note:t1'][data-pipe-row-open]"}
+      - {click: "[data-comment-id='pipe-comment'] .comment-target", wait: "[data-active-chapter] tr[data-node-id='row-long'][data-row-open], [data-active-chapter] tr[data-node-id='row-long'][data-pipe-row-open]"}
+    boxes: *table-rows-boxes
   table-rows-off:
     artifact: test/test_table_rows_one_line_browser.py::rows_off_artifact
     context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -1801,6 +1824,13 @@ states:
       - "[data-chapter-body] .document-heading img"
     ranges:
       - "[data-chapter-body] .document-heading"
+  fixture-print-book:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => { window.print = () => {}; return globalThis.obsPages.exportPDF(); }"}
   reading-shell-self-link:
     artifact: test/fixtures/documents/self-link.json
     context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}

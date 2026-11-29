@@ -132,7 +132,8 @@ answers:
     - html:1
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > aside:1
-    cascade: []
+    cascade:
+    - html:1|fontSize
     image-size:
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
@@ -168,7 +169,8 @@ answers:
       150, 150]}
   fonts:
     status: loaded
-  cascade: {}
+  cascade:
+    html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': true
     '(max-width: 44rem)': true

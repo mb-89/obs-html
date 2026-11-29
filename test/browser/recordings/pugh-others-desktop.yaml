@@ -22,6 +22,10 @@ answers:
     box:
     - '#others--figure-1'
     - '#others--figure-2'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2'
+    - '#others--figure-2--pugh-panel-sensitivity > div:1 > div:2 > table:1'
     - '#others--what-others-do > table:1'
     - '#others--what-others-do > table:1 > tbody:1 > tr@node=table-row-7cecf9a8'
     - '#others--what-others-do > table:1 > tbody:1 > tr@node=table-row-e8e90faa'
@@ -53,6 +57,8 @@ answers:
     resize:
     - '#others--figure-1'
     - '#others--figure-2'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1'
+    - '#others--figure-2--pugh-panel-sensitivity > div:1 > div:2 > table:1'
     - '#others--what-others-do > table:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
@@ -62,6 +68,14 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4
     sizes:
     - '#others--figure-2'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > td:3 > div:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > th:1 > div:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > td:3 > div:1'
+    - '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > th:1 > div:1'
     - '#others--what-others-do > table:1 > tbody:1 > tr@node=table-row-7cecf9a8 > td:1 > div:1'
     - '#others--what-others-do > table:1 > tbody:1 > tr@node=table-row-7cecf9a8 > td:2 > div:1'
     - '#others--what-others-do > table:1 > tbody:1 > tr@node=table-row-7cecf9a8 > td:3 > div:1'
@@ -71,6 +85,13 @@ answers:
   box:
     '#others--figure-1': {border: [56.5, 252.66, 1152, 89], rects: [[56.5, 252.66, 1152, 89]]}
     '#others--figure-2': {border: [56.5, 394.42, 1152, 137.8], rects: [[56.5, 394.42, 1152, 137.8]]}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1': {border: [28, 667.19, 1209, 100.97], rects: [[28, 667.19, 1209,
+          100.97]]}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1': {border: [28.5, 695.66, 1208, 36], rects: [
+        [28.5, 695.66, 1208, 36]]}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2': {border: [28.5, 731.66, 1208, 36], rects: [
+        [28.5, 731.66, 1208, 36]]}
+    '#others--figure-2--pugh-panel-sensitivity > div:1 > div:2 > table:1': {border: [0, 0, 0, 0], rects: []}
     '#others--what-others-do > table:1': {border: [0, 0, 0, 0], rects: []}
     '#others--what-others-do > table:1 > tbody:1 > tr@node=table-row-7cecf9a8': {border: [0, 0, 0, 0], rects: []}
     '#others--what-others-do > table:1 > tbody:1 > tr@node=table-row-e8e90faa': {border: [0, 0, 0, 0], rects: []}
@@ -87,6 +108,30 @@ answers:
     window: {innerWidth: 1280, innerHeight: 720}
     '#others--figure-2': {clientWidth: 1152, clientHeight: 136, scrollWidth: 1152, scrollHeight: 136, offsetWidth: 1152, offsetHeight: 138,
       offsetLeft: 57, offsetTop: 330, clientLeft: 0, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > td:1 > div:1': {clientWidth: 60, clientHeight: 29,
+      scrollWidth: 60, scrollHeight: 29, offsetWidth: 60, offsetHeight: 29, offsetLeft: 6, offsetTop: 3, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > td:2 > div:1': {clientWidth: 89, clientHeight: 17,
+      scrollWidth: 89, scrollHeight: 17, offsetWidth: 89, offsetHeight: 17, offsetLeft: 6, offsetTop: 9, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > td:3 > div:1': {clientWidth: 93, clientHeight: 29,
+      scrollWidth: 93, scrollHeight: 29, offsetWidth: 93, offsetHeight: 29, offsetLeft: 6, offsetTop: 3, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > th:1 > div:1': {clientWidth: 910, clientHeight: 17,
+      scrollWidth: 910, scrollHeight: 17, offsetWidth: 910, offsetHeight: 17, offsetLeft: 6, offsetTop: 9, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > td:1 > div:1': {clientWidth: 60, clientHeight: 0,
+      scrollWidth: 60, scrollHeight: 0, offsetWidth: 60, offsetHeight: 0, offsetLeft: 6, offsetTop: 18, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > td:2 > div:1': {clientWidth: 89, clientHeight: 17,
+      scrollWidth: 89, scrollHeight: 17, offsetWidth: 89, offsetHeight: 17, offsetLeft: 6, offsetTop: 9, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > td:3 > div:1': {clientWidth: 93, clientHeight: 17,
+      scrollWidth: 93, scrollHeight: 17, offsetWidth: 93, offsetHeight: 17, offsetLeft: 6, offsetTop: 9, clientLeft: 0, clientTop: 0,
+      scrollTop: 0, scrollLeft: 0}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > th:1 > div:1': {clientWidth: 910, clientHeight: 17,
+      scrollWidth: 910, scrollHeight: 17, offsetWidth: 910, offsetHeight: 17, offsetLeft: 6, offsetTop: 9, clientLeft: 0,
+      clientTop: 0, scrollTop: 0, scrollLeft: 0}
     '#others--what-others-do > table:1 > tbody:1 > tr@node=table-row-7cecf9a8 > td:1 > div:1': {clientWidth: 0, clientHeight: 0,
       scrollWidth: 0, scrollHeight: 0, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0,
       scrollTop: 0, scrollLeft: 0}
@@ -108,6 +153,8 @@ answers:
   resize:
     '#others--figure-1': {content: [1152, 63], border: [1152, 89]}
     '#others--figure-2': {content: [1152, 111.8], border: [1152, 137.8]}
+    '#others--figure-2--pugh-panel-matrix > div:1 > table:1': {content: [1208, 99.97], border: [1209, 100.97]}
+    '#others--figure-2--pugh-panel-sensitivity > div:1 > div:2 > table:1': {content: [0, 0], border: [0, 0]}
     '#others--what-others-do > table:1': {content: [0, 0], border: [0, 0]}
     html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
     html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}

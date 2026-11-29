@@ -421,3 +421,21 @@ def test_a_resize_keeps_the_open_page_fires_resize_and_answers_media_queries_ane
     page.resize({"width": 900, "height": 700})
     assert page.evaluate("() => [globalThis.kept, globalThis.resized > 0, innerWidth, innerHeight, "
                          "matchMedia('(max-width: 950px)').matches]") == [True, True, 900, 700, True]
+
+
+def test_a_history_write_fires_no_navigation_events_and_a_fragment_navigation_does(tmp_path, fake_page) -> None:
+    """happy-dom 21 fired hashchange for history.pushState and replaceState, and the fake's popstate
+    after it, so the runtime opened the chapter it had just opened again and dropped its search marks;
+    Chromium fires neither for a history write, and popstate then hashchange for a fragment navigation."""
+    page = _open(tmp_path, fake_page, "<p>x</p>")
+    assert page.evaluate("""async () => {
+        const seen = [];
+        addEventListener('hashchange', (event) => seen.push('hashchange ' + new URL(event.newURL).hash));
+        addEventListener('popstate', () => seen.push('popstate ' + location.hash));
+        history.pushState({}, '', '#one');
+        history.replaceState({}, '', '#two');
+        const navigated = new Promise((resolve) => addEventListener('hashchange', resolve));
+        location.hash = '#three';
+        await navigated;
+        return seen;
+    }""") == ["popstate #three", "hashchange #three"]

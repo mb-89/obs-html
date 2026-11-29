@@ -978,6 +978,22 @@ class FakePage {
         return sequence[taken];
     }
 
+    // The next of the values Chromium answered for an element's client or scroll size (`<key>|<name>`)
+    // within the step reached, in the order the page read them (`size-sequence`); once the page has
+    // taken them all, the last of them until the step ends (the runtime may measure once more than
+    // Chromium did before the step's own work changes the size), and undefined after it ends, when
+    // the size after the step answers.
+    nextSize(key, name) {
+        if (this.stepEnded) return undefined;
+        const answer = (this.recording?.answers || []).find((each) => each.step === this.reached);
+        const read = `${key}|${name}`;
+        const sequence = answer?.["size-sequence"]?.[read];
+        if (!sequence) return undefined;
+        const taken = this.taken.get(read) || 0;
+        this.taken.set(read, taken + 1);
+        return sequence[Math.min(taken, sequence.length - 1)];
+    }
+
     // Where a scrollIntoView of `key` within the step reached left each scroller (`scrolled`).
     scrolled(key) {
         const answer = (this.recording?.answers || []).find((each) => each.step === this.reached);
@@ -1001,17 +1017,32 @@ class FakePage {
             if (key === undefined) return answer[kind];
             if (Object.prototype.hasOwnProperty.call(answer[kind], key)) return answer[kind][key];
         }
-        // A named table row (door-key.js) and what it holds are found by the row's name wherever the
-        // row stands: the paged reader lays a chapter out again in a measuring sheet it removes within the
-        // step, so no recording holds the row there.
+        // A named table row or sheet (door-key.js) and what it holds are found by its name wherever
+        // it stands: the paged reader lays a chapter out again in a measuring sheet it removes within the
+        // step, so no recording holds the row there; the key's tail from its first named part is matched.
         const parts = typeof key === "string" ? key.split(" > ") : [];
         const named = parts.findIndex((part) => part.includes("@"));
         if (named < 0) return undefined;
-        const tail = ` > ${parts.slice(named).join(" > ")}`;
+        const tail = parts.slice(named).join(" > ");
         for (let index = answers.length - 1; index >= 0; index -= 1) {
             const answer = answers[index];
             if (answer.step > this.reached || !answer[kind]) continue;
-            const found = Object.keys(answer[kind]).find((each) => each.endsWith(tail));
+            // Each answer's keys by each of their tails from a named part, worked out once.
+            const tails = (this.tails ||= new WeakMap());
+            let byTail = tails.get(answer[kind]);
+            if (!byTail) {
+                byTail = new Map();
+                for (const each of Object.keys(answer[kind])) {
+                    const eachParts = each.split(" > ");
+                    eachParts.forEach((part, at) => {
+                        if (!part.includes("@")) return;
+                        const eachTail = eachParts.slice(at).join(" > ");
+                        if (!byTail.has(eachTail)) byTail.set(eachTail, each);
+                    });
+                }
+                tails.set(answer[kind], byTail);
+            }
+            const found = byTail.get(tail);
             if (found !== undefined) return answer[kind][found];
         }
         return undefined;
@@ -1621,8 +1652,25 @@ function install(window, page) {
         window.dispatchEvent(new window.ErrorEvent("error", {message, error, cancelable: true}));
     };
     // A fragment navigation fires popstate and then hashchange, as Chromium fires them; happy-dom
-    // fires only hashchange. The runtime opens a chapter on popstate.
-    window.addEventListener("hashchange", () => {
+    // fires only hashchange. The runtime opens a chapter on popstate. history.pushState and
+    // replaceState fire neither in Chromium, where happy-dom 21 fires hashchange for them too: the
+    // hashchange of a URL the page wrote into its history is stopped, so the runtime does not open
+    // the chapter it just opened a second time (which rendered it anew, dropping its search marks).
+    const written = [];
+    for (const name of ["pushState", "replaceState"]) {
+        const real = window.history[name];
+        window.history[name] = function (state, title, url) {
+            if (url !== undefined && url !== null) written.push(new window.URL(String(url), window.location.href).href);
+            return real.call(this, state, title, url);
+        };
+    }
+    window.addEventListener("hashchange", (event) => {
+        const index = written.indexOf(event.newURL);
+        if (index >= 0) {
+            written.splice(0, index + 1);
+            event.stopImmediatePropagation();
+            return;
+        }
         window.dispatchEvent(new window.PopStateEvent("popstate", {state: window.history.state}));
     }, true);
     window.addEventListener("error", (event) => {
@@ -2068,6 +2116,8 @@ function installLayout(window, page) {
     const recordedSize = (element, name) => {
         const key = doorKey(element);
         page.ask("sizes", key);
+        const within = page.nextSize(key, name);
+        if (within !== undefined) return within;
         const recorded = page.recorded("sizes", key);
         return recorded && Object.prototype.hasOwnProperty.call(recorded, name) ? recorded[name] : undefined;
     };
@@ -3198,9 +3248,14 @@ const OPERATIONS = {
     // The test begins a state's step: from now on the page answers from that step's recording.
     async reach(page, request) {
         page.reached = request.step;
+        page.stepEnded = false;
         page.taken.clear();
         // An observed element whose recorded resize answer the new step changes is reported again.
         for (const each of page.observed) each.again();
+    },
+    // The test has taken the state's step it reached: within-step answers no longer apply.
+    async end_step(page) {
+        page.stepEnded = true;
     },
     // What the page asked since the last call, by step, expectation and key, each list sorted.
     async asked(page) {

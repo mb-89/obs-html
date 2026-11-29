@@ -457,6 +457,21 @@ answers:
   storage:
     local: kept
     session: kept
+  size-sequence: {'#gallery--block-plot-figure > div:1|clientHeight': [450], '#gallery--block-plot-figure > div:1|clientWidth': [
+      985], '#gallery--block-plot-figure > div:1|scrollHeight': [450], '#gallery--block-plot-figure > div:1|scrollWidth': [
+      985], '#gallery--block-plot-figure|clientHeight': [501], '#gallery--block-plot-figure|clientWidth': [985], '#gallery--block-plot-figure|scrollHeight': [
+      501], '#gallery--block-plot-figure|scrollWidth': [985], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|clientHeight': [
+      4650], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|clientWidth': [768], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|scrollHeight': [
+      4650], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|scrollWidth': [869], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|clientHeight': [
+      4650], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|clientWidth': [1185], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|scrollHeight': [
+      4650], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|scrollWidth': [1185], 'html:1 > body:1 > div:1 > main:1 > div:1|clientHeight': [
+      936], 'html:1 > body:1 > div:1 > main:1 > div:1|scrollHeight': [4650], 'html:1 > body:1 > div:1 > main:1|clientHeight': [
+      936], 'html:1 > body:1 > div:1 > main:1|clientWidth': [1200], 'html:1 > body:1 > div:1 > main:1|scrollHeight': [936],
+    'html:1 > body:1 > div:1 > main:1|scrollWidth': [1200], 'html:1 > body:1 > div:1|clientHeight': [1000], 'html:1 > body:1 > div:1|clientWidth': [
+      1200], 'html:1 > body:1 > div:1|scrollHeight': [1000], 'html:1 > body:1 > div:1|scrollWidth': [1200], 'html:1 > body:1|clientHeight': [
+      1000], 'html:1 > body:1|clientWidth': [1200], 'html:1 > body:1|scrollHeight': [1000], 'html:1 > body:1|scrollWidth': [
+      1200], 'html:1|clientHeight': [1000], 'html:1|clientWidth': [1200], 'html:1|scrollHeight': [1000], 'html:1|scrollWidth': [
+      1200]}
   scrolled:
     '#gallery--block-plot-figure > div:1 > div:1': {'html:1 > body:1 > div:1 > main:1 > div:1': [2035, 0]}
 - step: 3
@@ -785,6 +800,8 @@ answers:
   storage:
     local: kept
     session: kept
+  size-sequence: {'#gallery--block-equations-figure > div:1 > div:2|clientHeight': [450, 450, 450], '#gallery--block-equations-figure > div:1 > div:2|clientWidth': [
+      727, 727, 727], '#gallery--block-pugh-figure|clientWidth': [727]}
 - step: 6
   asked:
     box:

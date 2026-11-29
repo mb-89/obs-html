@@ -315,6 +315,7 @@ answers:
   storage:
     local: kept
     session: kept
+  size-sequence: {'html:1 > body:1 > div:1 > div:3|clientHeight': [836, 836]}
 - step: 2
   asked:
     box:
@@ -2983,6 +2984,12 @@ answers:
       [210.09, 451.78, 506.41, 30.23], [210.09, -1005.22, 506.41, 30.23]], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > p:8': [
       [210.09, 499.28, 506.41, 30.23], [210.09, -957.72, 506.41, 30.23]], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > p:9': [
       [210.09, 546.78, 506.41, 30.23], [210.09, -910.22, 506.41, 30.23]]}
+  size-sequence: {'html:1 > body:1 > div:1 > main:1|clientHeight': [836], 'html:1 > body:1 > div:1 > main:1|clientWidth': [
+      880], 'html:1 > body:1 > div:1 > main:1|scrollHeight': [836], 'html:1 > body:1 > div:1 > main:1|scrollWidth': [880],
+    'html:1 > body:1 > div:1|clientHeight': [900], 'html:1 > body:1 > div:1|clientWidth': [1200], 'html:1 > body:1 > div:1|scrollHeight': [
+      900], 'html:1 > body:1 > div:1|scrollWidth': [1200], 'html:1 > body:1|clientHeight': [900], 'html:1 > body:1|clientWidth': [
+      1200], 'html:1 > body:1|scrollHeight': [900], 'html:1 > body:1|scrollWidth': [1200], 'html:1|clientHeight': [900], 'html:1|clientWidth': [
+      1200], 'html:1|scrollHeight': [900], 'html:1|scrollWidth': [1200]}
   scrolled:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2 > p:1: {'html:1 > body:1 > div:1 > main:1 > div:1': [
         1457, 0]}

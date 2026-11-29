@@ -14,11 +14,10 @@ The collapsed rows, the pipe header and the option off run on the fake browser
 (test/browser/browser-door.md) from the recordings of the states table-rows-collapsed-pages,
 table-rows-collapsed-continuous and table-rows-off, whose rows', cut boxes' and scrollers' boxes and
 sizes are Chromium's. Opening and closing a row, a sort, a grouping, a page, a parent and new rows,
-search and comments, and the print book stay hot in the real Chromium (browser-door.md, the file's
-row).
+search and comments and the print book read the states table-rows-open-close, table-rows-reflow,
+table-rows-search, table-rows-comments and table-rows-print.
 """
 import dataclasses
-import json
 
 import pytest
 
@@ -28,8 +27,6 @@ from obs_html.config import load_config
 from documents import chapter, document as build, field_nodes, heading, node, paragraph, text
 
 
-PHONE = {"width": 390, "height": 844}
-DESKTOP = {"width": 1280, "height": 900}
 SHELL = "[data-active-chapter] .data-table-shell"
 BASE_ROWS = f"{SHELL} tbody tr[data-row-key]"
 GROUP_ROWS = f"{SHELL} tbody tr.data-table-group-row"
@@ -157,17 +154,6 @@ def rows_off_artifact() -> str:
     return artifact_html(DOCUMENT, OFF)
 
 
-@pytest.fixture(scope="module")
-def artifacts(tmp_path_factory) -> dict[str, str]:
-    folder = tmp_path_factory.mktemp("table-rows-one-line")
-    paths = {}
-    for name, config in (("on", None), ("off", OFF)):
-        path = folder / f"{name}.html"
-        path.write_text(artifact_html(DOCUMENT, config), encoding="utf-8")
-        paths[name] = path.as_uri()
-    return paths
-
-
 @pytest.fixture
 def walked(fake_page, door_artifact):
     """Opens a state of this file on the fake browser with its recording and returns, for each step,
@@ -183,32 +169,6 @@ def walked(fake_page, door_artifact):
 
     yield walk
     assert errors == []
-
-
-@pytest.fixture
-def reader(artifacts, reader_browser):
-    """Opens a build at 390 x 844 (or ``viewport``), shown as pages or in the continuous view."""
-    pages, errors = [], []
-
-    def open_(build: str = "on", paged: bool = True, viewport: dict = PHONE):
-        page = reader_browser.new_page(viewport=viewport)
-        page.set_default_timeout(5000)
-        page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(artifacts[build])
-        page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-        page.evaluate(f"obsPages.setPaged({json.dumps(paged)})")
-        pages.append(page)
-        return page
-
-    yield open_
-    assert errors == []
-
-
-def _show(page, slug: str, selector: str = SHELL) -> None:
-    page.evaluate(f"obsArtifact.activateChapter({json.dumps(slug)})")
-    page.evaluate("obsArtifact.whenChapterReady()")
-    page.locator(selector).first.wait_for()
-    _settle(page)
 
 
 def _settle(page) -> None:
@@ -429,36 +389,31 @@ def test_rows_stay_one_line_after_a_sort_a_grouping_a_page_a_parent_and_new_rows
     assert taken[REFLOW_STEPS["parent opened"]]["parent full"]
 
 
-def _search(page, query: str) -> list[dict]:
-    page.evaluate("obsArtifact.openBar('search')")
-    page.locator("[data-search-input]").fill(query)
-    page.wait_for_function("obsSearch.hits.length > 0")
-    return page.evaluate("obsSearch.hits.map(hit => ({slug: hit.slug, kind: hit.kind}))")
+def _search_read(page) -> dict:
+    """What the search and comments test reads after each step of its states."""
+    base = page.locator(f"{SHELL} tr[data-row-key='note:t1'] .search-highlight")
+    pipe = page.locator("[data-active-chapter] tr[data-node-id='row-long'] .search-highlight")
+    return {"base": base.first.is_visible() if base.count() else False,
+            "pipe": pipe.first.is_visible() if pipe.count() else False,
+            "details": page.locator(f"{SHELL} tr[data-detail-owner='note:t1']").count(),
+            "base open": page.locator(f"{SHELL} tr[data-row-key='note:t1'][data-row-open]").count(),
+            "pipe open": page.locator("[data-active-chapter] tr[data-node-id='row-long'][data-pipe-row-open]").count()}
 
 
-@pytest.mark.hot("table-rows-phone")
-@pytest.mark.browser
-def test_search_and_comments_open_the_row_that_holds_a_hit_in_a_cut_cell(reader) -> None:
-    page = reader()
-    hits = _search(page, BASE_WORD)
-    page.locator(f"[data-search-hit='{hits.index({'slug': 'grouped', 'kind': 'row'})}']").click()
-    page.locator(f"{SHELL} tr[data-row-key='note:t1'][data-row-open] .search-highlight").wait_for()
-    assert page.locator(f"{SHELL} tr[data-row-key='note:t1'] .search-highlight").first.is_visible()
-    assert page.locator(f"{SHELL} tr[data-detail-owner='note:t1']").count() == 0
-    hits = _search(page, PIPE_WORD)
-    page.locator(f"[data-search-hit='{[hit['slug'] for hit in hits].index('pipes')}']").click()
-    page.locator("[data-active-chapter] tr[data-node-id='row-long'][data-pipe-row-open] .search-highlight").wait_for()
-    assert page.locator("[data-active-chapter] tr[data-node-id='row-long'] .search-highlight").first.is_visible()
-
-    page = reader()
-    page.evaluate("obsArtifact.openBar('comments', 'right')")
-    for comment, row in (("base-comment", "tr[data-row-key='note:t1']"), ("pipe-comment", "tr[data-node-id='row-long']")):
-        page.locator(f"[data-comment-id='{comment}'] .comment-target").click()
-        page.locator(f"[data-active-chapter] {row}[data-row-open], "
-                     f"[data-active-chapter] {row}[data-pipe-row-open]").wait_for()
-        if comment == "base-comment":
-            # A reveal opens the row's cells, not its details (generic-tables.md, One line per row).
-            assert page.locator(f"{SHELL} tr[data-detail-owner='note:t1']").count() == 0
+@pytest.mark.dom
+def test_search_and_comments_open_the_row_that_holds_a_hit_in_a_cut_cell(walked) -> None:
+    """Search's hits for a word in t1's cut summary and in row-long's cut cell, then the Comments bar's
+    comments on those words: the states table-rows-search and table-rows-comments, whose sizes within
+    each step are Chromium's (within: true)."""
+    searched = walked("table-rows-search", _search_read)
+    assert searched[3]["base open"] == 1 and searched[3]["base"]
+    assert searched[3]["details"] == 0
+    assert searched[4]["pipe open"] == 1 and searched[4]["pipe"]
+    commented = walked("table-rows-comments", _search_read)
+    assert commented[3]["base open"] == 1
+    # A reveal opens the row's cells, not its details (generic-tables.md, One line per row).
+    assert commented[3]["details"] == 0
+    assert commented[4]["pipe open"] == 1
 
 
 PRINT_BOOK = """() => {

@@ -2185,7 +2185,7 @@ answers:
     - html:1 > body:1 > section:1 > div:5 > span:1
     cascade:
     - '#record--where-the-answer-is-kept|display'
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=record:1 > div:1|display
     - html:1|fontSize
     image-size:
     - '#record--figure-1 > button:1 > span:1 > img:1'
@@ -2247,7 +2247,7 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=record:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:2
     - html:1 > body:1 > div:1 > main:1 > div:2 > button:1
     - html:1 > body:1 > div:1 > main:1 > div:3
@@ -2269,7 +2269,11 @@ answers:
     - html:1 > body:1 > div:2 > aside:5 > div:1
     - html:1 > body:1 > div:2 > aside:5 > header:1
     - html:1 > body:1 > div:3
-    - html:1 > body:1 > div:3 > section:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=@contents:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=home:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=record:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=swipe:1 > div:1
     - html:1 > body:1 > header:1
     - html:1 > body:1 > header:1 > div:1
     - html:1 > body:1 > header:1 > div:1 > nav:1
@@ -2311,7 +2315,9 @@ answers:
     - html:1 > body:1 > section:1 > div:5 > div:1
     - html:1 > body:1 > section:1 > div:5 > span:1
     text-rects:
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=record:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=swipe:1 > div:1 > p:1|text:1
   box:
     '#artifact-bootstrap-script': {border: [0, 0, 0, 0], rects: []}
     '#artifact-data': {border: [0, 0, 0, 0], rects: []}
@@ -2533,9 +2539,9 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {clientWidth: 375, clientHeight: 1312, scrollWidth: 375,
       scrollHeight: 1312, offsetWidth: 375, offsetHeight: 1312, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
       scrollTop: 0, scrollLeft: 0}
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 241, clientHeight: 1161,
-      scrollWidth: 241, scrollHeight: 1161, offsetWidth: 241, offsetHeight: 1161, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
-      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=record:1 > div:1: {clientWidth: 241,
+      clientHeight: 1161, scrollWidth: 241, scrollHeight: 1161, offsetWidth: 241, offsetHeight: 1161, offsetLeft: 67, offsetTop: 76,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     html:1 > body:1 > div:1 > main:1 > div:2: {clientWidth: 51, clientHeight: 736, scrollWidth: 51, scrollHeight: 736, offsetWidth: 51,
       offsetHeight: 736, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     html:1 > body:1 > div:1 > main:1 > div:2 > button:1: {clientWidth: 51, clientHeight: 736, scrollWidth: 51, scrollHeight: 736,
@@ -2671,7 +2677,7 @@ answers:
     status: loaded
   cascade:
     '#record--where-the-answer-is-kept|display': block
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=record:1 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': true
@@ -2829,17 +2835,18 @@ answers:
     - html:1 > body:1 > section:1 > div:5
     - html:1 > body:1 > section:1 > div:5 > div:1
     - html:1 > body:1 > section:1 > div:5 > span:1
-    - section:1 > div:1 > div:2
+    - section@sheet=record:1 > div:1 > div:2
     cascade:
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1|display
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > h1:1|display
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1|display
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1 > h1:1|display
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@contents:1 > div:1 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@contents:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1 > div:2
+      > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1 > div:2|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1|display
     - html:1|fontSize
     image-size:
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
@@ -2903,9 +2910,9 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
-    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@contents:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:2
     - html:1 > body:1 > div:1 > main:1 > div:2 > button:1
     - html:1 > body:1 > div:1 > main:1 > div:3
@@ -3178,15 +3185,15 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1: {clientWidth: 375, clientHeight: 1747, scrollWidth: 375,
       scrollHeight: 1747, offsetWidth: 375, offsetHeight: 1747, offsetLeft: 0, offsetTop: 16, clientLeft: 0, clientTop: 0,
       scrollTop: 0, scrollLeft: 0}
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1: {clientWidth: 241, clientHeight: 190,
-      scrollWidth: 241, scrollHeight: 190, offsetWidth: 241, offsetHeight: 190, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
-      clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1: {clientWidth: 241, clientHeight: 178,
-      scrollWidth: 241, scrollHeight: 178, offsetWidth: 241, offsetHeight: 178, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
-      clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1: {clientWidth: 241, clientHeight: 112,
-      scrollWidth: 241, scrollHeight: 112, offsetWidth: 241, offsetHeight: 112, offsetLeft: 67, offsetTop: 76, clientLeft: 0,
-      clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1: {clientWidth: 241,
+      clientHeight: 178, scrollWidth: 241, scrollHeight: 178, offsetWidth: 241, offsetHeight: 178, offsetLeft: 67, offsetTop: 76,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@contents:1 > div:1: {clientWidth: 241,
+      clientHeight: 112, scrollWidth: 241, scrollHeight: 112, offsetWidth: 241, offsetHeight: 112, offsetLeft: 67, offsetTop: 76,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1: {clientWidth: 241,
+      clientHeight: 190, scrollWidth: 241, scrollHeight: 190, offsetWidth: 241, offsetHeight: 190, offsetLeft: 67, offsetTop: 76,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     html:1 > body:1 > div:1 > main:1 > div:2: {clientWidth: 51, clientHeight: 736, scrollWidth: 51, scrollHeight: 736, offsetWidth: 51,
       offsetHeight: 736, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     html:1 > body:1 > div:1 > main:1 > div:2 > button:1: {clientWidth: 51, clientHeight: 736, scrollWidth: 51, scrollHeight: 736,
@@ -3310,15 +3317,19 @@ answers:
   fonts:
     status: loaded
   cascade:
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display: block
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display: block
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display: block
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1|display: block
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display: flow-root
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > h1:1|display: block
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1|display: flow-root
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1 > h1:1|display: block
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@contents:1 > div:1 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@contents:1 > div:1|display: flow-root
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1 > div:1|display
+    : block
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1 > div:2
+      > h1:1|display
+    : block
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1 > div:2|display
+    : block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': true

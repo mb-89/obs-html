@@ -728,6 +728,11 @@ class FakePage:
         """The test begins the state's step ``step``: the page answers from its recording from now on."""
         self._call("reach", step=step)
 
+    def end_step(self) -> None:
+        """The test has taken the step it reached: the sizes read within it (``size-sequence``) no
+        longer answer, the sizes after it do."""
+        self._call("end_step")
+
     def asked(self) -> dict[int, dict[str, list[str]]]:
         """What the page asked since the last call, by step, expectation and key (browser-door.md,
         Recording and replay): what the recorder measures in Chromium."""
