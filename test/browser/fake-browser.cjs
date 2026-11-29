@@ -410,6 +410,13 @@ CSSPropertyManager.prototype.set = function (name, value, important) {
                 setProperty.call(this, `${shorthand[1]}-${SIDES[index]}`, each, important) || []);
         }
     }
+    // The overflow shorthand sets its longhands, as in Chromium (happy-dom 21 keeps only `overflow`,
+    // so a computed overflow-x or -y missed it): `overflow: hidden auto` is x hidden, y auto.
+    if (String(name) === "overflow" && value !== null) {
+        const [x, y = x] = String(value).trim().split(/\s+/);
+        return [setProperty.call(this, name, value, important), setProperty.call(this, "overflow-x", x, important),
+            setProperty.call(this, "overflow-y", y, important)].flatMap((each) => each || []);
+    }
     const logical = LOGICAL.exec(String(name));
     if (!logical || value === null) return setProperty.call(this, name, value, important);
     const [, box, axis, edge] = logical;
@@ -965,8 +972,10 @@ class FakePage {
         // Within a step: how many of a key's recorded box-sequence answers the page took, by key,
         // and the resize observers' elements with the answer they last reported.
         this.taken = new Map();
-        // Within a step: how many scrollIntoView calls the page made in it, the epoch its answers are of.
-        this.epoch = 0;
+        // Within a step: the key of the element the page last scrolled into view ("" before any), the
+        // epoch its answers are of, and every epoch it has been at.
+        this.epoch = "";
+        this.epochs = new Set([""]);
         this.observed = new Set();
     }
 
@@ -979,13 +988,15 @@ class FakePage {
     // The next answer Chromium gave within the step reached to a call of `kind` for `key`, in the
     // order the page asked: `box-sequence` (getBoundingClientRect), `rects-sequence`
     // (getClientRects), `hit-sequence` (elementFromPoint, under the key "document") and
-    // `visible-sequence` (checkVisibility), `scroll-sequence` (a read of scrollTop or scrollLeft, under "<key>|top" or "<key>|left");
+    // `visible-sequence` (checkVisibility), `sizes-sequence` (a client, offset or scroll size, under
+    // "<key>|<name>"), `scroll-sequence` (a read of scrollTop or scrollLeft, under "<key>|top" or "<key>|left");
     // undefined once the page has taken them all, or where none is recorded.
     // Where the step's answers carry their scroll epoch (`sequence-epochs`: [epoch, answer]), the
-    // next answer of the page's current epoch, else the last one of an earlier epoch: the page may
+    // next answer of the page's current epoch, else the last one of an epoch it has been at: the page may
     // ask a key more or less often than Chromium did between two scrolls, and still gets Chromium's
     // answer for where the page then stood.
     next(kind, key) {
+        if (this.ended) return undefined;
         const answer = (this.recording?.answers || []).find((each) => each.step === this.reached);
         const sequence = answer?.[kind]?.[key];
         if (!sequence) return undefined;
@@ -995,7 +1006,7 @@ class FakePage {
             let index = sequence.findIndex(([epoch], position) => position >= taken && epoch === this.epoch);
             if (index < 0) {
                 index = -1;
-                sequence.forEach(([epoch], position) => { if (epoch <= this.epoch) index = position; });
+                sequence.forEach(([epoch], position) => { if (this.epochs.has(epoch)) index = position; });
                 if (index < 0) return undefined;
             } else {
                 this.taken.set(counter, index + 1);
@@ -1029,14 +1040,25 @@ class FakePage {
     // The answer of the latest step reached that recorded `kind` for `key` (for the whole answer
     // where `key` is undefined), or undefined where no step did.
     recorded(kind, key) {
-        const answers = this.recording?.answers || [];
-        for (let index = answers.length - 1; index >= 0; index -= 1) {
-            const answer = answers[index];
-            if (answer.step > this.reached || !answer[kind]) continue;
-            if (key === undefined) return answer[kind];
-            if (Object.prototype.hasOwnProperty.call(answer[kind], key)) return answer[kind][key];
+        // By kind, each key's latest answer up to the step reached, built once per step and recording:
+        // a page asks thousands of keys in one step, a hit test every element's box.
+        if (this.latest?.recording !== this.recording || this.latest.reached !== this.reached) {
+            this.latest = {recording: this.recording, reached: this.reached, kinds: new Map()};
         }
-        return undefined;
+        let known = this.latest.kinds.get(kind);
+        if (!known) {
+            known = {whole: undefined, keys: new Map()};
+            for (const answer of this.recording?.answers || []) {
+                if (answer.step > this.reached || !answer[kind]) continue;
+                known.whole = answer[kind];
+                if (typeof answer[kind] === "object" && answer[kind] !== null && !Array.isArray(answer[kind])) {
+                    for (const [name, value] of Object.entries(answer[kind])) known.keys.set(name, value);
+                }
+            }
+            this.latest.kinds.set(kind, known);
+        }
+        if (key === undefined) return known.whole;
+        return known.keys.get(key);
     }
 
     // Work the page awaits outside happy-dom: it is busy until the promise settles.
@@ -1427,6 +1449,9 @@ const INITIAL_VALUES = Object.fromEntries([
     ...["Top", "Right", "Bottom", "Left"].map((side) => [`border${side}Width`, "0px"]),
     ["visibility", "visible"], ["overflowX", "visible"], ["overflowY", "visible"], ["backgroundColor", "rgba(0, 0, 0, 0)"],
     ["transform", "none"], ["webkitTransform", "none"], ["WebkitTransform", "none"],
+    // What a check of whether an element scrolls with its scrollers reads (control-coverage.js, linear).
+    ["position", "static"], ["scale", "none"], ["rotate", "none"], ["zoom", "1"], ["contentVisibility", "visible"],
+    ["offsetPath", "none"],
 ]);
 
 // The fake's own reading of a computed style, which the page's `asked` does not list.
@@ -1869,7 +1894,8 @@ function installRecorded(window, page) {
             const element = doorElement(scrollerKey, window.document);
             if (element) Object.assign(element, {scrollTop: top, scrollLeft: left});
         }
-        page.epoch += 1;
+        page.epoch = key;
+        page.epochs.add(key);
     };
     const fonts = page.recorded("fonts");
     if (fonts) {
@@ -2109,6 +2135,9 @@ function installLayout(window, page) {
     };
     const recordedSize = (element, name) => {
         const key = doorKey(element);
+        // Within a step that recorded each size the page read in order (`sizes-sequence`), the next.
+        const next = page.next("sizes-sequence", `${key}|${name}`);
+        if (next !== undefined) return next;
         page.ask("sizes", key);
         const recorded = page.recorded("sizes", key);
         return recorded && Object.prototype.hasOwnProperty.call(recorded, name) ? recorded[name] : undefined;
@@ -2250,8 +2279,13 @@ function installLayout(window, page) {
         scrollLeft: Object.getOwnPropertyDescriptor(prototype, "scrollLeft")};
     const checkVisibility = prototype[HAPPY_DOM_OWN].checkVisibility;
     window.Element.prototype.checkVisibility = function (...options) {
-        const next = page.next("visible-sequence", doorKey(this));
-        return next !== undefined ? next : checkVisibility.apply(this, options);
+        const key = doorKey(this);
+        const next = page.next("visible-sequence", key);
+        if (next !== undefined) return next;
+        // Within such a step, an element Chromium was never asked about was not there to show.
+        const recorded = page.recordedAt("visible-sequence");
+        if (recorded && !Object.prototype.hasOwnProperty.call(recorded, key)) return false;
+        return checkVisibility.apply(this, options);
     };
     // Within a step that recorded Chromium's scroll offsets in the order the page read them
     // (`scroll-sequence`), the next of them; else the offset happy-dom holds.
@@ -3275,10 +3309,17 @@ const OPERATIONS = {
         }
     },
     // The test begins a state's step: from now on the page answers from that step's recording.
+    // The step ended: what the page asks from now on is asked after it, which its answers after the
+    // step answer, not those it gave within it.
+    async ended(page) {
+        page.ended = true;
+    },
     async reach(page, request) {
+        page.ended = false;
         page.reached = request.step;
         page.taken.clear();
-        page.epoch = 0;
+        page.epoch = "";
+        page.epochs = new Set([""]);
         // An observed element whose recorded resize answer the new step changes is reported again.
         for (const each of page.observed) each.again();
     },

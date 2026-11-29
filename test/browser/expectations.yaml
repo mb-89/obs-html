@@ -1548,6 +1548,583 @@ states:
     boxes:
       - '#figures--block-plot-figure'
       - '[data-chapter-scroll]'
+  # test_parity_browser.py: the feature fixture's sweep, a state per frame, width, view and chapter.
+  coverage-features-null-origin-360-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
   # test_parity_browser.py: the covered-control sweep, one check per step (coverage_steps).
   coverage-contents-state:
     artifact: test/test_parity_browser.py::nested_document

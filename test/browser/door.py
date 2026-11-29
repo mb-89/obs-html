@@ -291,6 +291,10 @@ def compact(recording: dict) -> dict:
     answers = []
     for answer in recording["answers"]:
         kept = {}
+        # A sequence kind's keys are listed beside the asked ones (SEQUENCES), so that a key's
+        # sequence is written only where it changed since an earlier step, as a keyed answer is.
+        answer = {**answer, "asked": {**(answer.get("asked") or {}), **{
+            kind: sorted(value) for kind, value in answer.items() if kind.endswith(SEQUENCES)}}}
         for kind, value in answer.items():
             if kind == "asked":
                 kept["asked"] = {}
@@ -322,6 +326,10 @@ def compact(recording: dict) -> dict:
                 kept[kind] = value
         answers.append(kept)
     return {**recording, "compact": True, **_interned(answers)}
+
+
+# The answers within a step that a compact recording lists by key beside the asked keys.
+SEQUENCES = "-sequence"
 
 
 # A compact recording writes each long string it repeats (an element's key, mostly) once, in its
@@ -413,6 +421,8 @@ def expand(recording: dict) -> dict:
                     key: each for key, each in value.items() if each is not None}
             else:
                 full[kind] = value
+        for name in [name for name in full.get("asked", {}) if name.endswith(SEQUENCES)]:
+            full["asked"].pop(name)
         answers.append(full)
     expanded = {**recording, "answers": answers}
     expanded.pop("compact")
@@ -653,14 +663,14 @@ WITHIN_INSTALL = """(door) => {
     const round = (value) => Math.round(value * 100) / 100;
     // With hits, every box is kept unrounded too, as the rects are.
     const exact = door.asked === "hits";
-    // With hits, each answer is kept with its scroll epoch, how many scrollIntoView calls the page
-    // made before it in the step: [epoch, answer].
+    // With hits, each answer is kept with its scroll epoch, the key of the element the page last
+    // scrolled into view in the step ("" before any): [epoch, answer].
     const at = (value) => exact ? [within.epoch, value] : value;
     const within = globalThis.__doorWithin = {boxes: {}, rects: {}, hits: {}, scroll: {}, visible: {}, revealed: {},
         box: Element.prototype.getBoundingClientRect, lines: Element.prototype.getClientRects,
         hit: document.elementFromPoint, reveal: Element.prototype.scrollIntoView, shown: Element.prototype.checkVisibility,
         top: Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop"),
-        left: Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft"), epoch: 0};
+        left: Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft"), epoch: ""};
     Element.prototype.getBoundingClientRect = function () {
         const box = within.box.call(this);
         (within.boxes[door.key(this)] ||= []).push(at([box.x, box.y, box.width, box.height].map(exact ? Number : round)));
@@ -691,7 +701,25 @@ WITHIN_INSTALL = """(door) => {
             },
             set(value) { within[side].set.call(this, value); }});
     }
+    // With hits, each client, offset and scroll size the page read, as the paginator measures a sheet.
+    within.sizes = {};
+    within.measures = [];
+    if (exact) {
+        for (const prototype of [Element.prototype, HTMLElement.prototype]) {
+            for (const name of ["clientWidth", "clientHeight", "scrollWidth", "scrollHeight", "offsetWidth", "offsetHeight"]) {
+                const own = Object.getOwnPropertyDescriptor(prototype, name);
+                if (!own) continue;
+                within.measures.push([prototype, name, own]);
+                Object.defineProperty(prototype, name, {configurable: true, get() {
+                    const value = own.get.call(this);
+                    if (!within.quiet) (within.sizes[`${door.key(this)}|${name}`] ||= []).push(at(value));
+                    return value;
+                }});
+            }
+        }
+    }
     Element.prototype.scrollIntoView = function (...args) {
+        within.quiet = true;
         const scrollers = [];
         for (let element = this.parentElement; element; element = element.parentElement) {
             const style = getComputedStyle(element);
@@ -699,8 +727,9 @@ WITHIN_INSTALL = """(door) => {
                 && /auto|scroll|hidden/.test(style.overflowY + style.overflowX)) scrollers.push(element);
         }
         within.revealed[door.key(this)] = scrollers;
+        within.quiet = false;
         const revealed = within.reveal.apply(this, args);
-        within.epoch += 1;
+        within.epoch = door.key(this);
         return revealed;
     };
 }"""
@@ -714,10 +743,12 @@ WITHIN_COLLECT = """(door) => {
     document.elementFromPoint = within.hit;
     Object.defineProperty(Element.prototype, "scrollTop", within.top);
     Object.defineProperty(Element.prototype, "scrollLeft", within.left);
+    for (const [prototype, name, own] of within.measures) Object.defineProperty(prototype, name, own);
     delete globalThis.__doorWithin;
     const scrolled = Object.fromEntries(Object.entries(within.revealed).map(([key, scrollers]) => [key,
         Object.fromEntries(scrollers.map((element) => [door.key(element), [element.scrollTop, element.scrollLeft]]))]));
-    return {boxes: within.boxes, rects: within.rects, hits: within.hits, scroll: within.scroll, visible: within.visible, scrolled};
+    return {boxes: within.boxes, rects: within.rects, hits: within.hits, scroll: within.scroll, visible: within.visible,
+            sizes: within.sizes, scrolled};
 }"""
 
 
@@ -766,16 +797,39 @@ def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
     # function (test/browser/control-coverage.js) reads.
     if state.get("within") == "hits":
         answer["sequence-epochs"] = True
+        kept = lambda found: {key: _settled(each) for key, each in sorted(found.items())}
         if within.get("hits"):
-            answer["hit-sequence"] = dict(sorted(within["hits"].items()))
-        rects = {key: each for key, each in sorted((within.get("rects") or {}).items()) if moved(key, each, lines)}
+            answer["hit-sequence"] = kept(within["hits"])
+        rects = {key: each for key, each in (within.get("rects") or {}).items() if moved(key, each, lines)}
         if rects:
-            answer["rects-sequence"] = rects
-        if within.get("visible"):
-            answer["visible-sequence"] = dict(sorted(within["visible"].items()))
-        if within.get("scroll"):
-            answer["scroll-sequence"] = dict(sorted(within["scroll"].items()))
+            answer["rects-sequence"] = kept(rects)
+        if answer.get("box-sequence"):
+            answer["box-sequence"] = kept(answer["box-sequence"])
+        for kind, name in (("sizes-sequence", "sizes"), ("visible-sequence", "visible"), ("scroll-sequence", "scroll")):
+            if within.get(name):
+                answer[kind] = kept(within[name])
     return answer
+
+
+def _settled(entries: list) -> list:
+    """A key's [epoch, answer] entries without those the fake answers alike from the rest: it answers
+    a key the next entry of the page's epoch, else the last of an epoch the page has been at, so a
+    run of one epoch's entries ends at its last change, and a run that repeats the answer before it
+    goes."""
+    runs: list[list] = []
+    for entry in entries:
+        if runs and runs[-1][0][0] == entry[0]:
+            runs[-1].append(entry)
+        else:
+            runs.append([entry])
+    kept: list = []
+    for run in runs:
+        while len(run) > 1 and run[-1][1] == run[-2][1]:
+            run.pop()
+        if len(run) == 1 and kept and kept[-1][1] == run[0][1]:
+            continue
+        kept += run
+    return kept
 
 
 def measure(target, state: dict, step: int, asked: dict, kind: str | None = None) -> dict:
@@ -811,6 +865,7 @@ def open_state(fake_page, name: str, artifact: Path, recording: dict | None, thr
         if index == 0:
             fake_page.goto(url or artifact.as_uri())
         taken.append(run_step(fake_page, step))
+        fake_page.end_step()
         if answers is not None:
             answers[index] = taken[-1]
         if after_step is not None:
