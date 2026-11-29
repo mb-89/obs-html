@@ -84,7 +84,19 @@ suite.part_name = lambda part: "adapters/html" if part.resolve() == ROOT.resolve
 NODE_PACKAGE = ROOT / "test" / "browser"
 
 
-def pytest_addoption(parser):
+# SE's spawn guard (SE's guidance note tests-spawn-no-processes): it counts the processes each test
+# starts and refuses one outside a door's contract or a script's entry-point test. SE is found at
+# SE_ROOT, else where its Claude Code skill is installed; its level is pyproject.toml's spawn_guard.
+SE_SCRIPTS = Path(os.environ.get("SE_ROOT") or Path.home() / ".claude" / "skills" / "se") / "scripts"
+
+
+def pytest_addoption(parser, pluginmanager):
+    if (SE_SCRIPTS / "spawn_guard.py").is_file():
+        sys.path.insert(0, str(SE_SCRIPTS))
+        import spawn_guard
+        spawn_guard.register(pluginmanager)
+    else:
+        parser.addini("spawn_guard", "the spawn guard's level, read once SE is installed (SE_ROOT)")
     parser.addoption("--record", action="store_true", default=False,
                      help="the hot tests that record write the browser door's recordings, "
                           "test/browser/recordings/<state>.yaml (test/browser/browser-door.md, Recording and replay); "
