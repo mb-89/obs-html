@@ -53,8 +53,8 @@ RECORDS_NOTHING = {
     "test_page_pool_browser.py": "the door's own pool: a real browser's reuse, crash and hang",
     "test_library_doors_browser.py": "its pages hold a library door alone and no artifact, and its subject is the "
                                      "real library, to which the doors' fakes are held by the same suite",
-    "test_chapter_sweep_browser.py": "every chapter of every fixture Document opens in its own sweep child, which "
-                                     "must stay a process of its own to stop a page that locks",
+    "test_chapter_sweep_browser.py": "its answer is that every chapter of every fixture Document opens and "
+                                     "scrolls with no page error and no locked step, which no fake replays",
     # The real-browser tests hot-tests-on-change marked hot, as their rows say why no state records them.
     "test_live_web_browser.py": "the browser's own network rules: CORS, redirects, credentials and a Content "
                                 "Security Policy, which the fake neither computes nor has a recording of",

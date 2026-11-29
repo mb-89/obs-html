@@ -14,28 +14,28 @@ steps:
 - open: page
 - open: chapter
   id: decisions
-artifactDigest: sha256:01710ec2dd7bd6d4d7c144d0027f3cb7fb7b08be4750ec95565b7f33020fe10f
+artifactDigest: sha256:ca9a64646a72058f506e4670a9bd7ac11d01fb14cbffd6a54316f3ae53f044e1
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
   asked:
     box:
-    - '#home > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     cascade:
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display'
-    - '#home > div:1 > div:1 > section:1 > div:1 > header:1|display'
-    - '#home > div:1 > div:1 > section:1 > div:1|display'
-    - '#home > div:1 > div:1 > section:2 > div:1 > h1:1|display'
-    - '#home > div:1 > div:1 > section:2 > div:1|display'
-    - '#home > div:1 > div:1 > section:3 > div:1 > h1:1|display'
-    - '#home > div:1 > div:1 > section:3 > div:1|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1 > h1:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1|display
     - html:1|fontSize
     image-size:
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
@@ -48,20 +48,17 @@ answers:
     - print
     - screen
     resize:
-    - '#home > div:1'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     sizes:
-    - '#home > div:1 > div:1 > section:1 > div:1'
-    - '#home > div:1 > div:1 > section:2 > div:1'
-    - '#home > div:1 > div:1 > section:3 > div:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
     - html:1 > body:1 > div:3 > section:1 > div:1
   box:
-    '#home > div:1':
-      border: [0, 80, 1265, 1592.64]
-      rects: [[0, 80, 1265, 1592.64]]
     html:1 > body:1 > div:1 > div:1:
       border: [0, 0, 0, 0]
       rects: []
@@ -77,11 +74,14 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      border: [0, 80, 1265, 1592.64]
+      rects: [[0, 80, 1265, 1592.64]]
   sizes:
     window:
       innerWidth: 1280
       innerHeight: 720
-    '#home > div:1 > div:1 > section:1 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
       clientWidth: 583
       clientHeight: 70
       scrollWidth: 583
@@ -94,7 +94,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:2 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1:
       clientWidth: 583
       clientHeight: 50
       scrollWidth: 583
@@ -107,7 +107,7 @@ answers:
       clientTop: 0
       scrollTop: 0
       scrollLeft: 0
-    '#home > div:1 > div:1 > section:3 > div:1':
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1:
       clientWidth: 583
       clientHeight: 86
       scrollWidth: 583
@@ -121,9 +121,6 @@ answers:
       scrollTop: 0
       scrollLeft: 0
   resize:
-    '#home > div:1':
-      content: [1265, 1592.64]
-      border: [1265, 1592.64]
     html:1 > body:1 > div:1 > div:1:
       content: [0, 0]
       border: [0, 0]
@@ -136,6 +133,9 @@ answers:
     html:1 > body:1 > div:1 > div:4:
       content: [0, 0]
       border: [0, 0]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
+      content: [1265, 1592.64]
+      border: [1265, 1592.64]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -144,15 +144,15 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display': block
-    '#home > div:1 > div:1 > section:1 > div:1 > header:1|display': block
-    '#home > div:1 > div:1 > section:1 > div:1|display': flow-root
-    '#home > div:1 > div:1 > section:2 > div:1 > h1:1|display': block
-    '#home > div:1 > div:1 > section:2 > div:1|display': flow-root
-    '#home > div:1 > div:1 > section:3 > div:1 > h1:1|display': block
-    '#home > div:1 > div:1 > section:3 > div:1|display': flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1 > div:2|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > header:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1 > h1:1|display: block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false
@@ -202,15 +202,15 @@ answers:
 - step: 1
   asked:
     box:
-    - '#decisions > div:1 > div:1 > section:1 > div:1'
     - '#decisions--block-option'
     - '#decisions--block-wide'
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
     cascade:
-    - '#decisions > div:1 > div:1 > section:1 > div:1|display'
-    - '#decisions > div:1 > div:1 > section:1 > div:1|paddingLeft'
-    - '#decisions > div:1 > div:1 > section:1 > div:1|paddingRight'
     - '#decisions--decisions|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|paddingLeft
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|paddingRight
     - html:1|fontSize
     image-size:
     - '#decisions--block-option > button:1 > span:1 > img:1'
@@ -225,43 +225,30 @@ answers:
     - print
     - screen
     resize:
-    - '#decisions > div:1 > div:1 > section:1 > div:1'
     - '#decisions--block-option'
     - '#decisions--block-wide'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
     sizes:
-    - '#decisions > div:1 > div:1 > section:1 > div:1'
     - '#decisions--block-option'
     - '#decisions--block-wide'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
   box:
-    '#decisions > div:1 > div:1 > section:1 > div:1':
-      border: [341.23, 139.58, 582.5, 693.06]
-      rects: [[341.23, 139.58, 582.5, 693.06]]
     '#decisions--block-option':
-      border: [341.23, 189.16, 582.5, 623.48]
-      rects: [[341.23, 189.16, 582.5, 623.48]]
+      border: [341.23, 205.16, 582.5, 623.48]
+      rects: [[341.23, 205.16, 582.5, 623.48]]
     '#decisions--block-wide':
-      border: [341.23, 1019.8, 582.5, 741.05]
-      rects: [[341.23, 1019.8, 582.5, 741.05]]
+      border: [341.23, 1035.8, 582.5, 741.05]
+      rects: [[341.23, 1035.8, 582.5, 741.05]]
     html:1 > body:1 > div:1 > main:1 > div:1:
       border: [0, 64, 1280, 656]
       rects: [[0, 64, 1280, 656]]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
+      border: [341.23, 155.58, 582.5, 693.06]
+      rects: [[341.23, 155.58, 582.5, 693.06]]
   sizes:
     window:
       innerWidth: 1280
       innerHeight: 720
-    '#decisions > div:1 > div:1 > section:1 > div:1':
-      clientWidth: 583
-      clientHeight: 693
-      scrollWidth: 596
-      scrollHeight: 693
-      offsetWidth: 583
-      offsetHeight: 693
-      offsetLeft: 106
-      offsetTop: 76
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
     '#decisions--block-option':
       clientWidth: 583
       clientHeight: 621
@@ -288,16 +275,29 @@ answers:
       clientTop: 1
       scrollTop: 0
       scrollLeft: 0
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
+      clientWidth: 583
+      clientHeight: 693
+      scrollWidth: 596
+      scrollHeight: 693
+      offsetWidth: 583
+      offsetHeight: 693
+      offsetLeft: 106
+      offsetTop: 76
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
   resize:
-    '#decisions > div:1 > div:1 > section:1 > div:1':
-      content: [582.5, 693.06]
-      border: [582.5, 693.06]
     '#decisions--block-option':
       content: [582.5, 597.48]
       border: [582.5, 623.48]
     '#decisions--block-wide':
       content: [582.5, 715.05]
       border: [582.5, 741.05]
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1:
+      content: [582.5, 693.06]
+      border: [582.5, 693.06]
   scroll-into-view: {}
   text-width: {}
   image-size:
@@ -308,10 +308,10 @@ answers:
   fonts:
     status: loaded
   cascade:
-    '#decisions > div:1 > div:1 > section:1 > div:1|display': flow-root
-    '#decisions > div:1 > div:1 > section:1 > div:1|paddingLeft': 0px
-    '#decisions > div:1 > div:1 > section:1 > div:1|paddingRight': 0px
     '#decisions--decisions|display': block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|display: flow-root
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|paddingLeft: 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|paddingRight: 0px
     html:1|fontSize: 16px
   media:
     '(max-width: 30rem)': false
