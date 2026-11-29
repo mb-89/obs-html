@@ -8,9 +8,8 @@ The artifact is built through the core from the vault ``_vault`` writes: a chapt
 2 lanes, records on 30 days across a year end, an anchored Today band, 3 planned days, 2 end bands
 and one release marker, then a block after the figure; and a chapter whose figure's query selects
 nothing. The logic tests open it on the fake browser as the browser door's state timeline-desktop,
-and a phone's width as its states timeline-phone-light and timeline-phone-dark, from their
-recordings (test/browser/browser-door.md); the hot test, the anchor's place, opens it in the real
-browser.
+a phone's width as its states timeline-phone-light and timeline-phone-dark, and the anchor's place
+as its state timeline-anchor, from their recordings (test/browser/browser-door.md).
 """
 import json
 import subprocess
@@ -21,8 +20,6 @@ from pathlib import Path
 import pytest
 
 from browser import door
-from conftest import built_once
-from obs_html import cli
 
 PLAN, EMPTY = "plan", "empty"
 STATE = "timeline-desktop"
@@ -91,18 +88,6 @@ def timeline_document() -> dict:
     return json.loads(Path("timeline.json").read_text(encoding="utf-8"))
 
 
-@pytest.fixture(scope="module")
-def timeline(tmp_path_factory) -> Path:
-    """The artifact the hot tests open, built as the logic tests' state is."""
-    def build(folder: Path) -> None:
-        _vault(folder / "vault")
-        subprocess.run([sys.executable, "-m", "obs.document", "--source", str(folder / "vault" / "manifest.md"),
-                        "--document", str(folder / "timeline.json")], check=True)
-        assert cli.main([str(folder / "timeline.json"), str(folder / "timeline.html")]) == 0
-
-    return built_once(tmp_path_factory, "timeline-figure", build) / "timeline.html"
-
-
 def _opened(fake_page, door_artifact, chapter: str):
     """The fake page at the state's step that opens ``chapter``, from its recording."""
     errors: list[str] = []
@@ -111,17 +96,6 @@ def _opened(fake_page, door_artifact, chapter: str):
     fake_page.wait_for_selector(
         f"[data-active-chapter] [data-figure-kind='timeline'] {'.timeline' if chapter == PLAN else '.timeline-empty'}")
     return fake_page, errors
-
-
-def _open(browser, artifact: Path, chapter: str, width: int = 1200, height: int = 900):
-    page = browser.new_page(viewport={"width": width, "height": height})
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate(f"obsArtifact.activateChapter('{chapter}')")
-    page.wait_for_selector(f"[data-active-chapter] [data-figure-kind='timeline'] {'.timeline' if chapter == PLAN else '.timeline-empty'}")
-    return page, errors
 
 
 ROW_KEYS = """() => [...document.querySelectorAll('[data-active-chapter] .timeline > *')].slice(1)
@@ -157,29 +131,41 @@ def test_the_rows_stand_in_their_order_with_one_year_divider_and_planned_days_ho
     assert errors == []
 
 
-@pytest.mark.hot("timeline-desktop")
-@pytest.mark.browser
-def test_the_today_row_is_in_view_when_the_chapter_opens_and_a_block_link_wins(reader_browser, timeline) -> None:
-    page, errors = _open(reader_browser, timeline, PLAN, 1200, 700)
-    page.wait_for_function("document.querySelector('[data-chapter-scroll]').scrollTop > 0")
-    height = page.evaluate(
-        "Math.min(...[...document.querySelectorAll('.timeline-summary')].map(node => node.getBoundingClientRect().height))")
-    assert height >= 2.4 * 16 - 0.5, "each row is at least 2.4rem tall"
+ANCHOR_STATE = "timeline-anchor"
+"""The browser door's state of the anchor: the plan's chapter opened at 1200 by 700 (step 1), scrolled
+back to its top (step 2) and its block link followed (step 3). Its recording holds the boxes Chromium
+gave the runtime before it scrolled, and where following the link scrolled to."""
 
-    opened = page.evaluate(ANCHOR)
+
+@pytest.mark.dom
+def test_the_today_row_is_in_view_when_the_chapter_opens_and_a_block_link_wins(fake_page, door_artifact) -> None:
+    page, errors, taken = fake_page, [], {}
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def after_step(index: int) -> None:
+        if index == 1:
+            page.wait_for_function("document.querySelector('[data-chapter-scroll]').scrollTop > 0")
+            taken["height"] = page.evaluate(
+                "Math.min(...[...document.querySelectorAll('.timeline-summary')].map(node => node.getBoundingClientRect().height))")
+            taken["opened"] = page.evaluate(ANCHOR)
+        elif index == 3:
+            page.wait_for_function("document.querySelector('[data-chapter-scroll]').scrollTop > 0")
+            page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+            taken["landed"] = page.evaluate("""() => {
+                const scroller = document.querySelector('[data-chapter-scroll]').getBoundingClientRect();
+                const block = document.getElementById('plan--block-closing').getBoundingClientRect();
+                return {top: block.top, viewTop: scroller.top, viewBottom: scroller.bottom};
+            }""")
+
+    door.open_state(page, ANCHOR_STATE, door_artifact(ANCHOR_STATE), door.load_recording(ANCHOR_STATE),
+                    after_step=after_step)
+
+    assert taken["height"] >= 2.4 * 16 - 0.5, "each row is at least 2.4rem tall"
+    opened = taken["opened"]
     assert opened["viewTop"] <= opened["top"] and opened["bottom"] <= opened["viewBottom"], opened
     middle = (opened["viewTop"] + opened["viewBottom"]) / 2
     assert abs((opened["top"] + opened["bottom"]) / 2 - middle) < 2, f"the anchor row is centred: {opened}"
-
-    page.evaluate("document.querySelector('[data-chapter-scroll]').scrollTop = 0")
-    page.locator("[data-active-chapter] a.internal-link", has_text="the closing words").click()
-    page.wait_for_function("document.querySelector('[data-chapter-scroll]').scrollTop > 0")
-    page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
-    landed = page.evaluate("""() => {
-        const scroller = document.querySelector('[data-chapter-scroll]').getBoundingClientRect();
-        const block = document.getElementById('plan--block-closing').getBoundingClientRect();
-        return {top: block.top, viewTop: scroller.top, viewBottom: scroller.bottom};
-    }""")
+    landed = taken["landed"]
     assert landed["viewTop"] - 1 <= landed["top"] <= landed["viewBottom"], landed
     assert errors == []
 

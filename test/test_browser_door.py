@@ -106,3 +106,29 @@ def test_a_state_built_through_artifact_html_is_built_at_the_doors_instant(monke
     monkeypatch.setenv(build_time.VARIABLE, door.BUILD_EPOCH)
     assert artifacts.artifact_html({"state": "a page no other test renders"}) == "built"
     assert seen["built"] == build_time.fixed({build_time.VARIABLE: door.BUILD_EPOCH})
+
+
+def test_a_fake_page_answers_a_steps_boxes_in_the_order_chromium_gave_them_then_the_steps_box(door_artifact,
+                                                                                            fake_page) -> None:
+    """Within a step, a key's ``box-sequence`` answers its calls in order, then its box after the step
+    answers; a scrollIntoView of a key sets its scrollers' positions (``scrolled``)."""
+    name = "features-desktop"
+    recording = copy.deepcopy(recorded(name))
+    first = recording["answers"][0]
+    key = next(key for key, box in first["box"].items() if box["border"][2])
+    sequence = [[1, 2, 3, 4], [5, 6, 7, 8]]
+    first["box-sequence"] = {key: sequence}
+    door.open_state(fake_page, name, door_artifact(name), recording, through=0)
+    scroller = fake_page.evaluate(door.page_function("(door) => door.key(document.querySelector('[data-chapter-scroll]'))"), {})
+    first["scrolled"] = {key: {scroller: [40, 3]}}
+    door.open_state(fake_page, name, door_artifact(name), recording, through=0)
+    fake_page.reach(0)  # A step reached anew answers its sequence from its start.
+    read = door.page_function("(door) => { const box = door.element(door.asked).getBoundingClientRect(); "
+                              "return [box.x, box.y, box.width, box.height]; }")
+    assert [fake_page.evaluate(read, key) for _ in range(3)] == [*sequence, first["box"][key]["border"]]
+    moved = fake_page.evaluate(door.page_function("""(door) => {
+        door.element(door.asked).scrollIntoView();
+        const scroller = document.querySelector("[data-chapter-scroll]");
+        return [scroller.scrollTop, scroller.scrollLeft];
+    }"""), key)
+    assert moved == [40, 3]

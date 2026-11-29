@@ -30,11 +30,11 @@ def _answers(name: str, artifact: Path, folder: Path, browser, phone_browser) ->
     state = door.states()[name]
     computed = {}
     for index, step in enumerate(state["steps"]):
-        door.run_step(target, step)
-        target.evaluate(door.SETTLED)
-        computed[index] = door.measure(target, state, index, recording["answers"][index]["asked"])
+        computed[index] = door.take_step(target, state, index, step, recording["answers"][index]["asked"])
     found = []
     for answer in recording["answers"]:
+        for within in ("box-sequence", "scrolled"):
+            found += door._differences(name, answer["step"], within, answer.get(within), computed[answer["step"]].get(within))
         for expectation in door.asked_in(state, None, answer["step"]):
             found += door._differences(name, answer["step"], expectation["name"],
                                        answer.get(expectation["name"]), computed[answer["step"]].get(expectation["name"]))
