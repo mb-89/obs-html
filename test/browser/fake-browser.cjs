@@ -94,6 +94,44 @@ HTMLParser.prototype.parseRawTextElementContent = function (tagName, text) {
     }
 };
 
+// A classic script's top-level `this` is its window, as in Chromium (happy-dom 21 runs it as a
+// function called with no `this`, so a UMD bundle, which sets its global on `this`, set none). And a
+// script happy-dom's compiler cannot parse while it rewrites its dynamic imports (math.js, whose
+// strings and regular expressions mislead its tokenizer) runs as written, as Chromium runs it; only
+// a dynamic import of such a script would then fail.
+const JavaScriptCompiler = require(path.join(HAPPY_DOM, "lib", "javascript", "JavaScriptCompiler.js")).default;
+const compileScript = JavaScriptCompiler.prototype.compile;
+JavaScriptCompiler.prototype.compile = function (sourceURL, code) {
+    const window = this.window;
+    const dispatch = window[PropertySymbol.dispatchError];
+    let unparsed = false;
+    window[PropertySymbol.dispatchError] = function (error) {
+        if (String(error?.message).startsWith("Failed to parse JavaScript")) unparsed = true;
+        else return dispatch.call(this, error);
+    };
+    let compiled;
+    try {
+        compiled = compileScript.call(this, sourceURL, code);
+    } finally {
+        window[PropertySymbol.dispatchError] = dispatch;
+    }
+    if (unparsed) {
+        try {
+            compiled = {execute: window[PropertySymbol.evaluateScript](
+                `(function anonymous($happy_dom) {try {${code}\n} catch (error) { $happy_dom.dispatchError(error); }})`,
+                {filename: sourceURL})};
+        } catch (error) {
+            error.message = `Failed to parse JavaScript in '${sourceURL}': ${error.message}`;
+            dispatch.call(window, error);
+            return {execute: () => {}};
+        }
+    }
+    const execute = compiled.execute;
+    // The window as its scripts see it: the global of the window's context.
+    const global = window[PropertySymbol.evaluateScript]("globalThis", {filename: sourceURL});
+    return {...compiled, execute: (...args) => execute.apply(global, args)};
+};
+
 // The Popover API stand-in (happy-dom 21 has none): which popovers are open, and `:popover-open`
 // in every selector match, the stylesheets' and the page's alike.
 const openPopovers = new WeakSet();
@@ -1269,9 +1307,17 @@ function install(window, page) {
 
     installPopovers(window, page);
     installFocus(window);
+    installUserActivation(window);
     installLayout(window, page);
     installRecorded(window, page);
     installNetwork(window, page);
+}
+
+// `navigator.userActivation` (happy-dom 21 has none): the page has been active once the reader
+// pressed a pointer or a key in it, as in Chromium; the fake's input marks it (Input, activated).
+function installUserActivation(window) {
+    const activation = {hasBeenActive: false, isActive: false};
+    Object.defineProperty(window.navigator, "userActivation", {configurable: true, get: () => activation});
 }
 
 // What the page asks that the recorder measures, and the supplied answers that are not layout: the
@@ -1288,6 +1334,18 @@ function installRecorded(window, page) {
         if (!element || element.nodeType !== 1 || pseudo) return style;
         const key = doorKey(element);
         const initial = (property, value) => value === "" && INITIAL_VALUES[property] !== undefined ? INITIAL_VALUES[property] : value;
+        // An auto width or height resolves, as in Chromium, to the used size: the recorded border
+        // box's, less its paddings and borders where its box-sizing is content-box; where no box is
+        // recorded it stays as happy-dom computes it.
+        const used = (camel, value) => {
+            if ((camel !== "width" && camel !== "height") || (value !== "" && value !== "auto")) return null;
+            const recorded = page.recorded("box", key);
+            if (!recorded) return null;
+            const sides = camel === "width" ? ["Left", "Right"] : ["Top", "Bottom"];
+            const inner = style.boxSizing === "border-box" ? 0 : sides.reduce((sum, side) =>
+                sum + (parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0), 0);
+            return `${recorded.border[camel === "width" ? 2 : 3] - inner}px`;
+        };
         return new Proxy(style, {get(target, name) {
             if (name === "getPropertyValue") {
                 return (property) => {
@@ -1297,6 +1355,8 @@ function installRecorded(window, page) {
                     if (camel === "font") return computedFont(window, element, target);
                     if (camel === "fontWeight") return FONT_WEIGHTS[target.fontWeight] || target.fontWeight;
                     const value = target.getPropertyValue(property);
+                    const size = used(camel, value);
+                    if (size !== null) return size;
                     return initial(camel, String(property).startsWith("--") ? value : resolvedValue(value));
                 };
             }
@@ -1306,6 +1366,8 @@ function installRecorded(window, page) {
                 page.ask("cascade", `${key}|${name}`);
                 if (name === "font") return computedFont(window, element, target);
                 if (name === "fontWeight") return FONT_WEIGHTS[value] || value;
+                const size = used(name, value);
+                if (size !== null) return size;
                 return initial(PHYSICAL[name] || name, value);
             }
             return value;
@@ -1850,7 +1912,14 @@ class Input {
         this.pointer("mousemove", target, init);
     }
 
+    // The reader's gesture activates the page (navigator.userActivation).
+    activated() {
+        const activation = this.window.navigator.userActivation;
+        if (activation) activation.hasBeenActive = activation.isActive = true;
+    }
+
     down(target, init) {
+        this.activated();
         const pointer = this.pointer("pointerdown", target, init);
         const mouse = pointer && this.pointer("mousedown", target, init);
         if (mouse) {
@@ -1910,6 +1979,7 @@ class Input {
     down_key(key) {
         if (["Shift", "Control", "Alt", "Meta"].includes(key.key)) this.modifiers.add(key.key);
         const target = this.active();
+        this.activated();
         const allowed = this.keyboardEvent("keydown", key, target);
         if (!allowed) return;
         const tag = target.localName;
@@ -1936,7 +2006,28 @@ class Input {
             }
             return;
         }
+        if (key.key === "PageDown" || key.key === "PageUp") {
+            this.page_scroll(target, key.key === "PageDown" ? 1 : -1);
+            return;
+        }
         if (text !== undefined) this.keyboardEvent("keypress", key, target);
+    }
+
+    // PageDown and PageUp scroll, as Chromium does by default, the focused element's nearest
+    // scroller (overflow auto or scroll), else the document, by seven eighths of its client height.
+    page_scroll(target, sign) {
+        const window = this.window;
+        let scroller = target;
+        while (scroller && scroller !== window.document.body && scroller !== window.document.documentElement) {
+            const style = window.getComputedStyle(scroller);
+            const overflow = style.overflowY && style.overflowY !== "visible" ? style.overflowY : style.overflow;
+            if (overflow === "auto" || overflow === "scroll") break;
+            scroller = scroller.parentElement;
+        }
+        if (!scroller || scroller === window.document.body) scroller = window.document.scrollingElement || window.document.documentElement;
+        const by = Math.max(1, Math.round(scroller.clientHeight * 7 / 8));
+        scroller.scrollTop = Math.max(0, scroller.scrollTop + sign * by);
+        scroller.dispatchEvent(new window.Event("scroll"));
     }
 
     up_key(key) {

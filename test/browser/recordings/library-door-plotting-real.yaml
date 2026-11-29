@@ -1,0 +1,217 @@
+# The browser door's recording of the state library-door-plotting-real (test/browser/expectations.yaml),
+# written by `uv run pytest -m hot --record` (test/browser/door.py); never edited by hand.
+state: library-door-plotting-real
+artifact: test/test_library_doors_browser.py::plotting_real
+context:
+  viewport: [1280, 720]
+  scale: 1
+  touch: false
+  scheme: light
+  motion: no-preference
+  media: screen
+  frame: top
+steps:
+- open: page
+- style: '#hosts > div'
+  set:
+    width: 400px
+artifactDigest: sha256:ab9741a37a637f18d0fc2d0a4da23dd27c1f207e942eb6b1f28a38c3d13aef96
+chromium: 156.0.8078.4 (Playwright 1.64.0)
+answers:
+- step: 0
+  asked:
+    box:
+    - '#hosts > div:1'
+    - '#hosts > div:1 > div:1'
+    cascade:
+    - '#hosts > div:1 > div:1|height'
+    - '#hosts > div:1 > div:1|width'
+    media:
+    - '(hover: none)'
+    sizes:
+    - '#hosts > div:1'
+    - '#hosts > div:1 > div:1'
+  box:
+    '#hosts > div:1':
+      border: [0, 0, 600, 0]
+      rects: [[0, 0, 600, 0]]
+    '#hosts > div:1 > div:1':
+      border: [0, 0, 600, 0]
+      rects: [[0, 0, 600, 0]]
+  sizes:
+    window:
+      innerWidth: 1280
+      innerHeight: 720
+    '#hosts > div:1':
+      clientWidth: 600
+      clientHeight: 0
+      scrollWidth: 600
+      scrollHeight: 0
+      offsetWidth: 600
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    '#hosts > div:1 > div:1':
+      clientWidth: 600
+      clientHeight: 0
+      scrollWidth: 600
+      scrollHeight: 0
+      offsetWidth: 600
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+  resize: {}
+  scroll-into-view: {}
+  text-width: {}
+  image-size: {}
+  fonts:
+    status: loaded
+  cascade:
+    '#hosts > div:1 > div:1|height': 0px
+    '#hosts > div:1 > div:1|width': 600px
+  media:
+    '(hover: none)': false
+  events:
+  - button:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:true
+  - label:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:false
+  - summary:click
+  - open:true
+  focus:
+    button: button:0
+    input: input:1
+    disabled: input:1
+    tabindex: span:3
+    plain: span:3
+    dialog: button:7
+    closed: span:3
+  popover:
+    shown: true
+    another:
+    - false
+    - true
+    - true
+    hidden: false
+    toggled:
+    - true
+    - true
+  frames:
+  - first
+  - second
+  - nested
+  storage:
+    local: kept
+    session: kept
+- step: 1
+  asked:
+    box:
+    - '#hosts > div:1'
+    - '#hosts > div:1 > div:1'
+    cascade:
+    - '#hosts > div:1 > div:1|height'
+    - '#hosts > div:1 > div:1|width'
+    media: []
+    sizes:
+    - '#hosts > div:1'
+    - '#hosts > div:1 > div:1'
+  box:
+    '#hosts > div:1':
+      border: [0, 0, 400, 0]
+      rects: [[0, 0, 400, 0]]
+    '#hosts > div:1 > div:1':
+      border: [0, 0, 400, 0]
+      rects: [[0, 0, 400, 0]]
+  sizes:
+    window:
+      innerWidth: 1280
+      innerHeight: 720
+    '#hosts > div:1':
+      clientWidth: 400
+      clientHeight: 0
+      scrollWidth: 400
+      scrollHeight: 0
+      offsetWidth: 400
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+    '#hosts > div:1 > div:1':
+      clientWidth: 400
+      clientHeight: 0
+      scrollWidth: 400
+      scrollHeight: 0
+      offsetWidth: 400
+      offsetHeight: 0
+      offsetLeft: 0
+      offsetTop: 0
+      clientLeft: 0
+      clientTop: 0
+      scrollTop: 0
+      scrollLeft: 0
+  resize: {}
+  scroll-into-view: {}
+  text-width: {}
+  image-size: {}
+  fonts:
+    status: loaded
+  cascade:
+    '#hosts > div:1 > div:1|height': 0px
+    '#hosts > div:1 > div:1|width': 400px
+  media: {}
+  events:
+  - button:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:true
+  - label:click
+  - input:click
+  - input:input
+  - input:change
+  - checked:false
+  - summary:click
+  - open:true
+  focus:
+    button: button:0
+    input: input:1
+    disabled: input:1
+    tabindex: span:3
+    plain: span:3
+    dialog: button:7
+    closed: span:3
+  popover:
+    shown: true
+    another:
+    - false
+    - true
+    - true
+    hidden: false
+    toggled:
+    - true
+    - true
+  frames:
+  - first
+  - second
+  - nested
+  storage:
+    local: kept
+    session: kept
+  print: beforeprint
