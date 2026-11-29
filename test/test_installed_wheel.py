@@ -61,6 +61,8 @@ CORE = "import sys; from obs.document import main; sys.exit(main(sys.argv[1:]))"
 
 
 @pytest.mark.build
+@pytest.mark.spawns("contract: command line, the commands of the wheels installed in an environment of their own, "
+                    "which read nothing from the checkouts; the test's process runs the checkout's code")
 def test_the_audit_records_what_a_process_and_its_children_read_inside_the_checkout(installed_wheels, tmp_path) -> None:
     """The audit is not vacuous: a read of this checkout or the core's, in the process or in a Python it
     starts, is recorded."""
@@ -88,6 +90,8 @@ def _script(html: str, element: str) -> str:
 
 
 @pytest.mark.build
+@pytest.mark.spawns("contract: command line, the commands of the wheels installed in an environment of their own, "
+                    "which read nothing from the checkouts; the test's process runs the checkout's code")
 def test_the_installed_wheel_embeds_its_packaged_assets_and_reads_nothing_from_the_tree(installed_wheels, tmp_path) -> None:
     source = tmp_path / "document.json"
     source.write_text(json.dumps(document("Installed", chapter(
@@ -110,6 +114,8 @@ DIAGRAMS = "# Diagrams\n\n```mermaid\ngraph TD\n  Draft --> Done\n```\n\n```plan
 
 
 @pytest.mark.build
+@pytest.mark.spawns("contract: command line, the commands of the wheels installed in an environment of their own, "
+                    "which read nothing from the checkouts; the test's process runs the checkout's code")
 def test_the_installed_core_draws_mermaid_and_plantuml_from_its_package_data(installed_wheels, tmp_path) -> None:
     (tmp_path / "manifest.md").write_text("- [[chapter]]\n", encoding="utf-8")
     (tmp_path / "chapter.md").write_text(DIAGRAMS, encoding="utf-8")
@@ -128,6 +134,8 @@ def test_the_installed_core_draws_mermaid_and_plantuml_from_its_package_data(ins
 
 
 @pytest.mark.build
+@pytest.mark.spawns("contract: command line, the commands of the wheels installed in an environment of their own, "
+                    "which read nothing from the checkouts; the test's process runs the checkout's code")
 def test_the_installed_wheel_builds_its_own_spec_and_reads_nothing_from_the_tree(installed_wheels, tmp_path) -> None:
     output = tmp_path / "out" / "obs-html-specification.html"
     result, reads = audited(installed_wheels, tmp_path, ADAPTER, "--build-own-spec", str(output))
