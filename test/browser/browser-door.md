@@ -78,7 +78,7 @@ tests go. The reason names each test that goes the other way.
 | `test_live_web_browser.py` | hot | recorded by `hot-tests-on-change` | The web route's requests, kept results and rate limits over a served page and in the viewer. Its hot tests rest on the browser's own network rules, a header CORS does not expose, a redirect a `redirect: "error"` request refuses, credentials left out, and a Content Security Policy's sandbox and `connect-src`, which the fake neither computes nor has a recording of: the fake has no request routing (Playwright's `page.route`, fulfil and abort). `test_in_the_viewer_a_base_with_a_web_route_only_asks_nothing_and_says_so` asks nothing of the network and runs on the fake's recorded viewer frame. |
 | `test_local_themes_browser.py` | hot | recorded by `hot-tests-record` | A theme's painted colours in each appearance, and a themed page that prints light: the browser's cascade and print. Its states `local-theme-light`, `local-theme-dark` and `local-theme-print` read those colours. |
 | `test_notice_center_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Icons, counts, lists, the changed-HTML and filter entries and the passing line's text, replacement and print are runtime state, from the recorded preview, artifact-change and sent-deck states. Except `test_icon_opens_its_list_an_entry_expands_and_escape_closes` (full Chromium's named set), `test_a_confirmed_send_shows_the_sinks_name_under_the_band_and_the_line_goes` and `test_in_a_figure_overlay_the_line_shows_with_the_notice_icons`, which place the line on the screen and stay hot. |
-| `test_parity_browser.py` | hot | recorded by `hot-tests-record` | The reading rows and the covered-control sweep in preview frames at their widths, with overlay scrollbars: what lies over what is layout. Under `--record` its scrollbars are hidden in a context of the one Chromium. |
+| `test_parity_browser.py` | logic | moved by `spawn-free-browser-tests` | The reading walk and the covered-control sweep run on the fake from recorded states: `reading-walk-<frame>` takes each pointer click, key and fill as a step, and `coverage-features-<frame>-<width>` and the four sweep states take each arrangement and each check of `control-coverage.js` as a step. Within those steps (`within: hits`) the recording answers Chromium's boxes, client rects, visibility, scroll offsets and hit tests in the order and at the scroll epoch the page asked them, so what lies over what is Chromium's answer; the sweep's states record with scrollbars that take no room. |
 | `test_property_editors_browser.py` | logic | moved by `more-logic-to-fake-browser` | Canonical edits that survive a reviewed copy: runtime state and the copy's markup. |
 | `test_pugh_figures_browser.py` | logic | moved by `layout-logic-to-fake-browser` | The decision engine's verdicts, weights, marks, vetoes, tabs and the printed verdict are runtime logic. Except `test_at_phone_width_the_matrix_is_rows_and_a_wide_table_scrolls_with_its_criteria_held`, which stays hot. |
 | `test_pugh_phone_browser.py` | hot | recorded by `hot-tests-record` | Rows over columns, nothing scrolls sideways, both tabs fit and one line per row on a phone are layout. Except `test_on_a_phone_a_mark_a_weight_and_a_pick_take_one_tap_each`, `test_a_link_to_a_section_in_a_tab_opens_the_tab_at_it_and_the_contents_lists_it`, `test_the_readers_changes_survive_a_resize_between_the_table_and_the_rows`, `test_the_options_list_says_each_name_once` and `test_the_options_list_and_the_popover_say_each_name_once`, which move to the fake. |
@@ -160,7 +160,7 @@ form behaviour. The DOM tier stood those in by hand, with every element 384 by 2
 compression streams, `structuredClone` and `crypto`; and `MessageChannel`, whose posted message is a
 task of the page's clock. A task that runs past ten seconds of wall time is stopped, as a browser's
 hang monitor stops a locked page: the page is then locked and every later wait on it goes
-unanswered, so a test that bounds a step sees it time out (`test_fake_browser.py` holds both). Each other stand-in is held to an expectation
+unanswered, so a test that bounds a step sees it time out (`test_fake_browser.py` holds both). `history.pushState` and `replaceState` fire no `hashchange`, as in Chromium; happy-dom fires one a task later, which the fake stops. Each other stand-in is held to an expectation
 below, so its behaviour is checked against the recorded Chromium, not just written down.
 
 The probe also found that happy-dom kept a media rule's colour after a viewport change. So the fake
@@ -438,7 +438,23 @@ recorded on full Chromium's phone pages (`full_phone_browser`), only with `--rec
 
 **An element's key** is the same in both engines: the id of its nearest ancestor that has one,
 then its tag and position among its siblings of that tag below it. `test/browser/door-key.js`
-computes it and finds the element a key names; both the recorder and the fake load it.
+computes it and finds the element a key names; both the recorder and the fake load it. It counts
+siblings by a mark set on the element, not by identity: happy-dom can hand out a select element as
+a proxy of the child its parent lists.
+
+**Within a step.** A page function that scrolls and hit-tests many times in one step, as the
+covered-control sweep's check does, reads what no answer after the step holds. A state with
+`within: true` records each box `getBoundingClientRect` answered within each step in order
+(`box-sequence`) and where a `scrollIntoView` left its scrollers (`scrolled`); with
+`within: hits` also each client-rects, `checkVisibility` and scroll-offset answer and every
+`elementFromPoint` by its point (`rects-sequence`, `visible-sequence`, `scroll-sequence`,
+`hit-sequence`), each unrounded and with its scroll epoch, how many `scrollIntoView` calls the step
+had made. The fake answers a key with the next answer of the page's current epoch, else the last
+of an earlier one, so a page that asks a key more or less often than Chromium did between two
+scrolls still gets Chromium's answer for where it then stood. Such a state names
+`unasked: [cascade]`, whose reads other states hold the fake to, and its recording is compact: each
+step's asked keys as what they add to and drop from the nearest of the eight steps before, each
+keyed answer only where it changed, and each long string once (`door.py`, `compact`).
 
 **Recording.** `uv run python test/browser/record.py` is the recorder, a generator and no test: it
 records every stale state, `--all` every state, or the states it names (`print` is the fixture's

@@ -187,6 +187,22 @@ def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tm
         page.wait_for_function("window.after === true", timeout=60_000)
 
 
+def test_the_history_api_fires_no_hashchange_and_a_fragment_navigation_fires_popstate_then_hashchange(
+        tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    assert page.evaluate("""async () => {
+        const fired = [];
+        addEventListener("hashchange", () => fired.push("hashchange"));
+        addEventListener("popstate", () => fired.push("popstate"));
+        history.pushState({}, "", "#pushed");
+        history.replaceState({}, "", "#replaced");
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        location.hash = "navigated";
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        return fired;
+    }""") == ["popstate", "hashchange"]
+
+
 def test_the_cascade_still_applies_every_rule_that_can_match(tmp_path, fake_page) -> None:
     """The host skips a style rule whose subject needs an id, class or tag the element lacks; each
     kind of selector below still applies where it matches, and only there."""

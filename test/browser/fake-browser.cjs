@@ -58,6 +58,8 @@ const TASKS_PER_INSTANT = 10000;
 const TASK_BOUND_MS = 10000;
 // Each task runs through this script in the page's context, so its bound interrupts the task.
 const TASK = Symbol.for("fake-browser.task");
+// Where an element prototype keeps happy-dom's own methods and accessors the stand-ins wrap.
+const HAPPY_DOM_OWN = Symbol("happy-dom's own");
 const BOUNDED_TASK = new vm.Script("globalThis[Symbol.for('fake-browser.task')]()");
 // How many turns of Node's event loop a settling page may wait for work it awaits outside happy-dom
 // (a stream, a digest, a local server's answer) before it counts as idle: a stream nobody ends
@@ -1777,7 +1779,13 @@ function installLayout(window, page) {
         return window.document.elementsFromPoint(x, y)[0] || null;
     };
     // Within a step that recorded Chromium's checkVisibility answers in order (`visible-sequence`), the next of them.
-    const checkVisibility = window.Element.prototype.checkVisibility;
+    // happy-dom's element prototypes can be shared by the pages of this process: each page's
+    // stand-in wraps happy-dom's own, kept once on the prototype, never an earlier page's stand-in.
+    const prototype = window.Element.prototype;
+    prototype[HAPPY_DOM_OWN] ??= {checkVisibility: prototype.checkVisibility,
+        scrollTop: Object.getOwnPropertyDescriptor(prototype, "scrollTop"),
+        scrollLeft: Object.getOwnPropertyDescriptor(prototype, "scrollLeft")};
+    const checkVisibility = prototype[HAPPY_DOM_OWN].checkVisibility;
     window.Element.prototype.checkVisibility = function (...options) {
         const next = page.next("visible-sequence", doorKey(this));
         return next !== undefined ? next : checkVisibility.apply(this, options);
@@ -1785,7 +1793,7 @@ function installLayout(window, page) {
     // Within a step that recorded Chromium's scroll offsets in the order the page read them
     // (`scroll-sequence`), the next of them; else the offset happy-dom holds.
     for (const [name, side] of [["scrollTop", "top"], ["scrollLeft", "left"]]) {
-        const own = Object.getOwnPropertyDescriptor(window.Element.prototype, name);
+        const own = prototype[HAPPY_DOM_OWN][name];
         Object.defineProperty(window.Element.prototype, name, {configurable: true,
             get() {
                 const next = page.next("scroll-sequence", `${doorKey(this)}|${side}`);
