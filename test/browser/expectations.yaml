@@ -287,6 +287,25 @@ states:
       - "body|color"
       - "[data-chapter-body] h1|color"
       - "[data-chapter-body] p|color"
+  # More states of test_local_themes_browser.py, test_table_headers_browser.py,
+  # test_bless_browser.py and test_notice_center_browser.py.
+  local-theme-default-light:
+    artifact: test/test_local_themes_browser.py::default_page
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+  local-theme-default-dark:
+    artifact: test/test_local_themes_browser.py::default_page
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: dark, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+  local-theme-guided-card:
+    artifact: test/test_local_themes_browser.py::guided_card_contrast_page
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
   fixture-scrolling-desktop:
     artifact: test/test_artifact_browser.py::scrolling_fixture
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}

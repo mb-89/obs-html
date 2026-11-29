@@ -327,17 +327,25 @@ function pixels(value, base) {
 function lengthText(number) {
     return `${Math.round(number * 10000) / 10000}px`;
 }
-function computedFont(window, element, style) {
-    const sizeOf = (node) => {
-        if (!node || node.nodeType !== 1) return 16;
-        const own = ownStyle(window, node).fontSize;
-        return pixels(own, (unit) => unit === "rem" ? sizeOf(window.document.documentElement === node ? null
-            : window.document.documentElement) : sizeOf(node.parentElement)) ?? 16;
-    };
-    const size = sizeOf(element);
+function fontSizeOf(window, node) {
+    if (!node || node.nodeType !== 1) return 16;
+    const own = ownStyle(window, node).fontSize;
+    return pixels(own, (unit) => unit === "rem" ? fontSizeOf(window, window.document.documentElement === node ? null
+        : window.document.documentElement) : fontSizeOf(window, node.parentElement)) ?? 16;
+}
+// The computed `line-height` as Chromium resolves it: `normal` as it is, a number or a length in
+// pixels (happy-dom 21 keeps a unitless line height and a rem as written).
+function computedLineHeight(window, element, style) {
     const height = String(style.lineHeight || "normal").trim();
-    const line = height === "normal" ? "" : /^[\d.]+$/.test(height) ? lengthText(parseFloat(height) * size)
-        : lengthText(pixels(height, (unit) => unit === "rem" ? sizeOf(window.document.documentElement) : size) ?? size);
+    if (height === "normal") return height;
+    const size = fontSizeOf(window, element);
+    return /^[\d.]+$/.test(height) ? lengthText(parseFloat(height) * size)
+        : lengthText(pixels(height, (unit) => unit === "rem" ? fontSizeOf(window, window.document.documentElement) : size) ?? size);
+}
+function computedFont(window, element, style) {
+    const size = fontSizeOf(window, element);
+    const height = computedLineHeight(window, element, style);
+    const line = height === "normal" ? "" : height;
     const weight = FONT_WEIGHTS[style.fontWeight] || style.fontWeight || "400";
     return [style.fontStyle && style.fontStyle !== "normal" ? style.fontStyle : "",
         style.fontVariant === "small-caps" ? "small-caps" : "", weight === "400" ? "" : weight,
@@ -1209,6 +1217,7 @@ function installRecorded(window, page) {
                     const camel = String(property).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
                     if (PHYSICAL[camel]) return initial(PHYSICAL[camel], target[PHYSICAL[camel]]);
                     if (camel === "font") return computedFont(window, element, target);
+                    if (camel === "lineHeight") return computedLineHeight(window, element, target);
                     if (camel === "fontWeight") return FONT_WEIGHTS[target.fontWeight] || target.fontWeight;
                     const value = target.getPropertyValue(property);
                     return initial(camel, String(property).startsWith("--") ? value : resolvedValue(value));
@@ -1219,6 +1228,7 @@ function installRecorded(window, page) {
             if (typeof name === "string" && /^[a-z]/i.test(name) && name !== "length") {
                 page.ask("cascade", `${key}|${name}`);
                 if (name === "font") return computedFont(window, element, target);
+                if (name === "lineHeight") return computedLineHeight(window, element, target);
                 if (name === "fontWeight") return FONT_WEIGHTS[value] || value;
                 return initial(PHYSICAL[name] || name, value);
             }

@@ -297,8 +297,9 @@ What the moved files asked of the fake, each held by `test_fake_browser.py`:
   lost it; the end tag closes it in any case.
 - **Computed values as Chromium writes them.** A whole `light-dark()` pair in any property is the
   used scheme's colour, a `calc()` of pixel lengths is its length, and `font` is written with
-  pixel sizes and line height and a numeric weight, the font `table.js` measures in; `th` is bold.
-  A custom property keeps what it was given, as in Chromium.
+  pixel sizes and line height and a numeric weight, the font `table.js` measures in; `line-height`
+  is in pixels where it is a number or a length, and `th` is bold. A custom property keeps what it
+  was given, as in Chromium.
 - **`innerText`** breaks the line around every block-level child, a list item among them.
 - **A media change on an open page** gives its computed styles anew, so a print rule takes effect.
 - **A phone's state** is a touch device at its scale: `(pointer: coarse)` and `(hover: none)` match
