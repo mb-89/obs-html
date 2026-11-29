@@ -27,7 +27,7 @@ limit_seconds = 480
 
 # SE runs this repository's work, not the adapter: obs installs obs-html without it.
 [components.se]
-version = "^21.0"
+version = "^13.0"
 optional = true
 
 # The default style (README "Default style", spec/configuration.md): obs-html builds none in, and
