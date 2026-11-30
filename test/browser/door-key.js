@@ -20,13 +20,24 @@ function doorKey(element) {
         if (parent) {
             // By a mark set on the element, not identity: happy-dom can hand out a select element as a
             // proxy of the child its parent lists, and the mark reaches both.
-            const mark = Symbol("doorKey");
-            current[mark] = true;
+            let found = false;
             for (const sibling of parent.children) {
-                if (sibling === current || sibling[mark]) break;
+                if (sibling === current) {
+                    found = true;
+                    break;
+                }
                 if (sibling.localName === tag) position += 1;
             }
-            delete current[mark];
+            if (!found) {
+                position = 1;
+                const mark = Symbol("doorKey");
+                current[mark] = true;
+                for (const sibling of parent.children) {
+                    if (sibling[mark]) break;
+                    if (sibling.localName === tag) position += 1;
+                }
+                delete current[mark];
+            }
         }
         parts.unshift(`${tag}:${position}`);
         current = parent;

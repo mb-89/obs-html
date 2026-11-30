@@ -996,9 +996,8 @@ class FakePage {
     // ask a key more or less often than Chromium did between two scrolls, and still gets Chromium's
     // answer for where the page then stood.
     next(kind, key) {
-        if (this.ended) return undefined;
-        const answer = (this.recording?.answers || []).find((each) => each.step === this.reached);
-        const sequence = answer?.[kind]?.[key];
+        const sequence = this.recordedAt(kind)?.[key];
+        const answer = this.at?.answer;
         if (!sequence) return undefined;
         const counter = `${kind} ${key}`;
         if (answer["sequence-epochs"]) {
@@ -1020,8 +1019,15 @@ class FakePage {
     }
 
     // The answers of `kind` recorded within the step reached, where any.
+    // A step whose answers carry their scroll epoch (a `within: hits` state's) answers nothing once it
+    // ended (`ended`): the page then reads its answers after the step.
     recordedAt(kind) {
-        return (this.recording?.answers || []).find((each) => each.step === this.reached)?.[kind];
+        if (this.at?.recording !== this.recording || this.at.reached !== this.reached) {
+            this.at = {recording: this.recording, reached: this.reached,
+                answer: (this.recording?.answers || []).find((each) => each.step === this.reached)};
+        }
+        if (this.ended && this.at.answer?.["sequence-epochs"]) return undefined;
+        return this.at.answer?.[kind];
     }
 
     // Where a scrollIntoView of `key` within the step reached left each scroller (`scrolled`).
@@ -1040,25 +1046,14 @@ class FakePage {
     // The answer of the latest step reached that recorded `kind` for `key` (for the whole answer
     // where `key` is undefined), or undefined where no step did.
     recorded(kind, key) {
-        // By kind, each key's latest answer up to the step reached, built once per step and recording:
-        // a page asks thousands of keys in one step, a hit test every element's box.
-        if (this.latest?.recording !== this.recording || this.latest.reached !== this.reached) {
-            this.latest = {recording: this.recording, reached: this.reached, kinds: new Map()};
+        const answers = this.recording?.answers || [];
+        for (let index = answers.length - 1; index >= 0; index -= 1) {
+            const answer = answers[index];
+            if (answer.step > this.reached || !answer[kind]) continue;
+            if (key === undefined) return answer[kind];
+            if (Object.prototype.hasOwnProperty.call(answer[kind], key)) return answer[kind][key];
         }
-        let known = this.latest.kinds.get(kind);
-        if (!known) {
-            known = {whole: undefined, keys: new Map()};
-            for (const answer of this.recording?.answers || []) {
-                if (answer.step > this.reached || !answer[kind]) continue;
-                known.whole = answer[kind];
-                if (typeof answer[kind] === "object" && answer[kind] !== null && !Array.isArray(answer[kind])) {
-                    for (const [name, value] of Object.entries(answer[kind])) known.keys.set(name, value);
-                }
-            }
-            this.latest.kinds.set(kind, known);
-        }
-        if (key === undefined) return known.whole;
-        return known.keys.get(key);
+        return undefined;
     }
 
     // Work the page awaits outside happy-dom: it is busy until the promise settles.
@@ -1613,7 +1608,16 @@ function closedPopover(element) {
 }
 
 // The stand-ins and the door's default answers, installed in a page before its first script.
+// happy-dom's classes, and so their prototypes, are shared by every window of this process: a
+// stand-in on a prototype finds the page of the element it is called on, not the page that
+// installed it last.
+const WINDOW_PAGES = new WeakMap();
+function elementPage(element, fallback) {
+    return WINDOW_PAGES.get(element?.ownerDocument?.defaultView) || fallback;
+}
+
 function install(window, page) {
+    WINDOW_PAGES.set(window, page);
     const clock = page.clock;
     const timers = {
         setTimeout: (handler, delay, ...args) => clock.add(handler, delay, args, false),
@@ -2136,7 +2140,8 @@ function installLayout(window, page) {
     const recordedSize = (element, name) => {
         const key = doorKey(element);
         // Within a step that recorded each size the page read in order (`sizes-sequence`), the next.
-        const next = page.next("sizes-sequence", `${key}|${name}`);
+        const owner = elementPage(element, page);
+        const next = owner.recordedAt("sizes-sequence") ? owner.next("sizes-sequence", `${key}|${name}`) : undefined;
         if (next !== undefined) return next;
         page.ask("sizes", key);
         const recorded = page.recorded("sizes", key);
@@ -2278,7 +2283,10 @@ function installLayout(window, page) {
         scrollTop: Object.getOwnPropertyDescriptor(prototype, "scrollTop"),
         scrollLeft: Object.getOwnPropertyDescriptor(prototype, "scrollLeft")};
     const checkVisibility = prototype[HAPPY_DOM_OWN].checkVisibility;
+    const installed = page;
     window.Element.prototype.checkVisibility = function (...options) {
+        const page = elementPage(this, installed);
+        if (!page.recordedAt("visible-sequence")) return checkVisibility.apply(this, options);
         const key = doorKey(this);
         const next = page.next("visible-sequence", key);
         if (next !== undefined) return next;
@@ -2293,8 +2301,9 @@ function installLayout(window, page) {
         const own = prototype[HAPPY_DOM_OWN][name];
         Object.defineProperty(window.Element.prototype, name, {configurable: true,
             get() {
-                const next = page.next("scroll-sequence", `${doorKey(this)}|${side}`);
-                return next !== undefined ? next : own.get.call(this);
+                const owner = elementPage(this, page);
+                const next = owner.recordedAt("scroll-sequence") && owner.next("scroll-sequence", `${doorKey(this)}|${side}`);
+                return next !== undefined && next !== false && next !== null ? next : own.get.call(this);
             },
             set(value) { own.set.call(this, value); }});
     }

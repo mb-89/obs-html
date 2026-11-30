@@ -203,6 +203,16 @@ def test_the_history_api_fires_no_hashchange_and_a_fragment_navigation_fires_pop
     }""") == ["popstate", "hashchange"]
 
 
+def test_the_overflow_shorthand_computes_its_longhands(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, '<div class="one"></div><div class="two"></div><div class="three"></div>',
+                 "<style>.one { overflow: hidden; } .two { overflow: hidden auto; } "
+                 ".three { overflow-x: auto; } div.three { overflow: visible; }</style>")
+    assert page.evaluate("""() => ["one", "two", "three"].map((name) => {
+        const style = getComputedStyle(document.querySelector(`.${name}`));
+        return [style.overflowX, style.overflowY];
+    })""") == [["hidden", "hidden"], ["hidden", "auto"], ["visible", "visible"]]
+
+
 def test_the_cascade_still_applies_every_rule_that_can_match(tmp_path, fake_page) -> None:
     """The host skips a style rule whose subject needs an id, class or tag the element lacks; each
     kind of selector below still applies where it matches, and only there."""
