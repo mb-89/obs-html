@@ -17,7 +17,7 @@ steps:
 - call: obsPages.setPaged
   args:
   - false
-artifactDigest: sha256:2f0cde2bff13b257994391a0698236fdd9899fca98a3ebe938b9172e3515369e
+artifactDigest: sha256:2da2083422cfa93bbd2bfae723dc1cf12bf36cf7dc4fc0373dfc38c4e2b5ee93
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

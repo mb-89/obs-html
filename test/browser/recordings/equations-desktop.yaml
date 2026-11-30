@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: curves
-artifactDigest: sha256:93201070ce9a1df573c1f1186becb3c14be9e6749b7b5a6fbcf868a30b59d46d
+artifactDigest: sha256:238e07fd3288bc456b253ee732bd54677537e926c3454f08330a238fbbc87d12
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

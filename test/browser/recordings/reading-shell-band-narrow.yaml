@@ -16,7 +16,7 @@ steps:
   id: one-a
 - run: '() => [''error'', ''warning'', ''information''].forEach((severity) => globalThis.obsNotices.post({id: severity, severity,
     title: severity}))'
-artifactDigest: sha256:cc2b26cb7ae603b63e38d6ddef213bf31239a1085f33ecb67a4bfffb09c4e8c6
+artifactDigest: sha256:1da4aecfbd2b03c321aa7805296691c4f81a9a7ff225b7f2897713eca1727c6f
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

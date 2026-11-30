@@ -71,7 +71,7 @@ steps:
 - run: test/browser/control-coverage.js
   arg:
     check: true
-artifactDigest: sha256:5d0c74105fba50e9c882a7b69dbbadeffda710d6c8fe9f7552144baa8920ae7a
+artifactDigest: sha256:e3c6b2617470667c37a746b684cd8d53b5b8cbd162ce56dd0537d5dfc53be902
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -5220,6 +5220,7 @@ answers:
       - '@218'
       - '@222'
       - '@228'
+      - '@1353'
       drop: []
     image-size: {from: 5, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
@@ -5319,6 +5320,7 @@ answers:
     '@218': {border: [44, 307.73, 71.44, 28.8], rects: [[44, 307.73, 71.44, 28.8]]}
     '@222': {border: [121.03, 307.73, 63.11, 28.8], rects: [[121.03, 307.73, 63.11, 28.8]]}
     '@228': {border: [175, 80, 28, 28], rects: [[175, 80, 28, 28]]}
+    '@1353': {border: [35.39, 807.69, 24, 24], rects: [[35.39, 807.69, 24, 24]]}
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 700}
@@ -5746,6 +5748,7 @@ answers:
       - '@186'
       - '@192'
       - '@206'
+      - '@1353'
       drop: []
     image-size: {from: 7, add: [], drop: []}
     media: {from: 0, add: [], drop: []}

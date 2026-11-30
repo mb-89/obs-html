@@ -23,7 +23,7 @@ steps:
   wait: '#sweeps--block-cap.figure-plot-ready:not(.equation-computing) .parallel-axis-line'
 - press: null
   key: Escape
-artifactDigest: sha256:ab1f1c81062977e45f212156b810a1d823bee8e5160005287607046b19f473a6
+artifactDigest: sha256:293548b651255cbdeec46a4c802c6f8ecf44a850dfa76a954c9f4a018c530f17
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

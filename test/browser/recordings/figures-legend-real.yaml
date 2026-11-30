@@ -33,7 +33,7 @@ steps:
     = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left
     >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom
     + 1; }
-artifactDigest: sha256:b80b667c9d1c0b581aa7c7b938b5fb26dbdcffdb6076c92add86fbe62b12ea1e
+artifactDigest: sha256:3f273d20632a46024b9a8731459f535a3c2f63cbf5301d566e48fef5429b87dc
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

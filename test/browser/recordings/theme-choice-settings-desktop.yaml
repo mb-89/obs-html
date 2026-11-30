@@ -13,7 +13,7 @@ context:
 steps:
 - open: page
 - run: () => obsArtifact.openBar('settings')
-artifactDigest: sha256:4f26fdc65f0c71c8448ea0daabfd7ee4a260844f677bf9eed53d22245f239d18
+artifactDigest: sha256:f194b931a7cf2d0b3ac2f110cb71bced7ad914e5ac283f9ea42b446d7e089d03
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

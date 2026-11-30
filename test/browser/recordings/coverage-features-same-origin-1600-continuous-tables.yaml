@@ -71,7 +71,7 @@ steps:
 - run: test/browser/control-coverage.js
   arg:
     check: true
-artifactDigest: sha256:5d0c74105fba50e9c882a7b69dbbadeffda710d6c8fe9f7552144baa8920ae7a
+artifactDigest: sha256:e3c6b2617470667c37a746b684cd8d53b5b8cbd162ce56dd0537d5dfc53be902
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -83,6 +83,8 @@ answers:
     - '@544'
     - '@576'
     - '@577'
+    - '@1202'
+    - '@1203'
     - '@1528'
     - '@1531'
     image-size:
@@ -102,11 +104,14 @@ answers:
     - '@223'
     - '@544'
     - '@577'
+    - '@1202'
     - '@1528'
     - '@1529'
     - '@1531'
     - '@1532'
     sizes:
+    - '@1205'
+    - '@1213'
     - '@1528'
     - '@1531'
     text-width:
@@ -396,8 +401,6 @@ answers:
       - '@1126'
       - '@1137'
       - '@1145'
-      - '@1205'
-      - '@1213'
       drop: []
     text-width:
       from: 0

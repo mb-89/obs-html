@@ -19,7 +19,7 @@ steps:
   until: () => document.querySelector('[data-active-chapter]')?.dataset.chapter === 'chapter'
 - assign: '[data-chapter-scroll]'
   set: {scrollTop: 0}
-artifactDigest: sha256:a762b876e1c5333e7db0e06601ae7ce5672fa8148f5c61f3fb77fee64a887590
+artifactDigest: sha256:af4c757b28b2819608035996aa739cc9f84ea5953546923ba97133a62f4f09cf
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

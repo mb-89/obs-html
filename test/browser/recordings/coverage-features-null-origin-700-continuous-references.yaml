@@ -71,7 +71,7 @@ steps:
 - run: test/browser/control-coverage.js
   arg:
     check: true
-artifactDigest: sha256:5d0c74105fba50e9c882a7b69dbbadeffda710d6c8fe9f7552144baa8920ae7a
+artifactDigest: sha256:e3c6b2617470667c37a746b684cd8d53b5b8cbd162ce56dd0537d5dfc53be902
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
@@ -3029,23 +3029,24 @@ answers:
     image-size: {from: 5, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
-      from: 4
+      from: 2
       add:
+      - '@0'
       - '@144'
       - '@145'
       - '@146'
       - '@147'
       - '@151'
       - '@158'
-      - '@741'
       drop:
-      - '@163'
-      - '@164'
-      - '@165'
-      - '@166'
-      - '@170'
-      - '@606'
+      - '@648'
+      - '@650'
+      - '@657'
       - '@663'
+      - '@679'
+      - '@694'
+      - '@706'
+      - '@718'
     box-sequence:
     - '@648'
     - '@657'
@@ -3562,7 +3563,6 @@ answers:
       - '@115'
       - '@121'
       - '@135'
-      - '@650'
       drop:
       - '@163'
       - '@164'
@@ -3570,7 +3570,6 @@ answers:
       - '@166'
       - '@170'
       - '@606'
-      - '@663'
     box-sequence:
       from: 2
       add:
@@ -4998,7 +4997,6 @@ answers:
       - '@586'
       - '@591'
       - '@600'
-      - '@650'
       drop:
       - '@0'
       - '@163'
@@ -5006,7 +5004,6 @@ answers:
       - '@165'
       - '@166'
       - '@170'
-      - '@663'
     box-sequence:
       from: 4
       add:

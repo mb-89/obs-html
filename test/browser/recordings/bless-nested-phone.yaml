@@ -16,7 +16,7 @@ steps:
   id: child
 - click: '[data-bless-key="pick"]'
 - run: () => [...document.querySelectorAll("[data-bless-pick]:not([data-bless-pick$=':none'])")].at(-1).click()
-artifactDigest: sha256:1666d8e72cc9806b23c6a063804c8a3862436ef4b01ad50679078be79a4a314a
+artifactDigest: sha256:902d63d05aa8369bbeb836287f556f4b28d7265bb4affd36c57745a144454ec9
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

@@ -28,7 +28,7 @@ steps:
 - dblclick: '[data-dock-region=''right''] > [data-bar-resize]'
   nth: 1
 - dblclick: '[data-dock-region=''right''] > [data-bar-resize]'
-artifactDigest: sha256:721b4eb680c8b26b169c2106bb2c1377d5a7a9cb98892bc72c4f3fce596f1f81
+artifactDigest: sha256:e420f3e4d60d2eb8f8abab90e7d9c2d9b6a369a584387100a1320aa89de07376
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

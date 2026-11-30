@@ -17,7 +17,7 @@ steps:
 - assign: '[data-chapter-scroll]'
   set: {scrollTop: 0}
 - click: '[data-active-chapter] a.internal-link[href$=''closing'']'
-artifactDigest: sha256:128ab91be4249f429c8e5db72c217e6cccf49f469b6240678bf1528b285b3b50
+artifactDigest: sha256:b1fa081ae990b828eca1901df47648bce8085c4e457b7537e41feff6cb34af59
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

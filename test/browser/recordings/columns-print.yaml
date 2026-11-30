@@ -13,7 +13,7 @@ context:
 steps:
 - open: page
 - print: book
-artifactDigest: sha256:96fb796514425049064acea10e6bf3c768e791ab092ae63786ea4acd01cba0e2
+artifactDigest: sha256:dd2aaa99974bcad05eaa15535a5ccb17cd5edff3a2bd08f90e0372a3f7bf01aa
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

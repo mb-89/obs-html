@@ -17,7 +17,7 @@ steps:
 - wait: '[data-active-chapter] .data-table-shell'
 - run: async () => { await obsArtifact.activateChapter("pipes"); await obsArtifact.whenChapterReady(); }
 - wait: '[data-active-chapter] table[data-node-id=''table-long'']'
-artifactDigest: sha256:d7dc93251e7ae348efd5f40de333420dc08135a6634bb01785559fc14bb7cdb8
+artifactDigest: sha256:5d9a199974417dc4d27ec8b0d597c3795dfc638c9d0f9a947103d3c50bcbb846
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

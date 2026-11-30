@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: one
-artifactDigest: sha256:27968512f92a63d07f3c9c439f607367cdef26cd718f9d725d18cafba80869e2
+artifactDigest: sha256:b80d0820432a43e2078b811cab63effa1969e384981257e6f5aed62cc4496b0b
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
