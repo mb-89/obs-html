@@ -43,6 +43,10 @@ the candidate and refuses a release that is not major where that suite fails. A 
 where the major number rises, or the minor number below 1.0.0. The script's docstring defines the
 public surface.
 
+The landing that makes a breaking change adds its section to [docs/upgrading.md](upgrading.md),
+headed `## obs-html <major>.<minor>` below 1.0, with each change's steps and check; SE's upgrade
+guide links that guide rather than copying it.
+
 ## Branch cleanup
 
 `.github/workflows/clean-branches.yml` deletes spent branches, as no session can delete one itself.
