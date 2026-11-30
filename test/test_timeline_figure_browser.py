@@ -12,12 +12,13 @@ a phone's width as its states timeline-phone-light and timeline-phone-dark, and 
 as its state timeline-anchor, from their recordings (test/browser/browser-door.md).
 """
 import json
-import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+
+import command_line
 
 from browser import door
 
@@ -83,7 +84,7 @@ def timeline_document() -> dict:
     """The Document of the browser door's state timeline-desktop (test/browser/expectations.yaml): the
     vault ``_vault`` writes, built through the core in the current folder."""
     _vault(Path("vault"))
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(Path("vault") / "manifest.md"),
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(Path("vault") / "manifest.md"),
                     "--document", "timeline.json"], check=True)
     return json.loads(Path("timeline.json").read_text(encoding="utf-8"))
 

@@ -6,12 +6,12 @@ once, and compares. A vault the core refuses fails naming the vault and the core
 stale Document fails naming the first JSON path that differs and the command that rebuilds it.
 """
 import json
-import subprocess
 
 import pytest
 
 from conftest import CORE_ROOT, ROOT, built_once
 from fixtures import build_documents
+import command_line
 
 DOCUMENTS = ROOT / "test" / "fixtures" / "documents"
 REBUILD = "uv run python test/fixtures/build_documents.py <obs checkout> {name}"
@@ -26,7 +26,7 @@ def rebuilt(tmp_path_factory):
 
         def run(command, **options):
             processes.append(command[:command.index("python") + 1] if "python" in command else command)
-            return subprocess.run(command, **options)
+            return command_line.run(command, **options)
 
         refused = build_documents.build(CORE_ROOT, [], folder, offline=True, run=run)
         (folder / "refused.json").write_text(json.dumps(refused), encoding="utf-8")

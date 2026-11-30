@@ -20,6 +20,9 @@ from obs_html.errors import InputError
 from obs_html.render import BROWSER_KEYWORDS, base_definition_error, render
 from test_dom import run_artifact_dom_contract
 
+# The DOM runner runs in the test process's one Node.js (test/node_host.py), started by its fixture.
+pytestmark = pytest.mark.usefixtures("node_host")
+
 
 CONFIG = load_config()
 REGISTERS = json.loads((ROOT / "test" / "fixtures" / "documents" / "registers.json").read_text(encoding="utf-8"))

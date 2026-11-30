@@ -12,7 +12,6 @@ at its recorded states: a desktop (1280 by 720) and a phone (390 by 844), the ho
 emulated phone (conftest.py, PHONE_CONTEXT) of 390 and of 1200 px, and the option rows' on a phone
 of 390 px and a desktop of 1200 px.
 """
-import subprocess
 import sys
 from pathlib import Path
 
@@ -21,6 +20,7 @@ import pytest
 from browser import door
 from conftest import ROOT
 from obs_html import cli
+import command_line
 
 DECK = ROOT / "test" / "fixtures" / "phone-deck" / "manifest.md"
 OTHERS_DECK = ROOT / "test" / "fixtures" / "others-deck" / "manifest.md"
@@ -38,7 +38,7 @@ STEPS = {(DESKTOP, "three"): 1, (DESKTOP, "five"): 2, (PHONE, "three"): 1}
 
 def phone_deck(source: Path = DECK) -> str:
     """The artifact of both states: the phone deck, built through the core in the current folder."""
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(source), "--document", "deck.json"], check=True)
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(source), "--document", "deck.json"], check=True)
     assert cli.main(["deck.json", "deck.html"]) == 0
     return Path("deck.html").read_text(encoding="utf-8")
 

@@ -39,6 +39,7 @@ ADAPTER = Path(__file__).parents[2]
 # where this adapter was the folder adapters/html: located() reads such a path in this repository and
 # any other in the core's checkout.
 from conftest import CORE_ROOT as ROOT  # noqa: E402
+import command_line
 PREFIX = "adapters/html/"
 SHOWN = PREFIX + "test/parity/features.md"
 
@@ -158,10 +159,9 @@ def adapter_options() -> set[str]:
 
 def core_options() -> set[str]:
     """obs-document's options, read from its help: this adapter imports nothing of the core."""
-    import subprocess
     import sys
 
-    result = subprocess.run([sys.executable, "-m", "obs.document", "--help"], capture_output=True, text=True,
+    result = command_line.run([sys.executable, "-m", "obs.document", "--help"], capture_output=True, text=True,
                             encoding="utf-8", check=True)
     return set(re.findall(r"(?<![\w-])(--[a-z][\w-]*)", result.stdout))
 

@@ -20,7 +20,6 @@ import io
 import json
 import os
 import shutil
-import subprocess
 import zipfile
 from pathlib import Path
 
@@ -31,6 +30,7 @@ from obs_html import reproduce
 from obs_html.cli import main as obs_html
 from obs_html.source_archive import embedded
 from spec_artifact import run, uv
+import command_line
 
 OFFLINE_DOCUMENT = CORE_ROOT / "test" / "offline_obs_document.py"
 """The core's obs-document without the network."""
@@ -97,7 +97,7 @@ def test_reproduce_rebuilds_obs_spec_from_its_archive_with_the_references_entry(
     environment = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
     environment.update({name: value.replace(str(checkout), str(CORE_ROOT))
                         for name, value in rebuild.environment.items()})
-    result = subprocess.run(_offline(rebuild.command, checkout), cwd=here, env=environment, text=True,
+    result = command_line.run(_offline(rebuild.command, checkout), cwd=here, env=environment, text=True,
                             encoding="utf-8", capture_output=True, timeout=900)
 
     assert result.returncode == 0, f"{result.stdout[-2000:]}{result.stderr[-2000:]}"

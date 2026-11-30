@@ -25,6 +25,8 @@ def test_help_is_the_complete_cli_reference(capsys) -> None:
         assert option in output
 
 
+@pytest.mark.spawns("contract: command line, the real obs-html command ends as test/command_line.py's fake "
+                    "assumes: its exit code, stdout and stderr")
 def test_installed_command_renders_through_the_adapter_contract(tmp_path) -> None:
     destination = tmp_path / "out" / "artifact.html"
     completed = subprocess.run(

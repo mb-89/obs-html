@@ -19,7 +19,6 @@ from container query units, is the fake's cascade at the band's recorded box.
 """
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -33,6 +32,7 @@ from browser.fake_page import expect
 from conftest import CORE_ROOT, built_once
 from documents import chapter, document, heading, paragraph
 from obs_html import cli
+import command_line
 
 DECK = CORE_ROOT / "spec" / "examples" / "bless-deck" / "manifest.md"
 ANSWERS_SCHEMA = CORE_ROOT / "src" / "obs" / "answers.schema.json"
@@ -50,7 +50,7 @@ first bless chapter, and a plain artifact on a phone."""
 
 def _artifact(folder: Path, name: str, answers: Path | None = None) -> Path:
     """The deck's Document, as obs-document builds it (with ``answers``, --answers), and its artifact."""
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(folder / f"{name}.json"),
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(folder / f"{name}.json"),
                     *(["--answers", str(answers)] if answers else [])], check=True)
     assert cli.main([str(folder / f"{name}.json"), str(folder / f"{name}.html")]) == 0
     return folder / f"{name}.html"
@@ -758,7 +758,7 @@ def test_a_comment_with_no_verdict_is_sent_and_a_confirmed_send_clears_the_draft
     expect(page.locator("[data-bless-pill]")).to_have_text("Blessed · sent")
     assert _typed(page) == ""
 
-    subprocess.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(tmp_path / "read.json"),
+    command_line.run([sys.executable, "-m", "obs.document", "--source", str(DECK), "--document", str(tmp_path / "read.json"),
                     "--answers", str(tmp_path / "answers.json")], check=True)
     chapters = {chapter["id"]: chapter for chapter in json.loads((tmp_path / "read.json").read_text())["chapters"]}
     assert chapters["record"]["bless"] == {"version": versions["record"], "comment": payload["verdicts"][0]}

@@ -10,7 +10,6 @@ mouse (browser/browser-door.md, Classification).
 """
 import copy
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -21,6 +20,7 @@ from browser import door
 from conftest import FIXTURE, ROOT, built_once
 from core_calls import unresolved_targets, with_ids
 from documents import chapter, document as build_document, heading, node, paragraph
+import command_line
 
 pytestmark = pytest.mark.dom
 DOCUMENTS = sorted((ROOT / "test" / "fixtures" / "documents").glob("*.json"))
@@ -441,9 +441,9 @@ def _fields_vault(folder: Path, core_root: Path) -> None:
     (vault / "chapter.md").write_text(FIELDS_NOTE, encoding="utf-8")
     (vault / "only.md").write_text("---\nowner: ana\n---\n", encoding="utf-8")
     run = [sys.executable, "-m"]
-    subprocess.run([*run, "obs.capabilities", "--notes", str(core_root / "spec" / "capabilities"),
+    command_line.run([*run, "obs.capabilities", "--notes", str(core_root / "spec" / "capabilities"),
                     "--output", str(folder / "capabilities.json")], check=True)
-    subprocess.run([*run, "obs.document", "--source", str(vault / "manifest.md"),
+    command_line.run([*run, "obs.document", "--source", str(vault / "manifest.md"),
                     "--document", str(folder / "document.json"),
                     "--capability-reference", str(folder / "capabilities.json")], check=True)
     (folder / "artifact.html").write_text(

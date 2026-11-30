@@ -17,6 +17,9 @@ from obs_html.render import render
 from obs_html.artifact_data import decode_artifact_data
 from test_dom import CONFIG, run_artifact_dom_contract
 
+# The runner runs in the test process's one Node.js (test/node_host.py), started by its fixture.
+pytestmark = pytest.mark.usefixtures("node_host")
+
 
 DOCUMENTS = ROOT / "test" / "fixtures" / "documents"
 
