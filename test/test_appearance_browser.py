@@ -1,15 +1,19 @@
-"""Appearance in Claude's artifact viewer: the chosen appearance decides every colour the reader sees.
+"""Appearance: the chosen appearance decides every colour the reader sees.
 
-The design owner is spec/artifact-ui.md (Appearance). Each test opens the artifact in
-the viewer fixture (test/browser/viewer.py) with the host in dark and in light
-`prefers-color-scheme`; nothing the artifact shows may take a colour from the host.
+The design owner is spec/artifact-ui.md (Appearance). Each test opens the artifact on the fake
+browser (test/browser/browser-door.md) from the browser door's state appearance-dark or
+appearance-light, the host's `prefers-color-scheme` dark or light, whose recordings read the painted
+colours these tests check, so the fake's cascade is held to Chromium's (test/test_browser_door.py);
+nothing the artifact shows may take a colour from the host. The fake has no frames, so the artifact
+is the top-level page, as it is in the viewer's frame.
 """
 import re
 
 import pytest
 
 from artifacts import artifact_html
-from browser.viewer import HOST_SCHEMES, open_viewer
+from browser import door
+from browser.viewer import HOST_SCHEMES
 from documents import chapter, document, heading, paragraph
 
 # appearance -> the root's color-scheme
@@ -46,6 +50,12 @@ def appearance_artifact(appearance: str | None = None) -> str:
 
 
 def rgba(value: str) -> tuple[float, float, float, float]:
+    """A computed colour as Chromium writes it, ``rgb()`` or ``rgba()``, or as the fake's cascade
+    gives a ``light-dark()`` colour, ``#rrggbb`` or ``#rrggbbaa`` (browser-door.md, light-dark())."""
+    hexed = re.fullmatch(r"#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?", value, re.IGNORECASE)
+    if hexed:
+        red, green, blue, alpha = (int(each, 16) if each else None for each in hexed.groups())
+        return float(red), float(green), float(blue), (alpha / 255 if alpha is not None else 1.0)
     match = re.fullmatch(r"rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)", value)
     assert match, f"unparsed computed colour {value!r}"
     red, green, blue, alpha = match.groups()
@@ -73,11 +83,21 @@ def choose(frame, appearance: str) -> None:
     }""", appearance)
 
 
-def open_chapter(tmp_path, reader_browser, errors, host_scheme, appearance: str | None = None):
-    _page, frame = open_viewer(tmp_path, reader_browser, errors, appearance_artifact(appearance), host_scheme)
-    frame.locator('[data-step="1"]').first.click()
-    frame.locator("[data-chapter-body] p").wait_for()
-    return frame
+def open_chapter(fake_page, door_artifact, tmp_path, errors, host_scheme, appearance: str | None = None):
+    """The test page on the fake browser at its first chapter, from the state appearance-<host_scheme>;
+    with ``appearance``, the page whose manifest declares it, at its own address with the same
+    recording. ``errors`` collects page errors and console errors, as the viewer fixture's do."""
+    name = f"appearance-{host_scheme}"
+    url = None
+    if appearance:
+        variant = tmp_path / f"appearance-{appearance}.html"
+        variant.write_text(appearance_artifact(appearance), encoding="utf-8")
+        url = variant.as_uri()
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    fake_page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+    door.open_recorded(fake_page, name, door_artifact(name), url=url)
+    fake_page.locator("[data-chapter-body] p").wait_for()
+    return fake_page
 
 
 def selected(frame) -> str:
@@ -99,12 +119,11 @@ def assert_near_black_page(colours: dict) -> None:
         assert luminance(colours[element]["color"]) > 0.5, f"{element} text {colours[element]}"
 
 
-@pytest.mark.hot("appearance-dark")
-@pytest.mark.browser
-def test_opening_follows_a_dark_system_scheme(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_opening_follows_a_dark_system_scheme(fake_page, door_artifact, tmp_path) -> None:
     """A page that declares no obsHtml.appearance opens in System: near-black in a dark scheme."""
     errors: list[str] = []
-    frame = open_chapter(tmp_path, reader_browser, errors, "dark")
+    frame = open_chapter(fake_page, door_artifact, tmp_path, errors, "dark")
     colours = frame.evaluate(COLOURS)
 
     assert_near_black_page(colours)
@@ -113,12 +132,11 @@ def test_opening_follows_a_dark_system_scheme(tmp_path, reader_browser) -> None:
     assert errors == []
 
 
-@pytest.mark.hot("appearance-light")
-@pytest.mark.browser
-def test_opening_follows_a_light_system_scheme(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_opening_follows_a_light_system_scheme(fake_page, door_artifact, tmp_path) -> None:
     """The same page in a light scheme is white with black text."""
     errors: list[str] = []
-    frame = open_chapter(tmp_path, reader_browser, errors, "light")
+    frame = open_chapter(fake_page, door_artifact, tmp_path, errors, "light")
     colours = frame.evaluate(COLOURS)
 
     assert_white_page(colours)
@@ -127,11 +145,10 @@ def test_opening_follows_a_light_system_scheme(tmp_path, reader_browser) -> None
     assert errors == []
 
 
-@pytest.mark.hot("appearance-dark")
-@pytest.mark.browser
-def test_a_declared_light_appearance_opens_light_in_a_dark_host(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_a_declared_light_appearance_opens_light_in_a_dark_host(fake_page, door_artifact, tmp_path) -> None:
     errors: list[str] = []
-    frame = open_chapter(tmp_path, reader_browser, errors, "dark", "light")
+    frame = open_chapter(fake_page, door_artifact, tmp_path, errors, "dark", "light")
     colours = frame.evaluate(COLOURS)
 
     assert_white_page(colours)
@@ -140,11 +157,10 @@ def test_a_declared_light_appearance_opens_light_in_a_dark_host(tmp_path, reader
     assert errors == []
 
 
-@pytest.mark.hot("appearance-light")
-@pytest.mark.browser
-def test_a_declared_dark_appearance_opens_dark_in_a_light_host(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_a_declared_dark_appearance_opens_dark_in_a_light_host(fake_page, door_artifact, tmp_path) -> None:
     errors: list[str] = []
-    frame = open_chapter(tmp_path, reader_browser, errors, "light", "dark")
+    frame = open_chapter(fake_page, door_artifact, tmp_path, errors, "light", "dark")
     colours = frame.evaluate(COLOURS)
 
     assert_near_black_page(colours)
@@ -155,14 +171,13 @@ def test_a_declared_dark_appearance_opens_dark_in_a_light_host(tmp_path, reader_
     assert errors == []
 
 
-@pytest.mark.hot("appearance-print")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("host_scheme", HOST_SCHEMES)
-def test_printing_is_light_in_every_appearance_and_scheme(tmp_path, reader_browser, host_scheme) -> None:
+def test_printing_is_light_in_every_appearance_and_scheme(fake_page, door_artifact, tmp_path, host_scheme) -> None:
     """artifact-ui.md: printing always uses light colours, whatever the appearance and the system scheme."""
     errors: list[str] = []
-    page, frame = open_viewer(tmp_path, reader_browser, errors, appearance_artifact(), host_scheme)
-    page.emulate_media(media="print")
+    frame = open_chapter(fake_page, door_artifact, tmp_path, errors, host_scheme)
+    frame.emulate_media(media="print")
     for appearance in APPEARANCES:
         choose(frame, appearance)
         colours = frame.evaluate("""() => Object.fromEntries(["html", "body"].map((selector) => {
@@ -175,12 +190,11 @@ def test_printing_is_light_in_every_appearance_and_scheme(tmp_path, reader_brows
     assert errors == []
 
 
-@pytest.mark.hot("appearance-light", "appearance-dark")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("host_scheme", HOST_SCHEMES)
-def test_each_appearance_paints_its_own_opaque_readable_colours(tmp_path, reader_browser, host_scheme) -> None:
+def test_each_appearance_paints_its_own_opaque_readable_colours(fake_page, door_artifact, tmp_path, host_scheme) -> None:
     errors: list[str] = []
-    frame = open_chapter(tmp_path, reader_browser, errors, host_scheme)
+    frame = open_chapter(fake_page, door_artifact, tmp_path, errors, host_scheme)
     seen = {}
     for appearance in APPEARANCES:
         choose(frame, appearance)
@@ -199,11 +213,10 @@ def test_each_appearance_paints_its_own_opaque_readable_colours(tmp_path, reader
     assert errors == []
 
 
-@pytest.mark.hot("appearance-light", "appearance-dark")
-@pytest.mark.browser
-def test_switching_appearance_recolours_at_once_with_native_controls(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_switching_appearance_recolours_at_once_with_native_controls(fake_page, door_artifact, tmp_path) -> None:
     errors: list[str] = []
-    frame = open_chapter(tmp_path, reader_browser, errors, "light")
+    frame = open_chapter(fake_page, door_artifact, tmp_path, errors, "light")
     choose(frame, "light")
     light = frame.evaluate(COLOURS)
 
@@ -216,12 +229,11 @@ def test_switching_appearance_recolours_at_once_with_native_controls(tmp_path, r
     assert errors == []
 
 
-@pytest.mark.hot("appearance-light", "appearance-dark")
-@pytest.mark.browser
-def test_dark_is_a_near_black_page_with_white_headings_and_light_grey_text(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_dark_is_a_near_black_page_with_white_headings_and_light_grey_text(fake_page, door_artifact, tmp_path) -> None:
     """Dark is the look the owner chose; Light keeps the white page with black text."""
     errors: list[str] = []
-    frame = open_chapter(tmp_path, reader_browser, errors, "light")
+    frame = open_chapter(fake_page, door_artifact, tmp_path, errors, "light")
     choose(frame, "light")
     light = frame.evaluate(COLOURS)
     choose(frame, "dark")

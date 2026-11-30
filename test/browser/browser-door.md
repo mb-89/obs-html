@@ -47,59 +47,57 @@ tests go. The reason names each test that goes the other way.
 | File | Class | Package | Reason |
 |---|---|---|---|
 | `test_answers_browser.py` | logic | moved by `more-logic-to-fake-browser` | The answers' sink and the served page's post are payload and routing logic; no test measures the page. |
-| `test_appearance_browser.py` | hot | recorded by `hot-tests-record` | Each appearance's painted colours, opaque and readable, in each system scheme and in print: computed colour is the browser's cascade. Its states `appearance-light`, `appearance-dark` and `appearance-print` read the painted colours it checks, which the fake's cascade is held to. |
-| `test_artifact_browser.py` | hot | recorded by `hot-tests-record` | The print book, a centred title page, a bar that follows the pointer and gutters clear of the arrow are layout. Except `test_figures_draw_their_plot_and_sankey` and `test_base_tables_evaluate_document_records_and_marks_show_their_icon`, which move to the fake. |
+| `test_appearance_browser.py` | logic | moved by `spawn-free-browser-tests` | Each appearance's painted colours, opaque and readable, in each system scheme and in print, from the fake's cascade, which the states `appearance-light` and `appearance-dark` hold to Chromium's painted colours (their reads). |
+| `test_artifact_browser.py` | logic | moved by `spawn-free-browser-tests` | The print book, a centred title page, figures, Base tables, a bar that follows the pointer and gutters clear of the arrow, from recorded states (`fixture-scrolling-desktop`, `fixture-print-book`, `fixture-title-page` with its text rects, `fixture-bar-*`, `fixture-review-scrolling` and `fixture-review-paged`). |
 | `test_attachment_editions.py` | logic | moved by `viewer-logic-to-fake-browser` | The editions' download offers and their bytes. The undecided-downloads help comes from the viewer frame's recorded refusals and address. |
 | `test_attachment_replacement_browser.py` | logic | moved by `more-logic-to-fake-browser` | The trusted extension's one transaction over records; no layout. |
 | `test_bars.py` | logic | moved by `layout-logic-to-fake-browser` | Bar discovery and the dock's order are DOM. Except `test_native_splitter_anchors_and_neighbor_only_geometry`, which measures the splitter's geometry and stays hot. |
-| `test_bless_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Verdicts, drafts in session storage, Send's payload, the answered deck, screens' walk and the swipe are runtime state, from the recorded states `bless-deck-desktop`, `bless-deck-phone` and `bless-plain-phone`. Except the band and pill fits: `test_the_pill_and_keys_show_only_on_asking_chapters_and_the_page_fits_a_phone`, `test_the_band_holds_every_key_in_one_row_at_phone_width_with_the_notices_shown`, `test_the_pill_keeps_its_text_while_the_band_has_room`, `test_the_band_of_a_nested_bless_chapter_fits_at_360_px`, `test_the_pill_names_the_pick_by_its_short_name_where_the_band_has_room`, `test_the_deck_opens_in_screens_on_a_phone_that_fit_and_walk_by_swipe_and_keys` and `test_printing_from_screens_prints_each_screen_from_a_new_page_without_a_page_frame`, which stay hot. |
+| `test_bless_browser.py` | logic | moved by `spawn-free-browser-tests` | Verdicts, drafts in session storage, Send's payload, the answered deck, screens' walk and the swipe are runtime state, from the recorded states `bless-deck-desktop`, `bless-deck-phone` and `bless-plain-phone`; the band's and the pill's fits, the screens on a phone and their print read Chromium's boxes from `bless-band-phone`, `bless-notices-phone-360` and `-390`, `bless-pill-text-desktop`, `bless-screens-phone-360` and `-390`, `bless-nested-phone` and `bless-pill-<width>`, whose steps take the reader's actions, and the pill's font size, set in container query units, from the fake's cascade at the band's recorded box. |
+| `test_browser_contract.py` | hot | recorded by `spawn-free-browser-tests` | The browser door's one contract test: every state's recorded answers and the fake's print of the fixture held to the one Chromium. |
 | `test_browser_door.py` | logic | added by `browser-door-recorder` | The conformance check: the fake's computed answers held to the recordings, and the fake answering a recorded box, text width and refusal. |
-| `test_callouts_embeds_attachments.py` | hot | recorded by `hot-tests-record` | Two of its three browser tests are painted tones and a bottom line that leads its page in every layout. Except `test_a_parent_s_preview_begins_with_its_bottom_line_and_holds_no_child_s_lead`, which moves to the fake. |
+| `test_callouts_embeds_attachments.py` | logic | moved by `hot-tests-record` | Its painted tones and a bottom line that leads its page in every layout read Chromium's cascade and boxes from the recorded states `callout-tones-desktop`, `bottom-lines-desktop`, `bottom-lines-scrolling` and `bottom-lines-narrow`; the preview is DOM. |
 | `test_cards_counts_quantities_browser.py` | logic | moved by `fake-browser-door` | Counts and drill-downs over the selection chain: pure runtime logic. |
-| `test_chapter_sweep_browser.py` | hot | recorded by `hot-tests-record` | Every chapter opens and scrolls at real viewports with and without reduced motion, and a locked page fails its sweep: the browser's scrolling and main thread. Since `hot-tests-on-change` its pages are leases of the one Chromium, a phone's drawn at device scale 1: each step runs as a task of the page and Playwright bounds its answer, so a locked page fails at its bound and its page is closed. Its answer is that every step answers with no page error, which is no measurement the fake replays, so it names no recording. |
-| `test_columns_browser.py` | hot | recorded by `hot-tests-record` | Side by side at the weights, stacked when narrow and printed side by side are layout. Except `test_a_comment_on_a_block_in_the_right_column_anchors_to_it_after_a_reload` and `test_search_finds_a_columns_text_and_the_filter_reads_its_marked_paragraph`, which move to the fake. |
-| `test_comments_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | The resolved model, review items, selections, resolve state and painted quotes are DOM and runtime state; selections are made with the fake's Selection API, not by dragging the mouse. Except `test_a_cards_click_scrolls_its_block_into_view_and_scrolling_marks_the_cards_on_screen`, which stays on the real browser: what lies inside the chapter's scroll box after a scroll is layout, and no state records its page. And the tests that open a fixture whose paged chapter holds an image figure (`document.json`, `figures.json`, `figure-references.json`) stay on the real browser for now: `test_every_review_item_of_a_paged_figure_fixture_is_a_block_of_its_chapter`, `test_the_bar_shows_the_resolved_model_and_a_reviewed_copy_shows_the_same_states`, `test_a_selection_across_blocks_targets_the_block_it_starts_in`, `test_a_readers_resolve_of_anothers_comment_is_their_own_state_entry_and_only_own_bodies_edit`, `test_a_reopened_reviewed_copy_paints_a_comment_on_its_quote` and `test_a_copy_saved_by_3_9_0_reopens_with_each_highlight_on_its_quote`. With computed block margins, no default box holds a paged figure, and pagination's measuring pages are gone before a recording is taken. |
+| `test_chapter_sweep_browser.py` | logic | moved by `spawn-free-browser-tests` | Every chapter of every fixture opens and is scrolled at both viewports with and without reduced motion with no page error, and a locked page fails its sweep naming its chapter while the next sweep runs in a fresh page: the runtime's own work, on the fake's pages. The fake stops a task that runs past its bound, as a hang monitor does, and every later wait on that page goes unanswered; its scroller has the door's default size, so each chapter is one scroll step. |
+| `test_columns_browser.py` | logic | moved by `spawn-free-browser-tests` | Side by side at the weights, stacked when narrow or in review, in every layout and in the print book, from the recorded boxes of `columns-desktop`, `columns-narrow`, `columns-review`, `columns-print` and the three layout states; comments and search on the fake. |
+| `test_comments_browser.py` | logic | moved by `spawn-free-browser-tests` | The resolved model, review items, selections, resolve state and painted quotes are DOM and runtime state; selections are made with the fake's Selection API, not by dragging the mouse. The fixtures whose paged chapter holds an image figure open on the fake's paper default. What lies inside the chapter's scroll box after a card's click and a scroll is the state `comments-fields-cards`, the core-built fields Document in the scrolling layout, whose recording holds the scroll box's boxes and scroll positions at each step. |
 | `test_document_number_browser.py` | logic | moved by `more-logic-to-fake-browser` | The running footer's text and the copied comments: DOM and clipboard on a top-level page. |
-| `test_door_recordings_browser.py` | hot | `browser-door-recorder` | It records each top-level state in the one Chromium with `--record`: what Chromium answers is its subject. |
 | `test_empty_groups_browser.py` | logic | moved by `fake-browser-door` | Group order, muted empty groups, zero counts and the table's row pages are runtime logic; the muted tone is a computed style the fake's cascade gives. |
-| `test_equation_figures_browser.py` | hot | recorded by `hot-tests-record` | It embeds the real math.js and Plotly (structure/test_quality.py's real-library set): Plotly needs a real layout engine to draw, zoom and print. |
+| `test_equation_figures_browser.py` | logic | moved by `spawn-free-browser-tests` | It embeds the real math.js and Plotly (structure/test_quality.py's real-library set), which the fake runs: the curves, zoom, menu and print are runtime logic, and the parallel plots' drags read the recorded boxes of `equations-sweeps`. |
 | `test_fake_browser.py` | logic | added by `fake-browser-door` | The fake browser's own contract: the facade's refusals, the stand-ins, the page's clock, the default answers in the report and the blocked network. |
-| `test_feature_layout_browser.py` | hot | recorded by `hot-tests-record` | The faults the feature fixture's card group found at their widths: buttons apart, clear of the arrow, scrolled into view. Except `test_the_home_chooser_closes_on_a_click_on_the_menu_or_a_docked_bar`, which moves to the fake. |
-| `test_features_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | What each canary says about a refusing host, from the viewer frame's recorded refusals, address, windows and permissions policy. Except `test_a_host_stand_in_is_in_place_before_the_artifacts_first_script`, which is the order of scripts in a srcdoc frame and stays hot. |
-| `test_figure_frame.py` | hot | recorded by `hot-tests-record` | One frame and caption position for every kind, a border token, and a legend moved back inside after a resize are layout. Except `test_only_kinds_with_options_show_the_tables_options_menu_whose_changes_stay_in_the_view`, which moves to the fake. |
+| `test_feature_layout_browser.py` | logic | moved by `spawn-free-browser-tests` | The card group's covered controls apply the covered-control sweep's rule to recorded hit tests (states `features-cover-*`: each control of a check's kind scrolled to the centre, and what lies on top there), the headings' left edges read recorded boxes and text rects (`features-edges-*`), and the Home chooser's close is DOM. |
+| `test_features_browser.py` | logic | moved by `spawn-free-browser-tests` | What each canary says about a refusing host, and a host's stand-in placed before the artifact's first script, from the viewer frame's recorded refusals, address, windows and permissions policy. |
+| `test_figure_frame.py` | logic | moved by `hot-tests-record` | One frame and caption position for every kind, a border token, a legend correction that converges and the options menu read the recorded state `figures-scrolling-desktop`; a legend moved back inside after a resize reads the boxes real Plotly laid out, recorded in the state `figures-legend-real`, whose steps relayout the legend and resize the viewport to 900 by 900 in place. |
 | `test_figure_links.py` | logic | moved by `layout-logic-to-fake-browser` | A link inside a figure shows its hover card and navigates: the card's place comes from recorded boxes, its content and the navigation are runtime logic. |
 | `test_file_offers_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | Every offer saves through the host's save path, or is hidden with its warning: runtime logic against the viewer frame's recorded refusals, at 1100 and 390 px. |
 | `test_images_from_assets.py` | logic | moved by `viewer-logic-to-fake-browser` | An image renders from its asset's bytes and a failed one shows its label. The decoded size is the recorded state `remote-images-viewer-frame`'s. |
-| `test_library_doors_browser.py` | hot | recorded by `hot-tests-record` | The library doors' contract suite: it runs each door against the real library, and Plotly draws only in a real layout engine. Its pages hold a door alone and no artifact, so it names no recording. |
+| `test_library_doors_browser.py` | logic | moved by `spawn-free-browser-tests` | The library doors' contract suite: it runs each door against the real library and against its fake, both on the fake browser. The plotting door's pages are the states `library-door-plotting-real` and `library-door-plotting-fake`, whose recordings answer its chart host's box and size; the maths and PDF doors compute without layout. |
 | `test_limited_host_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | The banner's text in a sandbox without storage or scripts: logic against the recorded refusals, and a fake page that runs no script. |
 | `test_live_connector_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | A live table's line for each answer of the viewer's connector: runtime logic in the viewer frame. |
 | `test_live_rows_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | A read's rows, groups, inert text, the refresh key and print's rows follow from the runtime; print is the print events, not print layout. |
 | `test_live_source_browser.py` | logic | moved by `more-logic-to-fake-browser` | A live source's rows, groups and its one logged error: runtime logic on a top-level page. |
-| `test_live_web_browser.py` | logic | `viewer-logic-to-fake-browser` | The web route's requests, kept results and rate limits over a served page and in the viewer. It stays on the real browser: its tests rest on the browser's own network rules, a header CORS does not expose, a redirect a `redirect: "error"` request refuses, credentials left out, and a Content Security Policy's sandbox and `connect-src`, which the fake neither computes nor has a recording of. |
-| `test_local_themes_browser.py` | hot | recorded by `hot-tests-record` | A theme's painted colours in each appearance, and a themed page that prints light: the browser's cascade and print. Its states `local-theme-light`, `local-theme-dark` and `local-theme-print` read those colours. |
-| `test_notice_center_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Icons, counts, lists, the changed-HTML and filter entries and the passing line's text, replacement and print are runtime state, from the recorded preview, artifact-change and sent-deck states. Except `test_icon_opens_its_list_an_entry_expands_and_escape_closes` (full Chromium's named set), `test_a_confirmed_send_shows_the_sinks_name_under_the_band_and_the_line_goes` and `test_in_a_figure_overlay_the_line_shows_with_the_notice_icons`, which place the line on the screen and stay hot. |
-| `test_page_pool_browser.py` | hot | `browser-door-recorder` | It tests the door's own pool: a real browser's reuse, crash and hang. |
-| `test_parity_browser.py` | hot | recorded by `hot-tests-record` | The reading rows and the covered-control sweep in preview frames at their widths, with overlay scrollbars: what lies over what is layout. Under `--record` its scrollbars are hidden in a context of the one Chromium. |
-| `test_pdf.py` | hot | recorded by `hot-tests-record` | The PDF path prints with full Chromium; a print is the browser's own work. It records the fixture's printed PDF. |
+| `test_live_web_browser.py` | logic | moved by `spawn-free-browser-tests` | The web route's requests, kept results and rate limits over a served page and in the viewer. The fake page's routes answer each request through the test's handler, and the fake holds the answer to the browser's rules: CORS and the headers it exposes, the request's redirect mode, credentials and referrer policy, and a served page's Content Security Policy (its sandbox and `connect-src`). |
+| `test_local_themes_browser.py` | logic | moved by `spawn-free-browser-tests` | A theme's colours in each appearance, a themed page that prints light, the guided card window's theme and the theme's type rules, from the fake's cascade of the recorded states `local-theme-light`, `local-theme-dark`, `local-theme-print`, `local-theme-default-light`, `local-theme-default-dark` and `local-theme-guided-card`. |
+| `test_notice_center_browser.py` | logic | moved by `spawn-free-browser-tests` | Icons, counts, lists, the changed-HTML and filter entries and the passing line's text, replacement and print are runtime state, from the recorded preview, artifact-change and sent-deck states; where the line is placed on the screen, its boxes are Chromium's, from `sent-line-phone`, `sent-line-desktop` and `sent-line-overlay-phone`, whose steps send a verdict or open the figure overlay. |
+| `test_parity_browser.py` | logic | moved by `spawn-free-browser-tests` | The reading walk and the covered-control sweep run on the fake from recorded states: `reading-walk-<frame>` takes each pointer click, key and fill as a step; the feature fixture's sweep is a state per frame, width, view and chapter (`coverage-features-<frame>-<width>-<view>-<chapter>`), and the four other `coverage-*` states the sweep's own checks, each arrangement and each check of `control-coverage.js` a step. Within those steps (`within: hits`) the recording answers Chromium's boxes, client rects, sizes, visibility, scroll offsets and hit tests in the order the page asked them and by the element last scrolled into view, so what lies over what is Chromium's answer; the sweep's states record with scrollbars that take no room. |
 | `test_property_editors_browser.py` | logic | moved by `more-logic-to-fake-browser` | Canonical edits that survive a reviewed copy: runtime state and the copy's markup. |
-| `test_pugh_figures_browser.py` | logic | moved by `layout-logic-to-fake-browser` | The decision engine's verdicts, weights, marks, vetoes, tabs and the printed verdict are runtime logic. Except `test_at_phone_width_the_matrix_is_rows_and_a_wide_table_scrolls_with_its_criteria_held`, which stays hot. |
-| `test_pugh_phone_browser.py` | hot | recorded by `hot-tests-record` | Rows over columns, nothing scrolls sideways, both tabs fit and one line per row on a phone are layout. Except `test_on_a_phone_a_mark_a_weight_and_a_pick_take_one_tap_each`, `test_a_link_to_a_section_in_a_tab_opens_the_tab_at_it_and_the_contents_lists_it`, `test_the_readers_changes_survive_a_resize_between_the_table_and_the_rows`, `test_the_options_list_says_each_name_once` and `test_the_options_list_and_the_popover_say_each_name_once`, which move to the fake. |
-| `test_pugh_solutions_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Sections, the options list, hover-card content, the chart's question and the print's sections are runtime logic; a folded part's empty client rects follow from its computed display. Except `test_a_counts_hover_card_lies_over_the_matrix_unclipped_and_a_tap_elsewhere_hides_it` and `test_each_options_row_holds_its_radio_arrow_letter_and_name_on_one_centre_line`, which stay hot. |
+| `test_pugh_figures_browser.py` | logic | moved by `spawn-free-browser-tests` | The decision engine's verdicts, weights, marks, vetoes, tabs and the printed verdict are runtime logic; the phone-width rows and the wide table's held criteria read the recorded boxes of `pugh-figures-phone` and `pugh-figures-900`. |
+| `test_pugh_phone_browser.py` | logic | moved by `spawn-free-browser-tests` | Rows over columns, nothing scrolls sideways or covers a key, both tabs fit and one line per row read the recorded boxes, text rects and hit tests of the `pugh-phone-*` states at 360, 390, 1100 and 1200 px. |
+| `test_pugh_solutions_browser.py` | logic | moved by `spawn-free-browser-tests` | Sections, the options list, hover-card content, the chart's question and the print's sections are runtime logic; the hover card over the matrix and each row's one centre line read the recorded boxes and text rects of `pugh-solutions-card-*` and `pugh-solutions-rows-*`. |
 | `test_reader_text.py` | logic | moved by `fake-browser-door` | The reader-facing text names no kind, and damaged data says so: text in the DOM. |
-| `test_reading_shell_browser.py` | logic | moved by `layout-logic-to-fake-browser` | The title page, the contents walk and shown sections are DOM and runtime state, each opened from its recorded state as a top-level page. Except `test_every_top_control_is_one_square_size_in_one_row` and `test_a_whole_note_self_link_scrolls_back_to_its_heading`, which stay hot. |
+| `test_reading_shell_browser.py` | logic | moved by `spawn-free-browser-tests` | The title page, the contents walk, shown sections, the top band's boxes (`reading-shell-band-*`) and a whole note's self-link, from the heading's recorded text rects and the scroll positions within its steps (`reading-shell-self-link`, `within: true`), each opened from its recorded state as a top-level page. |
 | `test_references_browser.py` | logic | moved by `more-logic-to-fake-browser` | The hover card's reference link and glossary definition: its content. |
 | `test_register_passing_browser.py` | logic | moved by `fake-browser-door` | Passing rows fold into one count line that follows the filters, search and print: runtime logic; the tones are computed styles the fake's cascade gives. |
-| `test_sandboxed_preview_browser.py` | hot | `browser-door-recorder` | What a scripts-only sandboxed srcdoc frame refuses is the browser's enforcement. It records those refusals for the fake's viewer frame. Except `test_the_same_artifact_opened_normally_shows_no_notice`, `test_applying_or_clearing_a_filter_does_not_claim_the_html_changed` and `test_opening_a_preview_fails_at_once_when_the_artifact_cannot_start`, which move to the fake. |
+| `test_sandboxed_preview_browser.py` | logic | moved by `spawn-free-browser-tests` | What a scripts-only sandboxed srcdoc frame refuses is replayed from the recorded viewer frame `preview-viewer-frame`; the same-origin preview frame refuses none of it and opens as the page itself. Whether the previous arrow covers Home or the chapter chooser is Chromium's hit test, recorded at each chapter in `preview-viewer-chapters-pages` and `preview-viewer-chapters-continuous` (a state's `hits`). |
 | `test_selection_rule_set_browser.py` | logic | moved by `fake-browser-door` | Drill-downs, filters, distinct counts and facet pills select through the one rule set: runtime logic. |
 | `test_shipped_features_browser.py` | logic | moved by `fake-browser-door` | An artifact carries only the runtime its Document uses and opens without errors: the page's scripts and DOM. |
 | `test_source_files_browser.py` | logic | moved by `viewer-logic-to-fake-browser` | The source file row's link, the new page it opens and a saved copy's row: DOM and window opening, partly in the viewer frame. |
-| `test_startup_browser.py` | hot | `browser-door-recorder` | The first chapter's paint within a second in full Chromium: real paint timing, which no fake has. |
+| `test_startup_browser.py` | logic | moved by `spawn-free-browser-tests` | The startup's order, shown before interactive and painted before the next step, from the artifact's own marks on the fake's clock in the recorded viewer frame. Its second is real paint time, which `test/first_chapter.py` measures in Chromium outside the suite. |
 | `test_structural_nodes.py` | logic | moved by `viewer-logic-to-fake-browser` | Its one browser test counts the notice center's warnings per unknown node type on a top-level page. |
 | `test_table_detail_fields_browser.py` | logic | moved by `fake-browser-door` | The fields an opened row shows and what the filter box finds: runtime logic. |
-| `test_table_headers_browser.py` | logic | moved by `more-logic-to-fake-browser` | Headers sort on click, shift-click, Enter and a tap, and show no card: events and DOM. Except `test_on_a_phone_a_tap_on_a_header_sorts_and_opens_no_card`, which stays on the real browser's emulated phone: it taps with a coarse pointer, and the fake emulates no touch device. |
-| `test_table_rows_one_line_browser.py` | hot | recorded by `hot-tests-record` | One line per row at 390 px, cut cells and the print book's full cells are text layout. |
-| `test_theme_choice_browser.py` | logic | moved by `layout-logic-to-fake-browser` | The offered themes, restyling, re-measured sheets and columns, session-only choice, a saved copy and the guided card's window are runtime logic; a re-measure shows as the texts measured again in the theme's fonts, from recorded text widths per font, and the blocks measured again. Except `test_the_theme_select_is_as_wide_as_its_options_as_the_appearance_select_is` and `test_export_to_pdf_prints_the_chosen_theme_in_light`, which stay hot. |
-| `test_timeline_figure_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Rows in order, the drill-down, the filter and print's rows are runtime logic. Except `test_the_today_row_is_in_view_when_the_chapter_opens_and_a_block_link_wins` and `test_at_390_by_844_nothing_scrolls_sideways_with_every_row_open`, which stay hot; the first also holds each row's height of at least 2.4rem, which the rows' test measured before. |
+| `test_table_headers_browser.py` | logic | moved by `spawn-free-browser-tests` | Headers sort on click, shift-click, Enter and a tap, and show no card: events and DOM. The phone test opens `table-headers-phone`, a touch device, whose coarse pointer the fake answers from the recording's context. |
+| `test_table_rows_one_line_browser.py` | logic | moved by `spawn-free-browser-tests` | One line per row at 390 px, cut cells, opened rows, a sort, grouping, page and parent, search and comments that open a cut row, the print book's full cells and the option off, from recorded states (`table-rows-collapsed-*`, `-open-close`, `-reflow`, `-search`, `-comments`, `-print`, `-off`); door-key.js names a table row by its row key, detail owner or node id, and the sizes read within a step are recorded in order (`size-sequence`). |
+| `test_theme_choice_browser.py` | logic | moved by `layout-logic-to-fake-browser` | The offered themes, restyling, re-measured sheets and columns, session-only choice, a saved copy, the guided card's window, the selects' widths (states `theme-choice-settings-phone` and `-desktop`) and the printed theme (state `theme-choice-text-dark`) are runtime logic and recorded boxes; a re-measure shows as the texts measured again in the theme's fonts, from recorded text widths per font, and the blocks measured again. |
+| `test_timeline_figure_browser.py` | logic | moved by `layout-logic-to-fake-browser` | Rows in order, the drill-down, the filter and print's rows are runtime logic; a phone's width with every row open reads the recorded states `timeline-phone-light` and `timeline-phone-dark`; the anchor row centred on opening, each row's height of at least 2.4rem and a block link's landing read the state `timeline-anchor`, whose recording holds the box the runtime reads before it scrolls and where the link scrolled. |
 
 That makes 35 logic files with 299 collected tests and 17 hot files with 188. Of the named
 exceptions, 37 collected tests of logic files stay on the real browser and 19 of hot files move to
@@ -110,7 +108,8 @@ recorded PDF and drives no browser. `viewer-logic-to-fake-browser` left on the r
 comments' marks of what is on screen after a scroll and its 9 collected tests of paged figure
 fixtures, and `test_live_web_browser.py`'s 14 (their rows).
 `browser-door-recorder` added two files: `test_browser_door.py`, logic, with 5 tests, and
-`test_door_recordings_browser.py`, hot, with one test per top-level state.
+`test_door_recordings_browser.py`, hot, with one test per top-level state; `spawn-free-browser-tests`
+replaced it by the generator `test/browser/record.py`.
 `hot-tests-record` moved the 12 named tests of hot files to the fake, 13 collected.
 
 ## The fake browser
@@ -158,7 +157,10 @@ form behaviour. The DOM tier stood those in by hand, with every element 384 by 2
 **What the fake's stand-ins add without a recording:** the `Option` constructor; the Popover API
 (`showPopover`, `hidePopover`, `:popover-open` and light dismiss), which happy-dom 21 lacks;
 `window.print`, which fires `beforeprint`, applies print media and fires `afterprint`; and Node's
-compression streams, `structuredClone` and `crypto`. Each stand-in is held to an expectation
+compression streams, `structuredClone` and `crypto`; and `MessageChannel`, whose posted message is a
+task of the page's clock. A task that runs past ten seconds of wall time is stopped, as a browser's
+hang monitor stops a locked page: the page is then locked and every later wait on it goes
+unanswered, so a test that bounds a step sees it time out (`test_fake_browser.py` holds both). `history.pushState` and `replaceState` fire no `hashchange`, as in Chromium; happy-dom fires one a task later, which the fake stops. The `overflow` shorthand sets `overflow-x` and `overflow-y`, which happy-dom left unset. happy-dom's classes, and so their prototypes, are shared by every window of the host: a stand-in on a prototype is installed once over happy-dom's own and answers from the page of the element it is called on, for a stand-in that wrapped the one before it kept every earlier window alive. The host runs with a bounded old space (`fake_page.py`, `HOST_HEAP_MB`), so V8 collects before a long run's garbage grows to gigabytes. Each other stand-in is held to an expectation
 below, so its behaviour is checked against the recorded Chromium, not just written down.
 
 The probe also found that happy-dom kept a media rule's colour after a viewport change. So the fake
@@ -170,7 +172,7 @@ page pool hosts Chromium. A `fake_page` fixture in `test/conftest.py` hands each
 facade:
 
 - `goto`, `evaluate`, `wait_for_function`, `keyboard.press`, `mouse` at a recorded box,
-  `set_viewport_size` (it reopens the page) and `emulate_media`;
+  `set_viewport_size` (it reopens the page), `resize` (it resizes the open page in place, firing `resize`) and `emulate_media`;
 - `locator` with CSS selectors and `click`, `fill`, `press`, `text_content`, `get_attribute`,
   `count` and `is_visible`, where visible means a computed display and visibility that are not
   hidden and a box that is not empty.
@@ -220,9 +222,13 @@ required, each found where the fake answered otherwise than the recorded Chromiu
 - **`popstate`.** Chromium fires `popstate` and then `hashchange` on a fragment navigation;
   happy-dom fires only `hashchange`, and the runtime opens a chapter on `popstate`. The fake fires
   `popstate` just before it.
+  `history.pushState` and `replaceState` fire neither in Chromium, where happy-dom 21 fired
+  `hashchange` for them too: the fake stops that `hashchange`, so the runtime does not open a chapter
+  a second time (which rendered it anew and dropped a search hit's marks).
 - **Focus.** `focus()` on an element that cannot take focus (a plain `span`, a hidden or disabled
   control) does nothing, and a dialog that opens focuses its first focusable descendant and gives
-  focus back to the element that had it as it closes; happy-dom focused anything and moved no
+  focus back to the element that had it as it closes; while a modal dialog is open, the document
+  outside it is inert, so `focus()` there does nothing; happy-dom focused anything and moved no
   focus for a dialog.
 - **Initial values.** happy-dom leaves a computed property that no rule sets empty; the fake gives
   the initial value of each the runtime reads (padding, margin and border widths `0px`, visibility
@@ -238,6 +244,33 @@ held by `test_fake_browser.py`:
 - **Requests.** `on("request")` hears each request the page makes through happy-dom's fetch, as
   Playwright's does. happy-dom's CORS preflight passes the same interceptor, where Playwright
   reports none, so no `OPTIONS` request is reported.
+- **A classic script's `this`.** happy-dom 21 ran a script as a function called without `this`, so a
+  UMD bundle (math.js, pdf-lib) set no global; and its dynamic-import rewrite could not parse
+  math.js. A script's `this` is its window, and a script that rewrite cannot parse runs as written.
+- **A used width and height.** An `auto` computed width or height is, as in Chromium, the recorded
+  border box's less its paddings and borders; with no recorded box it stays as happy-dom computes it.
+- **Keyboard scrolling and user activation.** `PageDown` and `PageUp` scroll the focused element's
+  nearest scroller (else the document) by seven eighths of its client height, and a pointer press or
+  a key marks `navigator.userActivation` as active, as in Chromium.
+- **Scroll events.** Setting a scroll position that changes it fires the element's `scroll` event a
+  frame later, once a frame (happy-dom 21 fires none). After `scrollIntoView`, each ancestor with a
+  recorded scroll position at the step reached takes it, as Chromium scrolled every box between.
+- **Routes.** `route(glob, handler)` sends each matching request to the test's handler while the
+  call that made it runs: the host writes the request on its channel, the facade (`fake_page.py`,
+  `FakeBrowser.call`) calls the handler with a `Route` and writes back its `fulfill`, `abort` or
+  `continue_`. A handler must not call the page, whose call is still running. The fake holds a
+  fulfilled answer to the browser's rules: a redirect follows the request's redirect mode
+  (`error` fails, `follow` asks the route again); a cross-origin CORS answer needs its
+  `Access-Control-Allow-Origin`, and the page reads only the safelisted and exposed headers; the
+  headers the handler sees are the page's own with `Origin`, `Referer` as the referrer policy allows
+  and the context's cookies (`context.add_cookies`) as the credentials mode allows. A routed `goto`
+  serves the handler's answer as the document, whose `Content-Security-Policy` header holds: a
+  `sandbox` without `allow-same-origin` gives an opaque origin whose storage throws, and
+  `connect-src` (else `default-src`) refuses a request with a `securitypolicyviolation` event before
+  it reaches a route. A manual redirect, `fallback` and `continue_` with overrides are refused.
+- **The hit test.** At the centre of an element a state's `hits` name, `elementFromPoint` answers
+  the element Chromium found on top there (the expectation `hit`); any other point walks the boxes
+  in reverse document order, which knows no stacking order.
 - **Downloads.** A click on a link with a `download` attribute that no listener prevented downloads
   its blob: or data: URL instead of navigating, and `expect_download` hands the file over, with its
   `suggested_filename` and `save_as`.
@@ -290,15 +323,21 @@ door's build instant, so two recordings are equal, and it drives no browser. Wha
 
 What the moved files asked of the fake, each held by `test_fake_browser.py`:
 
-- **Logical margins and paddings.** happy-dom 21 computed no length for `margin-block` and its
-  longhands, which `pages.js` reads; in the horizontal, left-to-right writing mode of every page, a
-  logical side is set and read as its physical one.
+- **Logical margins, paddings and borders.** happy-dom 21 computed no length for `margin-block` and
+  its longhands, which `pages.js` reads, and dropped `border-inline`, which the figure frame sets; in
+  the horizontal, left-to-right writing mode of every page, a logical side is set and read as its
+  physical one, a border's whole value on each side.
 - **An SVG `<style>`.** happy-dom 21 read the markup after an inline SVG's `<style>` as its text and
   lost it; the end tag closes it in any case.
 - **Computed values as Chromium writes them.** A whole `light-dark()` pair in any property is the
   used scheme's colour, a `calc()` of pixel lengths is its length, and `font` is written with
-  pixel sizes and line height and a numeric weight, the font `table.js` measures in; `th` is bold.
-  A custom property keeps what it was given, as in Chromium.
+  pixel sizes and line height and a numeric weight, the font `table.js` measures in; `line-height`
+  is in pixels where it is a number or a length, and `th` is bold. A custom property keeps what it
+  was given, as in Chromium.
+  `inherit` in an inherited property takes the parent's value over the element's earlier rules, and a
+  font size in CSS math or container query units (`cqw`, `cqh`, `cqi`, `cqb`, `cqmin`, `cqmax`) is
+  computed against the content box of the nearest size container, from its recorded box, else the
+  viewport.
 - **`innerText`** breaks the line around every block-level child, a list item among them.
 - **A media change on an open page** gives its computed styles anew, so a print rule takes effect.
 - **A phone's state** is a touch device at its scale: `(pointer: coarse)` and `(hover: none)` match
@@ -339,6 +378,25 @@ What the recordings found of happy-dom 21, each held by `test_fake_browser.py`:
   the fake weighs it by the most specific, as Chromium does.
 - **color-scheme** is inherited, as a form control's computed scheme shows.
 
+**As built** (batch-e of `spawn-free-browser-tests`): what the moved checks of the appearance, theme
+choice, reading shell, table rows, features, feature layout and artifact files asked of the door:
+
+- **Named keys.** [door-key.js](door-key.js) names a table row by its `data-row-key`, detail owner or
+  pipe table node id (`tr@…`) and a paper sheet by its chapter and its place among that chapter's
+  sheets (`section@sheet=<chapter>:<n>`, before any id), so a sort, an opened row or a book whose
+  sheets get their ids only once laid out keeps the keys the fake asked while it worked. Where a
+  recording holds no key for a named row, the fake finds it by the row's name wherever it stands
+  (the paged reader's measuring sheet). A `<select>` is found among its siblings by a mark it
+  carries, since happy-dom wraps it in a Proxy.
+- **Sizes within a step.** A state with `within: true` records each client and scroll size an
+  element answered within a step, in order (`size-sequence`), where one differs from its size after
+  the step; the fake answers them in that order, the last of them until the step ends, then the size
+  after it, so a cut the runtime measures before the step's own work opens the row is measured as in
+  Chromium.
+- **History writes.** `history.pushState` and `replaceState` fire no `hashchange` (or the fake's
+  `popstate`), as in Chromium.
+- **Steps.** `media` gives the page print or screen media; `lineHeight` computes in pixels.
+
 **As built** (`viewer-logic-to-fake-browser`): the viewer frame and what the moved files asked of
 the fake, each held by `test_fake_browser.py` or the conformance check:
 
@@ -363,6 +421,36 @@ the fake, each held by `test_fake_browser.py` or the conformance check:
   over; `select_option`, `set_input_files` and `set_java_script_enabled` act as Playwright's.
 - **The cascade's cache.** happy-dom keeps a computed style only through a `WeakRef`, so the
   garbage collector dropped it between reads; the fake holds it until happy-dom invalidates it.
+
+**As built** (`spawn-free-browser-tests`, the decision and equation figures): the hot tests of
+`test_pugh_figures_browser.py`, `test_pugh_solutions_browser.py`, `test_pugh_phone_browser.py` and
+`test_equation_figures_browser.py` run on `fake_page` from states of their own, the phone deck's at
+360, 390 and 1200 px on an emulated phone and the equations fixture's built with the real math.js
+and Plotly (`equations-sweeps`). A state's steps may also click or tap an element, scroll one into
+view or its content, wait for an element the page draws later, or press a key (door.py, run_step),
+so the recording holds the boxes after a reader's action. What the moved files asked of the fake,
+each held by `test_fake_browser.py`:
+
+- **Scripts as Chromium runs them.** happy-dom 21 rewrites each `import(` it finds in a script's
+  text by scanning it, and its scan of minified math.js lost a string's end, so the script no
+  longer parsed; where the rewritten script does not parse, it runs as written. A classic script's
+  `this` is its window, so a UMD library sets its global there.
+- **A value returned twice** is serialized twice, as two Plotly traces that share their x values;
+  only a value that holds itself is refused.
+- **Logical shorthands.** `padding-inline` and `margin-inline`, `-block` compute as their two sides,
+  or one where they are equal. `transform` is `none` where no rule sets it.
+- **A width or height that is no length** (a percentage, auto) is layout: it resolves to
+  Chromium's recorded answer, else to the recorded box less its paddings and borders, as Plotly
+  reads its chart's width.
+- **Pointer capture.** The element that captured the pointer receives its moves and its release
+  wherever the pointer is, then loses the capture, so a dragged axis label can pass another axis.
+
+Every hot test of these files moved. Two read the lines of a text through a `Range`: a state's `ranges` (selectors) record the client rects of each text node inside the elements they find, keyed
+`<element key>|text:<n>` (the text-rects expectation), and the fake's `Range.getClientRects` and
+`getBoundingClientRect` answer from them, with the border boxes of the elements the range holds whole.
+Whether a key is covered once scrolled into view reads a scroll step with `hit: true`, which records
+the key's box after the scroll and the element Chromium's hit test finds at its centre (the hit
+expectation); the fake's `elementFromPoint` answers a recorded point with it.
 
 ## The browser door's expectations
 
@@ -395,7 +483,7 @@ element, not every property of it.
 | `popover` | `showPopover` opens a popover and `:popover-open` matches it, an `auto` popover closes when another opens and a `manual` one stays, and `hidePopover` and `togglePopover` close and open it. | computed (stand-in) | `filter-fields.js`, `hover-card.js`, `options-menu.js` |
 | `frames` | `requestAnimationFrame` callbacks run once each, in order, a nested one in a later frame, and a cancelled one never. | computed | `artifact.js`, `pages.js`, `figures.js`, `artifact-data.js` |
 | `storage` | `localStorage` and `sessionStorage` keep a value of the page's origin. | computed | `storage.js`, `bless.js`, `tables.js` |
-| `print` | `window.print()` fires `beforeprint` first. The printed PDF of a state is a supplied answer that `test_pdf.py` records. | computed | `pages.js`, `figures.js`, `hover-card.js` |
+| `print` | `window.print()` fires `beforeprint` first. The fixture's printed PDF is a supplied answer that `test/browser/record.py` records, and the contract test holds the fake's print to Chromium's. | computed | `pages.js`, `figures.js`, `hover-card.js` |
 
 A probe asks only what a page function can: the light dismiss of a popover on Escape or a
 pointerdown outside it, Tab's order and Enter or Space on a button need trusted input, which a page
@@ -404,9 +492,8 @@ page's first `print()` only and never `afterprint`: the `print` probe runs once,
 last step, and ends the print with an `afterprint` of its own, so the runtime leaves its print
 preparation.
 
-Two kinds of hot check record nothing the fake replays: paint timing (`test_startup_browser.py`)
-and the page pool's own behaviour (`test_page_pool_browser.py`). They stay hot because only a real
-browser shows them, and carry the `hot` mark.
+The page pool's own tests, which crashed and stopped a real browser to show its reuse, crash and
+hang handling, went with `spawn-free-browser-tests`: the pool serves the one contract test alone.
 
 ## Recording and replay
 
@@ -428,12 +515,34 @@ recorded on full Chromium's phone pages (`full_phone_browser`), only with `--rec
 
 **An element's key** is the same in both engines: the id of its nearest ancestor that has one,
 then its tag and position among its siblings of that tag below it. `test/browser/door-key.js`
-computes it and finds the element a key names; both the recorder and the fake load it.
+computes it and finds the element a key names; both the recorder and the fake load it. It counts
+siblings by a mark set on the element, not by identity: happy-dom can hand out a select element as
+a proxy of the child its parent lists.
 
-**Recording.** `uv run pytest -m hot --record` runs the hot tests that record:
-[test_door_recordings_browser.py](../test_door_recordings_browser.py) for each top-level state and
-`test_sandboxed_preview_browser.py` for the viewer frame; without `--record` they skip and start no
-browser. [door.py](door.py) records a state. First the fake runs it, on the door's defaults and
+**Within a step.** A page function that scrolls and hit-tests many times in one step, as the
+covered-control sweep's check does, reads what no answer after the step holds. A state with
+`within: true` records each box `getBoundingClientRect` answered within each step in order
+(`box-sequence`) and where a `scrollIntoView` left its scrollers (`scrolled`); with
+`within: hits` also each client-rects, `checkVisibility`, client, offset and scroll size and
+scroll-offset answer and every `elementFromPoint` by its point (`rects-sequence`,
+`visible-sequence`, `sizes-sequence`, `scroll-sequence`, `hit-sequence`), each unrounded and with
+its scroll epoch, the key of the element the step last scrolled into view. The fake answers a key
+with the next answer of the page's current epoch, else the last of an epoch it has been at, so a
+page that asks a key more or less often than Chromium did between two scrolls still gets
+Chromium's answer for where it then stood; an element Chromium's step never asked
+`checkVisibility` of is not shown, and once the step ended (`end_step`) the step's answers after
+it answer again. Such a state names `unasked: [cascade]`, whose reads other states hold the fake
+to, and its recording is compact: each entry the fake would answer alike from the ones before it
+goes, each step's asked keys and sequence keys are what they add to and drop from the nearest of
+the eight steps before, each keyed answer is written only where it changed, and each long string
+once (`door.py`, `compact`). A recording of such a state is listed on the fake with its previous
+recording, whose answers lead the fake's page down Chromium's path.
+
+**Recording.** `uv run python test/browser/record.py` is the recorder, a generator and no test: it
+records every stale state, `--all` every state, or the states it names (`print` is the fixture's
+print), in the one Chromium it launches, and marks each recording as generated in its first line
+(`generated.yaml`). No test records, and the one contract test (`test_browser_contract.py`) holds
+the recordings to Chromium. [door.py](door.py) records a state. First the fake runs it, on the door's defaults and
 with the previous recording where there is one, and lists, by step, each key and call the runtime
 asked, the stylesheets' media rules and every image, whose decoded size a test reads where the
 runtime does not. Then the one Chromium opens the state, takes each step
@@ -481,9 +590,17 @@ rule below meets that. The recordings are committed: every landing reads them wi
 from then on the fake answers every supplied call for a key from the latest step reached that
 recorded it: boxes and client rects, sizes and offsets, the window's inner size, the observers'
 entries, text widths by font and text, decoded image sizes, `document.fonts` and where
-`scrollIntoView` scrolls the document. It keeps no call order: a logic test asserts no layout, so it
-needs answers that send the runtime down the real browser's branches, not a replay of one run. A
-recorded scroll position is not replayed: the runtime sets its own.
+`scrollIntoView` scrolls the document. It keeps no call order but one: in a state that names
+`within: true`, within a step after the opened page, the recorder logs in Chromium each box `getBoundingClientRect` answered, by key in the
+order the page asked, and the scrollers each `scrollIntoView` moved (door.py, `take_step`). Where a
+key's logged boxes differ from its box after the step, as a box the runtime reads before it scrolls
+does, the recording holds them as `box-sequence`, and the fake answers that key's calls in that order
+before it answers the step's box; it sets the scroll positions of `scrolled` on a `scrollIntoView`
+of that element. An observed element whose recorded resize answer a newly reached step changes is
+reported again a frame later. Otherwise a recorded scroll position is not replayed: the runtime sets
+its own. The contract test holds `box-sequence` and `scrolled` to Chromium as it holds the answers. A state opens with no storage kept from the page's earlier openings, as the recorder's new context opens it. The hit test (`elementFromPoint`) paints an element inside a positioned element with a z-index, its outermost one, at that z-index above the others, and an element with no recorded box lies inside its nearest ancestor with one: a state that records the boxes of a band's controls and of the page's outer elements answers which control a point reaches without recording every element. A client or scroll size the page read within such a step, where one differs from the size
+after it, is recorded in the order read (`size-sequence`), so a cut a row loses within the
+step it opens in is still measured as Chromium measured it.
 
 A key with no recorded answer gets the door's default: an empty box for an element whose computed
 display is `none` or that is not in the document, else a box of 384 by 24 pixels at the viewport's
@@ -499,38 +616,43 @@ Chromium answer, naming the state, the step, the key and both answers where they
 state's artifact no longer builds to the recording's digest, it says that too. This is the proof
 that the fake answers like the browser for what obs-html relies on.
 
+### Probes
+
+A layout check reads its answer in Chromium, not on the fake. Its page function is a module constant of
+the test that asserts on it, named by a `probe` step (`{probe: <name>, script: 'test/<module>.py::<NAME>'}`,
+or a script file, with `arg`); the recorder runs it in Chromium after the steps before it and the
+recording keeps its answer. The test reads `door.probed(<state>)[<name>]` and asserts on it, opening
+no page. A state whose tests read only its probes says `replay: false`: its recording holds the
+probes' answers and Chromium's page errors (`door.page_errors`), no answers for the fake, and the
+conformance check skips it. The recording's `probeDigest` makes a changed probe stale its recording, as
+a changed artifact does, and the contract test holds each probe's answer to Chromium. One state
+serves one page and width: its tests' fresh starts are `reload` steps, an appearance a reader
+chooses is a `select` step, so a page at a width is recorded once.
+
 ## When hot tests run
+
+The browser door has one contract test, `test_browser_contract.py`, the one test that starts a real
+browser; its cases are every state and the fixture's print. Every other test runs on the fake. The
+recorder, `test/browser/record.py`, is a generator, not a test.
 
 - **On a landing, when a recording is stale.** A recording is stale when its `artifactDigest`
   differs from its state's artifact as the tree builds it, or its `chromium` from the version the
-  hot tests' Chromium reports. The landing then fails, naming each stale state, with the remedy
-  `uv run pytest -m hot --record`. The worker runs that and commits the recordings. CI's job `hot`
-  runs the hot tests on that landing and checks that the committed answers are the ones Chromium
-  gives. A landing with no stale recording starts no browser.
+  contract test's Chromium reports. The landing then fails (`test/test_hot_recordings.py`), naming
+  each stale state, with the remedy `uv run python test/browser/record.py`. The worker runs that and
+  commits the recordings. CI's job `hot` records every state anew, checks that the committed answers
+  are the ones Chromium gives (`test/browser/answers_changed.py`) and runs the contract test. A
+  landing with no stale recording starts no browser.
 - **When the browser changes.** A Playwright pin that `uv.lock` moves gives another revision, so
-  every recording is stale and the hot tests run, as above.
-- **Nightly.** CI runs the hot tests against main and fails, naming each expectation whose answer
-  changed, so a drift in the installed browser shows before a landing meets it.
+  every recording is stale and the job runs, as above.
+- **Nightly.** CI runs the job against main, so a drift in the installed browser shows before a
+  landing meets it.
 
-The hot tests are the browser door's contract, and only they start a real browser: a pool's launch
-in any other test fails it, naming the test (`refuse_browser_start` in `test/conftest.py`). SE's
-spawn guard does not see that start, since Playwright's driver makes it outside the test's own calls.
-
-The hot tests share one xdist group, so one worker starts the one Chromium for all of them, as the
-core's diagram tests share one session. It is full Chromium, the browser the PDF path finds and the
-one a reader opens. The phone is a context of the same instance. The overlay-scrollbar sweep of
-`test_parity_browser.py` needed a launch flag; Chromium hides a page's scrollbars by emulation
-(`Emulation.setScrollbarsHidden`), so they take no room as overlay scrollbars do, and the sweep runs
-in a context of the same instance with no second launch.
-
-As built by `hot-tests-on-change`, the pools are reduced to the one instance in every run: every
-pool fixture leases from the one full Chromium (`test/conftest.py`, ONE_INSTANCE), the phone and
-the hidden scrollbars contexts of it. A run without `-m hot` or `--record` skips every hot test
-(`hot_runs`), and `test/test_hot_recordings.py` is the landing's staleness check. Under `--record`
-a hot test whose browser is its own subject (`hot(own_browser=True)`) skips: the page pool's own
-checks; `uv run pytest -m hot` runs them. The chapter sweep leases pages of the one Chromium and
-runs under `--record` too. CI's job `hot` compares the answers it records with the committed ones with
-`test/browser/answers_changed.py`.
+Only the contract test starts a real browser: a pool's launch in any other test fails it, naming
+the test (`refuse_browser_start` in `test/conftest.py`). SE's spawn guard does not see that start,
+since Playwright's driver makes it outside the test's own calls. A run without `-m hot` skips the
+contract test (`hot_runs`). Its cases share one xdist group, so one worker starts the one full
+Chromium, the browser the PDF path finds and the one a reader opens; its phone is a context of the
+same instance.
 
 ## Packages
 
@@ -579,3 +701,7 @@ it updates the Package column of the rows it moves.
 8. **`dom-tier-on-fake-browser`**: the DOM tier (`artifact-harness.cjs`, `artifact-ui.cjs` and the
    tests that run them) moves from linkedom to the fake browser and its recordings, and linkedom
    and its constant geometry go.
+9. **`spawn-free-browser-tests`**: one contract test starts the real browser
+   (`test_browser_contract.py`); every other test's assertions run on the fake, the PDF path's
+   among them (`test/browser/fake_pdf.py`), and the recorder is a generator,
+   `test/browser/record.py`, whose recordings are marked generated.

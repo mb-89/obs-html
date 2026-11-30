@@ -5,9 +5,9 @@ Reader: whoever lands a change and reads why this check failed.
 
 It runs without a browser. A recording is stale when its ``artifactDigest`` differs from its state's
 artifact as the tree builds it, or its ``chromium`` names another Playwright than the one uv.lock
-pins. The check fails naming each stale state with the remedy `uv run pytest -m hot --record`; the
+pins. The check fails naming each stale state with the remedy `uv run python test/browser/record.py`; the
 hot tests then run, in CI's job ``hot``. With every recording fresh, the landing starts no browser:
-the hot tests run only with ``-m hot``, ``--record`` and nightly (test/conftest.py, hot_runs).
+the hot tests run only with ``-m hot`` and nightly (test/conftest.py, hot_runs).
 """
 from pathlib import Path
 
@@ -21,11 +21,12 @@ pytestmark = pytest.mark.dom
 STATES = sorted(door.states())
 
 
-def test_no_recording_is_stale(door_artifact) -> None:
-    found = [f"{name}: {reason}" for name in STATES
-             if (reason := door.stale(name, door_artifact(name), door.load_recording(name)))]
-    assert not found, "\n".join([f"{door.OWNER}: these recordings are stale:", *found,
-                                 f"Remedy: run `{door.REMEDY}` and commit the recordings."])
+# One case per state, so each builds one artifact within its bound and the cases run in parallel.
+@pytest.mark.parametrize("name", STATES)
+def test_no_recording_is_stale(name: str, door_artifact) -> None:
+    reason = door.stale(name, door_artifact(name), door.recording_header(name))
+    assert not reason, (f"{door.OWNER}: the recording of {name} is stale: {reason}. "
+                        f"Remedy: run `{door.REMEDY} {name}` and commit the recording.")
 
 
 def test_a_changed_artifact_makes_its_recording_stale_naming_both_digests(door_artifact, tmp_path: Path) -> None:
@@ -39,10 +40,11 @@ def test_a_changed_artifact_makes_its_recording_stale_naming_both_digests(door_a
     assert door.digest(changed) in reason
 
 
-def test_a_moved_playwright_pin_makes_every_recording_stale(door_artifact) -> None:
+@pytest.mark.parametrize("name", STATES)
+def test_a_moved_playwright_pin_makes_every_recording_stale(name: str, door_artifact) -> None:
     moved = "0.0.1"
-    reasons = [door.stale(name, door_artifact(name), door.load_recording(name), playwright=moved) for name in STATES]
-    assert all(f"uv.lock now pins Playwright {moved}" in reason for reason in reasons), reasons
+    reason = door.stale(name, door_artifact(name), door.recording_header(name), playwright=moved)
+    assert f"uv.lock now pins Playwright {moved}" in reason, reason
 
 
 def test_the_pinned_playwright_is_the_one_uv_lock_names(tmp_path: Path) -> None:
@@ -63,11 +65,10 @@ def test_a_version_bump_alone_leaves_the_digest_as_it_was(tmp_path: Path, monkey
     assert door.digest(door.build_artifact(name, tmp_path / "second")) == first
 
 
-@pytest.mark.parametrize(("markexpr", "record", "runs"), [
-    ("", False, False), ("not hot", False, False), ("dom", False, False),
-    ("hot", False, True), ("hot and not slow", False, True), ("", True, True)])
-def test_the_hot_tests_run_only_when_asked_for(markexpr: str, record: bool, runs: bool) -> None:
-    assert conftest.hot_runs(markexpr, record) is runs
+@pytest.mark.parametrize(("markexpr", "runs"), [
+    ("", False), ("not hot", False), ("dom", False), ("hot", True), ("hot and not slow", True)])
+def test_the_hot_tests_run_only_when_asked_for(markexpr: str, runs: bool) -> None:
+    assert conftest.hot_runs(markexpr) is runs
 
 
 def test_a_changed_answer_is_named_by_state_step_and_expectation_and_jitter_is_not() -> None:

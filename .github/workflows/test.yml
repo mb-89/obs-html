@@ -76,7 +76,7 @@ jobs:
         run: |
           mkdir fresh && cd fresh
           git clone --branch "$BRANCH" "$URL" obs-html && cd obs-html && uv run obs-components install obs-html-style-generic && uv run obs-html --build-own-spec obs-html-specification.html
-  # The hot tests in the one Chromium (test/browser/browser-door.md, When hot tests run): on a landing
+  # The browser door's contract test and recorder in the one Chromium (test/browser/browser-door.md, When hot tests run): on a landing
   # whose recordings or Playwright pin changed, the suite's staleness check having made the worker
   # record them, and nightly against main. It records every state anew and fails naming each
   # expectation whose answer is not the committed one (test/browser/answers_changed.py).
@@ -118,15 +118,15 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         working-directory: obs
         run: uv run python test/suite.py --setup
-      - name: Hot tests, recording every state
+      - name: Record every state anew with the generator
         if: steps.changed.outputs.run == 'true'
         working-directory: obs-html
-        run: uv run pytest -m hot --record
+        run: uv run python test/browser/record.py --all
       - name: The committed answers are the ones Chromium gives
         if: steps.changed.outputs.run == 'true'
         working-directory: obs-html
         run: uv run python test/browser/answers_changed.py
-      - name: The hot tests whose browser is their own
+      - name: The browser door's contract test
         if: steps.changed.outputs.run == 'true'
         working-directory: obs-html
         run: uv run pytest -m hot

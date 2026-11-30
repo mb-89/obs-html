@@ -21,10 +21,41 @@
 #
 # A state is a fixture artifact, its context and the steps that lead there. Its artifact is a
 # Document file, or `<module>.py::<function>` for a Document a test module writes or the artifact's
-# HTML it builds. Step 0 is always the opened page. A state's `reads` (`<selector>|<property>`) are
+# HTML it builds. Step 0 is always the opened page. A step after it opens a chapter (`open: chapter`,
+# `id`), opens a reader bar (`bar`, `side`), sets inline styles (`style`: a selector, `set`), chooses a
+# select's value (`select`: a selector, `value`), sets properties on every element a selector finds
+# (`assign`, `set`), clicks or taps (`click` or `tap`: a selector, `nth` or `text` it holds, `until`: a
+# page function the click's work ends in), presses a key (`press`: a selector, or null for the focused
+# element, `nth`, `key`), scrolls an element into view or its own content (`scroll`: a selector, `nth`,
+# `into: start|center|end` or `to: [left, top]`, and `hit: true` to record its box and what lies on top at
+# its centre after the scroll), resizes the open page's viewport (`viewport`: [width, height]), scrolls an
+# element into the middle of its scroller (`reveal`), calls and
+# awaits a page global (`call`: its dotted name, `args`, `{element: selector}` for an element),
+# runs and awaits a page function (`run`, `arg`), gives the page a media type (`media`: print or screen) or
+# waits (`wait`: a selector until it finds an element, or a page function until it holds), as door.py's
+# run_step takes it; any other step may also name `wait`, which it waits for after its action. In a state with `within: true`,
+# within each step after the first, the box each
+# getBoundingClientRect call answered in Chromium, where it differs from the step's last box, each client
+# and scroll size an element answered where one differs from its size after the step (`size-sequence`), and
+# the scroll positions a scrollIntoView left, are recorded in the order the page asked
+# (`box-sequence`, `scrolled`), and the fake answers them in that order. With `within: hits` the
+# client rects, checkVisibility answers, the scroll offsets the page read and every hit test
+# (`elementFromPoint`, by its point) within each step are recorded too (`rects-sequence`,
+# `visible-sequence`, `scroll-sequence`, `hit-sequence`). A `run` step may name a
+# script file, whose page function runs on the root element with `arg`; `press` with `keyboard: true`
+# focuses and presses on the real keyboard; `point` clicks by pointer where an element is shown; `fill` types. A state's steps
+# may be `<module>.py::<function>`, a function of the state's name that returns them. A context's
+# `scrollbars: hidden` records with scrollbars that take no room. A state's `unasked` names
+# expectations it does not ask. A `within: hits` state's recording is compact (door.py, compact):
+# each step's keys and keyed answers only where they changed, each long string once. A state's `reads` (`<selector>|<property>`) are
 # cascade reads beside the runtime's own, of the element each selector finds after each step: the
-# computed values its hot tests check, such as painted colours. A hot test names the states it visits
-# in its hot mark. test/browser/door.py records each state with `uv run pytest -m hot --record` into
+# computed values its hot tests check, such as painted colours. Its `boxes` (selectors) record the box
+# and the client and scroll sizes of every element each selector finds after each step: the geometry its tests read on the fake. Its `hits`
+# (selectors) record, for every element each selector finds after each step, its box and the element
+# Chromium's hit test finds on top at its centre (the expectation hit). Its `ranges` (selectors)
+# record the client rects of every text node inside each element they find, and its elements' boxes,
+# after each step: what a Range over that text reports on the fake. A hot test names the states it visits
+# in its hot mark. test/browser/door.py records each state with `uv run python test/browser/record.py` into
 # test/browser/recordings/<state>.yaml.
 
 states:
@@ -144,6 +175,524 @@ states:
     steps:
       - {open: page}
       - {open: chapter, id: others}
+  # The states of test_pugh_figures_browser.py, test_pugh_solutions_browser.py, test_pugh_phone_browser.py
+  # and test_equation_figures_browser.py, beyond the pugh and equations states above.
+  pugh-figures-phone:
+    artifact: test/test_pugh_figures_browser.py::pugh_artifact
+    context: {viewport: [390, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: decisions}
+    # The wide matrix's rows and the cells of its first row, and the root, whose boxes the phone-width test reads.
+    boxes:
+      - '#decisions--block-wide [data-pugh-form="rows"]'
+      - '#decisions--block-wide .pugh-row-cells > *'
+      - html
+  pugh-figures-900:
+    artifact: test/test_pugh_figures_browser.py::pugh_artifact
+    context: {viewport: [900, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: decisions}
+      - {scroll: '#decisions--block-wide .pugh-scroll', to: [100000, 0]}
+    # The wide matrix's scroll box and its criteria, before and after it scrolls to its end, and the root.
+    boxes:
+      - '#decisions--block-wide .pugh-scroll'
+      - '#decisions--block-wide tbody .pugh-criterion'
+      - html
+  pugh-solutions-card-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {scroll: '[data-pugh-details="three--figure-1"] [data-pugh-texts="losses"] [data-pugh-count="C"]', into: center}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-texts="losses"] [data-pugh-count="C"]'}
+    # The hover card a losses count shows, Details below it, and the root, whose boxes test_pugh_solutions_browser.py reads on the fake.
+    boxes:
+      - '#hover-card'
+      - '#hover-card *'
+      - '[data-pugh-details="three--figure-1"] *'
+      - 'html'
+  pugh-solutions-card-1200:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [1200, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {scroll: '[data-pugh-details="three--figure-1"] [data-pugh-texts="losses"] [data-pugh-count="C"]', into: center}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-texts="losses"] [data-pugh-count="C"]'}
+    # The hover card a losses count shows, Details below it, and the root, whose boxes test_pugh_solutions_browser.py reads on the fake.
+    boxes:
+      - '#hover-card'
+      - '#hover-card *'
+      - '[data-pugh-details="three--figure-1"] *'
+      - 'html'
+  pugh-phone-360:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-tab="extra-1"]'}
+      - {open: chapter, id: five}
+    # The decision figures' and their Details' elements, the walk arrows over them and the root, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '#three--figure-1 *'
+      - '[data-pugh-details="three--figure-1"] *'
+      - '#five--figure-1 *'
+      - '[data-pugh-details="five--figure-1"] *'
+      - '.chapter-nav-zone'
+      - 'html'
+  pugh-phone-tabs-360:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: five}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-tab="sensitivity"]'}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-cell]'}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-tab="pareto"]'}
+    # The shown tab's elements and the root, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '[data-pugh-details="five--figure-1"] [role="tabpanel"]:not([hidden]) *'
+      - 'html'
+  pugh-phone-letter-360:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-mark="B:places"] [data-pugh-head]'}
+    # The hover card a letter shows, whose box test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '#hover-card'
+  pugh-phone-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-tab="extra-1"]'}
+      - {open: chapter, id: five}
+    # The decision figures' and their Details' elements, the walk arrows over them and the root, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '#three--figure-1 *'
+      - '[data-pugh-details="three--figure-1"] *'
+      - '#five--figure-1 *'
+      - '[data-pugh-details="five--figure-1"] *'
+      - '.chapter-nav-zone'
+      - 'html'
+  pugh-phone-tabs-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: five}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-tab="sensitivity"]'}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-cell]'}
+      - {tap: '[data-pugh-details="five--figure-1"] [data-pugh-tab="pareto"]'}
+    # The shown tab's elements and the root, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '[data-pugh-details="five--figure-1"] [role="tabpanel"]:not([hidden]) *'
+      - 'html'
+  pugh-phone-letter-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {tap: '[data-pugh-details="three--figure-1"] [data-pugh-mark="B:places"] [data-pugh-head]'}
+    # The hover card a letter shows, whose box test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '#hover-card'
+  pugh-phone-wide:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [1200, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {open: chapter, id: five}
+    # The root: the phone at 1200 px, where an option reads as its letter and short name.
+    boxes:
+      - 'html'
+  pugh-phone-screens:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {scroll: '[data-chapter-scroll]', to: [0, 600]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 1200]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 1800]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 2400]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 3000]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 3600]}
+      - {scroll: '[data-chapter-scroll]', to: [0, 4200]}
+    # The chapter's texts and matrix elements, the walk arrows and the chapter's scroll, after each scroll of 600 px, whose boxes test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '[data-active-chapter] .chapter-body h1, [data-active-chapter] .chapter-body h2, [data-active-chapter] .chapter-body h3, [data-active-chapter] .chapter-body p, [data-active-chapter] .chapter-body li, [data-active-chapter] .chapter-body dt, [data-active-chapter] .chapter-body dd, [data-active-chapter] .chapter-body th, [data-active-chapter] .chapter-body td, [data-active-chapter] .chapter-body button, [data-active-chapter] .chapter-body [data-pugh-head], [data-active-chapter] .chapter-body [data-pugh-mark]'
+      - '.chapter-nav-zone'
+      - '[data-chapter-scroll]'
+  pugh-phone-mouse:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [1200, 780], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+    # The walk arrows, whose widths test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '.chapter-nav-zone'
+  equations-sweeps:
+    artifact: test/test_equation_figures_browser.py::real_equations
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: sweeps, wait: '#sweeps--block-step.figure-plot-ready:not(.equation-computing) .parallel-axis-line'}
+      - {scroll: '#sweeps--block-cap', into: start}
+      - {click: '#sweeps--block-cap > .options-menu-toggle'}
+      - {click: '#sweeps--block-cap .options-menu button', text: Parallel coordinates, wait: '#sweeps--block-cap.figure-plot-ready:not(.equation-computing) .parallel-axis-line'}
+      - {press: null, key: Escape}
+    # The parallel plots and their axes' lines, labels and strips, whose boxes test_equation_figures_browser.py
+    # reads and drags on the fake, and the charts beside them.
+    boxes:
+      - '#sweeps--block-step .figure-chart'
+      - '#sweeps--block-cap .figure-chart'
+      - '.equation-parallel svg'
+      - '.equation-parallel .parallel-axis-line'
+      - '.equation-parallel .parallel-axis-label'
+      - '.equation-parallel .parallel-strip'
+  pugh-solutions-rows-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+    # Each option row's radio, arrow, chip and None line, and the text of its line, whose boxes and text
+    # rects test_pugh_solutions_browser.py reads on the fake.
+    boxes:
+      - '#three--figure-1 [data-pugh-option] [data-pugh-pick]'
+      - '#three--figure-1 [data-pugh-option] .pugh-none-line'
+    ranges:
+      - '#three--figure-1 [data-pugh-option] summary'
+  pugh-solutions-rows-1200:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [1200, 780], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+    # Each option row's radio, arrow, chip and None line, and the text of its line, whose boxes and text
+    # rects test_pugh_solutions_browser.py reads on the fake.
+    boxes:
+      - '#three--figure-1 [data-pugh-option] [data-pugh-pick]'
+      - '#three--figure-1 [data-pugh-option] .pugh-none-line'
+    ranges:
+      - '#three--figure-1 [data-pugh-option] summary'
+  pugh-phone-matrix-1100:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [1100, 780], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+    # The matrix's rows, criterion names and option heads, and their text's lines, whose boxes and text
+    # rects test_pugh_phone_browser.py reads on the fake.
+    boxes:
+      - '[data-pugh-details="three--figure-1"] .pugh-matrix tbody tr'
+    ranges:
+      - '[data-pugh-details="three--figure-1"] .pugh-matrix tbody th.pugh-criterion'
+      - '[data-pugh-details="three--figure-1"] .pugh-matrix thead [data-pugh-option]'
+  pugh-phone-cover-360:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 0, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 1, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 2, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 3, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 4, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 5, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 6, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 7, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 8, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 9, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 10, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 11, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 12, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 13, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 14, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 15, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 16, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 17, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 18, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 19, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 20, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 21, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 22, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 23, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 24, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 25, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 26, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 27, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 28, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 29, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 30, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 31, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 32, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 33, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 34, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 35, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 36, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 37, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 38, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 39, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 40, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 41, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 42, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 43, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 44, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 45, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 46, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 47, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 48, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 49, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 50, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 51, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 52, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 53, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 54, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 55, into: center, hit: true}
+      - {open: chapter, id: five}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 0, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 1, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 2, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 3, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 4, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 5, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 6, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 7, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 8, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 9, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 10, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 11, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 12, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 13, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 14, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 15, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 16, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 17, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 18, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 19, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 20, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 21, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 22, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 23, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 24, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 25, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 26, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 27, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 28, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 29, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 30, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 31, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 32, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 33, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 34, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 35, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 36, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 37, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 38, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 39, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 40, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 41, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 42, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 43, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 44, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 45, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 46, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 47, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 48, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 49, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 50, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 51, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 52, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 53, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 54, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 55, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 56, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 57, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 58, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 59, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 60, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 61, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 62, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 63, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 64, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 65, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 66, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 67, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 68, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 69, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 70, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 71, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 72, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 73, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 74, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 75, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 76, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 77, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 78, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 79, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 80, into: center, hit: true}
+    # Each key of the decision figures and their Details scrolled to the centre in turn, with its box
+    # and what lies at its centre, which test_pugh_phone_browser.py's covered keys check reads on the fake.
+  pugh-phone-cover-390:
+    artifact: test/test_pugh_solutions_browser.py::phone_deck
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: three}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 0, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 1, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 2, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 3, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 4, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 5, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 6, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 7, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 8, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 9, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 10, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 11, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 12, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 13, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 14, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 15, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 16, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 17, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 18, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 19, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 20, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 21, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 22, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 23, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 24, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 25, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 26, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 27, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 28, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 29, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 30, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 31, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 32, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 33, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 34, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 35, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 36, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 37, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 38, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 39, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 40, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 41, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 42, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 43, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 44, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 45, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 46, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 47, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 48, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 49, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 50, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 51, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 52, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 53, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 54, into: center, hit: true}
+      - {scroll: ':is(#three--figure-1, [data-pugh-details="three--figure-1"]) :is(button, input)', nth: 55, into: center, hit: true}
+      - {open: chapter, id: five}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 0, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 1, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 2, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 3, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 4, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 5, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 6, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 7, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 8, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 9, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 10, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 11, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 12, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 13, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 14, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 15, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 16, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 17, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 18, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 19, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 20, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 21, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 22, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 23, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 24, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 25, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 26, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 27, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 28, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 29, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 30, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 31, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 32, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 33, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 34, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 35, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 36, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 37, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 38, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 39, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 40, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 41, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 42, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 43, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 44, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 45, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 46, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 47, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 48, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 49, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 50, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 51, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 52, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 53, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 54, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 55, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 56, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 57, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 58, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 59, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 60, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 61, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 62, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 63, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 64, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 65, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 66, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 67, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 68, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 69, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 70, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 71, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 72, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 73, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 74, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 75, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 76, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 77, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 78, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 79, into: center, hit: true}
+      - {scroll: ':is(#five--figure-1, [data-pugh-details="five--figure-1"]) :is(button, input)', nth: 80, into: center, hit: true}
+    # Each key of the decision figures and their Details scrolled to the centre in turn, with its box
+    # and what lies at its centre, which test_pugh_phone_browser.py's covered keys check reads on the fake.
   bless-deck-desktop:
     artifact: test/test_bless_browser.py::deck_html
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -177,13 +726,6 @@ states:
     steps:
       - {open: page}
       - {open: chapter, id: one}
-  timeline-desktop:
-    artifact: test/test_timeline_figure_browser.py::timeline_document
-    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
-    steps:
-      - {open: page}
-      - {open: chapter, id: plan}
-      - {open: chapter, id: empty}
   features-desktop:
     artifact: test/fixtures/documents/features.json
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -258,6 +800,8 @@ states:
       - "body|color"
       - "[data-chapter-body] h1|color"
       - "[data-chapter-body] p|color"
+      - "[data-chapter-body] p|fontSize"
+      - "[data-chapter-body] p|lineHeight"
   local-theme-dark:
     artifact: test/test_local_themes_browser.py::contrast_page
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: dark, motion: no-preference, media: screen, frame: top}
@@ -272,6 +816,8 @@ states:
       - "body|color"
       - "[data-chapter-body] h1|color"
       - "[data-chapter-body] p|color"
+      - "[data-chapter-body] p|fontSize"
+      - "[data-chapter-body] p|lineHeight"
   local-theme-print:
     artifact: test/test_local_themes_browser.py::contrast_page
     context: {viewport: [1280, 720], scale: 1, touch: false, scheme: dark, motion: no-preference, media: print, frame: top}
@@ -286,6 +832,294 @@ states:
       - "body|color"
       - "[data-chapter-body] h1|color"
       - "[data-chapter-body] p|color"
+  # More states of test_local_themes_browser.py, test_table_headers_browser.py,
+  # test_bless_browser.py and test_notice_center_browser.py.
+  local-theme-default-light:
+    artifact: test/test_local_themes_browser.py::default_page
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+  local-theme-default-dark:
+    artifact: test/test_local_themes_browser.py::default_page
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: dark, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+  local-theme-guided-card:
+    artifact: test/test_local_themes_browser.py::guided_card_contrast_page
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+  table-headers-phone:
+    artifact: test/test_table_headers_browser.py::headers_document
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: register}
+  sent-line-phone:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: '[data-bless-key="bless"]'}
+      - {click: "[data-bless-send]"}
+      - {wait: "() => document.querySelector('[data-brief-notice]').hidden"}
+    boxes:
+      - "[data-brief-notice]"
+      - "[data-top-band]"
+      - ".top-band a, .top-band button, .top-band summary, .top-band [data-bless-pill], .top-band [data-screens-title]"
+  sent-line-desktop:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: '[data-bless-key="bless"]'}
+      - {click: "[data-bless-send]"}
+      - {wait: "() => document.querySelector('[data-brief-notice]').hidden"}
+    boxes:
+      - "[data-brief-notice]"
+      - "[data-top-band]"
+      - ".top-band a, .top-band button, .top-band summary, .top-band [data-bless-pill], .top-band [data-screens-title]"
+  sent-line-overlay-phone:
+    artifact: test/test_notice_center_browser.py::sent_deck_artifact
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {click: "[data-chapter-body] .figure-expand"}
+      - {call: obsNotices.brief, args: [Shown in the overlay.]}
+    boxes:
+      - "dialog.figure-overlay [data-brief-notice]"
+  bless-band-phone:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {call: obsPages.setPaged, args: [false]}
+      - {call: obsPages.setPaged, args: [true]}
+      - {call: obsArtifact.activateChapter, args: [home]}
+      - {call: obsArtifact.whenChapterReady}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-notices-phone-360:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [360, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {call: obsPages.setPaged, args: [false]}
+      - {run: "() => obsNotices.severities.forEach((severity) => obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+    reads:
+      - "[data-bless-pill]|fontSize"
+  bless-notices-phone-390:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {call: obsPages.setPaged, args: [false]}
+      - {run: "() => obsNotices.severities.forEach((severity) => obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+    reads:
+      - "[data-bless-pill]|fontSize"
+  bless-pill-text-desktop:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {call: obsPages.setPaged, args: [false]}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+    reads:
+      - "[data-bless-pill]|fontSize"
+  bless-screens-phone-360:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - run: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", -120]
+      - run: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", 120]
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-screens-phone-390:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - run: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", -120]
+      - run: |-
+          async ([selector, across]) => {
+              const target = document.querySelector(selector), box = target.getBoundingClientRect();
+              const x = box.left + box.width / 2, y = box.top + Math.min(box.height / 2, 20);
+              const touch = (clientX) => new Touch({identifier: 1, target, clientX, clientY: y});
+              const pointer = (type, clientX) => new PointerEvent(type, {pointerType: "touch", isPrimary: true, clientX,
+                  clientY: y, bubbles: true});
+              target.dispatchEvent(pointer("pointerdown", x));
+              target.dispatchEvent(new TouchEvent("touchstart", {touches: [touch(x)], changedTouches: [touch(x)], bubbles: true}));
+              target.dispatchEvent(pointer("pointerup", x + across));
+              target.dispatchEvent(new TouchEvent("touchend", {touches: [], changedTouches: [touch(x + across)], bubbles: true}));
+              await obsArtifact.whenChapterReady();
+          }
+        arg: ["[data-chapter-body] h1", 120]
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-nested-phone:
+    artifact: test/test_bless_browser.py::nested_deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: child}
+      - {click: '[data-bless-key="pick"]'}
+      - {run: "() => [...document.querySelectorAll(\"[data-bless-pick]:not([data-bless-pick$=':none'])\")].at(-1).click()"}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-360:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [360, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-390:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [390, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-520:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [520, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-660:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [660, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
+  bless-pill-1100:
+    artifact: test/test_bless_browser.py::deck_html
+    context: {viewport: [1100, 780], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: record}
+      - {click: '[data-bless-key="pick"]'}
+      - {click: '[data-bless-pick="record--figure-1:C"]'}
+    boxes:
+      - "html"
+      - "body > *, body > * > *, body > * > * > *"
+      - ".top-band, .top-band > *, .top-band a, .top-band button, .top-band summary, .top-band [data-screens-title]"
+      - ".top-band [data-bless-pill], .top-band [data-bless-pill] > *"
+      - "[data-chapter-body], [data-chapter-body] > *, [data-step]"
   fixture-scrolling-desktop:
     artifact: test/test_artifact_browser.py::scrolling_fixture
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -293,6 +1127,7 @@ states:
       - {open: page}
       - {open: chapter, id: intro}
       - {open: chapter, id: appendix}
+  # The states of test_callouts_embeds_attachments.py, test_figure_frame.py and test_timeline_figure_browser.py.
   callout-tones-desktop:
     artifact: test/test_callouts_embeds_attachments.py::tones_document
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -322,36 +1157,180 @@ states:
       - {open: page}
       - {open: chapter, id: product}
       - {open: chapter, id: other}
+      - {open: chapter, id: home}
+    # The boxes, their columns, the root and the chapter scroll, whose places test_callouts_embeds_attachments.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] aside[data-callout="bluf"]'
+      - '[data-chapter-body] :has(> aside[data-callout="bluf"])'
+      - html
+      - .chapter-scroll
+  bottom-lines-scrolling:
+    artifact: test/test_callouts_embeds_attachments.py::scrolling_bottom_lines
+    context: {viewport: [1200, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: product}
+      - {open: chapter, id: plan}
+    # The boxes, their columns, the root and the chapter scroll, whose places test_callouts_embeds_attachments.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] aside[data-callout="bluf"]'
+      - '[data-chapter-body] :has(> aside[data-callout="bluf"])'
+      - html
+      - .chapter-scroll
   bottom-lines-narrow:
-    artifact: test/fixtures/documents/bottom-lines.json
+    artifact: test/test_callouts_embeds_attachments.py::scrolling_bottom_lines
     context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
     steps:
       - {open: page}
       - {open: chapter, id: product}
-  columns-desktop:
-    artifact: test/fixtures/documents/columns.json
-    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
-    steps:
-      - {open: page}
-      - {open: chapter, id: columns}
-  columns-narrow:
-    artifact: test/fixtures/documents/columns.json
-    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
-    steps:
-      - {open: page}
-      - {open: chapter, id: columns}
-  equations-desktop:
-    artifact: test/fixtures/documents/equations.json
-    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
-    steps:
-      - {open: page}
-      - {open: chapter, id: curves}
+    # The boxes, their columns, the root and the chapter scroll, whose places test_callouts_embeds_attachments.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] aside[data-callout="bluf"]'
+      - '[data-chapter-body] :has(> aside[data-callout="bluf"])'
+      - html
+      - .chapter-scroll
   figures-scrolling-desktop:
     artifact: test/test_figure_frame.py::scrolling_figures
     context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
     steps:
       - {open: page}
       - {open: chapter, id: gallery}
+    # Each figure's caption and body, whose boxes test_figure_frame.py reads on the fake.
+    boxes:
+      - .obs-figure > *
+  figures-legend-real:
+    artifact: test/test_figure_frame.py::scrolling_figures_real
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The plot's legend laid out past the plot, then the viewport resized to 900 by 900, then the legend
+    # laid out past the other side: each time the legend correction moves it back inside.
+    within: true
+    steps:
+      - {open: page}
+      - {open: chapter, id: gallery}
+      - {reveal: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}
+      - {call: Plotly.relayout, args: [{element: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}, {legend.x: 3, legend.y: 1}]}
+      - {wait: "() => { const chart = document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\"); const legend = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom + 1; }"}
+      - {viewport: [900, 900]}
+      - {wait: "() => document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\")._fullLayout.width < 900"}
+      - {call: Plotly.relayout, args: [{element: ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"}, {legend.x: -2, legend.y: 1}]}
+      - {wait: "() => { const chart = document.querySelector(\".obs-figure[data-figure-kind='plot'] .js-plotly-plot\"); const legend = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom + 1; }"}
+    # The chart and its legend, whose boxes test_figure_frame.py reads on the fake.
+    boxes:
+      - ".obs-figure[data-figure-kind='plot'] .js-plotly-plot"
+      - ".obs-figure[data-figure-kind='plot'] .js-plotly-plot g.legend"
+  timeline-desktop:
+    artifact: test/test_timeline_figure_browser.py::timeline_document
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: plan}
+      - {open: chapter, id: empty}
+  timeline-anchor:
+    artifact: test/test_timeline_figure_browser.py::timeline_document
+    context: {viewport: [1200, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The plan's chapter opened at its top, which centres its anchor row; then scrolled back to its
+    # top and its block link followed.
+    within: true
+    steps:
+      - {open: page}
+      - {open: chapter, id: plan}
+      - {assign: '[data-chapter-scroll]', set: {scrollTop: 0}}
+      - {click: "[data-active-chapter] a.internal-link[href$='closing']"}
+    # The rows, the anchor row, the chapter scroll and the closing block, whose boxes
+    # test_timeline_figure_browser.py reads on the fake.
+    boxes:
+      - .timeline-summary
+      - '[data-active-chapter] [data-timeline-anchor]'
+      - '[data-chapter-scroll]'
+      - '#plan--block-closing'
+  timeline-phone:
+    artifact: test/test_timeline_figure_browser.py::timeline_document
+    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    # Read through its probes alone (test_timeline_figure_browser.py, WIDTHS): no test replays it.
+    replay: false
+    steps:
+      - {open: page}
+      - {open: chapter, id: plan}
+      - {select: '[data-theme-select]', value: light}
+      - {assign: '.timeline-row, .timeline-item', set: {open: true}}
+      - {probe: widths-light, script: 'test/test_timeline_figure_browser.py::WIDTHS'}
+      - {select: '[data-theme-select]', value: dark}
+      - {assign: '.timeline-row, .timeline-item', set: {open: true}}
+      - {probe: widths-dark, script: 'test/test_timeline_figure_browser.py::WIDTHS'}
+  columns-desktop:
+    artifact: test/fixtures/documents/columns.json
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+      - {style: .chapter-scroll, set: {width: 600px}}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-review:
+    artifact: test/fixtures/documents/columns.json
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+      - {bar: comments, side: right}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-print:
+    artifact: test/fixtures/documents/columns.json
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: print, frame: top}
+    steps:
+      - {open: page}
+      - {print: book}
+    # The print book's sheets and everything in its columns block, whose boxes test_columns_browser.py reads.
+    boxes:
+      - .print-book .paper-sheet
+      - '.print-book [data-content-columns="1:2"] *'
+  columns-paged:
+    artifact: test/test_columns_browser.py::paged_columns
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-scrolling:
+    artifact: test/test_columns_browser.py::scrolling_columns
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-screens:
+    artifact: test/test_columns_browser.py::screens_columns
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+    # The block's columns, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+  columns-narrow:
+    artifact: test/fixtures/documents/columns.json
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: columns}
+    # The block's columns, and the root and the chapter scroll that must not scroll sideways, whose boxes test_columns_browser.py reads on the fake.
+    boxes:
+      - '[data-chapter-body] [data-content-columns="1:2"] > *'
+      - html
+      - .chapter-scroll
+  equations-desktop:
+    artifact: test/fixtures/documents/equations.json
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: curves}
   features-cards-desktop:
     artifact: test/fixtures/documents/features.json
     context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -376,6 +1355,78 @@ states:
     context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
     steps:
       - {open: page}
+  bars-dock-left:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the left dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: left}
+      - {bar: filter, side: left}
+      - {bar: search, side: left}
+      - {drag: "[data-dock-region='left'] > [data-bar-resize]", by: [0, 36]}
+      - {bar: settings, side: left}
+      - {press: "[data-dock-region='left'] > [data-bar-resize]", nth: 1, key: ArrowDown}
+      - {dblclick: "[data-dock-region='left'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='left'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='left'] > [data-bar-resize]"
+      - "[data-dock-region='left'] > .dock-bar"
+  bars-dock-right:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the right dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: right}
+      - {bar: filter, side: right}
+      - {bar: search, side: right}
+      - {drag: "[data-dock-region='right'] > [data-bar-resize]", by: [0, 36]}
+      - {bar: settings, side: right}
+      - {press: "[data-dock-region='right'] > [data-bar-resize]", nth: 1, key: ArrowDown}
+      - {dblclick: "[data-dock-region='right'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='right'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='right'] > [data-bar-resize]"
+      - "[data-dock-region='right'] > .dock-bar"
+  bars-dock-top:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the top dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: top}
+      - {bar: filter, side: top}
+      - {bar: search, side: top}
+      - {drag: "[data-dock-region='top'] > [data-bar-resize]", by: [36, 0]}
+      - {bar: settings, side: top}
+      - {press: "[data-dock-region='top'] > [data-bar-resize]", nth: 1, key: ArrowRight}
+      - {dblclick: "[data-dock-region='top'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='top'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='top'] > [data-bar-resize]"
+      - "[data-dock-region='top'] > .dock-bar"
+  bars-dock-bottom:
+    artifact: test/test_bars.py::dock_document
+    context: {viewport: [1800, 1200], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    # The splitter of the bottom dock (test_bars.py): three bars, a drag of the first divider, a fourth bar,
+    # a key on the second divider, then a reset of the second and of the first.
+    steps:
+      - {open: page}
+      - {bar: toc, side: bottom}
+      - {bar: filter, side: bottom}
+      - {bar: search, side: bottom}
+      - {drag: "[data-dock-region='bottom'] > [data-bar-resize]", by: [36, 0]}
+      - {bar: settings, side: bottom}
+      - {press: "[data-dock-region='bottom'] > [data-bar-resize]", nth: 1, key: ArrowRight}
+      - {dblclick: "[data-dock-region='bottom'] > [data-bar-resize]", nth: 1}
+      - {dblclick: "[data-dock-region='bottom'] > [data-bar-resize]"}
+    boxes:
+      - "[data-dock-region='bottom'] > [data-bar-resize]"
+      - "[data-dock-region='bottom'] > .dock-bar"
   preview-viewer-frame:
     artifact: test/preview.py::preview_document
     context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
@@ -391,7 +1442,1120 @@ states:
     context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
     steps:
       - {open: page}
+  # States of test_comments_browser.py, test_sandboxed_preview_browser.py, test_live_web_browser.py and
+  # test_library_doors_browser.py.
+  comments-fields-cards:
+    artifact: test/test_comments_browser.py::fields_page
+    context: {viewport: [1200, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: comments, side: right}
+      - {click: "[data-comment-list] > [data-metadata-card][data-metadata-kind='block'] .metadata-target", nth: 1,
+         until: "() => document.querySelector('[data-active-chapter]')?.dataset.chapter === 'chapter'"}
+      - {assign: '[data-chapter-scroll]', set: {scrollTop: 0}}
+    # The scroll positions the card's click left (scrolled).
+    within: true
+    # The chapter's scroll box and what it holds, whose boxes mark the cards on screen.
+    boxes:
+      - '[data-chapter-scroll]'
+      - '[data-chapter-scroll] *'
+  preview-viewer-chapters-pages:
+    artifact: test/preview.py::preview_document
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one}
+      - {open: chapter, id: two}
+      - {open: chapter, id: three}
+      - {open: chapter, id: home}
+    # The next arrow, the chapter chooser's toggle and Home at each chapter, and what lies on top at
+    # their centres: test_sandboxed_preview_browser.py clicks each where it is shown.
+    hits:
+      - '[data-step="1"] .chapter-nav-icon'
+      - .chapter-breadcrumb-toggle
+      - .chapter-home-link
+  preview-viewer-chapters-continuous:
+    artifact: test/preview.py::preview_document
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
+    steps:
+      - {open: page}
+      - {call: obsPages.setPaged, args: [false]}
+      - {open: chapter, id: one}
+      - {open: chapter, id: two}
+      - {open: chapter, id: three}
+      - {open: chapter, id: home}
+    # The next arrow, the chapter chooser's toggle and Home at each chapter, and what lies on top at
+    # their centres: test_sandboxed_preview_browser.py clicks each where it is shown.
+    hits:
+      - '[data-step="1"] .chapter-nav-icon'
+      - .chapter-breadcrumb-toggle
+      - .chapter-home-link
+  library-door-plotting-real:
+    artifact: test/test_library_doors_browser.py::plotting_real
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {style: '#hosts > div', set: {width: 400px}}
+    # The chart's host and the chart, whose sizes the plotting door reads on the fake.
+    boxes:
+      - '#hosts div'
+    # The chart's computed size, which the real library's autosize reads.
+    reads:
+      - '#hosts > div > div|width'
+      - '#hosts > div > div|height'
+  library-door-plotting-fake:
+    artifact: test/test_library_doors_browser.py::plotting_fake
+    context: {viewport: [1280, 720], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {style: '#hosts > div', set: {width: 400px}}
+    # The chart's host and the chart, whose sizes the plotting door reads on the fake.
+    boxes:
+      - '#hosts div'
+    # The chart's computed size, which the real library's autosize reads.
+    reads:
+      - '#hosts > div > div|width'
+      - '#hosts > div > div|height'
+  # test_parity_browser.py: the reading walk in each preview frame (interaction_steps), with reduced motion:
+  # its pointer hovers the chapter arrows, whose icon scales on hover in a transition, and a reference
+  # scrolls to its figure smoothly; with motion the step ended mid-transition, so a box read there
+  # jittered between runs. The walk checks where each step leads, not how it moves.
+  reading-walk-null-origin:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: reduce, media: screen, frame: viewer}
+    steps: test/test_parity_browser.py::interaction_steps
+    within: hits
+    unasked: [cascade]
+    # The figure reference's anchor and the chapter's scroll area, which the walk reads after its click.
+    boxes:
+      - '#figures--block-plot-figure'
+      - '[data-chapter-scroll]'
+  reading-walk-same-origin:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: reduce, media: screen, frame: top}
+    steps: test/test_parity_browser.py::interaction_steps
+    within: hits
+    unasked: [cascade]
+    # The figure reference's anchor and the chapter's scroll area, which the walk reads after its click.
+    boxes:
+      - '#figures--block-plot-figure'
+      - '[data-chapter-scroll]'
+  # test_parity_browser.py: the feature fixture's sweep, a state per frame, width, view and chapter.
+  coverage-features-null-origin-360-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-360-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-700-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1100-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-null-origin-1600-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-360-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-700-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1100-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-pages-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-overview:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-figures:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-equations:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-tables:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-prose:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-features-same-origin-1600-continuous-references:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  # test_parity_browser.py: the covered-control sweep, one check per step (coverage_steps).
+  coverage-contents-state:
+    artifact: test/test_parity_browser.py::nested_document
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-covered-control:
+    artifact: test/test_parity_browser.py::one_chapter
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-self-link:
+    artifact: test/test_parity_browser.py::self_link
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
+  coverage-scrolled-control:
+    artifact: test/test_parity_browser.py::one_chapter
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer, scrollbars: hidden}
+    steps: test/test_parity_browser.py::coverage_steps
+    within: hits
+    unasked: [cascade]
 
+  # batch-e: the states of test_theme_choice_browser.py, test_reading_shell_browser.py and
+  # test_artifact_browser.py, whose geometry their tests read on the fake (boxes).
+  theme-choice-settings-phone:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsArtifact.openBar('settings')"}
+    boxes:
+      - "[data-theme-select]"
+      - "[data-style-select]"
+      - "label"
+  theme-choice-settings-desktop:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [1180, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsArtifact.openBar('settings')"}
+    boxes:
+      - "[data-theme-select]"
+      - "[data-style-select]"
+      - "label"
+  theme-choice-text-dark:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: dark, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+  reading-shell-band-desktop:
+    artifact: test/test_reading_shell_browser.py::band_artifact
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one-a}
+      - {run: "() => ['error', 'warning', 'information'].forEach((severity) => globalThis.obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - ".chapter-home-link"
+      - ".chapter-breadcrumbs"
+      - ".chapter-breadcrumbs > *"
+      - "[data-header-notices] [data-notice-icon]"
+      - "[data-menu-button]"
+      - "[data-step]"
+  reading-shell-band-narrow:
+    artifact: test/test_reading_shell_browser.py::band_artifact
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one-a}
+      - {run: "() => ['error', 'warning', 'information'].forEach((severity) => globalThis.obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - ".chapter-home-link"
+      - ".chapter-breadcrumbs"
+      - ".chapter-breadcrumbs > *"
+      - "[data-header-notices] [data-notice-icon]"
+      - "[data-menu-button]"
+      - "[data-step]"
+  fixture-review-scrolling:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(false)"}
+      - {bar: comments, side: right}
+    boxes:
+      - ".chapter-nav-zone--previous"
+      - ".review-gutter"
+  fixture-review-paged:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {bar: comments, side: right}
+      - {wait: ".review-mode .review-gutter"}
+    boxes:
+      - ".chapter-nav-zone--previous"
+      - ".review-gutter"
+  fixture-bar-700-right:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [700, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: right}
+      - {drag: '[data-dock-region="right"] [data-dock-resize]', by: [-40, 0]}
+    boxes:
+      - '[data-dock-region="right"] [data-dock-resize]'
+      - '[data-dock-region="right"]'
+  fixture-bar-700-left:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [700, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: left}
+      - {drag: '[data-dock-region="left"] [data-dock-resize]', by: [40, 0]}
+    boxes:
+      - '[data-dock-region="left"] [data-dock-resize]'
+      - '[data-dock-region="left"]'
+  fixture-bar-1100-right:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: right}
+      - {drag: '[data-dock-region="right"] [data-dock-resize]', by: [-40, 0]}
+    boxes:
+      - '[data-dock-region="right"] [data-dock-resize]'
+      - '[data-dock-region="right"]'
+  fixture-bar-1100-top:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: top}
+      - {drag: '[data-dock-region="top"] [data-dock-resize]', by: [0, 40]}
+    boxes:
+      - '[data-dock-region="top"] [data-dock-resize]'
+      - '[data-dock-region="top"]'
+  # batch-e: the states of test_table_rows_one_line_browser.py, at 390 by 844: each test's walk,
+  # with the boxes and sizes of the rows, cells' cut boxes and scrollers it reads after each step.
+  table-rows-collapsed-pages:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"references\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: &table-rows-boxes
+      - "[data-active-chapter] tr"
+      - "[data-active-chapter] .disclosure-toggle"
+      - "[data-active-chapter] .data-table-clamp"
+      - "[data-active-chapter] .pipe-table-box"
+      - "[data-active-chapter] .data-table-scroll"
+      - "[data-active-chapter] table[data-node-id]"
+      - "[data-active-chapter] .data-table-group-count"
+      - "[data-active-chapter] .search-highlight"
+      - "[data-chapter-scroll]"
+      - "[data-active-chapter] .chapter-body"
+      - "[data-active-chapter] .heading-section-body"
+  table-rows-collapsed-continuous:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(false)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"references\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: *table-rows-boxes
+  table-rows-print:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "() => { dispatchEvent(new Event('beforeprint')); }"}
+      - {media: print}
+    boxes:
+      - ".print-book td"
+      - ".print-book th"
+  table-rows-open-close:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='note:t1'] .data-table-tree-toggle"}
+      - {wait: "[data-active-chapter] .data-table-shell tr[data-detail-owner='note:t1']"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='note:c1'] [data-table-cut-toggle]"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+      - {click: "[data-active-chapter] tr[data-node-id='row-long'] [data-pipe-row-toggle]"}
+      - {click: "[data-active-chapter] tr[data-node-id='row-long'] [data-pipe-row-toggle]"}
+    boxes: *table-rows-boxes
+  table-rows-reflow:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell thead th[data-column-key='summary']"}
+      - {click: "[data-active-chapter] .data-table-shell .data-table-options-toggle"}
+      - {run: "() => [...document.querySelectorAll('[data-active-chapter] .data-table-shell .data-table-options button.filter-pill')].find((button) => button.textContent.includes(\"Group\")).click()"}
+      - {run: "() => (document.querySelector(\"[data-active-chapter] .data-table-shell .data-table-options [data-group-field='phase']\") || [...document.querySelectorAll('[data-active-chapter] .data-table-shell .data-table-options button.filter-pill')].find((button) => button.textContent.includes('phase'))).click()"}
+      - {run: "() => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))"}
+      - {wait: "[data-active-chapter] .data-table-shell tbody tr.data-table-group-row"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell .data-table-footer button[aria-label='Next table page']"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"tree\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='parent'] .data-table-tree-toggle"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='parent'] .data-table-tree-toggle"}
+      - {wait: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='child']"}
+      - {run: "() => document.dispatchEvent(new CustomEvent('obs-canonical-property-change'))"}
+    boxes: *table-rows-boxes
+  table-rows-search:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "() => obsArtifact.openBar('search')"}
+      - {run: "async () => { const input = document.querySelector('[data-search-input]'); input.value = \"zanzibar\"; input.dispatchEvent(new Event('input', {bubbles: true})); while (!obsSearch.hits.length) await new Promise((resolve) => requestAnimationFrame(resolve)); document.querySelector(`[data-search-hit='${obsSearch.hits.findIndex((hit) => hit.slug === \"grouped\" && hit.kind === \"row\")}']`).click(); }", wait: "[data-active-chapter] .data-table-shell tr[data-row-key='note:t1'][data-row-open] .search-highlight"}
+      - {run: "async () => { const input = document.querySelector('[data-search-input]'); input.value = \"wombat\"; input.dispatchEvent(new Event('input', {bubbles: true})); while (!obsSearch.hits.length) await new Promise((resolve) => requestAnimationFrame(resolve)); document.querySelector(`[data-search-hit='${obsSearch.hits.findIndex((hit) => hit.slug === \"pipes\")}']`).click(); }", wait: "[data-active-chapter] tr[data-node-id='row-long'][data-pipe-row-open] .search-highlight"}
+    boxes: *table-rows-boxes
+  table-rows-comments:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {bar: comments, side: right}
+      - {click: "[data-comment-id='base-comment'] .comment-target", wait: "[data-active-chapter] tr[data-row-key='note:t1'][data-row-open], [data-active-chapter] tr[data-row-key='note:t1'][data-pipe-row-open]"}
+      - {click: "[data-comment-id='pipe-comment'] .comment-target", wait: "[data-active-chapter] tr[data-node-id='row-long'][data-row-open], [data-active-chapter] tr[data-node-id='row-long'][data-pipe-row-open]"}
+    boxes: *table-rows-boxes
+  table-rows-off:
+    artifact: test/test_table_rows_one_line_browser.py::rows_off_artifact
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: *table-rows-boxes
+  # batch-e: the states of the Range, print book and self-link checks of test_feature_layout_browser.py,
+  # test_artifact_browser.py and test_reading_shell_browser.py.
+  features-edges-screens-390:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { document.documentElement.classList.toggle('screens-mode', true); await obsArtifact.activateChapter('prose'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "[data-chapter=\"prose\"] :is(.chapter-body, .heading-section-body) > :is(p, ul, ol, table)"
+    ranges:
+      - "[data-chapter=\"prose\"] .chapter-body :is(h2, h3, h4, h5, h6)"
+  features-edges-screens-1100:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { document.documentElement.classList.toggle('screens-mode', true); await obsArtifact.activateChapter('prose'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "[data-chapter=\"prose\"] :is(.chapter-body, .heading-section-body) > :is(p, ul, ol, table)"
+    ranges:
+      - "[data-chapter=\"prose\"] .chapter-body :is(h2, h3, h4, h5, h6)"
+  features-edges-scrolling-390:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { document.documentElement.classList.toggle('screens-mode', false); await obsArtifact.activateChapter('prose'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "[data-chapter=\"prose\"] :is(.chapter-body, .heading-section-body) > :is(p, ul, ol, table)"
+    ranges:
+      - "[data-chapter=\"prose\"] .chapter-body :is(h2, h3, h4, h5, h6)"
+  features-edges-scrolling-1100:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { document.documentElement.classList.toggle('screens-mode', false); await obsArtifact.activateChapter('prose'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "[data-chapter=\"prose\"] :is(.chapter-body, .heading-section-body) > :is(p, ul, ol, table)"
+    ranges:
+      - "[data-chapter=\"prose\"] .chapter-body :is(h2, h3, h4, h5, h6)"
+  fixture-title-page:
+    artifact: test/test_artifact_browser.py::title_page_fixture
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+    boxes:
+      - "[data-chapter-body] .document-heading"
+      - "[data-chapter-body] .document-heading img"
+    ranges:
+      - "[data-chapter-body] .document-heading"
+  fixture-print-book:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => { window.print = () => {}; return globalThis.obsPages.exportPDF(); }"}
+  reading-shell-self-link:
+    artifact: test/fixtures/documents/self-link.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('long'); await obsArtifact.whenChapterReady(); obsArtifact.openBar('comments', 'right'); }"}
+      - {run: "() => document.querySelector('[data-chapter-body] a.internal-link[href=\"#long\"]').scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'})"}
+      - {click: "[data-chapter-body] a.internal-link[href=\"#long\"]", until: "async () => { await globalThis.obsArtifact.whenChapterReady(); return true; }"}
+      - {run: "async () => { document.querySelector('[data-chapter-body] a.internal-link[href=\"#long\"]').click(); await globalThis.obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - ".chapter-scroll"
+      - "[data-chapter-body] a.internal-link[href=\"#long\"]"
+    ranges:
+      - "[data-chapter-body] h1"
+  # batch-e: the covered-control checks of test_feature_layout_browser.py: the card group's chapter in
+  # the continuous view, each control of the kind a check names scrolled to the centre in turn, with
+  # what lies on top at its centre after it (hit: true).
+  features-cover-review-1100:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {bar: comments, side: right}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 1, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 2, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 3, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 4, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 5, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 6, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 7, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 8, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 9, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 10, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 11, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 12, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 13, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 14, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 15, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 16, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 17, into: center, hit: true}
+  features-cover-review-1600:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {bar: comments, side: right}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 1, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 2, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 3, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 4, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 5, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 6, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 7, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 8, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 9, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 10, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 11, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 12, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 13, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 14, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 15, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 16, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 17, into: center, hit: true}
+  features-cover-metric-360:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {scroll: "[data-active-chapter] a.record-metric-value", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] a.record-metric-value", nth: 1, into: center, hit: true}
+  features-cover-metric-700:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {scroll: "[data-active-chapter] a.record-metric-value", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] a.record-metric-value", nth: 1, into: center, hit: true}
+  features-cover-link-left:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {bar: filter, side: left}
+      - {scroll: "[data-active-chapter] a.internal-link", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] a.internal-link", nth: 1, into: center, hit: true}
+  features-cover-link-right:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {bar: filter, side: right}
+      - {scroll: "[data-active-chapter] a.internal-link", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] a.internal-link", nth: 1, into: center, hit: true}
 expectations:
   - name: box
     statement: An element's border box and client rects, in viewport pixels.
@@ -405,6 +2569,28 @@ expectations:
           for (const key of door.asked.box || []) {
               const element = door.element(key);
               if (element) answers[key] = {border: four(element.getBoundingClientRect()), rects: [...element.getClientRects()].map(four)};
+          }
+          return answers;
+      }
+
+  - name: text-rects
+    statement: A text node's client rects, one per line box it lies on, as a Range over it reports them.
+    kind: supplied
+    given: {}
+    answer: {"<key>|text:<n>": [[x, y, width, height]]}
+    probe: |
+      (door) => {
+          const four = (rect) => [rect.x, rect.y, rect.width, rect.height].map((value) => Math.round(value * 100) / 100);
+          if (!(door.asked["text-rects"] || []).length) return null;
+          const answers = {};
+          for (const key of door.asked["text-rects"] || []) {
+              const separator = key.lastIndexOf("|text:");
+              const element = door.element(key.slice(0, separator));
+              const text = element && [...element.childNodes].filter((node) => node.nodeType === 3)[Number(key.slice(separator + 6)) - 1];
+              if (!text) continue;
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              answers[key] = [...range.getClientRects()].map(four);
           }
           return answers;
       }
@@ -471,6 +2657,28 @@ expectations:
               answers[key] = {top: round(element.getBoundingClientRect().top), scrollTop: round(scroller.scrollTop)};
               scroller.scrollTop = top;
               scroller.scrollLeft = left;
+          }
+          return answers;
+      }
+
+  - name: hit
+    statement: >-
+      The element on top at an element's centre, as elementFromPoint finds it over the page's
+      stacking order: the element's own key where nothing covers it.
+    kind: supplied
+    given: {}
+    answer: {"<key>": "<key of the element on top>"}
+    probe: |
+      (door) => {
+          // A state that names no hits asks none, and its recording holds none.
+          if (!(door.asked.hit || []).length) return null;
+          const answers = {};
+          for (const key of door.asked.hit || []) {
+              const element = door.element(key);
+              if (!element) continue;
+              const box = element.getBoundingClientRect();
+              const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+              answers[key] = top ? door.key(top) : null;
           }
           return answers;
       }
