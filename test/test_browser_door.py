@@ -19,7 +19,8 @@ from browser import door
 
 pytestmark = pytest.mark.dom
 
-STATES = sorted(door.states())
+# The states a test replays on the fake; a probe-only state is held by the contract test alone.
+STATES = sorted(name for name in door.states() if door.replayed(name))
 
 
 def recorded(name: str) -> dict:

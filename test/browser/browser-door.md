@@ -616,6 +616,19 @@ Chromium answer, naming the state, the step, the key and both answers where they
 state's artifact no longer builds to the recording's digest, it says that too. This is the proof
 that the fake answers like the browser for what obs-html relies on.
 
+### Probes
+
+A layout check reads its answer in Chromium, not on the fake. Its page function is a module constant of
+the test that asserts on it, named by a `probe` step (`{probe: <name>, script: 'test/<module>.py::<NAME>'}`,
+or a script file, with `arg`); the recorder runs it in Chromium after the steps before it and the
+recording keeps its answer. The test reads `door.probed(<state>)[<name>]` and asserts on it, opening
+no page. A state whose tests read only its probes says `replay: false`: its recording holds the
+probes' answers and Chromium's page errors (`door.page_errors`), no answers for the fake, and the
+conformance check skips it. The recording's `probeDigest` makes a changed probe stale its recording, as
+a changed artifact does, and the contract test holds each probe's answer to Chromium. One state
+serves one page and width: its tests' fresh starts are `reload` steps, an appearance a reader
+chooses is a `select` step, so a page at a width is recorded once.
+
 ## When hot tests run
 
 The browser door has one contract test, `test_browser_contract.py`, the one test that starts a real

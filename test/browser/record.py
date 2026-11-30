@@ -47,6 +47,13 @@ def _stale_states(names: list[str]) -> list[str]:
     return stale
 
 
+def listen(page) -> None:
+    """Keep the page's errors (``page.door_errors``) from before it loads: a probe-only state's
+    recording holds them, as a test on the fake would have heard them."""
+    page.door_errors = []
+    page.on("pageerror", lambda error: page.door_errors.append(str(error)))
+
+
 def chromium_opener(name: str, artifact: Path, folder: Path, browser, phone_browser):
     """What opens the state ``name`` in Chromium and answers (page, target), the page and the page or
     frame the artifact runs in: a viewer frame's in the scripts-only sandboxed srcdoc frame
@@ -75,6 +82,7 @@ def chromium_opener(name: str, artifact: Path, folder: Path, browser, phone_brow
             if hidden:
                 conftest.hide_scrollbars(page)
             page.emulate_media(media=context["media"], reduced_motion=context["motion"])
+            listen(page)
             page.goto(wrapper.as_uri())
             frame = page.locator("#artifact").element_handle().content_frame()
             frame.evaluate(READY)
@@ -85,6 +93,7 @@ def chromium_opener(name: str, artifact: Path, folder: Path, browser, phone_brow
         if hidden:
             conftest.hide_scrollbars(page)
         page.emulate_media(media=context["media"], reduced_motion=context["motion"])
+        listen(page)
         page.goto(artifact.as_uri())
         return page, page
     return open_chromium

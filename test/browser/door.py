@@ -270,10 +270,29 @@ def recording_path(name: str) -> Path:
     return RECORDINGS / f"{name}.yaml"
 
 
+# libyaml's parser where PyYAML has it: a recording runs to thousands of lines.
+LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 def load_recording(name: str) -> dict | None:
     path = recording_path(name)
-    recording = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
+    recording = yaml.load(path.read_text(encoding="utf-8"), Loader=LOADER) if path.is_file() else None
     return expand(recording) if recording and recording.get("compact") else recording
+
+
+def recording_header(name: str) -> dict | None:
+    """The recording's fields before its answers (state, artifact, context, steps, artifactDigest,
+    chromium): what staleness reads, without parsing the answers."""
+    path = recording_path(name)
+    if not path.is_file():
+        return None
+    head = []
+    with path.open(encoding="utf-8") as lines:
+        for line in lines:
+            if line.startswith("answers:"):
+                break
+            head.append(line)
+    return yaml.load("".join(head), Loader=LOADER)
 
 
 # The step answers a compact recording writes once: each list of keys a step asked, as the keys it
@@ -510,6 +529,15 @@ def _take_step(target, step: dict):
     ``point`` step answers its value on the fake browser, which the test that takes the step reads."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
+    elif step.get("reload"):
+        # Load the artifact again, as a reader reopens it: a state of one page and width takes its
+        # tests' fresh starts as steps. The page keeps its storage, as a reload does.
+        if hasattr(target, "reload"):
+            target.reload()
+        else:  # A viewer frame: its document reloads within the wrapper page.
+            with contextlib.suppress(Exception):
+                target.evaluate("() => location.reload()")
+        target.wait_for_function(READY)
     elif step.get("open") == "chapter":
         target.evaluate(f"() => {{ location.hash = {json.dumps('#' + step['id'])}; }}")
         target.wait_for_function(
@@ -603,6 +631,11 @@ def _take_step(target, step: dict):
                 && typeof value.element === 'string' ? document.querySelector(value.element) : value);
             await owner[path.at(-1)](...values);
         }""", [step["call"], step.get("args", [])])
+    elif "probe" in step:
+        # Run the probe's page function (``script``: ``<module>.py::<NAME>``, a module constant of the
+        # test that asserts on it, or a script file) with its ``arg``: in Chromium its answer is
+        # recorded (take_step); a test reads it with ``probed``, opening no page.
+        return target.evaluate(probe_script(step), step.get("arg"))
     elif "run" in step:
         # Run a page function with its ``arg`` and await it, as a test swipes with touch events; a script
         # file's runs on the root element with ``arg``, as Playwright runs one on an element.
@@ -645,6 +678,46 @@ def _take_step(target, step: dict):
                          "or tap with nth, text and until, scroll with nth, into or to, reveal, call with args, run "
                          "with arg, media, wait, point or fill); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
+
+
+def probe_script(step: dict) -> str:
+    """The page function of a ``probe`` step: a module constant (``test/<module>.py::<NAME>``) or a
+    script file's page function, run on the root element as ``run`` runs one."""
+    source = step["script"]
+    if "::" in source:
+        module, constant = source.split("::")
+        source = getattr(importlib.import_module(Path(module).stem), constant)
+    elif source.endswith(".js") and (ROOT / source).is_file():
+        source = f"(arg) => ({(ROOT / source).read_text(encoding='utf-8').strip()})(document.documentElement, arg)"
+    return source
+
+
+def probe_digest(name: str) -> str:
+    """The digest of the state's probe scripts, "" where it has none: a recording holds it, so a
+    changed probe makes its recording stale as a changed artifact does."""
+    scripts = [probe_script(step) for step in states()[name]["steps"] if "probe" in step]
+    return "sha256:" + hashlib.sha256("\n".join(scripts).encode("utf-8")).hexdigest() if scripts else ""
+
+
+def probed(name: str) -> dict:
+    """The recorded answers of the state's ``probe`` steps, by probe name: what Chromium answered,
+    which a test asserts on without opening a page (browser-door.md, Probes)."""
+    recording = load_recording(name)
+    assert recording is not None, f"{OWNER}: the state {name} has no recording; run `{REMEDY} {name}`"
+    steps = states()[name]["steps"]
+    found = {answer_step: answer for answer_step, answer in ((each["step"], each) for each in recording["answers"])}
+    return {step["probe"]: found[index].get("probe") for index, step in enumerate(steps) if "probe" in step}
+
+
+def page_errors(name: str) -> list[str]:
+    """The errors Chromium's page raised over the probe-only state, as its recording holds them."""
+    return (load_recording(name) or {}).get("pageErrors", [])
+
+
+def replayed(name: str) -> bool:
+    """Whether a test opens the state on the fake (``replay``, true where not given): a state whose
+    tests read only its probes records no answers for the fake."""
+    return states()[name].get("replay", True)
 
 
 def page_function(function: str) -> str:
@@ -782,10 +855,13 @@ def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
     logged = bool(index and state.get("within"))
     if logged:
         target.evaluate(page_function(WITHIN_INSTALL), state.get("within"))
-    run_step(target, step)
+    value = run_step(target, step)
     target.evaluate(SETTLED)
     within = target.evaluate(page_function(WITHIN_COLLECT), {}) if logged else {}
-    answer = {"step": index, "asked": asked, **measure(target, state, index, asked)}
+    answer = {"step": index, "asked": asked,
+              **(measure(target, state, index, asked) if state.get("replay", True) else {})}
+    if "probe" in step:
+        answer["probe"] = value
     after = {key: each.get("border") for key, each in (answer.get("box") or {}).items()}
     lines = {key: each.get("rects") for key, each in (answer.get("box") or {}).items()}
     hits = state.get("within") == "hits"
@@ -886,7 +962,8 @@ def open_state(fake_page, name: str, artifact: Path, recording: dict | None, thr
         fake_page.reach(index)
         if index == 0:
             fake_page.goto(url or artifact.as_uri())
-        taken.append(run_step(fake_page, step))
+        # A probe is Chromium's answer: the fake takes no step for it.
+        taken.append(None if "probe" in step else run_step(fake_page, step))
         fake_page.end_step()
         if answers is not None:
             answers[index] = taken[-1]
@@ -1015,7 +1092,8 @@ def record_state(name: str, artifact: Path, fake_page, open_chromium) -> dict:
 
 def _record_once(name: str, artifact: Path, fake_page, open_chromium, previous: dict | None) -> tuple[dict, bool]:
     state = states()[name]
-    asked, opened = listed(fake_page, name, artifact, previous)
+    # A state no test replays records its probes alone: the fake needs no answers for it.
+    asked, opened = listed(fake_page, name, artifact, previous) if replayed(name) else ({}, True)
     page, target = open_chromium()
     answers = []
     for index, step in enumerate(state["steps"]):
@@ -1028,9 +1106,12 @@ def _record_once(name: str, artifact: Path, fake_page, open_chromium, previous: 
         "context": state["context"],
         "steps": state["steps"],
         "artifactDigest": digest(artifact),
+        **({"probeDigest": probe_digest(name)} if probe_digest(name) else {}),
         "chromium": chromium_version(page),
         "answers": answers,
     }
+    if not replayed(name):
+        recording["pageErrors"] = list(getattr(page, "door_errors", []))
     return recording, opened
 
 
@@ -1091,6 +1172,9 @@ def stale(name: str, artifact: Path, recording: dict | None, playwright: str | N
     if recording["artifactDigest"] != digest(artifact):
         return (f"the recording of {name} was taken of an artifact with the digest {recording['artifactDigest']}; "
                 f"its artifact now builds to {digest(artifact)}")
+    if recording.get("probeDigest", "") != probe_digest(name):
+        return (f"the recording of {name} was taken with probes of the digest {recording.get('probeDigest') or 'none'}; "
+                f"its probes now digest to {probe_digest(name) or 'none'}")
     playwright = playwright or pinned_playwright()
     if not recording["chromium"].endswith(f"(Playwright {playwright})"):
         return (f"the recording of {name} was taken in Chromium {recording['chromium']}; uv.lock now pins "

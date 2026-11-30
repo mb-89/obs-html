@@ -33,11 +33,14 @@ def _answers(name: str, artifact: Path, folder: Path, browser, phone_browser) ->
         computed[index] = door.take_step(target, state, index, step, recording["answers"][index]["asked"])
     found = []
     for answer in recording["answers"]:
-        for within in ("box-sequence", "scrolled"):
+        for within in ("box-sequence", "scrolled", "probe"):
             found += door._differences(name, answer["step"], within, answer.get(within), computed[answer["step"]].get(within))
         for expectation in door.asked_in(state, None, answer["step"]):
             found += door._differences(name, answer["step"], expectation["name"],
                                        answer.get(expectation["name"]), computed[answer["step"]].get(expectation["name"]))
+    if not state.get("replay", True) and recording.get("pageErrors", []) != getattr(page, "door_errors", []):
+        found.append(f"state {name}, page errors: the fake answers {recording.get('pageErrors', [])}, "
+                     f"Chromium answered {getattr(page, 'door_errors', [])}")
     return [line.replace("the fake answers", "the recording holds").replace("Chromium answered", "Chromium answers")
             for line in found]
 

@@ -24,7 +24,7 @@ STATES = sorted(door.states())
 # One case per state, so each builds one artifact within its bound and the cases run in parallel.
 @pytest.mark.parametrize("name", STATES)
 def test_no_recording_is_stale(name: str, door_artifact) -> None:
-    reason = door.stale(name, door_artifact(name), door.load_recording(name))
+    reason = door.stale(name, door_artifact(name), door.recording_header(name))
     assert not reason, (f"{door.OWNER}: the recording of {name} is stale: {reason}. "
                         f"Remedy: run `{door.REMEDY} {name}` and commit the recording.")
 
@@ -43,7 +43,7 @@ def test_a_changed_artifact_makes_its_recording_stale_naming_both_digests(door_a
 @pytest.mark.parametrize("name", STATES)
 def test_a_moved_playwright_pin_makes_every_recording_stale(name: str, door_artifact) -> None:
     moved = "0.0.1"
-    reason = door.stale(name, door_artifact(name), door.load_recording(name), playwright=moved)
+    reason = door.stale(name, door_artifact(name), door.recording_header(name), playwright=moved)
     assert f"uv.lock now pins Playwright {moved}" in reason, reason
 
 

@@ -263,24 +263,24 @@ def test_an_empty_selection_shows_one_sentence_and_no_grid(fake_page, door_artif
     assert errors == []
 
 
+# What the phone test reads of the plan's chapter with every row open: the probe of the browser
+# door's state timeline-phone, run in Chromium when it is recorded.
+WIDTHS = """() => ({scroll: document.scrollingElement.scrollWidth, client: document.scrollingElement.clientWidth,
+    chapter: [document.querySelector('[data-chapter-scroll]').scrollWidth, document.querySelector('[data-chapter-scroll]').clientWidth],
+    theme: document.documentElement.dataset.theme,
+    sideways: [...document.querySelectorAll('[data-active-chapter] *')].filter(node => node.scrollWidth > node.clientWidth + 1
+        && ['auto', 'scroll'].includes(getComputedStyle(node).overflowX)).map(node => node.className)})"""
+
+
 @pytest.mark.dom
 @pytest.mark.parametrize("appearance", ["light", "dark"])
-def test_at_390_by_844_nothing_scrolls_sideways_with_every_row_open(fake_page, door_artifact, appearance) -> None:
-    """The plan's chapter on a phone, the appearance chosen and every row and item opened: the steps of
-    the browser door's state timeline-phone-<appearance>, whose sizes are Chromium's, from its recording."""
-    name = f"timeline-phone-{appearance}"
-    page, errors = fake_page, []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    door.open_recorded(page, name, door_artifact(name))
-
-    widths = page.evaluate("""() => ({scroll: document.scrollingElement.scrollWidth, client: document.scrollingElement.clientWidth,
-        chapter: [document.querySelector('[data-chapter-scroll]').scrollWidth, document.querySelector('[data-chapter-scroll]').clientWidth],
-        theme: document.documentElement.dataset.theme,
-        sideways: [...document.querySelectorAll('[data-active-chapter] *')].filter(node => node.scrollWidth > node.clientWidth + 1
-            && ['auto', 'scroll'].includes(getComputedStyle(node).overflowX)).map(node => node.className)})""")
+def test_at_390_by_844_nothing_scrolls_sideways_with_every_row_open(appearance) -> None:
+    """The plan's chapter on a phone, the appearance chosen and every row and item opened: the
+    browser door's state timeline-phone, whose probe WIDTHS Chromium answered when it was recorded."""
+    widths = door.probed("timeline-phone")[f"widths-{appearance}"]
     print(f"390x844 {appearance}: scrollWidth {widths['scroll']}, clientWidth {widths['client']}; "
           f"chapter scrollWidth {widths['chapter'][0]}, clientWidth {widths['chapter'][1]}")
     assert widths["theme"] == appearance
     assert widths["scroll"] <= widths["client"] and widths["chapter"][0] <= widths["chapter"][1], widths
     assert widths["sideways"] == []
-    assert errors == []
+    assert door.page_errors("timeline-phone") == []

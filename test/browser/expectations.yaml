@@ -1243,32 +1243,20 @@ states:
       - '[data-active-chapter] [data-timeline-anchor]'
       - '[data-chapter-scroll]'
       - '#plan--block-closing'
-  timeline-phone-light:
+  timeline-phone:
     artifact: test/test_timeline_figure_browser.py::timeline_document
     context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
+    # Read through its probes alone (test_timeline_figure_browser.py, WIDTHS): no test replays it.
+    replay: false
     steps:
       - {open: page}
       - {open: chapter, id: plan}
       - {select: '[data-theme-select]', value: light}
       - {assign: '.timeline-row, .timeline-item', set: {open: true}}
-    # Every element of the chapter, the root and the chapter scroll, whose sizes test_timeline_figure_browser.py reads on the fake.
-    boxes:
-      - '[data-active-chapter] *'
-      - html
-      - '[data-chapter-scroll]'
-  timeline-phone-dark:
-    artifact: test/test_timeline_figure_browser.py::timeline_document
-    context: {viewport: [390, 844], scale: 3, touch: true, scheme: light, motion: no-preference, media: screen, frame: top}
-    steps:
-      - {open: page}
-      - {open: chapter, id: plan}
+      - {probe: widths-light, script: 'test/test_timeline_figure_browser.py::WIDTHS'}
       - {select: '[data-theme-select]', value: dark}
       - {assign: '.timeline-row, .timeline-item', set: {open: true}}
-    # Every element of the chapter, the root and the chapter scroll, whose sizes test_timeline_figure_browser.py reads on the fake.
-    boxes:
-      - '[data-active-chapter] *'
-      - html
-      - '[data-chapter-scroll]'
+      - {probe: widths-dark, script: 'test/test_timeline_figure_browser.py::WIDTHS'}
   columns-desktop:
     artifact: test/fixtures/documents/columns.json
     context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
