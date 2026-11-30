@@ -160,7 +160,7 @@ form behaviour. The DOM tier stood those in by hand, with every element 384 by 2
 compression streams, `structuredClone` and `crypto`; and `MessageChannel`, whose posted message is a
 task of the page's clock. A task that runs past ten seconds of wall time is stopped, as a browser's
 hang monitor stops a locked page: the page is then locked and every later wait on it goes
-unanswered, so a test that bounds a step sees it time out (`test_fake_browser.py` holds both). `history.pushState` and `replaceState` fire no `hashchange`, as in Chromium; happy-dom fires one a task later, which the fake stops. The `overflow` shorthand sets `overflow-x` and `overflow-y`, which happy-dom left unset. Each other stand-in is held to an expectation
+unanswered, so a test that bounds a step sees it time out (`test_fake_browser.py` holds both). `history.pushState` and `replaceState` fire no `hashchange`, as in Chromium; happy-dom fires one a task later, which the fake stops. The `overflow` shorthand sets `overflow-x` and `overflow-y`, which happy-dom left unset. happy-dom's classes, and so their prototypes, are shared by every window of the host: a stand-in on a prototype is installed once over happy-dom's own and answers from the page of the element it is called on, for a stand-in that wrapped the one before it kept every earlier window alive. The host runs with a bounded old space (`fake_page.py`, `HOST_HEAP_MB`), so V8 collects before a long run's garbage grows to gigabytes. Each other stand-in is held to an expectation
 below, so its behaviour is checked against the recorded Chromium, not just written down.
 
 The probe also found that happy-dom kept a media rule's colour after a viewport change. So the fake

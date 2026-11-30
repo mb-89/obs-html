@@ -178,6 +178,11 @@ class ExpectedPopup:
 EVENTS = ("pageerror", "console", "request", "requestfailed", "dialog")
 
 
+# The fake host's old-space limit in MB: the parity file and the register file, the heaviest run of
+# fake pages, pass with 400; RSS then peaks near the limit instead of growing to gigabytes.
+HOST_HEAP_MB = 768
+
+
 class FakeBrowser:
     """The test worker's Node process that hosts happy-dom, started on first use."""
 
@@ -195,7 +200,11 @@ class FakeBrowser:
         node = "node"
         self._stderr = tempfile.TemporaryFile(mode="w+", encoding="utf-8")
         try:
-            self._process = subprocess.Popen([node, str(HOST)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            # The host's live set stays a few hundred MB (pages release their windows on close), but
+            # V8 left to its own limit lets a long run's garbage reach gigabytes of RSS before it
+            # collects: HOST_HEAP_MB bounds the old space, so it collects in time.
+            self._process = subprocess.Popen([node, f"--max-old-space-size={HOST_HEAP_MB}", str(HOST)],
+                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                              stderr=self._stderr, text=True, encoding="utf-8", bufsize=1,
                                              env={**os.environ, "NODE_NO_WARNINGS": "1"})
         except FileNotFoundError as error:

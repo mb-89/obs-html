@@ -58,8 +58,6 @@ const TASKS_PER_INSTANT = 10000;
 const TASK_BOUND_MS = 10000;
 // Each task runs through this script in the page's context, so its bound interrupts the task.
 const TASK = Symbol.for("fake-browser.task");
-// Where an element prototype keeps happy-dom's own methods and accessors the stand-ins wrap.
-const HAPPY_DOM_OWN = Symbol("happy-dom's own");
 const BOUNDED_TASK = new vm.Script("globalThis[Symbol.for('fake-browser.task')]()");
 // How many turns of Node's event loop a settling page may wait for work it awaits outside happy-dom
 // (a stream, a digest, a local server's answer) before it counts as idle: a stream nobody ends
@@ -1659,6 +1657,23 @@ const WINDOW_PAGES = new WeakMap();
 function elementPage(element, fallback) {
     return WINDOW_PAGES.get(element?.ownerDocument?.defaultView) || fallback;
 }
+// happy-dom's own property of a shared prototype, before any stand-in replaced it: a stand-in wraps
+// this, never an earlier page's stand-in, which would keep that page alive.
+const OWN = new WeakMap();
+function own(prototype, name) {
+    if (!OWN.has(prototype)) OWN.set(prototype, new Map());
+    const known = OWN.get(prototype);
+    if (!known.has(name)) {
+        let descriptor;
+        for (let each = prototype; each && !descriptor; each = Object.getPrototypeOf(each)) {
+            descriptor = Object.getOwnPropertyDescriptor(each, name);
+        }
+        known.set(name, descriptor);
+    }
+    return known.get(name);
+}
+// The names a shared prototype already has the one stand-in of.
+const INSTALLED = Symbol("installed once");
 
 function install(window, page) {
     WINDOW_PAGES.set(window, page);
@@ -1930,8 +1945,13 @@ function installRecorded(window, page) {
             return 0;
         }});
     }
-    const scrollIntoView = window.Element.prototype.scrollIntoView;
+    // Installed once over happy-dom's own (OWN): a stand-in that wrapped the one before it kept every
+    // earlier page, its window and its DOM alive through the chain (browser-door.md, The fake browser).
+    const scrollIntoView = own(window.Element.prototype, "scrollIntoView").value;
     window.Element.prototype.scrollIntoView = function (...args) {
+        const page = elementPage(this);
+        if (!page) return scrollIntoView.apply(this, args);
+        const window = page.window;
         const key = doorKey(this);
         page.ask("scroll-into-view", key);
         if (scrollIntoView) scrollIntoView.apply(this, args);
@@ -2014,31 +2034,42 @@ function refuse(window, refusals) {
 // does nothing, and a dialog that opens focuses its first focusable descendant and, as it closes,
 // gives focus back to the element that had it.
 function installFocus(window) {
+    // Installed once over happy-dom's own (own): happy-dom's prototypes are shared by every window of
+    // this process, and a stand-in that wrapped the one before it kept every earlier window alive.
     const prototype = window.HTMLElement.prototype;
-    const focus = prototype.focus;
+    if (prototype[INSTALLED]?.has("focus")) return;
+    (prototype[INSTALLED] ??= new Set()).add("focus");
+    const focus = own(prototype, "focus").value;
+    const windowOf = (element) => element.ownerDocument?.defaultView || window;
     const focusable = (element) => element.isConnected && element.matches(FOCUSABLE) && !element.disabled &&
-        !(element.localName === "input" && element.type === "hidden") && rendered(window, element);
-    // The modal dialogs open now, the last the topmost: outside it the document is inert, as
-    // Chromium makes it, so focus() of an element outside it does nothing.
-    const modals = [];
-    const topModal = () => {
+        !(element.localName === "input" && element.type === "hidden") && rendered(windowOf(element), element);
+    // The modal dialogs open now in each document, the last the topmost: outside it the document is
+    // inert, as Chromium makes it, so focus() of an element outside it does nothing.
+    const MODALS = new WeakMap();
+    const modalsOf = (element) => {
+        const document = element.ownerDocument;
+        if (!MODALS.has(document)) MODALS.set(document, []);
+        return MODALS.get(document);
+    };
+    const topModal = (element) => {
+        const modals = modalsOf(element);
         while (modals.length && !(modals[modals.length - 1].open && modals[modals.length - 1].isConnected)) modals.pop();
         return modals[modals.length - 1];
     };
     prototype.focus = function (...args) {
-        const modal = topModal();
+        const modal = topModal(this);
         if (focusable(this) && (!modal || modal.contains(this))) focus.apply(this, args);
     };
     const dialog = window.HTMLDialogElement?.prototype;
     if (!dialog) return;
     const before = new WeakMap();
     for (const name of ["show", "showModal"]) {
-        const open = dialog[name];
+        const open = own(dialog, name).value;
         dialog[name] = function (...args) {
             const wasOpen = this.open;
-            before.set(this, window.document.activeElement);
+            before.set(this, this.ownerDocument.activeElement);
             const result = open.apply(this, args);
-            if (!wasOpen && name === "showModal") modals.push(this);
+            if (!wasOpen && name === "showModal") modalsOf(this).push(this);
             if (!wasOpen) {
                 const first = [...this.querySelectorAll("*")].find(focusable);
                 if (first) first.focus();
@@ -2046,14 +2077,15 @@ function installFocus(window) {
             return result;
         };
     }
-    const close = dialog.close;
+    const close = own(dialog, "close").value;
     dialog.close = function (...args) {
         const wasOpen = this.open;
         const result = close.apply(this, args);
+        const modals = modalsOf(this);
         const at = modals.indexOf(this);
         if (at >= 0) modals.splice(at, 1);
         const previous = before.get(this);
-        if (wasOpen && previous && previous.isConnected && previous !== window.document.body) previous.focus();
+        if (wasOpen && previous && previous.isConnected && previous !== this.ownerDocument.body) previous.focus();
         return result;
     };
 }
@@ -2120,18 +2152,27 @@ function installPopovers(window, page) {
 function installLayout(window, page) {
     // Setting a scroll position that changes it fires the element's `scroll` event a frame later, at
     // most once a frame, as Chromium does (happy-dom 21 fires none); the document's goes to the window.
-    const pending = new Set();
-    for (const name of ["scrollTop", "scrollLeft"]) {
-        const own = Object.getOwnPropertyDescriptor(window.Element.prototype, name)
-            || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(window.Element.prototype), name);
-        if (!own?.set) continue;
-        Object.defineProperty(window.Element.prototype, name, {configurable: true, get: own.get, set(value) {
-            const before = own.get.call(this);
-            own.set.call(this, value);
-            if (own.get.call(this) === before || pending.has(this)) return;
-            pending.add(this);
-            page.clock.frame(() => {
-                pending.delete(this);
+    // Within a step that recorded Chromium's scroll offsets in the order the page read them
+    // (`scroll-sequence`), a read answers the next of them. Both are one stand-in over happy-dom's
+    // own, installed once and answering from the element's page.
+    page.scrollPending = new Set();
+    for (const [name, side] of [["scrollTop", "top"], ["scrollLeft", "left"]]) {
+        const native = own(window.Element.prototype, name);
+        if (!native?.set || window.Element.prototype[INSTALLED]?.has(name)) continue;
+        (window.Element.prototype[INSTALLED] ??= new Set()).add(name);
+        Object.defineProperty(window.Element.prototype, name, {configurable: true, get() {
+            const owner = elementPage(this);
+            const next = owner?.recordedAt("scroll-sequence") ? owner.next("scroll-sequence", `${doorKey(this)}|${side}`) : undefined;
+            return next !== undefined ? next : native.get.call(this);
+        }, set(value) {
+            const before = native.get.call(this);
+            native.set.call(this, value);
+            const owner = elementPage(this);
+            if (!owner || native.get.call(this) === before || owner.scrollPending.has(this)) return;
+            owner.scrollPending.add(this);
+            owner.clock.frame(() => {
+                owner.scrollPending.delete(this);
+                const window = owner.window;
                 const root = this === window.document.scrollingElement || this === window.document.documentElement;
                 (root ? window.document : this).dispatchEvent(new window.Event("scroll", {bubbles: root}));
             });
@@ -2324,13 +2365,10 @@ function installLayout(window, page) {
     // Within a step that recorded Chromium's checkVisibility answers in order (`visible-sequence`), the next of them.
     // happy-dom's element prototypes can be shared by the pages of this process: each page's
     // stand-in wraps happy-dom's own, kept once on the prototype, never an earlier page's stand-in.
-    const prototype = window.Element.prototype;
-    prototype[HAPPY_DOM_OWN] ??= {checkVisibility: prototype.checkVisibility};
-    const checkVisibility = prototype[HAPPY_DOM_OWN].checkVisibility;
-    const installed = page;
+    const checkVisibility = own(window.Element.prototype, "checkVisibility").value;
     window.Element.prototype.checkVisibility = function (...options) {
-        const page = elementPage(this, installed);
-        if (!page.recordedAt("visible-sequence")) return checkVisibility.apply(this, options);
+        const page = elementPage(this);
+        if (!page?.recordedAt("visible-sequence")) return checkVisibility.apply(this, options);
         const key = doorKey(this);
         const next = page.next("visible-sequence", key);
         if (next !== undefined) return next;
@@ -2339,19 +2377,6 @@ function installLayout(window, page) {
         if (recorded && !Object.prototype.hasOwnProperty.call(recorded, key)) return false;
         return checkVisibility.apply(this, options);
     };
-    // Within a step that recorded Chromium's scroll offsets in the order the page read them
-    // (`scroll-sequence`), the next of them; else the offset as this page's scroll stand-in
-    // (installLayout, which fires the scroll event on this page's clock) answers it.
-    for (const [name, side] of [["scrollTop", "top"], ["scrollLeft", "left"]]) {
-        const own = Object.getOwnPropertyDescriptor(prototype, name);
-        Object.defineProperty(window.Element.prototype, name, {configurable: true,
-            get() {
-                const owner = elementPage(this, page);
-                const next = owner.recordedAt("scroll-sequence") && owner.next("scroll-sequence", `${doorKey(this)}|${side}`);
-                return next !== undefined && next !== false && next !== null ? next : own.get.call(this);
-            },
-            set(value) { own.set.call(this, value); }});
-    }
     window.document.elementsFromPoint = (x, y) => {
         const found = [];
         for (const element of [...window.document.querySelectorAll("body *")].reverse()) {
