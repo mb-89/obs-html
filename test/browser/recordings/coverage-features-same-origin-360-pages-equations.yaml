@@ -83,11 +83,11 @@ answers:
     - '@718'
     - '@750'
     - '@751'
-    - '@1114'
-    - '@1117'
+    - '@1138'
+    - '@1141'
     image-size:
-    - '@846'
-    - '@1099'
+    - '@848'
+    - '@1123'
     media:
     - '@35'
     - '@36'
@@ -102,13 +102,13 @@ answers:
     - '@262'
     - '@718'
     - '@751'
-    - '@1114'
-    - '@1115'
-    - '@1117'
-    - '@1118'
+    - '@1138'
+    - '@1139'
+    - '@1141'
+    - '@1142'
     sizes:
-    - '@1114'
-    - '@1117'
+    - '@1138'
+    - '@1141'
     text-width:
     - '@119'
     - '@120'
@@ -225,7 +225,7 @@ answers:
     '@188': 49.77, '@189': 49.77, '@190': 49.77, '@191': 49.77, '@192': 49.77, '@193': 49.77, '@194': 49.77, '@195': 49.77,
     '@196': 49.77, '@197': 49.77, '@198': 49.77, '@199': 49.77, '@200': 49.77, '@201': 48.88, '@202': 28.43, '@203': 63.1,
     '@204': 63.1}
-  image-size: {'@846': [150, 150], '@1099': [150, 150]}
+  image-size: {'@848': [150, 150], '@1123': [150, 150]}
   fonts:
     status: loaded
   media:
@@ -283,14 +283,14 @@ answers:
     - '@32'
     - '@33'
     - '@750'
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:2
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:3
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:4
-    - html:1 > body:1 > div:3 > section:1 > div:1 > table:3 > thead:1 > tr:1 > th:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > table:3 > thead:1 > tr:1 > th:2
-    - '@1114'
-    - '@1117'
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:2
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:3
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:4
+    - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:3 > thead:1 > tr@node=table-row-e8ea0dec > th:1
+    - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:3 > thead:1 > tr@node=table-row-e8ea0dec > th:2
+    - '@1138'
+    - '@1141'
     image-size:
       from: 0
       add:
@@ -300,29 +300,39 @@ answers:
     resize:
     - '@5'
     - '@12'
-    - '@1114'
-    - '@1115'
-    - '@1117'
-    - '@1118'
+    - '@1138'
+    - '@1139'
+    - '@1141'
+    - '@1142'
     sizes:
       from: 0
       add:
       - '@12'
       - '@753'
-      - '@1055'
-      - '@1058'
-      - html:1 > body:1 > div:3 > section:1 > div:1 > table:2
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=overview:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=@contents:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=equations:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=figures:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=home:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1
+      - '@1073'
+      - '@1075'
+      - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:1
+      - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:2
       drop: []
     text-rects:
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:1|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:2|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:3|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:4|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:2
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:3
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:4
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:5
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:2|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:3|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:4|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:2
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:3
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:4
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:5
+    - '@1074'
     text-width:
       from: 0
       add:
@@ -416,27 +426,50 @@ answers:
     box-sequence:
     - '@32'
     - '@33'
-    - '@1063'
-    - '@1064'
+    - '@1089'
+    - '@1090'
     sizes-sequence:
     - '@13'
     - '@14'
     - '@787'
     - '@789'
-    - '@1056'
+    - '@793'
+    - '@794'
     - '@1057'
+    - '@1058'
     - '@1059'
     - '@1060'
     - '@1061'
     - '@1062'
+    - '@1063'
+    - '@1064'
     - '@1065'
     - '@1066'
     - '@1067'
     - '@1068'
-    - '@1116'
-    - '@1119'
+    - '@1069'
+    - '@1070'
+    - '@1071'
+    - '@1072'
+    - '@1076'
+    - '@1077'
+    - '@1078'
+    - '@1079'
+    - '@1080'
+    - '@1081'
+    - '@1082'
+    - '@1083'
+    - '@1084'
+    - '@1085'
+    - '@1086'
+    - '@1087'
+    - '@1088'
+    - '@1091'
+    - '@1092'
+    - '@1140'
+    - '@1143'
     scroll-sequence:
-    - '@800'
+    - '@802'
   box:
     '@5': {border: [67.19, 415.45, 210.63, 506.19], rects: [[67.19, 415.45, 210.63, 506.19]]}
     '@12': {border: [67.19, 428.45, 210.63, 450], rects: [[67.19, 428.45, 210.63, 450]]}
@@ -511,10 +544,10 @@ answers:
     '@33':
     - - ''
       - [-99924.421875, 379.046875, 642.53125, 321.265625]
-    '@1063':
+    '@1089':
     - - ''
       - [-99923.921875, 1338.9375, 320.765625, 35.78125]
-    '@1064':
+    '@1090':
     - - ''
       - [-99603.15625, 1338.9375, 320.765625, 35.78125]
   sequence-epochs: true
@@ -531,73 +564,34 @@ answers:
     '@789':
     - - ''
       - 971
-    '@1056':
+    '@793':
     - - ''
-      - 643
+      - 971
+    '@794':
+    - - ''
+      - 971
     '@1057':
     - - ''
-      - 643
+      - 971
+    '@1058':
+    - - ''
+      - 971
     '@1059':
     - - ''
-      - 643
+      - 971
     '@1060':
     - - ''
       - 971
     '@1061':
     - - ''
       - 971
+    '@1062':
     - - ''
       - 971
+    '@1063':
     - - ''
       - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
+    '@1064':
     - - ''
       - 971
     - - ''
@@ -618,6 +612,10 @@ answers:
       - 971
     - - ''
       - 1506
+    '@1065':
+    - - ''
+      - 971
+    '@1066':
     - - ''
       - 971
     - - ''
@@ -627,23 +625,35 @@ answers:
     - - ''
       - 971
     - - ''
-      - 971
+      - 1040
+    '@1067':
     - - ''
       - 971
+    '@1068':
     - - ''
       - 971
+    '@1069':
     - - ''
       - 971
+    '@1070':
     - - ''
       - 971
+    '@1071':
     - - ''
       - 971
+    '@1072':
     - - ''
       - 971
+    '@1076':
     - - ''
-      - 1279
+      - 643
+    '@1077':
     - - ''
-      - 1279
+      - 643
+    '@1078':
+    - - ''
+      - 971
+    '@1079':
     - - ''
       - 971
     - - ''
@@ -678,41 +688,51 @@ answers:
       - 971
     - - ''
       - 1194
+    '@1080':
     - - ''
       - 971
-    '@1062':
+    '@1081':
+    - - ''
+      - 971
+    '@1082':
     - - ''
       - 643
-    '@1065':
+    '@1083':
     - - ''
       - 971
-    '@1066':
+    '@1084':
+    - - ''
+      - 971
+    '@1085':
+    - - ''
+      - 643
+    '@1086':
+    - - ''
+      - 971
+    '@1087':
     - - ''
       - 971
     - - ''
       - 971
     - - ''
-      - 971
+      - 1279
+    '@1088':
+    - - ''
+      - 643
+    '@1091':
     - - ''
       - 971
-    - - ''
-      - 1040
-    - - ''
-      - 971
-    '@1067':
+    '@1092':
     - - ''
       - 971
-    '@1068':
-    - - ''
-      - 971
-    '@1116':
+    '@1140':
     - - ''
       - 0
-    '@1119':
+    '@1143':
     - - ''
       - 0
   scroll-sequence:
-    '@800':
+    '@802':
     - - ''
       - 0
 - step: 2
@@ -727,26 +747,26 @@ answers:
     - '@750'
     - '@764'
     - '@781'
-    - '@801'
-    - '@802'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1078'
-    - '@1079'
-    - '@1080'
-    - '@1114'
+    - '@803'
+    - '@804'
+    - '@1093'
+    - '@1094'
+    - '@1095'
+    - '@1096'
+    - '@1097'
+    - '@1098'
+    - '@1099'
+    - '@1100'
+    - '@1101'
+    - '@1102'
+    - '@1103'
+    - '@1104'
+    - '@1138'
     image-size: {from: 1, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     resize:
-    - '@1114'
-    - '@1115'
+    - '@1138'
+    - '@1139'
     scroll-into-view:
     - '@2'
     - '@3'
@@ -754,27 +774,28 @@ answers:
     - '@10'
     - '@764'
     - '@781'
-    - '@801'
-    - '@802'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1078'
-    - '@1079'
-    - '@1080'
+    - '@803'
+    - '@804'
+    - '@1093'
+    - '@1094'
+    - '@1095'
+    - '@1096'
+    - '@1097'
+    - '@1098'
+    - '@1099'
+    - '@1100'
+    - '@1101'
+    - '@1102'
+    - '@1103'
+    - '@1104'
     sizes:
-    - '@1055'
-    - html:1 > body:1 > div:3 > section:1 > div:1 > pre:1
-    - '@1058'
-    - '@1114'
+    - '@1073'
+    - '@1075'
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1
+    - '@1138'
     text-rects:
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:3|text:1
+    - '@1074'
     text-width:
     - '@64'
     - '@89'
@@ -832,10 +853,8 @@ answers:
     - '@34'
     - '@764'
     - '@781'
-    - '@801'
-    - '@802'
-    - '@807'
-    - '@808'
+    - '@803'
+    - '@804'
     - '@809'
     - '@810'
     - '@811'
@@ -858,8 +877,8 @@ answers:
     - '@828'
     - '@829'
     - '@830'
+    - '@831'
     - '@832'
-    - '@833'
     - '@834'
     - '@835'
     - '@836'
@@ -872,10 +891,10 @@ answers:
     - '@843'
     - '@844'
     - '@845'
-    - '@848'
-    - '@940'
-    - '@960'
-    - '@961'
+    - '@846'
+    - '@847'
+    - '@850'
+    - '@942'
     - '@962'
     - '@963'
     - '@964'
@@ -961,43 +980,22 @@ answers:
     - '@1044'
     - '@1045'
     - '@1046'
+    - '@1047'
     - '@1048'
-    - '@1049'
     - '@1050'
     - '@1051'
     - '@1052'
     - '@1053'
     - '@1054'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1078'
-    - '@1079'
-    - '@1080'
-    - '@1081'
-    - '@1082'
-    - '@1083'
-    - '@1084'
-    - '@1085'
-    - '@1086'
-    - '@1087'
-    - '@1088'
-    - '@1089'
-    - '@1090'
-    - '@1091'
-    - '@1092'
+    - '@1055'
+    - '@1056'
     - '@1093'
     - '@1094'
     - '@1095'
     - '@1096'
     - '@1097'
     - '@1098'
+    - '@1099'
     - '@1100'
     - '@1101'
     - '@1102'
@@ -1010,6 +1008,29 @@ answers:
     - '@1109'
     - '@1110'
     - '@1111'
+    - '@1112'
+    - '@1113'
+    - '@1114'
+    - '@1115'
+    - '@1116'
+    - '@1117'
+    - '@1118'
+    - '@1119'
+    - '@1120'
+    - '@1121'
+    - '@1122'
+    - '@1124'
+    - '@1125'
+    - '@1126'
+    - '@1127'
+    - '@1128'
+    - '@1129'
+    - '@1130'
+    - '@1131'
+    - '@1132'
+    - '@1133'
+    - '@1134'
+    - '@1135'
   box:
     '@2': {border: [170.78, 48.58, 148.41, 25.19], rects: [[170.78, 48.58, 148.41, 25.19]]}
     '@3': {border: [164.98, 29.98, 11.02, 10.41], rects: [[164.98, 29.98, 11.02, 10.41]]}
@@ -1019,20 +1040,20 @@ answers:
     html:1 > body:1: {border: [0, 0, 360, 700], rects: [[0, 0, 360, 700]]}
     '@764': {border: [174.17, 381.53, 28.8, 28.8], rects: [[174.17, 381.53, 28.8, 28.8]]}
     '@781': {border: [172.2, 344.55, 60.25, 16], rects: [[172.2, 344.55, 60.25, 16]]}
-    '@801': {border: [0, 64, 51.19, 636], rects: [[0, 64, 51.19, 636]]}
-    '@802': {border: [292.81, 64, 51.19, 636], rects: [[292.81, 64, 51.19, 636]]}
-    '@1069': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
-    '@1070': {border: [71.16, 28.19, 30.28, 14], rects: [[71.16, 28.19, 30.28, 14]]}
-    '@1071': {border: [118.2, 28.19, 43.91, 14], rects: [[118.2, 28.19, 43.91, 14]]}
-    '@1072': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
-    '@1073': {border: [63.06, 73.77, 148.41, 25.19], rects: [[63.06, 73.77, 148.41, 25.19]]}
-    '@1074': {border: [63.06, 98.95, 148.41, 25.19], rects: [[63.06, 98.95, 148.41, 25.19]]}
-    '@1075': {border: [63.06, 124.14, 148.41, 25.19], rects: [[63.06, 124.14, 148.41, 25.19]]}
-    '@1076': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
-    '@1077': {border: [110.11, 48.58, 148.41, 25.19], rects: [[110.11, 48.58, 148.41, 25.19]]}
-    '@1078': {border: [104.31, 29.98, 11.02, 10.41], rects: [[104.31, 29.98, 11.02, 10.41]]}
-    '@1079': {border: [305.61, 16, 38.39, 38.39], rects: [[305.61, 16, 38.39, 38.39]]}
-    '@1080': {border: [259.22, 16, 38.39, 38.39], rects: [[259.22, 16, 38.39, 38.39]]}
+    '@803': {border: [0, 64, 51.19, 636], rects: [[0, 64, 51.19, 636]]}
+    '@804': {border: [292.81, 64, 51.19, 636], rects: [[292.81, 64, 51.19, 636]]}
+    '@1093': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
+    '@1094': {border: [71.16, 28.19, 30.28, 14], rects: [[71.16, 28.19, 30.28, 14]]}
+    '@1095': {border: [118.2, 28.19, 43.91, 14], rects: [[118.2, 28.19, 43.91, 14]]}
+    '@1096': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
+    '@1097': {border: [63.06, 73.77, 148.41, 25.19], rects: [[63.06, 73.77, 148.41, 25.19]]}
+    '@1098': {border: [63.06, 98.95, 148.41, 25.19], rects: [[63.06, 98.95, 148.41, 25.19]]}
+    '@1099': {border: [63.06, 124.14, 148.41, 25.19], rects: [[63.06, 124.14, 148.41, 25.19]]}
+    '@1100': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
+    '@1101': {border: [110.11, 48.58, 148.41, 25.19], rects: [[110.11, 48.58, 148.41, 25.19]]}
+    '@1102': {border: [104.31, 29.98, 11.02, 10.41], rects: [[104.31, 29.98, 11.02, 10.41]]}
+    '@1103': {border: [305.61, 16, 38.39, 38.39], rects: [[305.61, 16, 38.39, 38.39]]}
+    '@1104': {border: [259.22, 16, 38.39, 38.39], rects: [[259.22, 16, 38.39, 38.39]]}
   text-rects: {}
   sizes:
     window: {innerWidth: 360, innerHeight: 700}
@@ -1044,20 +1065,20 @@ answers:
     '@10': {top: 63.64, scrollTop: 0}
     '@764': {top: 63.53, scrollTop: 0}
     '@781': {top: 63.55, scrollTop: 0}
-    '@801': {top: 64, scrollTop: 0}
-    '@802': {top: 64, scrollTop: 0}
-    '@1069': {top: 16, scrollTop: 0}
-    '@1070': {top: 28.19, scrollTop: 0}
-    '@1071': {top: 28.19, scrollTop: 0}
-    '@1072': {top: 48.58, scrollTop: 0}
-    '@1073': {top: 73.77, scrollTop: 0}
-    '@1074': {top: 98.95, scrollTop: 0}
-    '@1075': {top: 124.14, scrollTop: 0}
-    '@1076': {top: 29.98, scrollTop: 0}
-    '@1077': {top: 48.58, scrollTop: 0}
-    '@1078': {top: 29.98, scrollTop: 0}
-    '@1079': {top: 16, scrollTop: 0}
-    '@1080': {top: 16, scrollTop: 0}
+    '@803': {top: 64, scrollTop: 0}
+    '@804': {top: 64, scrollTop: 0}
+    '@1093': {top: 16, scrollTop: 0}
+    '@1094': {top: 28.19, scrollTop: 0}
+    '@1095': {top: 28.19, scrollTop: 0}
+    '@1096': {top: 48.58, scrollTop: 0}
+    '@1097': {top: 73.77, scrollTop: 0}
+    '@1098': {top: 98.95, scrollTop: 0}
+    '@1099': {top: 124.14, scrollTop: 0}
+    '@1100': {top: 29.98, scrollTop: 0}
+    '@1101': {top: 48.58, scrollTop: 0}
+    '@1102': {top: 29.98, scrollTop: 0}
+    '@1103': {top: 16, scrollTop: 0}
+    '@1104': {top: 16, scrollTop: 0}
   hit: null
   text-width: {'@64': 136.34, '@89': 54.95, '@90': 96.46, '@91': 17.09, '@92': 17.09, '@206': 21.58, '@207': 70.03, '@208': 61.88}
   image-size: {}
@@ -1106,10 +1127,10 @@ answers:
   hit-sequence:
     109.82,35.19:
     - - ''
-      - '@1078'
+      - '@1102'
     140.16,35.19:
     - - ''
-      - '@1071'
+      - '@1095'
     170.49,35.19:
     - - ''
       - '@3'
@@ -1130,7 +1151,7 @@ answers:
       - '@11'
     278.41,35.2:
     - - ''
-      - '@1080'
+      - '@1104'
     318.41,382:
     - - ''
       - html:1 > body:1 > div:1 > main:1 > div:3 > button:1 > span:1 > span:1
@@ -1142,10 +1163,10 @@ answers:
       - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1 > span:1
     62.77,35.19:
     - - ''
-      - '@1076'
+      - '@1100'
     86.3,35.19:
     - - ''
-      - '@1070'
+      - '@1094'
   visible-sequence:
     '@0':
     - - ''
@@ -1219,18 +1240,12 @@ answers:
     '@781':
     - - ''
       - true
-    '@801':
+    '@803':
     - - ''
       - true
-    '@802':
+    '@804':
     - - ''
       - true
-    '@807':
-    - - ''
-      - false
-    '@808':
-    - - ''
-      - false
     '@809':
     - - ''
       - false
@@ -1297,10 +1312,10 @@ answers:
     '@830':
     - - ''
       - false
-    '@832':
+    '@831':
     - - ''
       - false
-    '@833':
+    '@832':
     - - ''
       - false
     '@834':
@@ -1339,16 +1354,16 @@ answers:
     '@845':
     - - ''
       - false
-    '@848':
+    '@846':
     - - ''
       - false
-    '@940':
+    '@847':
     - - ''
       - false
-    '@960':
+    '@850':
     - - ''
       - false
-    '@961':
+    '@942':
     - - ''
       - false
     '@962':
@@ -1606,10 +1621,10 @@ answers:
     '@1046':
     - - ''
       - false
-    '@1048':
+    '@1047':
     - - ''
       - false
-    '@1049':
+    '@1048':
     - - ''
       - false
     '@1050':
@@ -1627,87 +1642,21 @@ answers:
     '@1054':
     - - ''
       - false
-    '@1069':
-    - - ''
-      - true
-    '@1070':
-    - - ''
-      - true
-    '@1071':
-    - - ''
-      - true
-    '@1072':
+    '@1055':
     - - ''
       - false
-    '@1073':
-    - - ''
-      - false
-    '@1074':
-    - - ''
-      - false
-    '@1075':
-    - - ''
-      - false
-    '@1076':
-    - - ''
-      - true
-    '@1077':
-    - - ''
-      - false
-    '@1078':
-    - - ''
-      - true
-    '@1079':
-    - - ''
-      - true
-    '@1080':
-    - - ''
-      - true
-    '@1081':
-    - - ''
-      - false
-    '@1082':
-    - - ''
-      - false
-    '@1083':
-    - - ''
-      - false
-    '@1084':
-    - - ''
-      - false
-    '@1085':
-    - - ''
-      - false
-    '@1086':
-    - - ''
-      - false
-    '@1087':
-    - - ''
-      - false
-    '@1088':
-    - - ''
-      - false
-    '@1089':
-    - - ''
-      - false
-    '@1090':
-    - - ''
-      - false
-    '@1091':
-    - - ''
-      - false
-    '@1092':
+    '@1056':
     - - ''
       - false
     '@1093':
     - - ''
-      - false
+      - true
     '@1094':
     - - ''
-      - false
+      - true
     '@1095':
     - - ''
-      - false
+      - true
     '@1096':
     - - ''
       - false
@@ -1717,21 +1666,24 @@ answers:
     '@1098':
     - - ''
       - false
-    '@1100':
+    '@1099':
     - - ''
       - false
+    '@1100':
+    - - ''
+      - true
     '@1101':
     - - ''
       - false
     '@1102':
     - - ''
-      - false
+      - true
     '@1103':
     - - ''
-      - false
+      - true
     '@1104':
     - - ''
-      - false
+      - true
     '@1105':
     - - ''
       - false
@@ -1753,6 +1705,75 @@ answers:
     '@1111':
     - - ''
       - false
+    '@1112':
+    - - ''
+      - false
+    '@1113':
+    - - ''
+      - false
+    '@1114':
+    - - ''
+      - false
+    '@1115':
+    - - ''
+      - false
+    '@1116':
+    - - ''
+      - false
+    '@1117':
+    - - ''
+      - false
+    '@1118':
+    - - ''
+      - false
+    '@1119':
+    - - ''
+      - false
+    '@1120':
+    - - ''
+      - false
+    '@1121':
+    - - ''
+      - false
+    '@1122':
+    - - ''
+      - false
+    '@1124':
+    - - ''
+      - false
+    '@1125':
+    - - ''
+      - false
+    '@1126':
+    - - ''
+      - false
+    '@1127':
+    - - ''
+      - false
+    '@1128':
+    - - ''
+      - false
+    '@1129':
+    - - ''
+      - false
+    '@1130':
+    - - ''
+      - false
+    '@1131':
+    - - ''
+      - false
+    '@1132':
+    - - ''
+      - false
+    '@1133':
+    - - ''
+      - false
+    '@1134':
+    - - ''
+      - false
+    '@1135':
+    - - ''
+      - false
 - step: 3
   asked:
     box:
@@ -1763,7 +1784,7 @@ answers:
       add:
       - '@712'
       drop:
-      - '@846'
+      - '@848'
     media: {from: 0, add: [], drop: []}
     sizes-sequence:
     - '@715'
@@ -1838,7 +1859,7 @@ answers:
       - '@271'
       - '@710'
       drop:
-      - '@1114'
+      - '@1138'
     image-size: {from: 3, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
@@ -1921,10 +1942,8 @@ answers:
     - '@718'
     - '@764'
     - '@781'
-    - '@801'
-    - '@802'
-    - '@807'
-    - '@808'
+    - '@803'
+    - '@804'
     - '@809'
     - '@810'
     - '@811'
@@ -1948,9 +1967,9 @@ answers:
     - '@829'
     - '@830'
     - '@831'
-    - '@845'
-    - '@854'
-    - '@855'
+    - '@832'
+    - '@833'
+    - '@847'
     - '@856'
     - '@857'
     - '@858'
@@ -2038,41 +2057,20 @@ answers:
     - '@940'
     - '@941'
     - '@942'
+    - '@943'
     - '@944'
-    - '@945'
-    - '@958'
-    - '@959'
-    - '@1046'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1078'
-    - '@1079'
-    - '@1080'
-    - '@1081'
-    - '@1082'
-    - '@1083'
-    - '@1084'
-    - '@1085'
-    - '@1086'
-    - '@1087'
-    - '@1088'
-    - '@1089'
-    - '@1090'
-    - '@1091'
-    - '@1092'
+    - '@946'
+    - '@947'
+    - '@960'
+    - '@961'
+    - '@1048'
     - '@1093'
     - '@1094'
     - '@1095'
     - '@1096'
     - '@1097'
     - '@1098'
+    - '@1099'
     - '@1100'
     - '@1101'
     - '@1102'
@@ -2085,6 +2083,29 @@ answers:
     - '@1109'
     - '@1110'
     - '@1111'
+    - '@1112'
+    - '@1113'
+    - '@1114'
+    - '@1115'
+    - '@1116'
+    - '@1117'
+    - '@1118'
+    - '@1119'
+    - '@1120'
+    - '@1121'
+    - '@1122'
+    - '@1124'
+    - '@1125'
+    - '@1126'
+    - '@1127'
+    - '@1128'
+    - '@1129'
+    - '@1130'
+    - '@1131'
+    - '@1132'
+    - '@1133'
+    - '@1134'
+    - '@1135'
     scroll-sequence:
       from: 1
       add:
@@ -2094,19 +2115,19 @@ answers:
       - '@790'
       - '@791'
       - '@792'
-      - '@793'
-      - '@794'
       - '@795'
       - '@796'
       - '@797'
       - '@798'
       - '@799'
-      - '@803'
-      - '@804'
+      - '@800'
+      - '@801'
       - '@805'
       - '@806'
-      - '@1112'
-      - '@1113'
+      - '@807'
+      - '@808'
+      - '@1136'
+      - '@1137'
       - html:1|left
       - html:1|top
       drop: []
@@ -2295,13 +2316,7 @@ answers:
     '@718':
     - - ''
       - false
-    '@831':
-    - - ''
-      - false
-    '@854':
-    - - ''
-      - false
-    '@855':
+    '@833':
     - - ''
       - false
     '@856':
@@ -2556,22 +2571,28 @@ answers:
     '@939':
     - - ''
       - false
+    '@940':
+    - - ''
+      - false
     '@941':
     - - ''
       - false
-    '@942':
+    '@943':
     - - ''
       - false
     '@944':
     - - ''
       - false
-    '@945':
+    '@946':
     - - ''
       - false
-    '@958':
+    '@947':
     - - ''
       - false
-    '@959':
+    '@960':
+    - - ''
+      - false
+    '@961':
     - - ''
       - false
   scroll-sequence:
@@ -2593,12 +2614,6 @@ answers:
     '@792':
     - - ''
       - 0
-    '@793':
-    - - ''
-      - 0
-    '@794':
-    - - ''
-      - 0
     '@795':
     - - ''
       - 0
@@ -2616,14 +2631,14 @@ answers:
       - 0
     '@800':
     - - ''
+      - 0
+    '@801':
+    - - ''
+      - 0
+    '@802':
+    - - ''
       - 281
     - - '@781'
-      - 0
-    '@803':
-    - - ''
-      - 0
-    '@804':
-    - - ''
       - 0
     '@805':
     - - ''
@@ -2631,10 +2646,16 @@ answers:
     '@806':
     - - ''
       - 0
-    '@1112':
+    '@807':
     - - ''
       - 0
-    '@1113':
+    '@808':
+    - - ''
+      - 0
+    '@1136':
+    - - ''
+      - 0
+    '@1137':
     - - ''
       - 0
     html:1|left:
@@ -2653,7 +2674,7 @@ answers:
       add:
       - '@260'
       drop:
-      - '@846'
+      - '@848'
     media: {from: 0, add: [], drop: []}
     sizes-sequence:
     - '@261'
@@ -2728,7 +2749,7 @@ answers:
       - '@253'
       - '@259'
       drop:
-      - '@1114'
+      - '@1138'
     image-size: {from: 5, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
@@ -2958,7 +2979,7 @@ answers:
       add:
       - '@238'
       drop:
-      - '@846'
+      - '@848'
     media: {from: 0, add: [], drop: []}
     sizes-sequence:
     - '@241'
@@ -3033,7 +3054,7 @@ answers:
       - '@223'
       - '@237'
       drop:
-      - '@1114'
+      - '@1138'
     image-size: {from: 7, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
@@ -3368,12 +3389,6 @@ answers:
     '@792':
     - - '@217'
       - 0
-    '@793':
-    - - '@217'
-      - 0
-    '@794':
-    - - '@217'
-      - 0
     '@795':
     - - '@217'
       - 0
@@ -3391,13 +3406,19 @@ answers:
       - 0
     '@800':
     - - '@217'
+      - 0
+    '@801':
+    - - '@217'
+      - 0
+    '@802':
+    - - '@217'
       - 281
     - - '@781'
       - 0
-    '@803':
+    '@805':
     - - '@217'
       - 0
-    '@804':
+    '@806':
     - - '@217'
       - 0
 - step: 9
@@ -3410,7 +3431,7 @@ answers:
       add:
       - '@744'
       drop:
-      - '@846'
+      - '@848'
     media: {from: 1, add: [], drop: []}
     sizes-sequence:
     - '@747'
@@ -3485,7 +3506,7 @@ answers:
       - '@729'
       - '@743'
       drop:
-      - '@1114'
+      - '@1138'
     image-size: {from: 9, add: [], drop: []}
     media: {from: 2, add: [], drop: []}
     scroll-into-view:
@@ -3813,12 +3834,6 @@ answers:
     '@792':
     - - ''
       - 0
-    '@793':
-    - - ''
-      - 0
-    '@794':
-    - - ''
-      - 0
     '@795':
     - - ''
       - 0
@@ -3836,13 +3851,19 @@ answers:
       - 0
     '@800':
     - - ''
+      - 0
+    '@801':
+    - - ''
+      - 0
+    '@802':
+    - - ''
       - 281
     - - '@781'
       - 0
-    '@803':
+    '@805':
     - - ''
       - 0
-    '@804':
+    '@806':
     - - ''
       - 0
 - step: 11
@@ -3860,7 +3881,7 @@ answers:
     image-size:
       from: 3
       add:
-      - '@1047'
+      - '@1049'
       drop:
       - '@712'
     media: {from: 3, add: [], drop: []}
@@ -3884,7 +3905,7 @@ answers:
   scroll-into-view: {}
   hit: null
   text-width: {}
-  image-size: {'@1047': [150, 150]}
+  image-size: {'@1049': [150, 150]}
   fonts:
     status: loaded
   media: {}
@@ -4554,10 +4575,8 @@ answers:
     - '@782'
     - '@783'
     - '@784'
-    - '@801'
-    - '@802'
-    - '@807'
-    - '@808'
+    - '@803'
+    - '@804'
     - '@809'
     - '@810'
     - '@811'
@@ -4581,17 +4600,17 @@ answers:
     - '@829'
     - '@830'
     - '@831'
-    - '@845'
+    - '@832'
+    - '@833'
     - '@847'
     - '@849'
-    - '@850'
     - '@851'
     - '@852'
     - '@853'
-    - '@940'
-    - '@943'
-    - '@946'
-    - '@947'
+    - '@854'
+    - '@855'
+    - '@942'
+    - '@945'
     - '@948'
     - '@949'
     - '@950'
@@ -4602,37 +4621,16 @@ answers:
     - '@955'
     - '@956'
     - '@957'
-    - '@1046'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1078'
-    - '@1079'
-    - '@1080'
-    - '@1081'
-    - '@1082'
-    - '@1083'
-    - '@1084'
-    - '@1085'
-    - '@1086'
-    - '@1087'
-    - '@1088'
-    - '@1089'
-    - '@1090'
-    - '@1091'
-    - '@1092'
+    - '@958'
+    - '@959'
+    - '@1048'
     - '@1093'
     - '@1094'
     - '@1095'
     - '@1096'
     - '@1097'
     - '@1098'
+    - '@1099'
     - '@1100'
     - '@1101'
     - '@1102'
@@ -4645,6 +4643,29 @@ answers:
     - '@1109'
     - '@1110'
     - '@1111'
+    - '@1112'
+    - '@1113'
+    - '@1114'
+    - '@1115'
+    - '@1116'
+    - '@1117'
+    - '@1118'
+    - '@1119'
+    - '@1120'
+    - '@1121'
+    - '@1122'
+    - '@1124'
+    - '@1125'
+    - '@1126'
+    - '@1127'
+    - '@1128'
+    - '@1129'
+    - '@1130'
+    - '@1131'
+    - '@1132'
+    - '@1133'
+    - '@1134'
+    - '@1135'
     scroll-sequence:
       from: 4
       add:
@@ -5849,12 +5870,12 @@ answers:
       - '@705'
     62.41,555.48:
     - - '@771'
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 >
-        button:1 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 >
+        p:2 > span:1 > button:1 > span:1
     86.39,555.48:
     - - '@771'
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 >
-        button:2 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 >
+        p:2 > span:1 > button:2 > span:1
   rects-sequence:
     '#comment-filter':
     - - ''
@@ -8572,13 +8593,7 @@ answers:
     '@784':
     - - ''
       - true
-    '@847':
-    - - ''
-      - false
     '@849':
-    - - ''
-      - false
-    '@850':
     - - ''
       - false
     '@851':
@@ -8590,13 +8605,13 @@ answers:
     '@853':
     - - ''
       - false
-    '@943':
+    '@854':
     - - ''
       - false
-    '@946':
+    '@855':
     - - ''
       - false
-    '@947':
+    '@945':
     - - ''
       - false
     '@948':
@@ -8627,6 +8642,12 @@ answers:
     - - ''
       - false
     '@957':
+    - - ''
+      - false
+    '@958':
+    - - ''
+      - false
+    '@959':
     - - ''
       - false
   scroll-sequence:
@@ -9668,7 +9689,7 @@ answers:
     '@786':
     - - '@755'
       - 0
-    '@799':
+    '@801':
     - - ''
       - 0
     - - '@781'
@@ -9677,7 +9698,7 @@ answers:
       - 727
     - - '@771'
       - 164
-    '@800':
+    '@802':
     - - ''
       - 281
     - - '@755'
@@ -10464,47 +10485,66 @@ strings:
 - html:1 > body:1 > div:1 > div:4|top
 - html:1 > body:1 > div:1 > main:1 > div:1
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1 > button:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1 > button:3
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > button:1 > span:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 > button:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 > button:3
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 > button:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 > button:3
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > a:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:3
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|clientHeight
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|scrollHeight
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+  > span:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+  > span:1 > button:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+  > span:1 > button:3
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+  > span:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+  > span:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:1 > button:1
+  > span:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1 >
+  span:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1 >
+  span:1 > button:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1 >
+  span:1 > button:3
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2 >
+  span:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2 >
+  span:1 > button:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2 >
+  span:1 > button:3
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2 >
+  span:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2 >
+  span:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > a:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+  > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+  > button:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+  > button:3
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1|clientHeight
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1|scrollHeight
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=overview:1 > div:1|clientHeight
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=overview:1 > div:1|scrollHeight
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1|left
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1|top
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|left
@@ -10767,20 +10807,42 @@ strings:
 - html:1 > body:1 > div:2 > aside:5 > div:1 > label:1 > span:1 > select:1
 - html:1 > body:1 > div:2 > aside:5 > div:1 > label:2 > span:1 > select:1
 - html:1 > body:1 > div:2 > aside:5 > header:1 > button:1
-- html:1 > body:1 > div:3 > section:1 > div:1
-- html:1 > body:1 > div:3 > section:1 > div:1 > pre:1|clientWidth
-- html:1 > body:1 > div:3 > section:1 > div:1 > pre:1|scrollWidth
-- html:1 > body:1 > div:3 > section:1 > div:1 > table:1
-- html:1 > body:1 > div:3 > section:1 > div:1 > table:1|clientWidth
-- html:1 > body:1 > div:3 > section:1 > div:1|clientHeight
-- html:1 > body:1 > div:3 > section:1 > div:1|scrollHeight
-- html:1 > body:1 > div:3 > section:2 > div:1 > table:1|clientWidth
-- html:1 > body:1 > div:3 > section:2 > div:1 > table:2 > thead:1 > tr:1 > th:1
-- html:1 > body:1 > div:3 > section:2 > div:1 > table:2 > thead:1 > tr:1 > th:2
-- html:1 > body:1 > div:3 > section:2 > div:1|clientHeight
-- html:1 > body:1 > div:3 > section:2 > div:1|scrollHeight
-- html:1 > body:1 > div:3 > section:3 > div:1|clientHeight
-- html:1 > body:1 > div:3 > section:3 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=@contents:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=@contents:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=equations:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=equations:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:2 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:2 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:3 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:3 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=home:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=home:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1 > p:3|text:1
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1 > pre:1
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1 > pre:1|clientWidth
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1 > pre:1|scrollWidth
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=prose:2 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=prose:2 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1|clientWidth
+- html:1 > body:1 > div:3 > section@sheet=references:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=references:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:1|clientWidth
+- html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1 > table:1|clientWidth
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1 > table:2 > thead:1 > tr@node=table-row-e8ea0dec > th:1
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1 > table:2 > thead:1 > tr@node=table-row-e8ea0dec > th:2
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1|scrollHeight
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:2
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:3

@@ -503,11 +503,11 @@ def _take_step(target, step: dict):
     scroller (``reveal``), call and await a page global by its dotted name (``call``, ``args``, where
     ``{element: selector}`` is that element), run a page function with its argument and await it
     (``run``, ``arg``; a path from the checkout's root names a script file's page function, which runs
-    as Playwright runs one on the root element), wait (``wait``: a selector, until it finds an element,
-    or a page function, until it holds) or click by pointer where an element is shown (``point``,
-    ``line``). Pressing a key on the real keyboard (``press`` with ``keyboard: true``) focuses the
-    element first. A ``wait``, ``run`` or ``point`` step answers its value on the fake browser, which the
-    test that takes the step reads."""
+    as Playwright runs one on the root element), give the page a media type (``media``: print or
+    screen), wait (``wait``: a selector, until it finds an element, or a page function, until it holds)
+    or click by pointer where an element is shown (``point``, ``line``). Pressing a key on the real
+    keyboard (``press`` with ``keyboard: true``) focuses the element first. A ``wait``, ``run`` or
+    ``point`` step answers its value on the fake browser, which the test that takes the step reads."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -614,6 +614,9 @@ def _take_step(target, step: dict):
         # Resize the open page's viewport, as a reader resizes the window: the page is not reloaded.
         width, height = step["viewport"]
         (target.resize if hasattr(target, "resize") else target.set_viewport_size)({"width": width, "height": height})
+    elif "media" in step:
+        # Give the page a media type, print or screen, as a test prints with its own steps.
+        target.emulate_media(media=step["media"])
     elif set(step) == {"wait"}:
         # Wait until the selector finds an element or the page function holds, as a test waits for a
         # figure the page draws after the step before it ended, or for the page's own work.
@@ -640,7 +643,7 @@ def _take_step(target, step: dict):
                          "select: a select's selector with its value, drag/press/dblclick: a selector with nth (and "
                          "by or key), assign: a selector with set: the properties of every element it finds, click "
                          "or tap with nth, text and until, scroll with nth, into or to, reveal, call with args, run "
-                         "with arg, wait, point or fill); "
+                         "with arg, media, wait, point or fill); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
 
 
@@ -658,7 +661,8 @@ def probe_function(expectation: dict) -> str:
 
 
 # Within a step (after the opened page): each box getBoundingClientRect answered, by key in the order
-# the page asked, and the scrollers each scrollIntoView moved, which the fake answers in that order.
+# the page asked, each client and scroll size an element answered (``<key>|<name>``, in order), and the
+# scrollers each scrollIntoView moved, which the fake answers in that order.
 WITHIN_INSTALL = """(door) => {
     const round = (value) => Math.round(value * 100) / 100;
     // With hits, every box is kept unrounded too, as the rects are.
@@ -666,11 +670,20 @@ WITHIN_INSTALL = """(door) => {
     // With hits, each answer is kept with its scroll epoch, the key of the element the page last
     // scrolled into view in the step ("" before any): [epoch, answer].
     const at = (value) => exact ? [within.epoch, value] : value;
-    const within = globalThis.__doorWithin = {boxes: {}, rects: {}, hits: {}, scroll: {}, visible: {}, revealed: {},
+    const within = globalThis.__doorWithin = {boxes: {}, rects: {}, hits: {}, scroll: {}, visible: {}, sizes: {}, revealed: {},
         box: Element.prototype.getBoundingClientRect, lines: Element.prototype.getClientRects,
         hit: document.elementFromPoint, reveal: Element.prototype.scrollIntoView, shown: Element.prototype.checkVisibility,
         top: Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop"),
         left: Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft"), epoch: ""};
+    within.getters = {};
+    if (!exact) for (const name of ["clientWidth", "clientHeight", "scrollWidth", "scrollHeight"]) {
+        const getter = within.getters[name] = Object.getOwnPropertyDescriptor(Element.prototype, name);
+        Object.defineProperty(Element.prototype, name, {configurable: true, get() {
+            const value = getter.get.call(this);
+            (within.sizes[`${door.key(this)}|${name}`] ||= []).push(round(value));
+            return value;
+        }});
+    }
     Element.prototype.getBoundingClientRect = function () {
         const box = within.box.call(this);
         (within.boxes[door.key(this)] ||= []).push(at([box.x, box.y, box.width, box.height].map(exact ? Number : round)));
@@ -702,7 +715,6 @@ WITHIN_INSTALL = """(door) => {
             set(value) { within[side].set.call(this, value); }});
     }
     // With hits, each client, offset and scroll size the page read, as the paginator measures a sheet.
-    within.sizes = {};
     within.measures = [];
     if (exact) {
         for (const prototype of [Element.prototype, HTMLElement.prototype]) {
@@ -743,6 +755,7 @@ WITHIN_COLLECT = """(door) => {
     document.elementFromPoint = within.hit;
     Object.defineProperty(Element.prototype, "scrollTop", within.top);
     Object.defineProperty(Element.prototype, "scrollLeft", within.left);
+    for (const [name, getter] of Object.entries(within.getters)) Object.defineProperty(Element.prototype, name, getter);
     for (const [prototype, name, own] of within.measures) Object.defineProperty(prototype, name, own);
     delete globalThis.__doorWithin;
     const scrolled = Object.fromEntries(Object.entries(within.revealed).map(([key, scrollers]) => [key,
@@ -763,7 +776,8 @@ def _flatten(value):
 def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
     """Take the state's step ``index`` in Chromium and answer what the recording holds for it: every
     expectation's answer after it, and, within it where the state names ``within: true``, ``box-sequence`` (each box the page asked of a key,
-    in order, where one differs from the key's box after the step) and ``scrolled`` (the scroll
+    in order, where one differs from the key's box after the step), ``size-sequence`` (each client or
+    scroll size, ``<key>|<name>``, in order, where one differs from the size after the step) and ``scrolled`` (the scroll
     positions each scrollIntoView left its scrollers at)."""
     logged = bool(index and state.get("within"))
     if logged:
@@ -790,6 +804,14 @@ def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
     sequence = {key: boxes for key, boxes in sorted((within.get("boxes") or {}).items()) if moved(key, boxes, after)}
     if sequence:
         answer["box-sequence"] = sequence
+    sizes = answer.get("sizes") or {}
+    size_sequence = {}
+    for read, values in sorted((within.get("sizes") or {}).items() if state.get("within") != "hits" else []):
+        key, name = read.rsplit("|", 1)
+        if key not in sizes or any(value != sizes[key].get(name) for value in values):
+            size_sequence[read] = values
+    if size_sequence:
+        answer["size-sequence"] = size_sequence
     if within.get("scrolled"):
         answer["scrolled"] = dict(sorted(within["scrolled"].items()))
     # The hit tests, client rects, checkVisibility answers and scroll offsets within the step, in the order the page asked,

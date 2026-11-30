@@ -40,75 +40,78 @@ answers:
 - step: 0
   asked:
     box:
-    - '@6'
-    - '@7'
-    - '@8'
-    - '@9'
-    - '@10'
-    - '@11'
-    image-size:
-    - '@19'
-    - '@26'
-    media:
-    - '@0'
-    - '@1'
-    - '@2'
-    - print
-    resize:
-    - '@6'
-    - '@7'
-    - '@8'
-    - '@9'
-    - '@11'
-    sizes:
     - '@13'
     - '@14'
     - '@15'
-    - html:1 > body:1 > div:3 > section:1 > div:1
+    - '@16'
+    - '@17'
+    - '@18'
+    image-size:
+    - '@44'
+    - '@81'
+    media:
+    - '@7'
+    - '@8'
+    - '@9'
+    - print
+    resize:
+    - '@13'
+    - '@14'
+    - '@15'
+    - '@16'
+    - '@18'
+    sizes:
+    - '@20'
+    - '@21'
+    - '@22'
+    - html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=@contents:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=home:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1
     text-rects:
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > p:1|text:1
   box:
-    '@6': {border: [0, 0, 0, 0], rects: []}
-    '@7': {border: [0, 0, 0, 0], rects: []}
-    '@8': {border: [0, 0, 0, 0], rects: []}
-    '@9': {border: [0, 0, 0, 0], rects: []}
-    '@10': {border: [0, 64, 1100, 636], rects: [[0, 64, 1100, 636]]}
-    '@11': {border: [0, 80, 1085, 1592.64], rects: [[0, 80, 1085, 1592.64]]}
+    '@13': {border: [0, 0, 0, 0], rects: []}
+    '@14': {border: [0, 0, 0, 0], rects: []}
+    '@15': {border: [0, 0, 0, 0], rects: []}
+    '@16': {border: [0, 0, 0, 0], rects: []}
+    '@17': {border: [0, 64, 1100, 636], rects: [[0, 64, 1100, 636]]}
+    '@18': {border: [0, 80, 1085, 1592.64], rects: [[0, 80, 1085, 1592.64]]}
   text-rects: {}
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
-    '@13': {clientWidth: 608, clientHeight: 70, scrollWidth: 608, scrollHeight: 70, offsetWidth: 608, offsetHeight: 70, offsetLeft: 93,
+    '@20': {clientWidth: 608, clientHeight: 50, scrollWidth: 608, scrollHeight: 50, offsetWidth: 608, offsetHeight: 50, offsetLeft: 93,
       offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    '@14': {clientWidth: 608, clientHeight: 50, scrollWidth: 608, scrollHeight: 50, offsetWidth: 608, offsetHeight: 50, offsetLeft: 93,
+    '@21': {clientWidth: 608, clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93,
       offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    '@15': {clientWidth: 608, clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93,
+    '@22': {clientWidth: 608, clientHeight: 70, scrollWidth: 608, scrollHeight: 70, offsetWidth: 608, offsetHeight: 70, offsetLeft: 93,
       offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
-    '@6': {content: [0, 0], border: [0, 0]}
-    '@7': {content: [0, 0], border: [0, 0]}
-    '@8': {content: [0, 0], border: [0, 0]}
-    '@9': {content: [0, 0], border: [0, 0]}
-    '@11': {content: [1085, 1592.64], border: [1085, 1592.64]}
+    '@13': {content: [0, 0], border: [0, 0]}
+    '@14': {content: [0, 0], border: [0, 0]}
+    '@15': {content: [0, 0], border: [0, 0]}
+    '@16': {content: [0, 0], border: [0, 0]}
+    '@18': {content: [1085, 1592.64], border: [1085, 1592.64]}
   scroll-into-view: {}
   hit: null
   text-width: {}
-  image-size: {'@19': [150, 150], '@26': [150, 150]}
+  image-size: {'@44': [150, 150], '@81': [150, 150]}
   fonts:
     status: loaded
   viewer-frame:
-    '@30':
+    '@99':
       throws: SecurityError
-    '@31':
+    '@100':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@28':
+    '@97':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@27':
+    '@96':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -116,16 +119,16 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@29': {returns: null}
-    '@4': {returns: null}
-    '@3':
+    '@98': {returns: null}
+    '@11': {returns: null}
+    '@10':
       returns: false
-    '@5':
+    '@12':
       throws: SecurityError
   media:
-    '@0': false
-    '@1': false
-    '@2': false
+    '@7': false
+    '@8': false
+    '@9': false
     print: false
   events:
   - button:click
@@ -179,19 +182,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@30':
+    '@99':
       throws: SecurityError
-    '@31':
+    '@100':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@28':
+    '@97':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@27':
+    '@96':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -199,11 +202,11 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@29': {returns: null}
-    '@4': {returns: null}
-    '@3':
+    '@98': {returns: null}
+    '@11': {returns: null}
+    '@10':
       returns: false
-    '@5':
+    '@12':
       throws: SecurityError
   media: {}
   events:
@@ -245,12 +248,12 @@ answers:
 - step: 2
   asked:
     box:
-    - '@10'
-    - '@12'
+    - '@17'
+    - '@19'
     image-size: {from: 0, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
   box:
-    '@12': {border: [235.5, 2212.75, 120, 33.44], rects: [[235.5, 2212.75, 120, 33.44]]}
+    '@19': {border: [235.5, 2212.75, 120, 33.44], rects: [[235.5, 2212.75, 120, 33.44]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
@@ -262,19 +265,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@30':
+    '@99':
       throws: SecurityError
-    '@31':
+    '@100':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@28':
+    '@97':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@27':
+    '@96':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -282,11 +285,11 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@29': {returns: null}
-    '@4': {returns: null}
-    '@3':
+    '@98': {returns: null}
+    '@11': {returns: null}
+    '@10':
       returns: false
-    '@5':
+    '@12':
       throws: SecurityError
   media: {}
   events:
@@ -332,74 +335,171 @@ answers:
       add:
       - html:1
       - html:1 > body:1
-      - '@16'
-      - '@17'
-      - '@18'
-      - '@20'
-      - '@21'
-      - '@22'
       - '@23'
-      - '@24'
-      - '@25'
+      - '@30'
+      - '@31'
+      - '@65'
+      - '@66'
+      - '@67'
+      - '@68'
+      - '@69'
+      - '@71'
       drop: []
     image-size: {from: 0, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
-    - '@12'
-    - '@16'
-    - '@17'
-    - '@18'
-    - '@20'
-    - '@21'
-    - '@22'
+    - '@19'
     - '@23'
+    - '@30'
+    - '@31'
+    - '@65'
+    - '@66'
+    - '@67'
+    - '@68'
+    - '@69'
+    hit-sequence:
+    - 1018.41,35.2
+    - 1045.5,382
+    - 1064.8,35.2
+    - 295.5,382.47
+    - 295.5,625.91
+    - 35.2,35.2
+    - 38.5,382
+    - 62.77,35.19
+    - 82.98,35.19
+    rects-sequence:
+    - '@19'
+    - '@23'
+    visible-sequence:
+    - '@0'
+    - '@1'
+    - '#comment-filter'
+    - '@2'
+    - '@3'
+    - '@4'
+    - '@5'
+    - '@6'
+    - '@19'
+    - '@23'
+    - '@30'
+    - '@31'
+    - '@36'
+    - '@37'
+    - '@38'
+    - '@39'
+    - '@40'
+    - '@41'
+    - '@42'
+    - '@43'
+    - '@45'
+    - '@46'
+    - '@47'
+    - '@48'
+    - '@49'
+    - '@50'
+    - '@51'
+    - '@52'
+    - '@53'
+    - '@54'
+    - '@55'
+    - '@56'
+    - '@57'
+    - '@58'
+    - '@59'
+    - '@60'
+    - '@61'
+    - '@62'
+    - '@63'
+    - '@64'
+    - '@65'
+    - '@66'
+    - '@67'
+    - '@68'
+    - '@69'
+    - '@70'
+    - '@71'
+    - '@72'
+    - '@73'
+    - '@74'
+    - '@75'
+    - '@76'
+    - '@77'
+    - '@78'
+    - '@79'
+    - '@80'
+    - '@82'
+    - '@83'
+    - '@84'
+    - '@85'
+    - '@86'
+    - '@87'
+    - '@88'
+    - '@89'
+    - '@90'
+    - '@91'
+    - '@92'
+    - '@93'
+    scroll-sequence:
     - '@24'
+    - '@25'
+    - '@26'
+    - '@27'
+    - '@28'
+    - '@29'
+    - '@32'
+    - '@33'
+    - '@34'
+    - '@35'
+    - '@94'
+    - '@95'
+    - html:1|left
+    - html:1|top
   box:
     html:1: {border: [0, 0, 1100, 700], rects: [[0, 0, 1100, 700]]}
     html:1 > body:1: {border: [0, 0, 1100, 700], rects: [[0, 0, 1100, 700]]}
-    '@12': {border: [235.5, 365.75, 120, 33.44], rects: [[235.5, 365.75, 120, 33.44]]}
-    '@16': {border: [235.5, 609.19, 120, 33.44], rects: [[235.5, 609.19, 120, 33.44]]}
-    '@17': {border: [0, 64, 77, 636], rects: [[0, 64, 77, 636]]}
-    '@18': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
-    '@20': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
-    '@21': {border: [71.16, 28.19, 23.66, 14], rects: [[71.16, 28.19, 23.66, 14]]}
-    '@22': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
-    '@23': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
-    '@24': {border: [1045.61, 16, 38.39, 38.39], rects: [[1045.61, 16, 38.39, 38.39]]}
-    '@25': {border: [999.22, 16, 38.39, 38.39], rects: [[999.22, 16, 38.39, 38.39]]}
+    '@19': {border: [235.5, 365.75, 120, 33.44], rects: [[235.5, 365.75, 120, 33.44]]}
+    '@23': {border: [235.5, 609.19, 120, 33.44], rects: [[235.5, 609.19, 120, 33.44]]}
+    '@30': {border: [0, 64, 77, 636], rects: [[0, 64, 77, 636]]}
+    '@31': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
+    '@65': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
+    '@66': {border: [71.16, 28.19, 23.66, 14], rects: [[71.16, 28.19, 23.66, 14]]}
+    '@67': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
+    '@68': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
+    '@69': {border: [1045.61, 16, 38.39, 38.39], rects: [[1045.61, 16, 38.39, 38.39]]}
+    '@71': {border: [999.22, 16, 38.39, 38.39], rects: [[999.22, 16, 38.39, 38.39]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
   resize: {}
   scroll-into-view:
-    '@12': {top: 63.75, scrollTop: 0}
-    '@16': {top: 64.19, scrollTop: 0}
-    '@17': {top: 64, scrollTop: 0}
-    '@18': {top: 64, scrollTop: 0}
-    '@20': {top: 16, scrollTop: 0}
-    '@21': {top: 28.19, scrollTop: 0}
-    '@22': {top: 48.58, scrollTop: 0}
-    '@23': {top: 29.98, scrollTop: 0}
-    '@24': {top: 16, scrollTop: 0}
+    '@19': {top: 63.75, scrollTop: 0}
+    '@23': {top: 64.19, scrollTop: 0}
+    '@30': {top: 64, scrollTop: 0}
+    '@31': {top: 64, scrollTop: 0}
+    '@65': {top: 16, scrollTop: 0}
+    '@66': {top: 28.19, scrollTop: 0}
+    '@67': {top: 48.58, scrollTop: 0}
+    '@68': {top: 29.98, scrollTop: 0}
+    '@69': {top: 16, scrollTop: 0}
   hit: null
   text-width: {}
   image-size: {}
   fonts:
     status: loaded
   viewer-frame:
-    '@30':
+    '@99':
       throws: SecurityError
-    '@31':
+    '@100':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@28':
+    '@97':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@27':
+    '@96':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -407,11 +507,11 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@29': {returns: null}
-    '@4': {returns: null}
-    '@3':
+    '@98': {returns: null}
+    '@11': {returns: null}
+    '@10':
       returns: false
-    '@5':
+    '@12':
       throws: SecurityError
   media: {}
   events:
@@ -450,7 +550,7 @@ answers:
   - second
   - nested
   scrolled:
-    '@12': {'@10': [1847, 0]}
+    '@19': {'@17': [1847, 0]}
   sequence-epochs: true
   hit-sequence:
     1018.41,35.2:
@@ -463,11 +563,11 @@ answers:
     - - ''
       - html:1 > body:1 > header:1 > div:2 > button:1 > span:1
     295.5,382.47:
-    - - '@12'
+    - - '@19'
       - html:1 > body:1 > div:4
     295.5,625.91:
-    - - '@12'
-      - '@16'
+    - - '@19'
+      - '@23'
     35.2,35.2:
     - - ''
       - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1 > span:1
@@ -476,263 +576,263 @@ answers:
       - html:1 > body:1 > div:1 > main:1 > div:2 > button:1 > span:1
     62.77,35.19:
     - - ''
-      - '@23'
+      - '@68'
     82.98,35.19:
     - - ''
-      - '@21'
+      - '@66'
   rects-sequence:
-    '@12':
+    '@19':
     - - ''
       - [[235.5, 2212.75, 120, 33.4375]]
-    - - '@12'
+    - - '@19'
       - [[235.5, 365.75, 120, 33.4375]]
-    '@16':
+    '@23':
     - - ''
       - [[235.5, 2456.1875, 120, 33.4375]]
-    - - '@12'
+    - - '@19'
       - [[235.5, 609.1875, 120, 33.4375]]
   visible-sequence:
-    '#artifact-filter':
+    '@0':
     - - ''
       - false
-    '#artifact-search':
+    '@1':
     - - ''
       - false
     '#comment-filter':
     - - ''
       - false
-    '#comment-reviewer':
+    '@2':
     - - ''
       - false
-    '#obs-notice-list-warning > li:1 > button:1':
+    '@3':
     - - ''
       - false
-    '#obs-notice-list-warning > li:2 > button:1':
+    '@4':
     - - ''
       - false
-    '#obs-notice-list-warning > li:3 > button:1':
+    '@5':
     - - ''
       - false
-    '#storage-warning-reviewer > button:1':
+    '@6':
     - - ''
       - false
-    '@12':
+    '@19':
     - - ''
       - true
-    '@16':
-    - - ''
-      - true
-    '@17':
-    - - ''
-      - true
-    '@18':
-    - - ''
-      - true
-    html:1 > body:1 > div:2 > aside:1 > div:1 > nav:1 > ol:1 > li:1 > div:1 > a:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:1 > header:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:1 > header:1 > div:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:1 > header:1 > div:1 > button:2:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:2 > div:1 > div:1 > span:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:2 > div:1 > div:2 > section:1 > div:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:2 > div:1 > div:2 > section:1 > div:1 > button:2:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:2 > header:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:3 > div:1 > div:1 > div:1 > span:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:3 > header:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:1 > div:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:1 > div:1 > div:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:1 > div:1 > div:1 > button:2:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:1 > div:1 > div:1 > input:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:1 > span:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:2 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:2 > button:2:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:2 > button:3:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:3 > div:1 > article:1 > div:1 > div:1 > div:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > label:1 > select:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:4 > header:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:5 > div:1 > div:1 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:5 > div:1 > div:1 > label:1 > input:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:5 > div:1 > div:2 > button:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:5 > div:1 > div:2 > button:2:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:5 > div:1 > label:1 > span:1 > select:1:
-    - - ''
-      - false
-    html:1 > body:1 > div:2 > aside:5 > header:1 > button:1:
-    - - ''
-      - false
-    '@20':
-    - - ''
-      - true
-    '@21':
-    - - ''
-      - true
-    '@22':
-    - - ''
-      - false
     '@23':
     - - ''
       - true
-    '@24':
+    '@30':
     - - ''
       - true
-    html:1 > body:1 > header:1 > div:2 > div:1 > div:1 > button:1:
-    - - ''
-      - false
-    '@25':
+    '@31':
     - - ''
       - true
-    html:1 > body:1 > header:1 > div:2 > div:1 > div:3 > button:1:
+    '@36':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:1 > div:1 > button:1:
+    '@37':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:1 > div:1 > button:2:
+    '@38':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:1 > div:1 > button:3:
+    '@39':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:1 > div:1 > button:4:
+    '@40':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:2 > div:1 > button:1:
+    '@41':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:2 > div:1 > button:2:
+    '@42':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:2 > div:1 > button:3:
+    '@43':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:2 > div:1 > button:4:
+    '@45':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:3 > div:1 > button:1:
+    '@46':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:3 > div:1 > button:2:
+    '@47':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:3 > div:1 > button:3:
+    '@48':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:3 > div:1 > button:4:
+    '@49':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:4 > div:1 > button:1:
+    '@50':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:4 > div:1 > button:2:
+    '@51':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:4 > div:1 > button:3:
+    '@52':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:4 > div:1 > button:4:
+    '@53':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:5 > div:1 > button:1:
+    '@54':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:5 > div:1 > button:2:
+    '@55':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:5 > div:1 > button:3:
+    '@56':
     - - ''
       - false
-    html:1 > body:1 > section:1 > div:5 > div:1 > button:4:
+    '@57':
+    - - ''
+      - false
+    '@58':
+    - - ''
+      - false
+    '@59':
+    - - ''
+      - false
+    '@60':
+    - - ''
+      - false
+    '@61':
+    - - ''
+      - false
+    '@62':
+    - - ''
+      - false
+    '@63':
+    - - ''
+      - false
+    '@64':
+    - - ''
+      - false
+    '@65':
+    - - ''
+      - true
+    '@66':
+    - - ''
+      - true
+    '@67':
+    - - ''
+      - false
+    '@68':
+    - - ''
+      - true
+    '@69':
+    - - ''
+      - true
+    '@70':
+    - - ''
+      - false
+    '@71':
+    - - ''
+      - true
+    '@72':
+    - - ''
+      - false
+    '@73':
+    - - ''
+      - false
+    '@74':
+    - - ''
+      - false
+    '@75':
+    - - ''
+      - false
+    '@76':
+    - - ''
+      - false
+    '@77':
+    - - ''
+      - false
+    '@78':
+    - - ''
+      - false
+    '@79':
+    - - ''
+      - false
+    '@80':
+    - - ''
+      - false
+    '@82':
+    - - ''
+      - false
+    '@83':
+    - - ''
+      - false
+    '@84':
+    - - ''
+      - false
+    '@85':
+    - - ''
+      - false
+    '@86':
+    - - ''
+      - false
+    '@87':
+    - - ''
+      - false
+    '@88':
+    - - ''
+      - false
+    '@89':
+    - - ''
+      - false
+    '@90':
+    - - ''
+      - false
+    '@91':
+    - - ''
+      - false
+    '@92':
+    - - ''
+      - false
+    '@93':
     - - ''
       - false
   scroll-sequence:
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|left:
+    '@24':
     - - ''
       - 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|top:
+    '@25':
     - - ''
       - 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1|left:
+    '@26':
     - - ''
       - 0
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1|top:
+    '@27':
     - - ''
       - 0
-    html:1 > body:1 > div:1 > main:1 > div:1|left:
+    '@28':
     - - ''
       - 0
-    html:1 > body:1 > div:1 > main:1 > div:1|top:
+    '@29':
     - - ''
       - 0
-    - - '@12'
+    - - '@19'
       - 1847
-    html:1 > body:1 > div:1 > main:1|left:
+    '@32':
     - - ''
       - 0
-    html:1 > body:1 > div:1 > main:1|top:
+    '@33':
     - - ''
       - 0
-    html:1 > body:1 > div:1|left:
+    '@34':
     - - ''
       - 0
-    html:1 > body:1 > div:1|top:
+    '@35':
     - - ''
       - 0
-    html:1 > body:1|left:
+    '@94':
     - - ''
       - 0
-    html:1 > body:1|top:
+    '@95':
     - - ''
       - 0
     html:1|left:
@@ -743,6 +843,13 @@ answers:
       - 0
 compact: true
 strings:
+- '#artifact-filter'
+- '#artifact-search'
+- '#comment-reviewer'
+- '#obs-notice-list-warning > li:1 > button:1'
+- '#obs-notice-list-warning > li:2 > button:1'
+- '#obs-notice-list-warning > li:3 > button:1'
+- '#storage-warning-reviewer > button:1'
 - '(max-width: 30rem)'
 - '(max-width: 44rem)'
 - '(prefers-reduced-motion: reduce)'
@@ -756,20 +863,82 @@ strings:
 - html:1 > body:1 > div:1 > main:1 > div:1
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:2 > div:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:3 > div:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@contents:1 > div:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:3 > div:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1|top
 - html:1 > body:1 > div:1 > main:1 > div:2 > button:1
 - html:1 > body:1 > div:1 > main:1 > div:3 > button:1
+- html:1 > body:1 > div:1 > main:1|left
+- html:1 > body:1 > div:1 > main:1|top
+- html:1 > body:1 > div:1|left
+- html:1 > body:1 > div:1|top
+- html:1 > body:1 > div:2 > aside:1 > div:1 > nav:1 > ol:1 > li:1 > div:1 > a:1
+- html:1 > body:1 > div:2 > aside:1 > header:1 > button:1
+- html:1 > body:1 > div:2 > aside:1 > header:1 > div:1 > button:1
+- html:1 > body:1 > div:2 > aside:1 > header:1 > div:1 > button:2
+- html:1 > body:1 > div:2 > aside:2 > div:1 > div:1 > span:1 > button:1
+- html:1 > body:1 > div:2 > aside:2 > div:1 > div:2 > section:1 > div:1 > button:1
+- html:1 > body:1 > div:2 > aside:2 > div:1 > div:2 > section:1 > div:1 > button:2
+- html:1 > body:1 > div:2 > aside:2 > header:1 > button:1
 - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
+- html:1 > body:1 > div:2 > aside:3 > div:1 > div:1 > div:1 > span:1 > button:1
+- html:1 > body:1 > div:2 > aside:3 > header:1 > button:1
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:1 > div:1 > button:1
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:1 > div:1 > div:1 > button:1
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:1 > div:1 > div:1 > button:2
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:1 > div:1 > div:1 > input:1
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:1 > button:1
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:1 > span:1 > button:1
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:2 > button:1
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:2 > button:2
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:2 > button:3
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:3 > div:1 > article:1 > div:1 > div:1 > div:1 > button:1
+- html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > label:1 > select:1
+- html:1 > body:1 > div:2 > aside:4 > header:1 > button:1
+- html:1 > body:1 > div:2 > aside:5 > div:1 > div:1 > button:1
+- html:1 > body:1 > div:2 > aside:5 > div:1 > div:1 > label:1 > input:1
+- html:1 > body:1 > div:2 > aside:5 > div:1 > div:2 > button:1
+- html:1 > body:1 > div:2 > aside:5 > div:1 > div:2 > button:2
+- html:1 > body:1 > div:2 > aside:5 > div:1 > label:1 > span:1 > select:1
+- html:1 > body:1 > div:2 > aside:5 > header:1 > button:1
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:2
 - html:1 > body:1 > header:1 > div:1 > nav:1 > details:1 > span:1 > a:1
 - html:1 > body:1 > header:1 > div:1 > nav:1 > details:1 > summary:1
 - html:1 > body:1 > header:1 > div:2 > button:1
+- html:1 > body:1 > header:1 > div:2 > div:1 > div:1 > button:1
 - html:1 > body:1 > header:1 > div:2 > div:1 > div:2 > button:1
+- html:1 > body:1 > header:1 > div:2 > div:1 > div:3 > button:1
+- html:1 > body:1 > section:1 > div:1 > div:1 > button:1
+- html:1 > body:1 > section:1 > div:1 > div:1 > button:2
+- html:1 > body:1 > section:1 > div:1 > div:1 > button:3
+- html:1 > body:1 > section:1 > div:1 > div:1 > button:4
+- html:1 > body:1 > section:1 > div:2 > div:1 > button:1
+- html:1 > body:1 > section:1 > div:2 > div:1 > button:2
+- html:1 > body:1 > section:1 > div:2 > div:1 > button:3
+- html:1 > body:1 > section:1 > div:2 > div:1 > button:4
 - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
+- html:1 > body:1 > section:1 > div:3 > div:1 > button:1
+- html:1 > body:1 > section:1 > div:3 > div:1 > button:2
+- html:1 > body:1 > section:1 > div:3 > div:1 > button:3
+- html:1 > body:1 > section:1 > div:3 > div:1 > button:4
+- html:1 > body:1 > section:1 > div:4 > div:1 > button:1
+- html:1 > body:1 > section:1 > div:4 > div:1 > button:2
+- html:1 > body:1 > section:1 > div:4 > div:1 > button:3
+- html:1 > body:1 > section:1 > div:4 > div:1 > button:4
+- html:1 > body:1 > section:1 > div:5 > div:1 > button:1
+- html:1 > body:1 > section:1 > div:5 > div:1 > button:2
+- html:1 > body:1 > section:1 > div:5 > div:1 > button:3
+- html:1 > body:1 > section:1 > div:5 > div:1 > button:4
+- html:1 > body:1|left
+- html:1 > body:1|top
 - navigator.clipboard.writeText()
 - window.confirm()
 - window.frameElement

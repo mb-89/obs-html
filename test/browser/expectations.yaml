@@ -31,11 +31,12 @@
 # its centre after the scroll), resizes the open page's viewport (`viewport`: [width, height]), scrolls an
 # element into the middle of its scroller (`reveal`), calls and
 # awaits a page global (`call`: its dotted name, `args`, `{element: selector}` for an element),
-# runs and awaits a page function (`run`, `arg`) or
+# runs and awaits a page function (`run`, `arg`), gives the page a media type (`media`: print or screen) or
 # waits (`wait`: a selector until it finds an element, or a page function until it holds), as door.py's
 # run_step takes it; any other step may also name `wait`, which it waits for after its action. In a state with `within: true`,
 # within each step after the first, the box each
-# getBoundingClientRect call answered in Chromium, where it differs from the step's last box, and
+# getBoundingClientRect call answered in Chromium, where it differs from the step's last box, each client
+# and scroll size an element answered where one differs from its size after the step (`size-sequence`), and
 # the scroll positions a scrollIntoView left, are recorded in the order the page asked
 # (`box-sequence`, `scrolled`), and the fake answers them in that order. With `within: hits` the
 # client rects, checkVisibility answers, the scroll offsets the page read and every hit test
@@ -2151,6 +2152,419 @@ states:
     within: hits
     unasked: [cascade]
 
+  # batch-e: the states of test_theme_choice_browser.py, test_reading_shell_browser.py and
+  # test_artifact_browser.py, whose geometry their tests read on the fake (boxes).
+  theme-choice-settings-phone:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsArtifact.openBar('settings')"}
+    boxes:
+      - "[data-theme-select]"
+      - "[data-style-select]"
+      - "label"
+  theme-choice-settings-desktop:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [1180, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsArtifact.openBar('settings')"}
+    boxes:
+      - "[data-theme-select]"
+      - "[data-style-select]"
+      - "label"
+  theme-choice-text-dark:
+    artifact: test/test_theme_choice_browser.py::text_page_default
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: dark, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+  reading-shell-band-desktop:
+    artifact: test/test_reading_shell_browser.py::band_artifact
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one-a}
+      - {run: "() => ['error', 'warning', 'information'].forEach((severity) => globalThis.obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - ".chapter-home-link"
+      - ".chapter-breadcrumbs"
+      - ".chapter-breadcrumbs > *"
+      - "[data-header-notices] [data-notice-icon]"
+      - "[data-menu-button]"
+      - "[data-step]"
+  reading-shell-band-narrow:
+    artifact: test/test_reading_shell_browser.py::band_artifact
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {open: chapter, id: one-a}
+      - {run: "() => ['error', 'warning', 'information'].forEach((severity) => globalThis.obsNotices.post({id: severity, severity, title: severity}))"}
+    boxes:
+      - ".chapter-home-link"
+      - ".chapter-breadcrumbs"
+      - ".chapter-breadcrumbs > *"
+      - "[data-header-notices] [data-notice-icon]"
+      - "[data-menu-button]"
+      - "[data-step]"
+  fixture-review-scrolling:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(false)"}
+      - {bar: comments, side: right}
+    boxes:
+      - ".chapter-nav-zone--previous"
+      - ".review-gutter"
+  fixture-review-paged:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {bar: comments, side: right}
+      - {wait: ".review-mode .review-gutter"}
+    boxes:
+      - ".chapter-nav-zone--previous"
+      - ".review-gutter"
+  fixture-bar-700-right:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [700, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: right}
+      - {drag: '[data-dock-region="right"] [data-dock-resize]', by: [-40, 0]}
+    boxes:
+      - '[data-dock-region="right"] [data-dock-resize]'
+      - '[data-dock-region="right"]'
+  fixture-bar-700-left:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [700, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: left}
+      - {drag: '[data-dock-region="left"] [data-dock-resize]', by: [40, 0]}
+    boxes:
+      - '[data-dock-region="left"] [data-dock-resize]'
+      - '[data-dock-region="left"]'
+  fixture-bar-1100-right:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: right}
+      - {drag: '[data-dock-region="right"] [data-dock-resize]', by: [-40, 0]}
+    boxes:
+      - '[data-dock-region="right"] [data-dock-resize]'
+      - '[data-dock-region="right"]'
+  fixture-bar-1100-top:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1100, 800], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {bar: filter, side: top}
+      - {drag: '[data-dock-region="top"] [data-dock-resize]', by: [0, 40]}
+    boxes:
+      - '[data-dock-region="top"] [data-dock-resize]'
+      - '[data-dock-region="top"]'
+  # batch-e: the states of test_table_rows_one_line_browser.py, at 390 by 844: each test's walk,
+  # with the boxes and sizes of the rows, cells' cut boxes and scrollers it reads after each step.
+  table-rows-collapsed-pages:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"references\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: &table-rows-boxes
+      - "[data-active-chapter] tr"
+      - "[data-active-chapter] .disclosure-toggle"
+      - "[data-active-chapter] .data-table-clamp"
+      - "[data-active-chapter] .pipe-table-box"
+      - "[data-active-chapter] .data-table-scroll"
+      - "[data-active-chapter] table[data-node-id]"
+      - "[data-active-chapter] .data-table-group-count"
+      - "[data-active-chapter] .search-highlight"
+      - "[data-chapter-scroll]"
+      - "[data-active-chapter] .chapter-body"
+      - "[data-active-chapter] .heading-section-body"
+  table-rows-collapsed-continuous:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(false)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"references\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: *table-rows-boxes
+  table-rows-print:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "() => { dispatchEvent(new Event('beforeprint')); }"}
+      - {media: print}
+    boxes:
+      - ".print-book td"
+      - ".print-book th"
+  table-rows-open-close:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='note:t1'] .data-table-tree-toggle"}
+      - {wait: "[data-active-chapter] .data-table-shell tr[data-detail-owner='note:t1']"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='note:c1'] [data-table-cut-toggle]"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+      - {click: "[data-active-chapter] tr[data-node-id='row-long'] [data-pipe-row-toggle]"}
+      - {click: "[data-active-chapter] tr[data-node-id='row-long'] [data-pipe-row-toggle]"}
+    boxes: *table-rows-boxes
+  table-rows-reflow:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"fields\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell thead th[data-column-key='summary']"}
+      - {click: "[data-active-chapter] .data-table-shell .data-table-options-toggle"}
+      - {run: "() => [...document.querySelectorAll('[data-active-chapter] .data-table-shell .data-table-options button.filter-pill')].find((button) => button.textContent.includes(\"Group\")).click()"}
+      - {run: "() => (document.querySelector(\"[data-active-chapter] .data-table-shell .data-table-options [data-group-field='phase']\") || [...document.querySelectorAll('[data-active-chapter] .data-table-shell .data-table-options button.filter-pill')].find((button) => button.textContent.includes('phase'))).click()"}
+      - {run: "() => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))"}
+      - {wait: "[data-active-chapter] .data-table-shell tbody tr.data-table-group-row"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"paged\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell .data-table-footer button[aria-label='Next table page']"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"tree\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='parent'] .data-table-tree-toggle"}
+      - {click: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='parent'] .data-table-tree-toggle"}
+      - {wait: "[data-active-chapter] .data-table-shell tbody tr[data-row-key='child']"}
+      - {run: "() => document.dispatchEvent(new CustomEvent('obs-canonical-property-change'))"}
+    boxes: *table-rows-boxes
+  table-rows-search:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "() => obsArtifact.openBar('search')"}
+      - {run: "async () => { const input = document.querySelector('[data-search-input]'); input.value = \"zanzibar\"; input.dispatchEvent(new Event('input', {bubbles: true})); while (!obsSearch.hits.length) await new Promise((resolve) => requestAnimationFrame(resolve)); document.querySelector(`[data-search-hit='${obsSearch.hits.findIndex((hit) => hit.slug === \"grouped\" && hit.kind === \"row\")}']`).click(); }", wait: "[data-active-chapter] .data-table-shell tr[data-row-key='note:t1'][data-row-open] .search-highlight"}
+      - {run: "async () => { const input = document.querySelector('[data-search-input]'); input.value = \"wombat\"; input.dispatchEvent(new Event('input', {bubbles: true})); while (!obsSearch.hits.length) await new Promise((resolve) => requestAnimationFrame(resolve)); document.querySelector(`[data-search-hit='${obsSearch.hits.findIndex((hit) => hit.slug === \"pipes\")}']`).click(); }", wait: "[data-active-chapter] tr[data-node-id='row-long'][data-pipe-row-open] .search-highlight"}
+    boxes: *table-rows-boxes
+  table-rows-comments:
+    artifact: test/test_table_rows_one_line_browser.py::rows_document
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {bar: comments, side: right}
+      - {click: "[data-comment-id='base-comment'] .comment-target", wait: "[data-active-chapter] tr[data-row-key='note:t1'][data-row-open], [data-active-chapter] tr[data-row-key='note:t1'][data-pipe-row-open]"}
+      - {click: "[data-comment-id='pipe-comment'] .comment-target", wait: "[data-active-chapter] tr[data-node-id='row-long'][data-row-open], [data-active-chapter] tr[data-node-id='row-long'][data-pipe-row-open]"}
+    boxes: *table-rows-boxes
+  table-rows-off:
+    artifact: test/test_table_rows_one_line_browser.py::rows_off_artifact
+    context: {viewport: [390, 844], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "() => obsPages.setPaged(true)"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"grouped\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] .data-table-shell"}
+      - {run: "async () => { await obsArtifact.activateChapter(\"pipes\"); await obsArtifact.whenChapterReady(); }"}
+      - {wait: "[data-active-chapter] table[data-node-id='table-long']"}
+    boxes: *table-rows-boxes
+  # batch-e: the states of the Range, print book and self-link checks of test_feature_layout_browser.py,
+  # test_artifact_browser.py and test_reading_shell_browser.py.
+  features-edges-screens-390:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { document.documentElement.classList.toggle('screens-mode', true); await obsArtifact.activateChapter('prose'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "[data-chapter=\"prose\"] :is(.chapter-body, .heading-section-body) > :is(p, ul, ol, table)"
+    ranges:
+      - "[data-chapter=\"prose\"] .chapter-body :is(h2, h3, h4, h5, h6)"
+  features-edges-screens-1100:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { document.documentElement.classList.toggle('screens-mode', true); await obsArtifact.activateChapter('prose'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "[data-chapter=\"prose\"] :is(.chapter-body, .heading-section-body) > :is(p, ul, ol, table)"
+    ranges:
+      - "[data-chapter=\"prose\"] .chapter-body :is(h2, h3, h4, h5, h6)"
+  features-edges-scrolling-390:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [390, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { document.documentElement.classList.toggle('screens-mode', false); await obsArtifact.activateChapter('prose'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "[data-chapter=\"prose\"] :is(.chapter-body, .heading-section-body) > :is(p, ul, ol, table)"
+    ranges:
+      - "[data-chapter=\"prose\"] .chapter-body :is(h2, h3, h4, h5, h6)"
+  features-edges-scrolling-1100:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { document.documentElement.classList.toggle('screens-mode', false); await obsArtifact.activateChapter('prose'); await obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - "[data-chapter=\"prose\"] :is(.chapter-body, .heading-section-body) > :is(p, ul, ol, table)"
+    ranges:
+      - "[data-chapter=\"prose\"] .chapter-body :is(h2, h3, h4, h5, h6)"
+  fixture-title-page:
+    artifact: test/test_artifact_browser.py::title_page_fixture
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+    boxes:
+      - "[data-chapter-body] .document-heading"
+      - "[data-chapter-body] .document-heading img"
+    ranges:
+      - "[data-chapter-body] .document-heading"
+  fixture-print-book:
+    artifact: test/test_artifact_browser.py::scrolling_fixture
+    context: {viewport: [1200, 1000], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "() => { window.print = () => {}; return globalThis.obsPages.exportPDF(); }"}
+  reading-shell-self-link:
+    artifact: test/fixtures/documents/self-link.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    within: true
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('long'); await obsArtifact.whenChapterReady(); obsArtifact.openBar('comments', 'right'); }"}
+      - {run: "() => document.querySelector('[data-chapter-body] a.internal-link[href=\"#long\"]').scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'})"}
+      - {click: "[data-chapter-body] a.internal-link[href=\"#long\"]", until: "async () => { await globalThis.obsArtifact.whenChapterReady(); return true; }"}
+      - {run: "async () => { document.querySelector('[data-chapter-body] a.internal-link[href=\"#long\"]').click(); await globalThis.obsArtifact.whenChapterReady(); }"}
+    boxes:
+      - ".chapter-scroll"
+      - "[data-chapter-body] a.internal-link[href=\"#long\"]"
+    ranges:
+      - "[data-chapter-body] h1"
+  # batch-e: the covered-control checks of test_feature_layout_browser.py: the card group's chapter in
+  # the continuous view, each control of the kind a check names scrolled to the centre in turn, with
+  # what lies on top at its centre after it (hit: true).
+  features-cover-review-1100:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {bar: comments, side: right}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 1, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 2, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 3, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 4, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 5, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 6, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 7, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 8, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 9, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 10, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 11, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 12, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 13, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 14, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 15, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 16, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 17, into: center, hit: true}
+  features-cover-review-1600:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1600, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {bar: comments, side: right}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 1, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 2, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 3, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 4, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 5, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 6, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 7, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 8, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 9, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 10, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 11, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 12, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 13, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 14, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 15, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 16, into: center, hit: true}
+      - {scroll: "[data-active-chapter] button.review-action", nth: 17, into: center, hit: true}
+  features-cover-metric-360:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [360, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {scroll: "[data-active-chapter] a.record-metric-value", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] a.record-metric-value", nth: 1, into: center, hit: true}
+  features-cover-metric-700:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [700, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {scroll: "[data-active-chapter] a.record-metric-value", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] a.record-metric-value", nth: 1, into: center, hit: true}
+  features-cover-link-left:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {bar: filter, side: left}
+      - {scroll: "[data-active-chapter] a.internal-link", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] a.internal-link", nth: 1, into: center, hit: true}
+  features-cover-link-right:
+    artifact: test/fixtures/documents/features.json
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    steps:
+      - {open: page}
+      - {run: "async () => { obsPages.setPaged(false); await obsArtifact.activateChapter('references'); await obsArtifact.whenChapterReady(); }"}
+      - {bar: filter, side: right}
+      - {scroll: "[data-active-chapter] a.internal-link", nth: 0, into: center, hit: true}
+      - {scroll: "[data-active-chapter] a.internal-link", nth: 1, into: center, hit: true}
 expectations:
   - name: box
     statement: An element's border box and client rects, in viewport pixels.

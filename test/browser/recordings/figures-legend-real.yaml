@@ -18,19 +18,17 @@ steps:
 - call: Plotly.relayout
   args:
   - element: .obs-figure[data-figure-kind='plot'] .js-plotly-plot
-  - legend.x: 3
-    legend.y: 1
+  - {legend.x: 3, legend.y: 1}
 - wait: () => { const chart = document.querySelector(".obs-figure[data-figure-kind='plot'] .js-plotly-plot"); const legend
     = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left
     >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom
     + 1; }
-- viewport: [900, 900]
+- {viewport: [900, 900]}
 - wait: () => document.querySelector(".obs-figure[data-figure-kind='plot'] .js-plotly-plot")._fullLayout.width < 900
 - call: Plotly.relayout
   args:
   - element: .obs-figure[data-figure-kind='plot'] .js-plotly-plot
-  - legend.x: -2
-    legend.y: 1
+  - {legend.x: -2, legend.y: 1}
 - wait: () => { const chart = document.querySelector(".obs-figure[data-figure-kind='plot'] .js-plotly-plot"); const legend
     = chart.querySelector('g.legend').getBoundingClientRect(), bounds = chart.getBoundingClientRect(); return legend.left
     >= bounds.left - 1 && legend.right <= bounds.right + 1 && legend.top >= bounds.top - 1 && legend.bottom <= bounds.bottom
@@ -68,49 +66,27 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
     sizes: []
   box:
-    html:1 > body:1 > div:1 > div:1:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:2:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:3:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > div:4:
-      border: [0, 0, 0, 0]
-      rects: []
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1200, 936]
-      rects: [[0, 64, 1200, 936]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      border: [208.5, 64, 768, 214.78]
-      rects: [[208.5, 64, 768, 214.78]]
+    html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:3: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > div:4: {border: [0, 0, 0, 0], rects: []}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1200, 936], rects: [[0, 64, 1200, 936]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [208.5, 64, 768, 214.78], rects: [[208.5, 64, 768,
+          214.78]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1200
-      innerHeight: 1000
+    window: {innerWidth: 1200, innerHeight: 1000}
   resize:
-    html:1 > body:1 > div:1 > div:1:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:2:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:3:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > div:4:
-      content: [0, 0]
-      border: [0, 0]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1:
-      content: [584, 102.78]
-      border: [768, 214.78]
+    html:1 > body:1 > div:1 > div:1: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:2: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:3: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > div:4: {content: [0, 0], border: [0, 0]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [584, 102.78], border: [768, 214.78]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
+      150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -247,158 +223,59 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
     - '#gallery--block-pugh-figure'
   box:
-    '#gallery--block-equations-figure':
-      border: [92, 3180.97, 985, 503.39]
-      rects: [[92, 3180.97, 985, 503.39]]
-    '#gallery--block-equations-figure > div:1 > div:2':
-      border: [200.5, 3193.97, 768, 450]
-      rects: [[200.5, 3193.97, 768, 450]]
-    '#gallery--block-image-figure':
-      border: [92, 166.78, 985, 545.89]
-      rects: [[92, 166.78, 985, 545.89]]
-    '#gallery--block-mermaid-figure':
-      border: [92, 2852.19, 985, 116.39]
-      rects: [[92, 2852.19, 985, 116.39]]
-    '#gallery--block-plantuml-figure':
-      border: [92, 2988.58, 985, 172.39]
-      rects: [[92, 2988.58, 985, 172.39]]
-    '#gallery--block-plot-figure':
-      border: [92, 2328.8, 985, 503.39]
-      rects: [[92, 2328.8, 985, 503.39]]
-    '#gallery--block-plot-figure > div:1 > div:1':
-      border: [200.5, 2341.8, 768, 450]
-      rects: [[200.5, 2341.8, 768, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [856.28, 2442.3, 100, 49]
-      rects: [[856.28, 2442.3, 100, 49]]
-    '#gallery--block-pugh-figure':
-      border: [92, 3742.73, 985, 224.41]
-      rects: [[92, 3742.73, 985, 224.41]]
-    '#gallery--block-sankey-figure':
-      border: [92, 1298.56, 985, 1010.23]
-      rects: [[92, 1298.56, 985, 1010.23]]
-    '#gallery--block-svg-figure':
-      border: [92, 732.67, 985, 545.89]
-      rects: [[92, 732.67, 985, 545.89]]
-    '#gallery--block-timeline-figure':
-      border: [92, 4374.64, 985, 243.58]
-      rects: [[92, 4374.64, 985, 243.58]]
-    '#js-plotly-tester > path:1':
-      border: [-10000, -10000, 1, 1]
-      rects: [[-10000, -10000, 1, 1]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 1200, 936]
-      rects: [[0, 64, 1200, 936]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
-      border: [292.5, 3742.73, 584, 224.41]
-      rects: [[292.5, 3742.73, 584, 224.41]]
+    '#gallery--block-equations-figure': {border: [92, 3180.97, 985, 503.39], rects: [[92, 3180.97, 985, 503.39]]}
+    '#gallery--block-equations-figure > div:1 > div:2': {border: [200.5, 3193.97, 768, 450], rects: [[200.5, 3193.97, 768,
+          450]]}
+    '#gallery--block-image-figure': {border: [92, 166.78, 985, 545.89], rects: [[92, 166.78, 985, 545.89]]}
+    '#gallery--block-mermaid-figure': {border: [92, 2852.19, 985, 116.39], rects: [[92, 2852.19, 985, 116.39]]}
+    '#gallery--block-plantuml-figure': {border: [92, 2988.58, 985, 172.39], rects: [[92, 2988.58, 985, 172.39]]}
+    '#gallery--block-plot-figure': {border: [92, 2328.8, 985, 503.39], rects: [[92, 2328.8, 985, 503.39]]}
+    '#gallery--block-plot-figure > div:1 > div:1': {border: [200.5, 2341.8, 768, 450], rects: [[200.5, 2341.8, 768, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {border: [856.28, 2442.3, 100, 49],
+      rects: [[856.28, 2442.3, 100, 49]]}
+    '#gallery--block-pugh-figure': {border: [92, 3742.73, 985, 224.41], rects: [[92, 3742.73, 985, 224.41]]}
+    '#gallery--block-sankey-figure': {border: [92, 1298.56, 985, 1010.23], rects: [[92, 1298.56, 985, 1010.23]]}
+    '#gallery--block-svg-figure': {border: [92, 732.67, 985, 545.89], rects: [[92, 732.67, 985, 545.89]]}
+    '#gallery--block-timeline-figure': {border: [92, 4374.64, 985, 243.58], rects: [[92, 4374.64, 985, 243.58]]}
+    '#js-plotly-tester > path:1': {border: [-10000, -10000, 1, 1], rects: [[-10000, -10000, 1, 1]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1200, 936], rects: [[0, 64, 1200, 936]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {border: [292.5, 3742.73, 584, 224.41], rects: [
+        [292.5, 3742.73, 584, 224.41]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1200
-      innerHeight: 1000
-    '#gallery--block-equations-figure > div:1 > div:2':
-      clientWidth: 768
-      clientHeight: 450
-      scrollWidth: 768
-      scrollHeight: 450
-      offsetWidth: 768
-      offsetHeight: 450
-      offsetLeft: 109
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 768
-      clientHeight: 450
-      scrollWidth: 768
-      scrollHeight: 450
-      offsetWidth: 768
-      offsetHeight: 450
-      offsetLeft: 109
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-pugh-figure':
-      clientWidth: 985
-      clientHeight: 222
-      scrollWidth: 985
-      scrollHeight: 222
-      offsetWidth: 985
-      offsetHeight: 224
-      offsetLeft: 92
-      offsetTop: 3679
-      clientLeft: 0
-      clientTop: 1
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1200, innerHeight: 1000}
+    '#gallery--block-equations-figure > div:1 > div:2': {clientWidth: 768, clientHeight: 450, scrollWidth: 768, scrollHeight: 450,
+      offsetWidth: 768, offsetHeight: 450, offsetLeft: 109, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1': {clientWidth: 768, clientHeight: 450, scrollWidth: 768, scrollHeight: 450,
+      offsetWidth: 768, offsetHeight: 450, offsetLeft: 109, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-pugh-figure': {clientWidth: 985, clientHeight: 222, scrollWidth: 985, scrollHeight: 222, offsetWidth: 985,
+      offsetHeight: 224, offsetLeft: 92, offsetTop: 3679, clientLeft: 0, clientTop: 1, scrollTop: 0, scrollLeft: 0}
   resize:
-    '#gallery--block-equations-figure':
-      content: [985, 477.39]
-      border: [985, 503.39]
-    '#gallery--block-equations-figure > div:1 > div:2':
-      content: [768, 450]
-      border: [768, 450]
-    '#gallery--block-image-figure':
-      content: [985, 519.89]
-      border: [985, 545.89]
-    '#gallery--block-mermaid-figure':
-      content: [985, 90.39]
-      border: [985, 116.39]
-    '#gallery--block-plantuml-figure':
-      content: [985, 146.39]
-      border: [985, 172.39]
-    '#gallery--block-plot-figure':
-      content: [985, 477.39]
-      border: [985, 503.39]
-    '#gallery--block-plot-figure > div:1 > div:1':
-      content: [768, 450]
-      border: [768, 450]
-    '#gallery--block-pugh-figure':
-      content: [985, 198.41]
-      border: [985, 224.41]
-    '#gallery--block-sankey-figure':
-      content: [985, 984.23]
-      border: [985, 1010.23]
-    '#gallery--block-svg-figure':
-      content: [985, 519.89]
-      border: [985, 545.89]
-    '#gallery--block-timeline-figure':
-      content: [985, 217.58]
-      border: [985, 243.58]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2:
-      content: [584, 224.41]
-      border: [584, 224.41]
+    '#gallery--block-equations-figure': {content: [985, 477.39], border: [985, 503.39]}
+    '#gallery--block-equations-figure > div:1 > div:2': {content: [768, 450], border: [768, 450]}
+    '#gallery--block-image-figure': {content: [985, 519.89], border: [985, 545.89]}
+    '#gallery--block-mermaid-figure': {content: [985, 90.39], border: [985, 116.39]}
+    '#gallery--block-plantuml-figure': {content: [985, 146.39], border: [985, 172.39]}
+    '#gallery--block-plot-figure': {content: [985, 477.39], border: [985, 503.39]}
+    '#gallery--block-plot-figure > div:1 > div:1': {content: [768, 450], border: [768, 450]}
+    '#gallery--block-pugh-figure': {content: [985, 198.41], border: [985, 224.41]}
+    '#gallery--block-sankey-figure': {content: [985, 984.23], border: [985, 1010.23]}
+    '#gallery--block-svg-figure': {content: [985, 519.89], border: [985, 545.89]}
+    '#gallery--block-timeline-figure': {content: [985, 217.58], border: [985, 243.58]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [584, 224.41], border: [584, 224.41]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > img:1': [300, 150]
-    '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-mermaid-figure > img:1': [274, 63]
-    '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-plantuml-figure > img:1': [125, 119]
-    '#gallery--block-plot-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > img:1': [300, 150]
-    '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-image-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-image-figure > img:1': [300, 150], '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-mermaid-figure > img:1': [274, 63], '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-plantuml-figure > img:1': [125, 119], '#gallery--block-plot-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-svg-figure > img:1': [
+      300, 150], '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -470,15 +347,14 @@ answers:
   storage:
     local: kept
     session: kept
-  box-sequence:
-    '#gallery--block-pugh-figure': [[92, 3776.97, 985, 224.41], [92, 3776.97, 985, 224.41]]
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: [[292.5, 3776.97, 584, 224.41], [292.5, 3776.97,
-        584, 224.41]]
+  box-sequence: {'#gallery--block-pugh-figure': [[92, 3776.97, 985, 224.41], [92, 3776.97, 985, 224.41]], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2': [
+      [292.5, 3776.97, 584, 224.41], [292.5, 3776.97, 584, 224.41]]}
 - step: 2
   asked:
     box:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
+    - html:1 > body:1 > div:1 > main:1 > div:1
     cascade: []
     image-size:
     - '#gallery--block-equations-figure > button:1 > span:1 > img:1'
@@ -509,60 +385,30 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
-    '#gallery--block-plot-figure > div:1 > div:1':
-      border: [200.5, 306.8, 768, 450]
-      rects: [[200.5, 306.8, 768, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [856.28, 407.3, 100, 49]
-      rects: [[856.28, 407.3, 100, 49]]
+    '#gallery--block-plot-figure > div:1 > div:1': {border: [200.5, 306.8, 768, 450], rects: [[200.5, 306.8, 768, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {border: [856.28, 407.3, 100, 49],
+      rects: [[856.28, 407.3, 100, 49]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1200, 936], rects: [[0, 64, 1200, 936]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1200
-      innerHeight: 1000
-    '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 768
-      clientHeight: 450
-      scrollWidth: 768
-      scrollHeight: 450
-      offsetWidth: 768
-      offsetHeight: 450
-      offsetLeft: 109
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1200, innerHeight: 1000}
+    '#gallery--block-plot-figure > div:1 > div:1': {clientWidth: 768, clientHeight: 450, scrollWidth: 768, scrollHeight: 450,
+      offsetWidth: 768, offsetHeight: 450, offsetLeft: 109, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view:
-    '#gallery--block-plot-figure > div:1 > div:1':
-      top: 63.8
-      scrollTop: 0
+    '#gallery--block-plot-figure > div:1 > div:1': {top: 63.8, scrollTop: 0}
+  hit: null
   text-width: {}
-  image-size:
-    '#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > img:1': [300, 150]
-    '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-mermaid-figure > img:1': [274, 63]
-    '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-plantuml-figure > img:1': [125, 119]
-    '#gallery--block-plot-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > img:1': [300, 150]
-    '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-image-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-image-figure > img:1': [300, 150], '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-mermaid-figure > img:1': [274, 63], '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-plantuml-figure > img:1': [125, 119], '#gallery--block-plot-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-svg-figure > img:1': [
+      300, 150], '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade: {}
@@ -611,9 +457,23 @@ answers:
   storage:
     local: kept
     session: kept
+  size-sequence: {'#gallery--block-plot-figure > div:1|clientHeight': [450], '#gallery--block-plot-figure > div:1|clientWidth': [
+      985], '#gallery--block-plot-figure > div:1|scrollHeight': [450], '#gallery--block-plot-figure > div:1|scrollWidth': [
+      985], '#gallery--block-plot-figure|clientHeight': [501], '#gallery--block-plot-figure|clientWidth': [985], '#gallery--block-plot-figure|scrollHeight': [
+      501], '#gallery--block-plot-figure|scrollWidth': [985], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|clientHeight': [
+      4650], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|clientWidth': [768], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|scrollHeight': [
+      4650], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|scrollWidth': [869], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|clientHeight': [
+      4650], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|clientWidth': [1185], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|scrollHeight': [
+      4650], 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1|scrollWidth': [1185], 'html:1 > body:1 > div:1 > main:1 > div:1|clientHeight': [
+      936], 'html:1 > body:1 > div:1 > main:1 > div:1|scrollHeight': [4650], 'html:1 > body:1 > div:1 > main:1|clientHeight': [
+      936], 'html:1 > body:1 > div:1 > main:1|clientWidth': [1200], 'html:1 > body:1 > div:1 > main:1|scrollHeight': [936],
+    'html:1 > body:1 > div:1 > main:1|scrollWidth': [1200], 'html:1 > body:1 > div:1|clientHeight': [1000], 'html:1 > body:1 > div:1|clientWidth': [
+      1200], 'html:1 > body:1 > div:1|scrollHeight': [1000], 'html:1 > body:1 > div:1|scrollWidth': [1200], 'html:1 > body:1|clientHeight': [
+      1000], 'html:1 > body:1|clientWidth': [1200], 'html:1 > body:1|scrollHeight': [1000], 'html:1 > body:1|scrollWidth': [
+      1200], 'html:1|clientHeight': [1000], 'html:1|clientWidth': [1200], 'html:1|scrollHeight': [1000], 'html:1|scrollWidth': [
+      1200]}
   scrolled:
-    '#gallery--block-plot-figure > div:1 > div:1':
-      html:1 > body:1 > div:1 > main:1 > div:1: [2035, 0]
+    '#gallery--block-plot-figure > div:1 > div:1': {'html:1 > body:1 > div:1 > main:1 > div:1': [2035, 0]}
 - step: 3
   asked:
     box:
@@ -652,60 +512,29 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
-    '#gallery--block-plot-figure > div:1 > div:1':
-      border: [200.5, 63.8, 768, 450]
-      rects: [[200.5, 63.8, 768, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [857, 164.3, 100, 49]
-      rects: [[857, 164.3, 100, 49]]
-    '#js-plotly-tester > path:1':
-      border: [-10000, -10000, 1, 1]
-      rects: [[-10000, -10000, 1, 1]]
+    '#gallery--block-plot-figure > div:1 > div:1': {border: [200.5, 63.8, 768, 450], rects: [[200.5, 63.8, 768, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {border: [857, 164.3, 100, 49], rects: [
+        [857, 164.3, 100, 49]]}
+    '#js-plotly-tester > path:1': {border: [-10000, -10000, 1, 1], rects: [[-10000, -10000, 1, 1]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1200
-      innerHeight: 1000
-    '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 768
-      clientHeight: 450
-      scrollWidth: 768
-      scrollHeight: 450
-      offsetWidth: 768
-      offsetHeight: 450
-      offsetLeft: 109
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1200, innerHeight: 1000}
+    '#gallery--block-plot-figure > div:1 > div:1': {clientWidth: 768, clientHeight: 450, scrollWidth: 768, scrollHeight: 450,
+      offsetWidth: 768, offsetHeight: 450, offsetLeft: 109, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > img:1': [300, 150]
-    '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-mermaid-figure > img:1': [274, 63]
-    '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-plantuml-figure > img:1': [125, 119]
-    '#gallery--block-plot-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > img:1': [300, 150]
-    '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-image-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-image-figure > img:1': [300, 150], '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-mermaid-figure > img:1': [274, 63], '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-plantuml-figure > img:1': [125, 119], '#gallery--block-plot-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-svg-figure > img:1': [
+      300, 150], '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -790,57 +619,28 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
-    '#gallery--block-plot-figure > div:1 > div:1':
-      border: [200.5, 63.8, 768, 450]
-      rects: [[200.5, 63.8, 768, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [857, 164.3, 100, 49]
-      rects: [[857, 164.3, 100, 49]]
+    '#gallery--block-plot-figure > div:1 > div:1': {border: [200.5, 63.8, 768, 450], rects: [[200.5, 63.8, 768, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {border: [857, 164.3, 100, 49], rects: [
+        [857, 164.3, 100, 49]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 1200
-      innerHeight: 1000
-    '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 768
-      clientHeight: 450
-      scrollWidth: 768
-      scrollHeight: 450
-      offsetWidth: 768
-      offsetHeight: 450
-      offsetLeft: 109
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 1200, innerHeight: 1000}
+    '#gallery--block-plot-figure > div:1 > div:1': {clientWidth: 768, clientHeight: 450, scrollWidth: 768, scrollHeight: 450,
+      offsetWidth: 768, offsetHeight: 450, offsetLeft: 109, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > img:1': [300, 150]
-    '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-mermaid-figure > img:1': [274, 63]
-    '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-plantuml-figure > img:1': [125, 119]
-    '#gallery--block-plot-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > img:1': [300, 150]
-    '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-image-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-image-figure > img:1': [300, 150], '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-mermaid-figure > img:1': [274, 63], '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-plantuml-figure > img:1': [125, 119], '#gallery--block-plot-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-svg-figure > img:1': [
+      300, 150], '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade: {}
@@ -926,60 +726,29 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
-    '#gallery--block-plot-figure > div:1 > div:1':
-      border: [71, -461.86, 727, 450]
-      rects: [[71, -461.86, 727, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [685.5, -361.36, 100, 49]
-      rects: [[685.5, -361.36, 100, 49]]
-    html:1 > body:1 > div:1 > main:1 > div:1:
-      border: [0, 64, 900, 836]
-      rects: [[0, 64, 900, 836]]
+    '#gallery--block-plot-figure > div:1 > div:1': {border: [71, -461.86, 727, 450], rects: [[71, -461.86, 727, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {border: [685.5, -361.36, 100, 49],
+      rects: [[685.5, -361.36, 100, 49]]}
+    html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 900, 836], rects: [[0, 64, 900, 836]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 900
-      innerHeight: 900
-    '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 727
-      clientHeight: 450
-      scrollWidth: 727
-      scrollHeight: 450
-      offsetWidth: 727
-      offsetHeight: 450
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 900, innerHeight: 900}
+    '#gallery--block-plot-figure > div:1 > div:1': {clientWidth: 727, clientHeight: 450, scrollWidth: 727, scrollHeight: 450,
+      offsetWidth: 727, offsetHeight: 450, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > img:1': [300, 150]
-    '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-mermaid-figure > img:1': [274, 63]
-    '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-plantuml-figure > img:1': [125, 119]
-    '#gallery--block-plot-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > img:1': [300, 150]
-    '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-image-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-image-figure > img:1': [300, 150], '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-mermaid-figure > img:1': [274, 63], '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-plantuml-figure > img:1': [125, 119], '#gallery--block-plot-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-svg-figure > img:1': [
+      300, 150], '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -1031,6 +800,8 @@ answers:
   storage:
     local: kept
     session: kept
+  size-sequence: {'#gallery--block-equations-figure > div:1 > div:2|clientHeight': [450, 450, 450], '#gallery--block-equations-figure > div:1 > div:2|clientWidth': [
+      727, 727, 727], '#gallery--block-pugh-figure|clientWidth': [727]}
 - step: 6
   asked:
     box:
@@ -1071,66 +842,36 @@ answers:
     - print
     - screen
     sizes:
+    - '#gallery--block-equations-figure > div:1 > div:2'
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
-    '#gallery--block-equations-figure > div:1 > div:2':
-      border: [71, 390.31, 727, 450]
-      rects: [[71, 390.31, 727, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1':
-      border: [71, -461.86, 727, 450]
-      rects: [[71, -461.86, 727, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [685.5, -361.36, 100, 49]
-      rects: [[685.5, -361.36, 100, 49]]
-    '#js-plotly-tester > path:1':
-      border: [-10000, -10000, 1, 1]
-      rects: [[-10000, -10000, 1, 1]]
+    '#gallery--block-equations-figure > div:1 > div:2': {border: [71, 390.31, 727, 450], rects: [[71, 390.31, 727, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1': {border: [71, -461.86, 727, 450], rects: [[71, -461.86, 727, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {border: [685.5, -361.36, 100, 49],
+      rects: [[685.5, -361.36, 100, 49]]}
+    '#js-plotly-tester > path:1': {border: [-10000, -10000, 1, 1], rects: [[-10000, -10000, 1, 1]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 900
-      innerHeight: 900
-    '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 727
-      clientHeight: 450
-      scrollWidth: 727
-      scrollHeight: 450
-      offsetWidth: 727
-      offsetHeight: 450
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 900, innerHeight: 900}
+    '#gallery--block-equations-figure > div:1 > div:2': {clientWidth: 727, clientHeight: 450, scrollWidth: 727, scrollHeight: 450,
+      offsetWidth: 727, offsetHeight: 450, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1': {clientWidth: 727, clientHeight: 450, scrollWidth: 727, scrollHeight: 450,
+      offsetWidth: 727, offsetHeight: 450, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > img:1': [300, 150]
-    '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-mermaid-figure > img:1': [274, 63]
-    '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-plantuml-figure > img:1': [125, 119]
-    '#gallery--block-plot-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > img:1': [300, 150]
-    '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-image-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-image-figure > img:1': [300, 150], '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-mermaid-figure > img:1': [274, 63], '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-plantuml-figure > img:1': [125, 119], '#gallery--block-plot-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-svg-figure > img:1': [
+      300, 150], '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -1224,60 +965,29 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
-    '#gallery--block-plot-figure > div:1 > div:1':
-      border: [71, -461.86, 727, 450]
-      rects: [[71, -461.86, 727, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [82.5, -361.36, 100, 49]
-      rects: [[82.5, -361.36, 100, 49]]
-    '#js-plotly-tester > path:1':
-      border: [-10000, -10000, 1, 1]
-      rects: [[-10000, -10000, 1, 1]]
+    '#gallery--block-plot-figure > div:1 > div:1': {border: [71, -461.86, 727, 450], rects: [[71, -461.86, 727, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {border: [82.5, -361.36, 100, 49],
+      rects: [[82.5, -361.36, 100, 49]]}
+    '#js-plotly-tester > path:1': {border: [-10000, -10000, 1, 1], rects: [[-10000, -10000, 1, 1]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 900
-      innerHeight: 900
-    '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 727
-      clientHeight: 450
-      scrollWidth: 727
-      scrollHeight: 450
-      offsetWidth: 727
-      offsetHeight: 450
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 900, innerHeight: 900}
+    '#gallery--block-plot-figure > div:1 > div:1': {clientWidth: 727, clientHeight: 450, scrollWidth: 727, scrollHeight: 450,
+      offsetWidth: 727, offsetHeight: 450, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > img:1': [300, 150]
-    '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-mermaid-figure > img:1': [274, 63]
-    '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-plantuml-figure > img:1': [125, 119]
-    '#gallery--block-plot-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > img:1': [300, 150]
-    '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-image-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-image-figure > img:1': [300, 150], '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-mermaid-figure > img:1': [274, 63], '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-plantuml-figure > img:1': [125, 119], '#gallery--block-plot-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-svg-figure > img:1': [
+      300, 150], '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -1362,57 +1072,28 @@ answers:
     - '#gallery--block-plot-figure > div:1 > div:1'
     - '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1'
   box:
-    '#gallery--block-plot-figure > div:1 > div:1':
-      border: [71, -461.86, 727, 450]
-      rects: [[71, -461.86, 727, 450]]
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      border: [82.5, -361.36, 100, 49]
-      rects: [[82.5, -361.36, 100, 49]]
+    '#gallery--block-plot-figure > div:1 > div:1': {border: [71, -461.86, 727, 450], rects: [[71, -461.86, 727, 450]]}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {border: [82.5, -361.36, 100, 49],
+      rects: [[82.5, -361.36, 100, 49]]}
+  text-rects: null
   sizes:
-    window:
-      innerWidth: 900
-      innerHeight: 900
-    '#gallery--block-plot-figure > div:1 > div:1':
-      clientWidth: 727
-      clientHeight: 450
-      scrollWidth: 727
-      scrollHeight: 450
-      offsetWidth: 727
-      offsetHeight: 450
-      offsetLeft: 0
-      offsetTop: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
-    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1':
-      clientWidth: 0
-      clientHeight: 0
-      scrollWidth: 0
-      scrollHeight: 0
-      clientLeft: 0
-      clientTop: 0
-      scrollTop: 0
-      scrollLeft: 0
+    window: {innerWidth: 900, innerHeight: 900}
+    '#gallery--block-plot-figure > div:1 > div:1': {clientWidth: 727, clientHeight: 450, scrollWidth: 727, scrollHeight: 450,
+      offsetWidth: 727, offsetHeight: 450, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '#gallery--block-plot-figure > div:1 > div:1 > div:1 > div:1 > svg:2 > g:4 > g:1': {clientWidth: 0, clientHeight: 0, scrollWidth: 0,
+      scrollHeight: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
-  image-size:
-    '#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-image-figure > img:1': [300, 150]
-    '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-mermaid-figure > img:1': [274, 63]
-    '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-plantuml-figure > img:1': [125, 119]
-    '#gallery--block-plot-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150]
-    '#gallery--block-svg-figure > img:1': [300, 150]
-    '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150]
-    html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1: [150, 150]
-    html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1: [150, 150]
+  image-size: {'#gallery--block-equations-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-image-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-image-figure > img:1': [300, 150], '#gallery--block-mermaid-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-mermaid-figure > img:1': [274, 63], '#gallery--block-plantuml-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-plantuml-figure > img:1': [125, 119], '#gallery--block-plot-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-pugh-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-sankey-figure > button:1 > span:1 > img:1': [
+      150, 150], '#gallery--block-svg-figure > button:1 > span:1 > img:1': [150, 150], '#gallery--block-svg-figure > img:1': [
+      300, 150], '#gallery--block-timeline-figure > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade: {}

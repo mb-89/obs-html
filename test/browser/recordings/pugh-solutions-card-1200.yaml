@@ -1010,7 +1010,6 @@ answers:
       rects: [[12, 534.06, 1176, 327.17]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4 > div:1 > div:1 > div:1: {border: [12, 534.06, 1176,
         32.78], rects: [[12, 534.06, 1176, 32.78]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 1200, innerHeight: 780}
@@ -1530,6 +1529,7 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [1176, 781.23], border: [1200, 829.23]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [1176, 229.64], border: [1176, 229.64]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2546,7 +2546,6 @@ answers:
       rects: [[12, 534.06, 1176, 327.17]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4 > div:1 > div:1 > div:1: {border: [12, 534.06, 1176,
         32.78], rects: [[12, 534.06, 1176, 32.78]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 1200, innerHeight: 780}
@@ -3057,6 +3056,7 @@ answers:
       clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4073,7 +4073,6 @@ answers:
       rects: [[12, 421.06, 1176, 327.17]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4 > div:1 > div:1 > div:1: {border: [12, 421.06, 1176,
         32.78], rects: [[12, 421.06, 1176, 32.78]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 1200, innerHeight: 780}
@@ -4585,6 +4584,7 @@ answers:
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:6 > td:4 > button:1': {top: 718.64, scrollTop: 0}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5621,7 +5621,6 @@ answers:
       rects: [[12, 421.06, 1176, 327.17]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4 > div:1 > div:1 > div:1: {border: [12, 421.06, 1176,
         32.78], rects: [[12, 421.06, 1176, 32.78]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 1200, innerHeight: 780}
@@ -6146,6 +6145,7 @@ answers:
       clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}

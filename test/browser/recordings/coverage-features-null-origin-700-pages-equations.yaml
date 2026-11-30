@@ -83,11 +83,11 @@ answers:
     - '@721'
     - '@753'
     - '@754'
-    - '@1112'
-    - '@1115'
+    - '@1133'
+    - '@1136'
     image-size:
-    - '@843'
-    - '@1096'
+    - '@845'
+    - '@1117'
     media:
     - '@37'
     - '@38'
@@ -102,13 +102,13 @@ answers:
     - '@267'
     - '@721'
     - '@754'
-    - '@1112'
-    - '@1113'
-    - '@1115'
-    - '@1116'
+    - '@1133'
+    - '@1134'
+    - '@1136'
+    - '@1137'
     sizes:
-    - '@1112'
-    - '@1115'
+    - '@1133'
+    - '@1136'
     text-width:
     - '@121'
     - '@122'
@@ -225,23 +225,23 @@ answers:
     '@190': 49.77, '@191': 49.77, '@192': 49.77, '@193': 49.77, '@194': 49.77, '@195': 49.77, '@196': 49.77, '@197': 49.77,
     '@198': 49.77, '@199': 49.77, '@200': 49.77, '@201': 49.77, '@202': 49.77, '@203': 48.88, '@204': 28.43, '@205': 63.1,
     '@206': 63.1}
-  image-size: {'@843': [150, 150], '@1096': [150, 150]}
+  image-size: {'@845': [150, 150], '@1117': [150, 150]}
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -249,7 +249,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -307,14 +307,14 @@ answers:
     - '@30'
     - '@31'
     - '@753'
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:2
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:3
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:4
-    - html:1 > body:1 > div:3 > section:1 > div:1 > table:3 > thead:1 > tr:1 > th:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > table:3 > thead:1 > tr:1 > th:2
-    - '@1112'
-    - '@1115'
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:2
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:3
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:4
+    - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:3 > thead:1 > tr@node=table-row-e8ea0dec > th:1
+    - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:3 > thead:1 > tr@node=table-row-e8ea0dec > th:2
+    - '@1133'
+    - '@1136'
     image-size:
       from: 0
       add:
@@ -324,29 +324,36 @@ answers:
     resize:
     - '@5'
     - '@10'
-    - '@1112'
-    - '@1113'
-    - '@1115'
-    - '@1116'
+    - '@1133'
+    - '@1134'
+    - '@1136'
+    - '@1137'
     sizes:
       from: 0
       add:
       - '@10'
       - '@756'
-      - '@1052'
-      - '@1055'
-      - html:1 > body:1 > div:3 > section:1 > div:1 > table:2
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=overview:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=@contents:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=equations:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=figures:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=home:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1
+      - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:1
+      - html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:2
       drop: []
     text-rects:
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:1|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:2|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:3|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1 > a:4|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:1
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:2
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:3
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:4
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:1|text:5
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:2|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:3|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1 > a:4|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:2
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:3
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:4
+    - html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1 > p:1|text:5
     text-width:
       from: 0
       add:
@@ -440,27 +447,50 @@ answers:
     box-sequence:
     - '@30'
     - '@31'
-    - '@1060'
-    - '@1061'
+    - '@1083'
+    - '@1084'
     sizes-sequence:
     - '@11'
     - '@12'
     - '@784'
     - '@786'
-    - '@1053'
+    - '@790'
+    - '@791'
     - '@1054'
+    - '@1055'
     - '@1056'
     - '@1057'
     - '@1058'
     - '@1059'
+    - '@1060'
+    - '@1061'
     - '@1062'
     - '@1063'
     - '@1064'
     - '@1065'
-    - '@1114'
-    - '@1117'
+    - '@1066'
+    - '@1067'
+    - '@1068'
+    - '@1069'
+    - '@1070'
+    - '@1071'
+    - '@1072'
+    - '@1073'
+    - '@1074'
+    - '@1075'
+    - '@1076'
+    - '@1077'
+    - '@1078'
+    - '@1079'
+    - '@1080'
+    - '@1081'
+    - '@1082'
+    - '@1085'
+    - '@1086'
+    - '@1135'
+    - '@1138'
     scroll-sequence:
-    - '@797'
+    - '@799'
   box:
     '@5': {border: [67.19, 393.45, 550.63, 506.19], rects: [[67.19, 393.45, 550.63, 506.19]]}
     '@10': {border: [67.19, 406.45, 550.63, 450], rects: [[67.19, 406.45, 550.63, 450]]}
@@ -490,19 +520,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -510,7 +540,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -559,10 +589,10 @@ answers:
     '@31':
     - - ''
       - [-99924.421875, 379.046875, 642.53125, 321.265625]
-    '@1060':
+    '@1083':
     - - ''
       - [-99923.921875, 1338.9375, 320.765625, 35.78125]
-    '@1061':
+    '@1084':
     - - ''
       - [-99603.15625, 1338.9375, 320.765625, 35.78125]
   sequence-epochs: true
@@ -579,73 +609,34 @@ answers:
     '@786':
     - - ''
       - 971
-    '@1053':
+    '@790':
     - - ''
-      - 643
+      - 971
+    '@791':
+    - - ''
+      - 971
     '@1054':
     - - ''
-      - 643
+      - 971
+    '@1055':
+    - - ''
+      - 971
     '@1056':
     - - ''
-      - 643
+      - 971
     '@1057':
     - - ''
       - 971
     '@1058':
     - - ''
       - 971
+    '@1059':
     - - ''
       - 971
+    '@1060':
     - - ''
       - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
-    - - ''
-      - 971
+    '@1061':
     - - ''
       - 971
     - - ''
@@ -666,6 +657,10 @@ answers:
       - 971
     - - ''
       - 1506
+    '@1062':
+    - - ''
+      - 971
+    '@1063':
     - - ''
       - 971
     - - ''
@@ -675,23 +670,35 @@ answers:
     - - ''
       - 971
     - - ''
-      - 971
+      - 1040
+    '@1064':
     - - ''
       - 971
+    '@1065':
     - - ''
       - 971
+    '@1066':
     - - ''
       - 971
+    '@1067':
     - - ''
       - 971
+    '@1068':
     - - ''
       - 971
+    '@1069':
     - - ''
       - 971
+    '@1070':
     - - ''
-      - 1279
+      - 643
+    '@1071':
     - - ''
-      - 1279
+      - 643
+    '@1072':
+    - - ''
+      - 971
+    '@1073':
     - - ''
       - 971
     - - ''
@@ -726,41 +733,51 @@ answers:
       - 971
     - - ''
       - 1194
+    '@1074':
     - - ''
       - 971
-    '@1059':
+    '@1075':
+    - - ''
+      - 971
+    '@1076':
     - - ''
       - 643
-    '@1062':
+    '@1077':
     - - ''
       - 971
-    '@1063':
+    '@1078':
+    - - ''
+      - 971
+    '@1079':
+    - - ''
+      - 643
+    '@1080':
+    - - ''
+      - 971
+    '@1081':
     - - ''
       - 971
     - - ''
       - 971
     - - ''
-      - 971
+      - 1279
+    '@1082':
+    - - ''
+      - 643
+    '@1085':
     - - ''
       - 971
-    - - ''
-      - 1040
-    - - ''
-      - 971
-    '@1064':
+    '@1086':
     - - ''
       - 971
-    '@1065':
-    - - ''
-      - 971
-    '@1114':
+    '@1135':
     - - ''
       - 0
-    '@1117':
+    '@1138':
     - - ''
       - 0
   scroll-sequence:
-    '@797':
+    '@799':
     - - ''
       - 0
 - step: 2
@@ -775,26 +792,26 @@ answers:
     - '@753'
     - '@761'
     - '@778'
-    - '@798'
-    - '@799'
-    - '@1066'
-    - '@1067'
-    - '@1068'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1112'
+    - '@800'
+    - '@801'
+    - '@1087'
+    - '@1088'
+    - '@1089'
+    - '@1090'
+    - '@1091'
+    - '@1092'
+    - '@1093'
+    - '@1094'
+    - '@1095'
+    - '@1096'
+    - '@1097'
+    - '@1098'
+    - '@1133'
     image-size: {from: 1, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     resize:
-    - '@1112'
-    - '@1113'
+    - '@1133'
+    - '@1134'
     scroll-into-view:
     - '@2'
     - '@3'
@@ -802,26 +819,27 @@ answers:
     - '@9'
     - '@761'
     - '@778'
-    - '@798'
-    - '@799'
-    - '@1066'
-    - '@1067'
-    - '@1068'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1077'
+    - '@800'
+    - '@801'
+    - '@1087'
+    - '@1088'
+    - '@1089'
+    - '@1090'
+    - '@1091'
+    - '@1092'
+    - '@1093'
+    - '@1094'
+    - '@1095'
+    - '@1096'
+    - '@1098'
     sizes:
-    - '@1052'
-    - html:1 > body:1 > div:3 > section:1 > div:1 > pre:1
-    - '@1055'
-    - '@1112'
+    - html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1 > pre:1
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1
+    - '@1133'
     text-rects:
-    - html:1 > body:1 > div:3 > section:1 > div:1 > p:3|text:1
+    - html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1 > p:3|text:1
     text-width:
     - '@66'
     - '@91'
@@ -856,7 +874,7 @@ answers:
     - 664.8,35.2
     - 91.43,35.19
     rects-sequence:
-    - '@1085'
+    - '@1106'
     visible-sequence:
     - '@0'
     - '@1'
@@ -886,10 +904,8 @@ answers:
     - '@36'
     - '@761'
     - '@778'
-    - '@798'
-    - '@799'
-    - '@804'
-    - '@805'
+    - '@800'
+    - '@801'
     - '@806'
     - '@807'
     - '@808'
@@ -912,8 +928,8 @@ answers:
     - '@825'
     - '@826'
     - '@827'
+    - '@828'
     - '@829'
-    - '@830'
     - '@831'
     - '@832'
     - '@833'
@@ -926,10 +942,10 @@ answers:
     - '@840'
     - '@841'
     - '@842'
-    - '@845'
-    - '@937'
-    - '@957'
-    - '@958'
+    - '@843'
+    - '@844'
+    - '@847'
+    - '@939'
     - '@959'
     - '@960'
     - '@961'
@@ -1015,34 +1031,15 @@ answers:
     - '@1041'
     - '@1042'
     - '@1043'
+    - '@1044'
     - '@1045'
-    - '@1046'
     - '@1047'
     - '@1048'
     - '@1049'
     - '@1050'
     - '@1051'
-    - '@1066'
-    - '@1067'
-    - '@1068'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1078'
-    - '@1079'
-    - '@1080'
-    - '@1081'
-    - '@1082'
-    - '@1083'
-    - '@1084'
-    - '@1085'
-    - '@1086'
+    - '@1052'
+    - '@1053'
     - '@1087'
     - '@1088'
     - '@1089'
@@ -1052,6 +1049,7 @@ answers:
     - '@1093'
     - '@1094'
     - '@1095'
+    - '@1096'
     - '@1097'
     - '@1098'
     - '@1099'
@@ -1064,6 +1062,26 @@ answers:
     - '@1106'
     - '@1107'
     - '@1108'
+    - '@1109'
+    - '@1110'
+    - '@1111'
+    - '@1112'
+    - '@1113'
+    - '@1114'
+    - '@1115'
+    - '@1116'
+    - '@1118'
+    - '@1119'
+    - '@1120'
+    - '@1121'
+    - '@1122'
+    - '@1123'
+    - '@1124'
+    - '@1125'
+    - '@1126'
+    - '@1127'
+    - '@1128'
+    - '@1129'
   box:
     '@2': {border: [195.91, 48.58, 148.41, 25.19], rects: [[195.91, 48.58, 148.41, 25.19]]}
     '@3': {border: [190.11, 29.98, 11.02, 10.41], rects: [[190.11, 29.98, 11.02, 10.41]]}
@@ -1073,20 +1091,20 @@ answers:
     html:1 > body:1: {border: [0, 0, 700, 700], rects: [[0, 0, 700, 700]]}
     '@761': {border: [174.17, 359.53, 28.8, 28.8], rects: [[174.17, 359.53, 28.8, 28.8]]}
     '@778': {border: [172.2, 322.55, 60.25, 16], rects: [[172.2, 322.55, 60.25, 16]]}
-    '@798': {border: [0, 64, 51.19, 636], rects: [[0, 64, 51.19, 636]]}
-    '@799': {border: [632.81, 64, 51.19, 636], rects: [[632.81, 64, 51.19, 636]]}
-    '@1066': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
-    '@1067': {border: [71.16, 28.19, 40.55, 14], rects: [[71.16, 28.19, 40.55, 14]]}
-    '@1068': {border: [128.47, 28.19, 58.77, 14], rects: [[128.47, 28.19, 58.77, 14]]}
-    '@1069': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
-    '@1070': {border: [63.06, 73.77, 148.41, 25.19], rects: [[63.06, 73.77, 148.41, 25.19]]}
-    '@1071': {border: [63.06, 98.95, 148.41, 25.19], rects: [[63.06, 98.95, 148.41, 25.19]]}
-    '@1072': {border: [63.06, 124.14, 148.41, 25.19], rects: [[63.06, 124.14, 148.41, 25.19]]}
-    '@1073': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
-    '@1074': {border: [120.38, 48.58, 148.41, 25.19], rects: [[120.38, 48.58, 148.41, 25.19]]}
-    '@1075': {border: [114.58, 29.98, 11.02, 10.41], rects: [[114.58, 29.98, 11.02, 10.41]]}
-    '@1076': {border: [645.61, 16, 38.39, 38.39], rects: [[645.61, 16, 38.39, 38.39]]}
-    '@1077': {border: [552.83, 16, 38.39, 38.39], rects: [[552.83, 16, 38.39, 38.39]]}
+    '@800': {border: [0, 64, 51.19, 636], rects: [[0, 64, 51.19, 636]]}
+    '@801': {border: [632.81, 64, 51.19, 636], rects: [[632.81, 64, 51.19, 636]]}
+    '@1087': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
+    '@1088': {border: [71.16, 28.19, 40.55, 14], rects: [[71.16, 28.19, 40.55, 14]]}
+    '@1089': {border: [128.47, 28.19, 58.77, 14], rects: [[128.47, 28.19, 58.77, 14]]}
+    '@1090': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
+    '@1091': {border: [63.06, 73.77, 148.41, 25.19], rects: [[63.06, 73.77, 148.41, 25.19]]}
+    '@1092': {border: [63.06, 98.95, 148.41, 25.19], rects: [[63.06, 98.95, 148.41, 25.19]]}
+    '@1093': {border: [63.06, 124.14, 148.41, 25.19], rects: [[63.06, 124.14, 148.41, 25.19]]}
+    '@1094': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
+    '@1095': {border: [120.38, 48.58, 148.41, 25.19], rects: [[120.38, 48.58, 148.41, 25.19]]}
+    '@1096': {border: [114.58, 29.98, 11.02, 10.41], rects: [[114.58, 29.98, 11.02, 10.41]]}
+    '@1097': {border: [645.61, 16, 38.39, 38.39], rects: [[645.61, 16, 38.39, 38.39]]}
+    '@1098': {border: [552.83, 16, 38.39, 38.39], rects: [[552.83, 16, 38.39, 38.39]]}
   text-rects: {}
   sizes:
     window: {innerWidth: 700, innerHeight: 700}
@@ -1098,38 +1116,38 @@ answers:
     '@9': {top: 63.64, scrollTop: 0}
     '@761': {top: 63.53, scrollTop: 0}
     '@778': {top: 63.55, scrollTop: 0}
-    '@798': {top: 64, scrollTop: 0}
-    '@799': {top: 64, scrollTop: 0}
-    '@1066': {top: 16, scrollTop: 0}
-    '@1067': {top: 28.19, scrollTop: 0}
-    '@1068': {top: 28.19, scrollTop: 0}
-    '@1069': {top: 48.58, scrollTop: 0}
-    '@1070': {top: 73.77, scrollTop: 0}
-    '@1071': {top: 98.95, scrollTop: 0}
-    '@1072': {top: 124.14, scrollTop: 0}
-    '@1073': {top: 29.98, scrollTop: 0}
-    '@1074': {top: 48.58, scrollTop: 0}
-    '@1075': {top: 29.98, scrollTop: 0}
-    '@1077': {top: 16, scrollTop: 0}
+    '@800': {top: 64, scrollTop: 0}
+    '@801': {top: 64, scrollTop: 0}
+    '@1087': {top: 16, scrollTop: 0}
+    '@1088': {top: 28.19, scrollTop: 0}
+    '@1089': {top: 28.19, scrollTop: 0}
+    '@1090': {top: 48.58, scrollTop: 0}
+    '@1091': {top: 73.77, scrollTop: 0}
+    '@1092': {top: 98.95, scrollTop: 0}
+    '@1093': {top: 124.14, scrollTop: 0}
+    '@1094': {top: 29.98, scrollTop: 0}
+    '@1095': {top: 48.58, scrollTop: 0}
+    '@1096': {top: 29.98, scrollTop: 0}
+    '@1098': {top: 16, scrollTop: 0}
   hit: null
   text-width: {'@66': 136.34, '@91': 54.95, '@92': 96.46, '@93': 17.09, '@94': 17.09, '@208': 21.58, '@209': 70.03, '@210': 61.88}
   image-size: {}
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1137,7 +1155,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -1183,10 +1201,10 @@ answers:
   hit-sequence:
     120.09,35.19:
     - - ''
-      - '@1075'
+      - '@1096'
     157.85,35.19:
     - - ''
-      - '@1068'
+      - '@1089'
     188.57,373.93:
     - - ''
       - '@762'
@@ -1204,7 +1222,7 @@ answers:
       - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1 > span:1
     572.02,35.2:
     - - ''
-      - '@1077'
+      - '@1098'
     595.42,416.84:
     - - ''
       - '#equations--block-equations-figure > button:1 > span:1'
@@ -1216,7 +1234,7 @@ answers:
       - html:1 > body:1 > header:1 > div:2 > div:2 > div:2 > button:1 > span:1
     62.77,35.19:
     - - ''
-      - '@1073'
+      - '@1094'
     658.41,382:
     - - ''
       - html:1 > body:1 > div:1 > main:1 > div:3 > button:1 > span:1 > span:1
@@ -1225,9 +1243,9 @@ answers:
       - html:1 > body:1 > header:1 > div:2 > button:1 > span:1
     91.43,35.19:
     - - ''
-      - '@1067'
+      - '@1088'
   rects-sequence:
-    '@1085':
+    '@1106':
     - - ''
       - [[599.21875, 16, 38.390625, 38.390625]]
   visible-sequence:
@@ -1315,18 +1333,12 @@ answers:
     '@778':
     - - ''
       - true
-    '@798':
+    '@800':
     - - ''
       - true
-    '@799':
+    '@801':
     - - ''
       - true
-    '@804':
-    - - ''
-      - false
-    '@805':
-    - - ''
-      - false
     '@806':
     - - ''
       - false
@@ -1393,10 +1405,10 @@ answers:
     '@827':
     - - ''
       - false
-    '@829':
+    '@828':
     - - ''
       - false
-    '@830':
+    '@829':
     - - ''
       - false
     '@831':
@@ -1435,16 +1447,16 @@ answers:
     '@842':
     - - ''
       - false
-    '@845':
+    '@843':
     - - ''
       - false
-    '@937':
+    '@844':
     - - ''
       - false
-    '@957':
+    '@847':
     - - ''
       - false
-    '@958':
+    '@939':
     - - ''
       - false
     '@959':
@@ -1702,10 +1714,10 @@ answers:
     '@1043':
     - - ''
       - false
-    '@1045':
+    '@1044':
     - - ''
       - false
-    '@1046':
+    '@1045':
     - - ''
       - false
     '@1047':
@@ -1723,78 +1735,21 @@ answers:
     '@1051':
     - - ''
       - false
-    '@1066':
-    - - ''
-      - true
-    '@1067':
-    - - ''
-      - true
-    '@1068':
-    - - ''
-      - true
-    '@1069':
+    '@1052':
     - - ''
       - false
-    '@1070':
-    - - ''
-      - false
-    '@1071':
-    - - ''
-      - false
-    '@1072':
-    - - ''
-      - false
-    '@1073':
-    - - ''
-      - true
-    '@1074':
-    - - ''
-      - false
-    '@1075':
-    - - ''
-      - true
-    '@1076':
-    - - ''
-      - true
-    '@1077':
-    - - ''
-      - true
-    '@1078':
-    - - ''
-      - false
-    '@1079':
-    - - ''
-      - false
-    '@1080':
-    - - ''
-      - false
-    '@1081':
-    - - ''
-      - false
-    '@1082':
-    - - ''
-      - false
-    '@1083':
-    - - ''
-      - false
-    '@1084':
-    - - ''
-      - false
-    '@1085':
-    - - ''
-      - true
-    '@1086':
+    '@1053':
     - - ''
       - false
     '@1087':
     - - ''
-      - false
+      - true
     '@1088':
     - - ''
-      - false
+      - true
     '@1089':
     - - ''
-      - false
+      - true
     '@1090':
     - - ''
       - false
@@ -1809,16 +1764,19 @@ answers:
       - false
     '@1094':
     - - ''
-      - false
+      - true
     '@1095':
     - - ''
       - false
+    '@1096':
+    - - ''
+      - true
     '@1097':
     - - ''
-      - false
+      - true
     '@1098':
     - - ''
-      - false
+      - true
     '@1099':
     - - ''
       - false
@@ -1842,11 +1800,71 @@ answers:
       - false
     '@1106':
     - - ''
-      - false
+      - true
     '@1107':
     - - ''
       - false
     '@1108':
+    - - ''
+      - false
+    '@1109':
+    - - ''
+      - false
+    '@1110':
+    - - ''
+      - false
+    '@1111':
+    - - ''
+      - false
+    '@1112':
+    - - ''
+      - false
+    '@1113':
+    - - ''
+      - false
+    '@1114':
+    - - ''
+      - false
+    '@1115':
+    - - ''
+      - false
+    '@1116':
+    - - ''
+      - false
+    '@1118':
+    - - ''
+      - false
+    '@1119':
+    - - ''
+      - false
+    '@1120':
+    - - ''
+      - false
+    '@1121':
+    - - ''
+      - false
+    '@1122':
+    - - ''
+      - false
+    '@1123':
+    - - ''
+      - false
+    '@1124':
+    - - ''
+      - false
+    '@1125':
+    - - ''
+      - false
+    '@1126':
+    - - ''
+      - false
+    '@1127':
+    - - ''
+      - false
+    '@1128':
+    - - ''
+      - false
+    '@1129':
     - - ''
       - false
 - step: 3
@@ -1859,7 +1877,7 @@ answers:
       add:
       - '@715'
       drop:
-      - '@843'
+      - '@845'
     media: {from: 0, add: [], drop: []}
     sizes-sequence:
     - '@718'
@@ -1876,19 +1894,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1896,7 +1914,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -1958,7 +1976,7 @@ answers:
       - '@276'
       - '@713'
       drop:
-      - '@1112'
+      - '@1133'
     image-size: {from: 3, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
@@ -2051,10 +2069,8 @@ answers:
     - '@721'
     - '@761'
     - '@778'
-    - '@798'
-    - '@799'
-    - '@804'
-    - '@805'
+    - '@800'
+    - '@801'
     - '@806'
     - '@807'
     - '@808'
@@ -2078,9 +2094,9 @@ answers:
     - '@826'
     - '@827'
     - '@828'
-    - '@842'
-    - '@851'
-    - '@852'
+    - '@829'
+    - '@830'
+    - '@844'
     - '@853'
     - '@854'
     - '@855'
@@ -2168,32 +2184,13 @@ answers:
     - '@937'
     - '@938'
     - '@939'
+    - '@940'
     - '@941'
-    - '@942'
-    - '@955'
-    - '@956'
-    - '@1043'
-    - '@1066'
-    - '@1067'
-    - '@1068'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1078'
-    - '@1079'
-    - '@1080'
-    - '@1081'
-    - '@1082'
-    - '@1083'
-    - '@1084'
-    - '@1085'
-    - '@1086'
+    - '@943'
+    - '@944'
+    - '@957'
+    - '@958'
+    - '@1045'
     - '@1087'
     - '@1088'
     - '@1089'
@@ -2203,6 +2200,7 @@ answers:
     - '@1093'
     - '@1094'
     - '@1095'
+    - '@1096'
     - '@1097'
     - '@1098'
     - '@1099'
@@ -2215,6 +2213,26 @@ answers:
     - '@1106'
     - '@1107'
     - '@1108'
+    - '@1109'
+    - '@1110'
+    - '@1111'
+    - '@1112'
+    - '@1113'
+    - '@1114'
+    - '@1115'
+    - '@1116'
+    - '@1118'
+    - '@1119'
+    - '@1120'
+    - '@1121'
+    - '@1122'
+    - '@1123'
+    - '@1124'
+    - '@1125'
+    - '@1126'
+    - '@1127'
+    - '@1128'
+    - '@1129'
     scroll-sequence:
       from: 1
       add:
@@ -2224,19 +2242,19 @@ answers:
       - '@787'
       - '@788'
       - '@789'
-      - '@790'
-      - '@791'
       - '@792'
       - '@793'
       - '@794'
       - '@795'
       - '@796'
-      - '@800'
-      - '@801'
+      - '@797'
+      - '@798'
       - '@802'
       - '@803'
-      - '@1109'
-      - '@1110'
+      - '@804'
+      - '@805'
+      - '@1130'
+      - '@1131'
       - html:1|left
       - html:1|top
       drop: []
@@ -2267,19 +2285,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2287,7 +2305,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -2446,13 +2464,7 @@ answers:
     '@721':
     - - ''
       - false
-    '@828':
-    - - ''
-      - false
-    '@851':
-    - - ''
-      - false
-    '@852':
+    '@830':
     - - ''
       - false
     '@853':
@@ -2707,22 +2719,28 @@ answers:
     '@936':
     - - ''
       - false
+    '@937':
+    - - ''
+      - false
     '@938':
     - - ''
       - false
-    '@939':
+    '@940':
     - - ''
       - false
     '@941':
     - - ''
       - false
-    '@942':
+    '@943':
     - - ''
       - false
-    '@955':
+    '@944':
     - - ''
       - false
-    '@956':
+    '@957':
+    - - ''
+      - false
+    '@958':
     - - ''
       - false
   scroll-sequence:
@@ -2744,12 +2762,6 @@ answers:
     '@789':
     - - ''
       - 0
-    '@790':
-    - - ''
-      - 0
-    '@791':
-    - - ''
-      - 0
     '@792':
     - - ''
       - 0
@@ -2767,14 +2779,14 @@ answers:
       - 0
     '@797':
     - - ''
+      - 0
+    '@798':
+    - - ''
+      - 0
+    '@799':
+    - - ''
       - 259
     - - '@778'
-      - 0
-    '@800':
-    - - ''
-      - 0
-    '@801':
-    - - ''
       - 0
     '@802':
     - - ''
@@ -2782,10 +2794,16 @@ answers:
     '@803':
     - - ''
       - 0
-    '@1109':
+    '@804':
     - - ''
       - 0
-    '@1110':
+    '@805':
+    - - ''
+      - 0
+    '@1130':
+    - - ''
+      - 0
+    '@1131':
     - - ''
       - 0
     html:1|left:
@@ -2804,7 +2822,7 @@ answers:
       add:
       - '@265'
       drop:
-      - '@843'
+      - '@845'
     media: {from: 0, add: [], drop: []}
     sizes-sequence:
     - '@266'
@@ -2821,19 +2839,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2841,7 +2859,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -2903,7 +2921,7 @@ answers:
       - '@258'
       - '@264'
       drop:
-      - '@1112'
+      - '@1133'
     image-size: {from: 5, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
@@ -2991,19 +3009,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -3011,7 +3029,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -3142,7 +3160,7 @@ answers:
       add:
       - '@243'
       drop:
-      - '@843'
+      - '@845'
     media: {from: 0, add: [], drop: []}
     sizes-sequence:
     - '@246'
@@ -3159,19 +3177,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -3179,7 +3197,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -3241,7 +3259,7 @@ answers:
       - '@228'
       - '@242'
       drop:
-      - '@1112'
+      - '@1133'
     image-size: {from: 7, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
@@ -3332,10 +3350,10 @@ answers:
     - '@245'
     - '@247'
     - '@248'
-    - '@802'
-    - '@803'
-    - '@1109'
-    - '@1110'
+    - '@804'
+    - '@805'
+    - '@1130'
+    - '@1131'
     - html:1|left
     - html:1|top
   box:
@@ -3365,19 +3383,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -3385,7 +3403,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -3582,7 +3600,7 @@ answers:
       add:
       - '@747'
       drop:
-      - '@843'
+      - '@845'
     media: {from: 1, add: [], drop: []}
     sizes-sequence:
     - '@750'
@@ -3599,19 +3617,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -3619,7 +3637,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -3681,7 +3699,7 @@ answers:
       - '@732'
       - '@746'
       drop:
-      - '@1112'
+      - '@1133'
     image-size: {from: 9, add: [], drop: []}
     media: {from: 2, add: [], drop: []}
     scroll-into-view:
@@ -3768,10 +3786,10 @@ answers:
     - '@749'
     - '@751'
     - '@752'
-    - '@802'
-    - '@803'
-    - '@1109'
-    - '@1110'
+    - '@804'
+    - '@805'
+    - '@1130'
+    - '@1131'
     - html:1|left
     - html:1|top
   box:
@@ -3801,19 +3819,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -3821,7 +3839,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -4017,7 +4035,7 @@ answers:
     image-size:
       from: 3
       add:
-      - '@1044'
+      - '@1046'
       drop:
       - '@715'
     media: {from: 3, add: [], drop: []}
@@ -4041,23 +4059,23 @@ answers:
   scroll-into-view: {}
   hit: null
   text-width: {}
-  image-size: {'@1044': [150, 150]}
+  image-size: {'@1046': [150, 150]}
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -4065,7 +4083,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -4357,7 +4375,6 @@ answers:
       - '@708'
       - '@713'
       drop:
-      - '@6'
       - '@9'
       - '@761'
       - '@778'
@@ -4764,10 +4781,8 @@ answers:
     - '@779'
     - '@780'
     - '@781'
-    - '@798'
-    - '@799'
-    - '@804'
-    - '@805'
+    - '@800'
+    - '@801'
     - '@806'
     - '@807'
     - '@808'
@@ -4791,17 +4806,17 @@ answers:
     - '@826'
     - '@827'
     - '@828'
-    - '@842'
+    - '@829'
+    - '@830'
     - '@844'
     - '@846'
-    - '@847'
     - '@848'
     - '@849'
     - '@850'
-    - '@937'
-    - '@940'
-    - '@943'
-    - '@944'
+    - '@851'
+    - '@852'
+    - '@939'
+    - '@942'
     - '@945'
     - '@946'
     - '@947'
@@ -4812,28 +4827,9 @@ answers:
     - '@952'
     - '@953'
     - '@954'
-    - '@1043'
-    - '@1066'
-    - '@1067'
-    - '@1068'
-    - '@1069'
-    - '@1070'
-    - '@1071'
-    - '@1072'
-    - '@1073'
-    - '@1074'
-    - '@1075'
-    - '@1076'
-    - '@1077'
-    - '@1078'
-    - '@1079'
-    - '@1080'
-    - '@1081'
-    - '@1082'
-    - '@1083'
-    - '@1084'
-    - '@1085'
-    - '@1086'
+    - '@955'
+    - '@956'
+    - '@1045'
     - '@1087'
     - '@1088'
     - '@1089'
@@ -4843,6 +4839,7 @@ answers:
     - '@1093'
     - '@1094'
     - '@1095'
+    - '@1096'
     - '@1097'
     - '@1098'
     - '@1099'
@@ -4855,6 +4852,26 @@ answers:
     - '@1106'
     - '@1107'
     - '@1108'
+    - '@1109'
+    - '@1110'
+    - '@1111'
+    - '@1112'
+    - '@1113'
+    - '@1114'
+    - '@1115'
+    - '@1116'
+    - '@1118'
+    - '@1119'
+    - '@1120'
+    - '@1121'
+    - '@1122'
+    - '@1123'
+    - '@1124'
+    - '@1125'
+    - '@1126'
+    - '@1127'
+    - '@1128'
+    - '@1129'
     scroll-sequence:
       from: 4
       add:
@@ -5423,19 +5440,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@1120':
+    '@1141':
       throws: SecurityError
-    '@1121':
+    '@1142':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@1118':
+    '@1139':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@1111':
+    '@1132':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -5443,7 +5460,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@1119': {returns: null}
+    '@1140': {returns: null}
     '@215': {returns: null}
     '@214':
       returns: false
@@ -5702,42 +5719,42 @@ answers:
   hit-sequence:
     110.38,474.83:
     - - '@764'
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 >
-        button:3 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 >
+        p:1 > span:1 > button:3 > span:1
     110.38,555.48:
     - - '@764'
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 >
-        button:3 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 >
+        p:2 > span:1 > button:3 > span:1
     226.41,273.73:
     - - ''
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1
-        > button:1 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1
+        > p:1 > span:1 > button:1 > span:1
     226.41,332.73:
     - - ''
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:1
-        > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+        > button:1 > span:1
     226.41,407.64:
     - - ''
       - '#equations--block-equations-figure > span:1 > button:1 > span:1'
     250.39,273.73:
     - - ''
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1
-        > button:2 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1
+        > p:1 > span:1 > button:2 > span:1
     250.39,332.73:
     - - ''
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:2
-        > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+        > button:2 > span:1
     250.39,407.64:
     - - ''
       - '#equations--block-equations-figure > span:1 > button:2 > span:1'
     274.38,273.73:
     - - ''
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1
-        > button:3 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1
+        > p:1 > span:1 > button:3 > span:1
     274.38,332.73:
     - - ''
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:3
-        > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+        > button:3 > span:1
     274.38,407.64:
     - - ''
       - '#equations--block-equations-figure > span:1 > button:3 > span:1'
@@ -6025,20 +6042,20 @@ answers:
       - '#storage-warning-reviewer > button:1 > span:1'
     62.41,474.83:
     - - '@764'
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 >
-        button:1 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 >
+        p:1 > span:1 > button:1 > span:1
     62.41,555.48:
     - - '@764'
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 >
-        button:1 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 >
+        p:2 > span:1 > button:1 > span:1
     86.39,474.83:
     - - '@764'
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 >
-        button:2 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 >
+        p:1 > span:1 > button:2 > span:1
     86.39,555.48:
     - - '@764'
-      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 >
-        button:2 > span:1
+      - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 >
+        p:2 > span:1 > button:2 > span:1
   rects-sequence:
     '#comment-filter':
     - - ''
@@ -8752,13 +8769,7 @@ answers:
     '@781':
     - - ''
       - true
-    '@844':
-    - - ''
-      - false
     '@846':
-    - - ''
-      - false
-    '@847':
     - - ''
       - false
     '@848':
@@ -8770,13 +8781,13 @@ answers:
     '@850':
     - - ''
       - false
-    '@940':
+    '@851':
     - - ''
       - false
-    '@943':
+    '@852':
     - - ''
       - false
-    '@944':
+    '@942':
     - - ''
       - false
     '@945':
@@ -8807,6 +8818,12 @@ answers:
     - - ''
       - false
     '@954':
+    - - ''
+      - false
+    '@955':
+    - - ''
+      - false
+    '@956':
     - - ''
       - false
   scroll-sequence:
@@ -9824,14 +9841,14 @@ answers:
     '@776':
     - - ''
       - 0
-    '@796':
+    '@798':
     - - ''
       - 0
     - - '@6'
       - 387
     - - '@764'
       - 164
-    '@797':
+    '@799':
     - - ''
       - 0
     - - '@6'
@@ -10619,41 +10636,58 @@ strings:
 - html:1 > body:1 > div:1 > div:4|top
 - html:1 > body:1 > div:1 > main:1 > div:1
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1 > button:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > aside:1 > p:1 > span:1 > button:3
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:1 > button:1 > span:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 > button:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1 > button:3
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1 > span:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 > button:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2 > p:2 > span:1 > button:3
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > div:2|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > a:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:1
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:2
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1 > span:1 > button:3
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1 > p:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|clientHeight
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|scrollHeight
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1 > div:1|top
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1|left
-- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+  > span:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+  > span:1 > button:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > aside:1 > p:1
+  > span:1 > button:3
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:1 > button:1
+  > span:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1 >
+  span:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1 >
+  span:1 > button:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1 >
+  span:1 > button:3
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1 >
+  span:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1 >
+  span:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2 >
+  span:1 > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2 >
+  span:1 > button:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2 > p:2 >
+  span:1 > button:3
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > div:2|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > a:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+  > button:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+  > button:2
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1 > span:1
+  > button:3
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1 > p:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1|clientHeight
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1|scrollHeight
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1 > div:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1|left
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=equations:1|top
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=overview:1 > div:1|clientHeight
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=overview:1 > div:1|scrollHeight
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1|left
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1|top
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1|left
@@ -10916,20 +10950,39 @@ strings:
 - html:1 > body:1 > div:2 > aside:5 > div:1 > label:1 > span:1 > select:1
 - html:1 > body:1 > div:2 > aside:5 > div:1 > label:2 > span:1 > select:1
 - html:1 > body:1 > div:2 > aside:5 > header:1 > button:1
-- html:1 > body:1 > div:3 > section:1 > div:1
-- html:1 > body:1 > div:3 > section:1 > div:1 > pre:1|clientWidth
-- html:1 > body:1 > div:3 > section:1 > div:1 > pre:1|scrollWidth
-- html:1 > body:1 > div:3 > section:1 > div:1 > table:1
-- html:1 > body:1 > div:3 > section:1 > div:1 > table:1|clientWidth
-- html:1 > body:1 > div:3 > section:1 > div:1|clientHeight
-- html:1 > body:1 > div:3 > section:1 > div:1|scrollHeight
-- html:1 > body:1 > div:3 > section:2 > div:1 > table:1|clientWidth
-- html:1 > body:1 > div:3 > section:2 > div:1 > table:2 > thead:1 > tr:1 > th:1
-- html:1 > body:1 > div:3 > section:2 > div:1 > table:2 > thead:1 > tr:1 > th:2
-- html:1 > body:1 > div:3 > section:2 > div:1|clientHeight
-- html:1 > body:1 > div:3 > section:2 > div:1|scrollHeight
-- html:1 > body:1 > div:3 > section:3 > div:1|clientHeight
-- html:1 > body:1 > div:3 > section:3 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=@contents:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=@contents:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=equations:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=equations:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:2 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:2 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:3 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=figures:3 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=home:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=home:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=overview:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1 > pre:1|clientWidth
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1 > pre:1|scrollWidth
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=prose:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=prose:2 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=prose:2 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1|clientWidth
+- html:1 > body:1 > div:3 > section@sheet=references:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=references:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1 > table:1|clientWidth
+- html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=tables:1 > div:1|scrollHeight
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1 > table:1|clientWidth
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1 > table:2 > thead:1 > tr@node=table-row-e8ea0dec > th:1
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1 > table:2 > thead:1 > tr@node=table-row-e8ea0dec > th:2
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1|clientHeight
+- html:1 > body:1 > div:3 > section@sheet=tables:2 > div:1|scrollHeight
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:2
 - html:1 > body:1 > header:1 > div:1 > nav:1 > a:3

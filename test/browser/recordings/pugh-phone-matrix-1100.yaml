@@ -163,7 +163,6 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 64, 1085, 827.7], rects: [[0, 64, 1085, 827.7]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {border: [28, 251.13, 1029, 228.64], rects: [[28,
           251.13, 1029, 228.64]]}
-  hit: null
   text-rects: {'#three--figure-1--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > th:1|text:1': [[35.39, 652.7, 167.08,
         16]], '#three--figure-1--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > th:1|text:1': [[35.39, 688.7, 215.47,
         16]], '#three--figure-1--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:3 > th:1|text:1': [[35.39, 724.7, 126.14,
@@ -210,6 +209,7 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [1029, 779.7], border: [1085, 827.7]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [1029, 228.64], border: [1029, 228.64]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -382,7 +382,6 @@ answers:
         619.72, 20.16, 19], rects: [[914.84, 619.72, 20.16, 19]]}
     '#three--figure-1--pugh-panel-matrix > div:1 > table:1 > thead:1 > tr:1 > th:5 > button:1 > span:2': {border: [939.31,
         621.72, 107.91, 17], rects: [[939.31, 621.72, 107.91, 17]]}
-  hit: null
   text-rects: {'#three--figure-1--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:1 > th:1|text:1': [[35.39, 652.7, 167.08,
         16]], '#three--figure-1--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:2 > th:1|text:1': [[35.39, 688.7, 215.47,
         16]], '#three--figure-1--pugh-panel-matrix > div:1 > table:1 > tbody:1 > tr:3 > th:1|text:1': [[35.39, 724.7, 126.14,
@@ -420,6 +419,7 @@ answers:
       scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}

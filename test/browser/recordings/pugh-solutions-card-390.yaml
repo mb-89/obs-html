@@ -817,7 +817,6 @@ answers:
       rects: [[12, 693.05, 366, 701.75]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4 > div:1 > div:1 > div:1: {border: [12, 693.05, 366,
         64.56], rects: [[12, 693.05, 366, 64.56]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 390, innerHeight: 780}
@@ -1386,6 +1385,7 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [366, 1314.8], border: [390, 1362.8]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [366, 350.58], border: [366, 350.58]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2209,7 +2209,6 @@ answers:
       rects: [[12, 693.05, 366, 701.75]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4 > div:1 > div:1 > div:1: {border: [12, 693.05, 366,
         64.56], rects: [[12, 693.05, 366, 64.56]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 390, innerHeight: 780}
@@ -2769,6 +2768,7 @@ answers:
       clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -3588,7 +3588,6 @@ answers:
       rects: [[12, 46.05, 366, 701.75]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4 > div:1 > div:1 > div:1: {border: [12, 46.05, 366,
         64.56], rects: [[12, 46.05, 366, 64.56]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 390, innerHeight: 780}
@@ -4149,6 +4148,7 @@ answers:
   resize: {}
   scroll-into-view:
     '#three--figure-1--pugh-panel-matrix > div:1 > div:6 > div:1 > div:3 > button:2': {top: 719.02, scrollTop: 0}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4989,7 +4989,6 @@ answers:
       rects: [[12, 46.05, 366, 701.75]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:4 > div:1 > div:1 > div:1: {border: [12, 46.05, 366,
         64.56], rects: [[12, 46.05, 366, 64.56]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 390, innerHeight: 780}
@@ -5563,6 +5562,7 @@ answers:
       clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}

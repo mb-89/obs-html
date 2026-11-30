@@ -70,7 +70,6 @@ answers:
           252.66, 1129, 228.64]]}
     html:1 > body:1 > div:1 > main:1 > div:2: {border: [0, 64, 28, 716], rects: [[0, 64, 28, 716]]}
     html:1 > body:1 > div:1 > main:1 > div:3: {border: [1172, 64, 28, 716], rects: [[1172, 64, 28, 716]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 1200, innerHeight: 780}
@@ -89,6 +88,7 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [1129, 781.23], border: [1185, 829.23]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [1129, 228.64], border: [1129, 228.64]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -168,7 +168,6 @@ answers:
   box:
     html:1 > body:1 > div:1 > main:1 > div:2: {border: [0, 64, 28, 716], rects: [[0, 64, 28, 716]]}
     html:1 > body:1 > div:1 > main:1 > div:3: {border: [1172, 64, 28, 716], rects: [[1172, 64, 28, 716]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 1200, innerHeight: 780}
@@ -178,6 +177,7 @@ answers:
       offsetHeight: 716, offsetLeft: 1172, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}

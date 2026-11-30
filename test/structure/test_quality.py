@@ -68,9 +68,6 @@ EVERY_TEST = "every test"
 FULL_CHROMIUM_TESTS = {
     # The browser door's one contract test: the one Chromium is full Chromium, and the PDF path prints with it.
     "test_browser_contract.py": EVERY_TEST,
-    # The viewer fixture's sandboxed frame: what a scripts-only, out-of-process frame limits, when a
-    # stand-in in it runs, and its print.
-    "test_features_browser.py": {"test_a_host_stand_in_is_in_place_before_the_artifacts_first_script"},
 }
 # The modules whose builds embed the real browser libraries (``library_fakes.real()``), with why:
 # the doors' contract suite, and the tests whose subject is what a real library renders or how

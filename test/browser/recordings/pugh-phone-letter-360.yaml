@@ -68,7 +68,6 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {border: [0, 64, 360, 1362.8], rects: [[0, 64, 360, 1362.8]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {border: [12, 290.2, 336, 350.58], rects: [[12,
           290.2, 336, 350.58]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -85,6 +84,7 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [336, 1314.8], border: [360, 1362.8]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [336, 350.58], border: [336, 350.58]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -161,7 +161,6 @@ answers:
     - '#hover-card'
   box:
     '#hover-card': {border: [0, 0, 0, 0], rects: []}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -169,6 +168,7 @@ answers:
       offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -247,7 +247,6 @@ answers:
     '#hover-card': {border: [12, 442.88, 336, 126.09], rects: [[12, 442.88, 336, 126.09]]}
     '#three--figure-1--pugh-panel-matrix > div:1 > div:1 > div:1 > div:2 > button:1': {border: [127.17, 412.69, 40, 18.19],
       rects: [[127.17, 412.69, 40, 18.19]]}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -255,6 +254,7 @@ answers:
       offsetLeft: 12, offsetTop: 443, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}

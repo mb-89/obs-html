@@ -1016,7 +1016,6 @@ answers:
         64.56], rects: [[12, 693.05, 336, 64.56]]}
     html:1 > body:1 > div:1 > main:1 > div:2: {border: [0, 0, 0, 0], rects: []}
     html:1 > body:1 > div:1 > main:1 > div:3: {border: [0, 0, 0, 0], rects: []}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -1723,6 +1722,7 @@ answers:
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1: {content: [336, 1314.8], border: [360, 1362.8]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [336, 350.58], border: [336, 350.58]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -2745,7 +2745,6 @@ answers:
         64.56], rects: [[12, 693.05, 336, 64.56]]}
     html:1 > body:1 > div:1 > main:1 > div:2: {border: [0, 0, 0, 0], rects: []}
     html:1 > body:1 > div:1 > main:1 > div:3: {border: [0, 0, 0, 0], rects: []}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -3443,6 +3442,7 @@ answers:
       offsetHeight: 0, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -4388,7 +4388,6 @@ answers:
         64.56], rects: [[12, 693.05, 336, 64.56]]}
     html:1 > body:1 > div:1 > main:1 > div:2: {border: [0, 0, 0, 0], rects: []}
     html:1 > body:1 > div:1 > main:1 > div:3: {border: [0, 0, 0, 0], rects: []}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -5082,6 +5081,7 @@ answers:
       offsetHeight: 0, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#three--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
@@ -5502,6 +5502,7 @@ answers:
     - '#five--figure-1--pugh-tab-sensitivity'
     - '#five--figure-1--pugh-tab-sensitivity > span:1'
     - '#five--figure-1--pugh-tab-sensitivity > span:2'
+    - div:1
     - html:1
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2
@@ -6488,7 +6489,6 @@ answers:
         32.78], rects: [[12, 605.55, 336, 32.78]]}
     html:1 > body:1 > div:1 > main:1 > div:2: {border: [0, 0, 0, 0], rects: []}
     html:1 > body:1 > div:1 > main:1 > div:3: {border: [0, 0, 0, 0], rects: []}
-  hit: null
   text-rects: null
   sizes:
     window: {innerWidth: 360, innerHeight: 780}
@@ -7476,6 +7476,7 @@ answers:
     '#five--figure-1': {content: [328, 189.58], border: [328, 215.58]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:2: {content: [336, 215.58], border: [336, 215.58]}
   scroll-into-view: {}
+  hit: null
   text-width: {}
   image-size: {'#five--figure-1 > button:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
