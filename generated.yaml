@@ -7,4 +7,5 @@ generators:
     outputs:
       - test/browser/recordings/*.yaml
       - test/browser/recordings/fixture-print.pdf
-    held_by: test/test_browser_contract.py, and CI's job hot (.github/workflows/test.yml), which records every state anew and compares (test/browser/answers_changed.py)
+    # CI's job hot records every state anew and compares (test/browser/answers_changed.py).
+    held_by: test/test_browser_contract.py
