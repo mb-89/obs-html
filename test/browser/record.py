@@ -53,7 +53,6 @@ def chromium_opener(name: str, artifact: Path, folder: Path, browser, phone_brow
     (test/preview.py), a phone's on ``phone_browser`` at PHONE_CONTEXT, any other on ``browser``."""
     import conftest
     from browser import door
-    from preview import open_preview
 
     context = door.states()[name]["context"]
     width, height = context["viewport"]
@@ -64,16 +63,18 @@ def chromium_opener(name: str, artifact: Path, folder: Path, browser, phone_brow
 
     def open_chromium():
         if context["frame"] == "viewer":
-            if not hidden:
-                return open_preview(folder, browser, [], artifact.read_text(encoding="utf-8"), "null-origin",
-                                    width=width, height=height)
+            # The preview's wrapper page with the state's media, colour scheme and motion, as a
+            # top-level state's page has them: a frame takes its page's emulation.
             from preview import READY, SANDBOXES, preview_wrapper
 
-            wrapper = folder / "preview-hidden-scrollbars.html"
+            wrapper = folder / "preview-viewer.html"
             wrapper.write_text(preview_wrapper(artifact.read_text(encoding="utf-8"), SANDBOXES["null-origin"],
                                                width, height), encoding="utf-8")
-            page = browser.new_page(viewport={"width": 1200 if width <= 1100 else width + 100, "height": 800})
-            conftest.hide_scrollbars(page)
+            page = browser.new_page(viewport={"width": 1200 if width <= 1100 else width + 100, "height": 800},
+                                    color_scheme=context["scheme"])
+            if hidden:
+                conftest.hide_scrollbars(page)
+            page.emulate_media(media=context["media"], reduced_motion=context["motion"])
             page.goto(wrapper.as_uri())
             frame = page.locator("#artifact").element_handle().content_frame()
             frame.evaluate(READY)

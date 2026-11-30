@@ -183,12 +183,14 @@ def interaction_plan(name: str = "") -> tuple[list[dict], list[tuple[int, str, s
     marks: list[tuple[int, str, str]] = [(0, "start", "")]
 
     def pointer(selector: str, label: str = "", line: str | None = None) -> None:
-        steps.append({"point": selector, **({"line": line} if line else {})})
+        # The click's own step ends once the page settled (wait), so what it measures is the chapter it
+        # opened with its deferred figures in, not the scroll on its way there.
+        steps.append({"point": selector, **({"line": line} if line else {}), "wait": SETTLE})
         marks.append((len(steps) - 1, "pointer", label))
         steps.append(SETTLE_STEP)
 
     def key(name: str, label: str = "", focus: str | None = None) -> None:
-        steps.append({"press": focus, "key": name, "keyboard": True})
+        steps.append({"press": focus, "key": name, "keyboard": True, "wait": SETTLE})
         steps.append(SETTLE_STEP)
         marks.append((len(steps) - 1, "settled", label))
 

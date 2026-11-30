@@ -1528,10 +1528,13 @@ states:
     reads:
       - '#hosts > div > div|width'
       - '#hosts > div > div|height'
-  # test_parity_browser.py: the reading walk in each preview frame (interaction_steps).
+  # test_parity_browser.py: the reading walk in each preview frame (interaction_steps), with reduced motion:
+  # its pointer hovers the chapter arrows, whose icon scales on hover in a transition, and a reference
+  # scrolls to its figure smoothly; with motion the step ended mid-transition, so a box read there
+  # jittered between runs. The walk checks where each step leads, not how it moves.
   reading-walk-null-origin:
     artifact: test/fixtures/documents/features.json
-    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: viewer}
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: reduce, media: screen, frame: viewer}
     steps: test/test_parity_browser.py::interaction_steps
     within: hits
     unasked: [cascade]
@@ -1541,7 +1544,7 @@ states:
       - '[data-chapter-scroll]'
   reading-walk-same-origin:
     artifact: test/fixtures/documents/features.json
-    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    context: {viewport: [1100, 700], scale: 1, touch: false, scheme: light, motion: reduce, media: screen, frame: top}
     steps: test/test_parity_browser.py::interaction_steps
     within: hits
     unasked: [cascade]
