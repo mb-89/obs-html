@@ -191,6 +191,7 @@ class FakeBrowser:
     def _start(self) -> None:
         if self._process is not None and self._process.poll() is None:
             return
+        self._forget_pages()
         node = "node"
         self._stderr = tempfile.TemporaryFile(mode="w+", encoding="utf-8")
         try:
@@ -227,6 +228,7 @@ class FakeBrowser:
                 self._stderr.seek(0)
                 said = self._stderr.read().strip()
                 self._process = None
+                self._forget_pages()
                 raise FakeBrowserError(f"{OWNER}: the fake browser {HOST.name} ended while it answered {op}"
                                        f"{': ' + said if said else ''}. Remedy: run `npm --prefix test/browser ci`; "
                                        "where it ends again, run the test alone and read the host's message.")
@@ -251,6 +253,13 @@ class FakeBrowser:
         page = FakePage(self, identifier, viewport)
         self._pages[identifier] = page
         return page
+
+    def _forget_pages(self) -> None:
+        """An ended host's pages end with it: a new host numbers its pages afresh, so an old page's
+        number would name another page or none."""
+        for page in self._pages.values():
+            page._closed = True
+        self._pages.clear()
 
     def close(self) -> None:
         process, self._process = self._process, None
