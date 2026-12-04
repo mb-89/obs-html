@@ -9,6 +9,11 @@ pins. The check fails naming each stale state with the remedy `uv run pytest -m 
 hot tests then run, in CI's job ``hot``. With every recording fresh, the landing starts no browser:
 the hot tests run only with ``-m hot``, ``--record`` and nightly (test/conftest.py, hot_runs).
 """
+import base64
+import gzip
+import io
+import json
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -61,6 +66,42 @@ def test_a_version_bump_alone_leaves_the_digest_as_it_was(tmp_path: Path, monkey
     real = render.version
     monkeypatch.setattr(render, "version", lambda package: "99.0.0" if package == "obs-html" else real(package))
     assert door.digest(door.build_artifact(name, tmp_path / "second")) == first
+
+
+def test_a_state_artifact_keeps_the_line_endings_it_was_rendered_with(tmp_path: Path) -> None:
+    # A platform newline (CRLF on Windows) would change every digest from the recorded one.
+    assert b"\r" not in door.build_artifact("appearance-light", tmp_path).read_bytes()
+
+
+def test_one_data_island_compressed_by_two_compressors_has_one_digest(tmp_path: Path) -> None:
+    # Windows' Python compresses with zlib-ng, Linux's with zlib: the same JSON, other gzip bytes.
+    raw = json.dumps({"notes": [{"html": "<p>One</p>" * 200}]}, separators=(",", ":")).replace("<", "\\u003c")
+    paths = []
+    for level in (1, 9):
+        island = base64.b64encode(gzip.compress(raw.encode("utf-8"), compresslevel=level, mtime=0)).decode("ascii")
+        paths.append(tmp_path / f"level-{level}.html")
+        paths[-1].write_text(f'<html><script id="artifact-data" type="application/octet-stream" data-artifact-data '
+                             f'data-compression="gzip" data-encoding="gzip">{island}</script></html>',
+                             encoding="utf-8", newline="\n")
+    assert paths[0].read_bytes() != paths[1].read_bytes()
+    assert door.digest(paths[0]) == door.digest(paths[1])
+
+
+def test_one_source_archive_zipped_on_two_hosts_has_one_digest(tmp_path: Path) -> None:
+    # The ZIP's deflate bytes follow the host's zlib, and ZipInfo's create_system the host's platform.
+    from obs_html.source_archive import island
+
+    paths = []
+    for level, system in ((1, 0), (9, 3)):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=level) as zipped:
+            member = zipfile.ZipInfo("vault/note.md", (1980, 1, 1, 0, 0, 0))
+            member.compress_type, member.create_system = zipfile.ZIP_DEFLATED, system
+            zipped.writestr(member, "One line of the vault.\n" * 200)
+        paths.append(tmp_path / f"level-{level}.html")
+        paths[-1].write_text(f"<html>{island(buffer.getvalue())}</html>", encoding="utf-8", newline="\n")
+    assert paths[0].read_bytes() != paths[1].read_bytes()
+    assert door.digest(paths[0]) == door.digest(paths[1])
 
 
 @pytest.mark.parametrize(("markexpr", "record", "runs"), [

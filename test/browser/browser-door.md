@@ -471,11 +471,15 @@ answers:
     html:1|fontSize: 16px
 ```
 
-`artifactDigest` is the SHA-256 of the artifact the state opens, built with the library fakes and
+`artifactDigest` is the SHA-256 of the artifact the state opens, with its data island decoded and
+its source archive listed by member name and member SHA-256, built with the library fakes and
 the build time fixed by `SOURCE_DATE_EPOCH`. It is built from its own folder, outside this
 checkout: a build records the commit and version of the repository it runs in as its target
 (spec/artifact-ui.md, Generation provenance), which made every commit change every digest. Built
-so, two builds were byte-identical across a commit on 22 Nov 2026. The page still records
+so, two builds were byte-identical across a commit on 22 Nov 2026. The island and the archive are
+decoded because the same bytes compress to others under another zlib (Windows' Python ships
+zlib-ng, Linux's zlib), and a ZIP member records the platform that wrote it, so a raw digest named
+the host, not the page. The page still records
 obs-html's own version, so a landing that bumps the version changes every digest: the staleness
 rule below meets that. The recordings are committed: every landing reads them without a browser.
 
@@ -509,7 +513,8 @@ that the fake answers like the browser for what obs-html relies on.
   `uv run pytest -m hot --record`. The worker runs that and commits the recordings. CI's job `hot`
   runs the hot tests on that landing and checks that the committed answers are the ones Chromium
   gives. A landing with no stale recording starts no browser.
-- **When the browser changes.** A Playwright pin that `uv.lock` moves gives another revision, so
+- **When the browser changes.** Moving the exact Playwright pin in `pyproject.toml` changes the
+  revision resolved into the ignored local `uv.lock`, so
   every recording is stale and the hot tests run, as above.
 - **Nightly.** CI runs the hot tests against main and fails, naming each expectation whose answer
   changed, so a drift in the installed browser shows before a landing meets it.

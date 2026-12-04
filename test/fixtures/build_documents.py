@@ -105,20 +105,20 @@ def complete(root: Path) -> None:
     for badge in ("obsidian", "html"):
         (root / f"{badge}.svg").write_text(
             '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="20"><rect width="60" height="20"/></svg>',
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
     for name, source in notes.items():
-        (root / f"{name}.md").write_text(source, encoding="utf-8")
+        (root / f"{name}.md").write_text(source, encoding="utf-8", newline="\n")
     (root / "numbered.base").write_text(
         "filters: 'kind == \"reference\"'\n"
         "properties:\n  obsHtml.label:\n    displayName: No.\n"
         "views:\n  - type: table\n    order: [obsHtml.label, document, description]\n"
         "    obs:\n      members:\n        - path: reference.md\n          label: '[1]'\n"
-        "        - path: quiet-reference.md\n          label: '[2]'\n", encoding="utf-8")
+        "        - path: quiet-reference.md\n          label: '[2]'\n", encoding="utf-8", newline="\n")
     (root / "lettered.base").write_text(
         "filters: 'kind == \"reference\"'\n"
         "views:\n  - type: table\n    order: [obsHtml.label, document]\n"
         "    obs:\n      members:\n        - path: quiet-reference.md\n          label: B\n"
-        "        - path: reference.md\n          label: A\n", encoding="utf-8")
+        "        - path: reference.md\n          label: A\n", encoding="utf-8", newline="\n")
     manifest = root / "manifest.md"
     manifest.write_text(
         "---\ntitle: Test document\n"
@@ -135,18 +135,18 @@ def complete(root: Path) -> None:
         "\n```base\nfilters:\n  not:\n    or:\n      - 'key == \"title\"'\n      - 'key == \"subtitle\"'\n"
         "views:\n  - type: table\n    name: Metadata\n    order: [key, value]\n"
         "obs: {records: documentMetadata}\n```\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
 
 
 def artifact_change(root: Path) -> None:
     """test_artifact_changes.py's artifact_html: two notes with a property editor and a Base."""
-    (root / "manifest.md").write_text("---\ntitle: Design notes\n---\n- [[one]]\n- [[two]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("---\ntitle: Design notes\n---\n- [[one]]\n- [[two]]\n", encoding="utf-8", newline="\n")
     (root / "sample.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100" viewBox="0 0 240 100">'
         '<rect width="240" height="100" fill="#ddd"/>'
         '<path d="M20 80L80 50L140 65L220 20" fill="none" stroke="#135" stroke-width="4"/>'
-        '</svg>', encoding="utf-8",
+        '</svg>', encoding="utf-8", newline="\n",
     )
     for slug in ("one", "two"):
         (root / f"{slug}.md").write_text(
@@ -154,7 +154,7 @@ def artifact_change(root: Path) -> None:
             f"# {slug.title()}\n\nReviewable text.\n\n![Sample](sample.svg)\n\n"
             "```property-editor\nversion: 1\nfield: explanation\nlabel: Explanation\n```\n\n"
             "```base\nobs: {records: note}\nviews:\n"
-            "  - type: table\n    order: [title, status, explanation]\n```\n", encoding="utf-8",
+            "  - type: table\n    order: [title, status, explanation]\n```\n", encoding="utf-8", newline="\n",
         )
 
 
@@ -168,7 +168,7 @@ def projections(root: Path) -> None:
     """test_record_projections.py's projected vault. Changed: the manifest lists the marked note,
     whose marks reach the tag rows only when the core includes it (the interim read every note)."""
     (root / "extra").mkdir()
-    (root / "manifest.md").write_text("- [[registers]]\n- [[marked]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("- [[registers]]\n- [[marked]]\n", encoding="utf-8", newline="\n")
     (root / "registers.md").write_text(
         "# Registers\n\nCheck the register. #mark/risk/register_check\n\n"
         + _base("'status == \"approved\"'", "term", "glossary")
@@ -178,26 +178,26 @@ def projections(root: Path) -> None:
         + _base("'type == \"open_point\"'", "label", "tag")
         + _base("'kind == \"evidence\"'", "file.name")
         + _base("'type == \"risk\"'", "label", "tag"),
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     (root / "glossary.md").write_text(
         "---\nkind: glossary\nterm: Datum\ndefinition: A reference.\nstatus: approved\n---\n# Datum\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     (root / "draft-term.md").write_text(
         "---\nkind: glossary\nterm: Draft\ndefinition: Not yet.\nstatus: draft\n---\n# Draft\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
-    (root / "extra" / "located.md").write_text("---\nkind: other\n---\n# Located\n", encoding="utf-8")
-    (root / "extra" / "elsewhere.md").write_text("---\nkind: other\n---\n# Elsewhere\n", encoding="utf-8")
+    (root / "extra" / "located.md").write_text("---\nkind: other\n---\n# Located\n", encoding="utf-8", newline="\n")
+    (root / "extra" / "elsewhere.md").write_text("---\nkind: other\n---\n# Elsewhere\n", encoding="utf-8", newline="\n")
     (root / "slugged.md").write_text(
         "---\nkind: evidence\nslug: custom\ntags: [a, b]\nnested: {owner: Ann}\nempty: []\n"
         "blank: {}\nitems: [{name: x}, {name: y}]\n---\n# Slugged\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     (root / "marked.md").write_text(
         "---\ntype: risk\n---\n# Marked\n\nWatch the datum. #mark/open_point/datum_watch\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
 
 
@@ -231,18 +231,18 @@ def table_help(root: Path) -> None:
         },
         "views": [{"type": "table", "order": ["title", "replace", "help", "plain", "missing"]}],
     }
-    (root / "manifest.md").write_text("- [[chapter]]\n- [[target]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("- [[chapter]]\n- [[target]]\n", encoding="utf-8", newline="\n")
     (root / "chapter.md").write_text(
-        "# Evidence\n\n```base\n" + yaml.safe_dump(spec, sort_keys=False) + "```\n", encoding="utf-8")
-    (root / "target.md").write_text("# Instructions\n\nCanonical instructions are kept here.\n", encoding="utf-8")
+        "# Evidence\n\n```base\n" + yaml.safe_dump(spec, sort_keys=False) + "```\n", encoding="utf-8", newline="\n")
+    (root / "target.md").write_text("# Instructions\n\nCanonical instructions are kept here.\n", encoding="utf-8", newline="\n")
     (root / "evidence.md").write_text(
         "---\n" + yaml.safe_dump({"kind": "evidence", "instructions": HELP}, sort_keys=False) + "---\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
 
 def structural(root: Path) -> None:
     """test_structural_nodes.py's vault: every Markdown construct the core emits as a structural node."""
-    (root / "manifest.md").write_text("- [[formatting]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("- [[formatting]]\n", encoding="utf-8", newline="\n")
     (root / "formatting.md").write_text(
         "---\nowner: {name: '*Ada* **Lovelace**'}\ntags: ['~~old~~', plain]\ncount: 3\n---\n"
         "# Formatting\n\n"
@@ -254,7 +254,7 @@ def structural(root: Path) -> None:
         "---\n\n"
         "A line  \nbroken twice\\\nand a soft\nline.\n\n"
         "> [!note]\n> Untitled note body.\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
 
 
@@ -265,7 +265,7 @@ def registers(root: Path) -> None:
     (root / "manifest.md").write_text(
         "---\ntitle: Registers\nstatus: draft\nhistory:\n  - {version: '1', date: '2026-01-01', author: Ann, change: First}\n"
         "  - {version: '2', author: Ann, change: Second}\n---\n- [[points]]\n- [[second]]\n- [[types]]\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     (root / "points.base").write_text(
         "filters: 'kind == \"point\"'\n"
@@ -275,7 +275,7 @@ def registers(root: Path) -> None:
         "        - path: a-point.md\n          label: A\n"
         "  - type: table\n    name: Second\n    order: [file.name]\n"
         "    obs:\n      members:\n        - path: b-point.md\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     (root / "types.base").write_text(
         "views:\n"
@@ -287,24 +287,24 @@ def registers(root: Path) -> None:
         " obs: {records: documentMetadata}}\n"
         "  - {type: table, name: History, order: [version, date, change], obs: {records: documentHistory}}\n"
         "  - {type: table, name: Blocks, filters: 'owner == \"ann\"', order: [block.path, owner], obs: {records: block}}\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
-    (root / "points.md").write_text("# Points\n\nAll views.\n\n![[points.base]]\n", encoding="utf-8")
+    (root / "points.md").write_text("# Points\n\nAll views.\n\n![[points.base]]\n", encoding="utf-8", newline="\n")
     (root / "second.md").write_text(
-        "# Second\n\nOne view. #mark/risk/second_risk\n\n![[points.base#Second]]\n", encoding="utf-8")
+        "# Second\n\nOne view. #mark/risk/second_risk\n\n![[points.base#Second]]\n", encoding="utf-8", newline="\n")
     (root / "types.md").write_text(
         "# Types\n\nSee [[datum]]. #mark/open_point/types_open\n\n- one\n- two\n\nowner:: ann\n\n![[types.base]]\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     for name in ("a", "b", "c", "d"):
-        (root / f"{name}-point.md").write_text(f"---\nkind: point\n---\n# Point {name.upper()}\n", encoding="utf-8")
+        (root / f"{name}-point.md").write_text(f"---\nkind: point\n---\n# Point {name.upper()}\n", encoding="utf-8", newline="\n")
     (root / "datum.md").write_text(
-        "---\nkind: glossary\nterm: Datum\ndefinition: A reference.\n---\n# Datum\n", encoding="utf-8")
+        "---\nkind: glossary\nterm: Datum\ndefinition: A reference.\n---\n# Datum\n", encoding="utf-8", newline="\n")
 
 
 def callouts(root: Path) -> None:
     """test_callouts_embeds_attachments.py's vault: a titled callout whose body holds a list with a
     wikilink and a nested callout with a link."""
-    (root / "manifest.md").write_text("- [[guide]]\n- [[target]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("- [[guide]]\n- [[target]]\n", encoding="utf-8", newline="\n")
     (root / "guide.md").write_text(
         "# Guide\n\n"
         "> [!warning] Check the limits\n"
@@ -313,9 +313,9 @@ def callouts(root: Path) -> None:
         ">\n"
         "> > [!tip]\n"
         "> > Nested **tip** with [a link](https://example.org).\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
-    (root / "target.md").write_text("# Target\n\nTarget text.\n", encoding="utf-8")
+    (root / "target.md").write_text("# Target\n\nTarget text.\n", encoding="utf-8", newline="\n")
 
 
 BOTTOM_LINES = {
@@ -338,7 +338,7 @@ def bottom_lines(root: Path) -> None:
     Product, for the preview; Aside, which only Other links to, is no TOC chapter. Each bottom line
     stands where its note writes it."""
     for name, text in BOTTOM_LINES.items():
-        (root / name).write_text(text, encoding="utf-8")
+        (root / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 POINT_FLOW = {"version": 1, "data": {"where": [{"field": "kind", "equals": "point"}]}, "nodes": [
@@ -380,29 +380,29 @@ def cards(root: Path) -> None:
             "toneRules": [{"value": "primary", "when": "zero", "tone": "negative"}],
             "link": {"note": "overview", "groupProperty": "status"}}}},
     ]}
-    (root / "manifest.md").write_text("- [[overview]]\n- [[target]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("- [[overview]]\n- [[target]]\n", encoding="utf-8", newline="\n")
     (root / "overview.md").write_text(
         "# Overview\n\n```cards\n" + json.dumps(outer) + "\n```\n\n"
         "```figure\nversion: 1\nkind: sankey\ncaption: Points by status.\nsource: flow.json\n```\n^points\n",
-        encoding="utf-8")
-    (root / "flow.json").write_text(json.dumps(POINT_FLOW), encoding="utf-8")
+        encoding="utf-8", newline="\n")
+    (root / "flow.json").write_text(json.dumps(POINT_FLOW), encoding="utf-8", newline="\n")
     (root / "target.md").write_text(
         "# Target\n\nTarget text.\n\n```base\nfilters: 'kind == \"point\"'\nviews:\n  - type: table\n"
-        "    order: [file.name, status]\n```\n", encoding="utf-8")
+        "    order: [file.name, status]\n```\n", encoding="utf-8", newline="\n")
     (root / "groups.md").write_text(
         "---\ngroups:\n  list:\n    - {name: open, field: owner}\n    - {name: closed, field: reviewer}\n---\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     (root / "counts").mkdir()
     (root / "counts" / "points.md").write_text(
         "---\nkind: quantity\naliases: [pointCount]\nsource: '[[target]]'\n"
-        "query: {where: [{field: kind, equals: point}]}\n---\n", encoding="utf-8")
+        "query: {where: [{field: kind, equals: point}]}\n---\n", encoding="utf-8", newline="\n")
     (root / "counts" / "open.md").write_text(
         "---\nkind: quantity\naliases: [openCount]\nsource: '[[target]]'\n"
-        "query: {from: counts/points, where: [{field: status, equals: open}]}\n---\n", encoding="utf-8")
+        "query: {from: counts/points, where: [{field: status, equals: open}]}\n---\n", encoding="utf-8", newline="\n")
     for name, status, owner, extra in (("a", "open", "ada", ""), ("b", "closed", "lin", "assignees: [kim, max]\n"),
                                        ("c", "open", "lin", "")):
         (root / f"{name}-point.md").write_text(
-            f"---\nkind: point\nstatus: {status}\nowner: {owner}\n{extra}---\n# Point {name}\n", encoding="utf-8")
+            f"---\nkind: point\nstatus: {status}\nowner: {owner}\n{extra}---\n# Point {name}\n", encoding="utf-8", newline="\n")
 
 RESPONSE = {"schemaVersion": 1, "id": "response", "data": {"traces": [{"label": "measured", "x": [0, 1, 2], "y": [1, 4, 9]}, {"label": "model", "x": [0, 1, 2], "y": [1, 3, 8], "mode": "lines+markers"}]}, "panels": [{"id": "main", "bounds": {"x": 0, "y": 0, "width": 720, "height": 320}, "grid": {"row": 0, "column": 0, "rowSpan": 1, "columnSpan": 1}, "axes": [{"id": "time", "scale": "linear", "limits": {"minimum": 0, "maximum": 2}, "label": "Time"}, {"id": "value", "scale": "log", "limits": {"minimum": 1, "maximum": 10}, "label": "Value"}]}], "provenance": {"command": ["generate-response"]}}
 FLOW = {"schemaVersion": 1, "id": "flow", "data": {"sankey": {"version": 1, "nodes": [{"id": "in", "label": "Input", "stage": 0}, {"id": "out", "label": "Output", "stage": 1}, {"id": "loss", "label": "Loss", "stage": 1}], "links": [{"source": "in", "target": "out", "value": 8}, {"source": "in", "target": "loss", "value": 2}]}}, "panels": [{"id": "flow", "bounds": {"x": 0, "y": 0, "width": 700, "height": 680}, "grid": {"row": 0, "column": 0, "rowSpan": 1, "columnSpan": 1}, "axes": [{"id": "stage", "scale": "linear", "limits": {"minimum": 0, "maximum": 1}, "label": "Stage"}]}], "provenance": {"command": ["generate-flow"]}}
@@ -425,7 +425,7 @@ def document(root: Path) -> None:
         "obsHtml:\n  layout: paged\n  print: {paper: Letter, margin: 15mm}\n"
         "  pages: [{page: cover}, {page: contents, title: Contents}, {page: abstract, title: Abstract}]\n"
         "obs: {document: true}\n---\n"
-        "- [[intro]]\n  - [[guide/usage]]\n- [[appendix]]\n\nA short <abstract>.\n", encoding="utf-8")
+        "- [[intro]]\n  - [[guide/usage]]\n- [[appendix]]\n\nA short <abstract>.\n", encoding="utf-8", newline="\n")
     (root / "intro.md").write_text(
         "---\nowner: Ada\ntags: [a, b]\nderived_from: {template: requirements, version: '2'}\n---\n# Intro\n\n"
         "See [[guide/usage#Details|the details]], [the site](https://example.org/?a=1&b=2) and "
@@ -435,8 +435,8 @@ def document(root: Path) -> None:
         "properties:\n  item.name: {displayName: Name}\n"
         "views:\n  - type: table\n    name: Items\n    order: [file.name, item.name, rank]\n"
         "    sort: [{property: rank, direction: DESC}]\n```\n\n"
-        "```cmd\necho derived\n```\n\n```cmd silent\necho produced > produced.txt\n```\n", encoding="utf-8")
-    (root / "guide" / "usage.md").write_text("## Usage\n\n### Details\n\nBody.\n", encoding="utf-8")
+        "```cmd\necho derived\n```\n\n```cmd silent\necho produced > produced.txt\n```\n", encoding="utf-8", newline="\n")
+    (root / "guide" / "usage.md").write_text("## Usage\n\n### Details\n\nBody.\n", encoding="utf-8", newline="\n")
     (root / "appendix.md").write_text(
         "No heading here. See [[datum]] and [[other]].\n\n"
         f"```figure\nversion: 1\nkind: plot\ncontent: {json.dumps(RESPONSE)}\n```\n\n"
@@ -449,35 +449,35 @@ def document(root: Path) -> None:
         "```pugh\ncriteria: [{key: cost, weight: 1, better: lower}]\n"
         "candidates: [{key: now, values: {cost: 2}}, {key: new, values: {cost: 1}}]\n```\n\n"
         f"```figure\nversion: 1\nkind: timeline\ncontent: {json.dumps(TIMELINE)}\n```\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     _timeline_events(root)
     (root / "items.base").write_text(
         "filters: 'kind == \"item\"'\nviews:\n"
         "  - {type: table, name: Items, order: [file.name, rank]}\n"
-        "  - {type: table, name: Ranked, filters: 'rank != null', order: [file.name, rank]}\n", encoding="utf-8")
+        "  - {type: table, name: Ranked, filters: 'rank != null', order: [file.name, rank]}\n", encoding="utf-8", newline="\n")
     (root / "ranked.md").write_text(
         "---\nkind: quantity\naliases: [rankedItems]\nsource: '[[intro]]'\n"
-        "query: {where: [{field: kind, equals: item}], distinct: rank}\n---\n# Ranked items\n", encoding="utf-8")
+        "query: {where: [{field: kind, equals: item}], distinct: rank}\n---\n# Ranked items\n", encoding="utf-8", newline="\n")
     (root / "datum.md").write_text(
         "---\nkind: glossary\nterm: Datum\ndefinition: A **reference** point, see [[intro]].\n"
         "status: approved\n---\n```property-editor\nversion: 1\nfield: status\nlabel: Status\n```\n\n"
-        "# Datum\n", encoding="utf-8")
+        "# Datum\n", encoding="utf-8", newline="\n")
     for name, fields in (("alpha", "rank: 1\nitem: {name: Alpha}"), ("beta", "rank: 2\nitem: {name: Beta}"),
                          ("gamma", "item: {name: Unranked}")):
-        (root / f"{name}.md").write_text(f"---\nkind: item\n{fields}\n---\n", encoding="utf-8")
-    (root / "other.md").write_text("---\nkind: other\nrank: 3\n---\n", encoding="utf-8")
+        (root / f"{name}.md").write_text(f"---\nkind: item\n{fields}\n---\n", encoding="utf-8", newline="\n")
+    (root / "other.md").write_text("---\nkind: other\nrank: 3\n---\n", encoding="utf-8", newline="\n")
 
 
 def property_editor_projection(root: Path) -> None:
     """A property editor with a static projection (obs capabilities/property-editors), which the
     core carries in the node's attrs.spec."""
-    (root / "manifest.md").write_text("- [[finding]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("- [[finding]]\n", encoding="utf-8", newline="\n")
     (root / "finding.md").write_text(
         '---\nexplanation: Original\nstatus: explained\naccepted: "yes"\noutputs: [System]\n---\n'
         "# Finding\n\n```property-editor\nversion: 1\nfield: explanation\nlabel: Review\nprojection:\n"
         '  blank: {status: finding, accepted: "no", outputs: []}\n'
         '  nonblank: {status: explained, accepted: "yes", outputs: [System, Labels]}\n```\n',
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
 
 
@@ -574,10 +574,10 @@ def equations(root: Path) -> None:
     differential system, and an algebraic equation it leaves for Newton's method; in a second
     chapter, a step response swept over a grid with computed axes and a grid of 8000
     combinations above the cap. Not a moved interim vault."""
-    (root / "manifest.md").write_text("---\ntitle: Equations\n---\n- [[curves]]\n- [[sweeps]]\n", encoding="utf-8")
-    (root / "speed.md").write_text(ENGINE_SPEED, encoding="utf-8")
-    (root / "curves.md").write_text(_equation_chapter("Curves", EQUATIONS), encoding="utf-8")
-    (root / "sweeps.md").write_text(_equation_chapter("Sweeps", SWEEPS), encoding="utf-8")
+    (root / "manifest.md").write_text("---\ntitle: Equations\n---\n- [[curves]]\n- [[sweeps]]\n", encoding="utf-8", newline="\n")
+    (root / "speed.md").write_text(ENGINE_SPEED, encoding="utf-8", newline="\n")
+    (root / "curves.md").write_text(_equation_chapter("Curves", EQUATIONS), encoding="utf-8", newline="\n")
+    (root / "sweeps.md").write_text(_equation_chapter("Sweeps", SWEEPS), encoding="utf-8", newline="\n")
 
 
 DECISION = {
@@ -620,10 +620,10 @@ last two on a Checklist row of weight 2 (test_pugh_figures_browser.py)."""
 def pugh(root: Path) -> None:
     """The decision figures (test_pugh_figures_browser.py): the upstream project's test matrix with a chosen runner-up,
     and one of ten options. Not a moved interim vault."""
-    (root / "manifest.md").write_text("---\ntitle: Decisions\n---\n- [[decisions]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("---\ntitle: Decisions\n---\n- [[decisions]]\n", encoding="utf-8", newline="\n")
     (root / "decisions.md").write_text("# Decisions\n\n" + "".join(
         f"```figure\nversion: 1\nkind: pugh\ncaption: The {name} decision.\ncontent: {json.dumps(matrix)}\n```\n"
-        f"^{name}\n\n" for name, matrix in (("option", DECISION), ("wide", WIDE))), encoding="utf-8")
+        f"^{name}\n\n" for name, matrix in (("option", DECISION), ("wide", WIDE))), encoding="utf-8", newline="\n")
 
 
 GATED = {**DECISION, "title": "Which option within budget", "chosen": "B", "checklist": [],
@@ -636,11 +636,11 @@ def decision_verdict(root: Path) -> None:
     """The decision figures with the computed verdict on (test_pugh_figures_browser.py): the vault's
     cfg.json turns on artifact.figures.decisionVerdict, as a deck's does; the pugh vault's two
     decisions and the upstream project's matrix with a gate. Not a moved interim vault."""
-    (root / "cfg.json").write_text(json.dumps({"artifact": {"figures": {"decisionVerdict": True}}}), encoding="utf-8")
-    (root / "manifest.md").write_text("---\ntitle: Decisions with their verdict\n---\n- [[decisions]]\n", encoding="utf-8")
+    (root / "cfg.json").write_text(json.dumps({"artifact": {"figures": {"decisionVerdict": True}}}), encoding="utf-8", newline="\n")
+    (root / "manifest.md").write_text("---\ntitle: Decisions with their verdict\n---\n- [[decisions]]\n", encoding="utf-8", newline="\n")
     (root / "decisions.md").write_text("# Decisions\n\n" + "".join(
         f"```figure\nversion: 1\nkind: pugh\ncaption: The {name} decision.\ncontent: {json.dumps(matrix)}\n```\n"
-        f"^{name}\n\n" for name, matrix in (("option", DECISION), ("wide", WIDE), ("gated", GATED))), encoding="utf-8")
+        f"^{name}\n\n" for name, matrix in (("option", DECISION), ("wide", WIDE), ("gated", GATED))), encoding="utf-8", newline="\n")
 
 
 GALLERY_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20">'
@@ -658,7 +658,7 @@ def _timeline_events(root: Path) -> None:
                             ("event-c", "2026-01-20", "Build")):
         (root / f"{name}.md").write_text(
             f"---\nkind: event\nwhen: {day}\nteam: {team}\nshort: Event {name[-1].upper()}\n"
-            "obs: {document: false}\n---\n", encoding="utf-8")
+            "obs: {document: false}\n---\n", encoding="utf-8", newline="\n")
 
 
 def figures(root: Path) -> None:
@@ -667,10 +667,10 @@ def figures(root: Path) -> None:
     others inline; the timeline selects three record-only events. Not a
     moved interim vault: it is the adapter's own fixture of the one figure frame."""
     (root / "manifest.md").write_text(
-        "---\ntitle: Figures\nobsHtml: {figures: {numbering: chapter}}\n---\n- [[gallery]]\n", encoding="utf-8")
-    (root / "drawing.svg").write_text(GALLERY_SVG, encoding="utf-8")
-    (root / "flow.json").write_text(json.dumps(FLOW["data"]["sankey"]), encoding="utf-8")
-    (root / "flow.mmd").write_text("graph LR\n  Draft --> Review\n", encoding="utf-8")
+        "---\ntitle: Figures\nobsHtml: {figures: {numbering: chapter}}\n---\n- [[gallery]]\n", encoding="utf-8", newline="\n")
+    (root / "drawing.svg").write_text(GALLERY_SVG, encoding="utf-8", newline="\n")
+    (root / "flow.json").write_text(json.dumps(FLOW["data"]["sankey"]), encoding="utf-8", newline="\n")
+    (root / "flow.mmd").write_text("graph LR\n  Draft --> Review\n", encoding="utf-8", newline="\n")
     fences = {
         "image": "source: drawing.svg",
         "svg": f"content: {json.dumps(GALLERY_SVG)}\npanels: [{{id: left, title: Square, box: [0, 0, 20, 20]}}]",
@@ -685,7 +685,7 @@ def figures(root: Path) -> None:
     _timeline_events(root)
     (root / "gallery.md").write_text("# Gallery\n\n" + "".join(
         f"```figure\nversion: 1\nkind: {kind}\ncaption: The {kind} figure, see [[gallery]].\n{fence}\n```\n"
-        f"^{kind}-figure\n\n" for kind, fence in fences.items()), encoding="utf-8")
+        f"^{kind}-figure\n\n" for kind, fence in fences.items()), encoding="utf-8", newline="\n")
 
 
 FIGURE_REFERENCES = {
@@ -708,12 +708,12 @@ def figure_references(root: Path) -> None:
     fence syntax, so its parity test renders this vault with both. Not a moved interim vault."""
     (root / "manifest.md").write_text(
         "---\ntitle: Figure references\nobsHtml: {figures: {numbering: chapter}}\n---\n- [[one]]\n- [[two]]\n",
-        encoding="utf-8")
-    (root / "img.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>', encoding="utf-8")
-    (root / "one.md").write_text("# One\n\nAcross [[two#^b]].\n", encoding="utf-8")
+        encoding="utf-8", newline="\n")
+    (root / "img.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>', encoding="utf-8", newline="\n")
+    (root / "one.md").write_text("# One\n\nAcross [[two#^b]].\n", encoding="utf-8", newline="\n")
     (root / "two.md").write_text("# Two\n\n" + "".join(
         f"```figure\nversion: 1\nkind: image\nsource: img.svg\ncaption: Figure {name}.\n```\n^{name}\n\n"
-        for name in "abcdef") + "\n\n".join(FIGURE_REFERENCES.values()) + "\n", encoding="utf-8")
+        for name in "abcdef") + "\n\n".join(FIGURE_REFERENCES.values()) + "\n", encoding="utf-8", newline="\n")
 
 
 def self_link(root: Path) -> None:
@@ -721,12 +721,12 @@ def self_link(root: Path) -> None:
     itself, and a second chapter. Its code fence has a line too long to wrap, so in review mode
     (the Comments bar open), whose body grows to hold what overflows, the body is wider than a
     narrow reader."""
-    (root / "manifest.md").write_text("- [[long]]\n- [[short]]\n", encoding="utf-8")
+    (root / "manifest.md").write_text("- [[long]]\n- [[short]]\n", encoding="utf-8", newline="\n")
     prose = "\n\n".join(f"Paragraph {index} of a note long enough to scroll. " * 6 for index in range(30))
     fence = f"```text\n{'a line too long to wrap ' * 6}\n```\n"
     (root / "long.md").write_text(f"# Long\n\n{fence}\n{prose}\n\nAfter all these paragraphs and the wide fence above them, back to the top: [[long]].\n",
-                                  encoding="utf-8")
-    (root / "short.md").write_text("# Short\n\nBody.\n", encoding="utf-8")
+                                  encoding="utf-8", newline="\n")
+    (root / "short.md").write_text("# Short\n\nBody.\n", encoding="utf-8", newline="\n")
 
 
 def source_archive(root: Path) -> None:
@@ -735,14 +735,14 @@ def source_archive(root: Path) -> None:
     folder. test_source_archive.py also builds it with the interim adapter and compares."""
     snippets = root / ".obsidian" / "snippets"
     snippets.mkdir(parents=True)
-    (snippets / "house.css").write_text("p { color: rgb(1, 2, 3); }\n", encoding="utf-8")
+    (snippets / "house.css").write_text("p { color: rgb(1, 2, 3); }\n", encoding="utf-8", newline="\n")
     (root / "data").mkdir()
-    (root / "data" / "values.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+    (root / "data" / "values.csv").write_text("a,b\n1,2\n", encoding="utf-8", newline="\n")
     (root / "pixel.png").write_bytes(base64.b64decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="))
     (root / "manifest.md").write_text("---\ntitle: Archive\nobsHtml:\n  cssSnippets: [house]\n---\n- [[intro]]\n",
-                                      encoding="utf-8")
-    (root / "intro.md").write_text("# Intro\n\nText.\n\n![[pixel.png]]\n", encoding="utf-8")
+                                      encoding="utf-8", newline="\n")
+    (root / "intro.md").write_text("# Intro\n\nText.\n\n![[pixel.png]]\n", encoding="utf-8", newline="\n")
 
 
 FEATURE_ITEMS = 24
@@ -797,25 +797,25 @@ def features(root: Path) -> None:
         "---\ntitle: Feature fixture\nobsHtml: {layout: screens, figures: {numbering: chapter}}\n"
         "derived_from: {template: requirements, version: '2'}\n---\n"
         "- [[overview]]\n- [[figures]]\n  - [[equations]]\n    - [[tables]]\n"
-        "- [[prose]]\n- [[references]]\n", encoding="utf-8")
+        "- [[prose]]\n- [[references]]\n", encoding="utf-8", newline="\n")
     (root / "overview.md").write_text(
         "# Overview\n\nEvery reader feature once: [[figures]], [[tables]], [[prose]] and an "
-        "[[aside]] outside the reading order.\n\n![[aside#^aside-note]]\n\n||| 1:2\nA claim.\n|||\nIts evidence.\n|||\n", encoding="utf-8")
-    (root / "aside.md").write_text("# Aside\n\nA note a link opens as context. ^aside-note\n", encoding="utf-8")
-    (root / "drawing.svg").write_text(GALLERY_SVG, encoding="utf-8")
+        "[[aside]] outside the reading order.\n\n![[aside#^aside-note]]\n\n||| 1:2\nA claim.\n|||\nIts evidence.\n|||\n", encoding="utf-8", newline="\n")
+    (root / "aside.md").write_text("# Aside\n\nA note a link opens as context. ^aside-note\n", encoding="utf-8", newline="\n")
+    (root / "drawing.svg").write_text(GALLERY_SVG, encoding="utf-8", newline="\n")
     (root / "figures.md").write_text(
         "# Figures\n\n> [!bluf]\n> Every figure kind once, each with its caption.\n\n## Image\n\n```figure\nversion: 1\nkind: image\ncaption: The image figure.\nsource: drawing.svg\n```\n"
         f"^image-figure\n\n## Plot\n\n```figure\nversion: 1\nkind: plot\ncaption: The plot figure.\ncontent: {json.dumps(RESPONSE)}\n```\n"
         f"^plot-figure\n\n## Flow\n\n```figure\nversion: 1\nkind: sankey\ncaption: The Sankey figure.\n"
         f"source: flow.json\n```\n^sankey-figure\n\n## Timeline\n\n```figure\nversion: 1\nkind: timeline\n"
         f"caption: The timeline figure.\ncontent: {json.dumps(TIMELINE)}\n```\n^timeline-figure\n\n{FEATURE_PROSE}\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     _timeline_events(root)
-    (root / "flow.json").write_text(json.dumps(FLOW["data"]["sankey"]), encoding="utf-8")
+    (root / "flow.json").write_text(json.dumps(FLOW["data"]["sankey"]), encoding="utf-8", newline="\n")
     (root / "equations.md").write_text(
         "# Equations\n\n> [!bluf]\n> An equations figure, its terms explained.\n\nThe plot figure is [[figures#^plot-figure]].\n\n## Parabola\n\n"
         f"```figure\nversion: 1\nkind: equations\ncaption: The equations figure.\ncontent:\n{_indent(PARABOLA)}```\n"
-        f"^equations-figure\n\n{FEATURE_PROSE}\n", encoding="utf-8")
+        f"^equations-figure\n\n{FEATURE_PROSE}\n", encoding="utf-8", newline="\n")
     (root / "tables.md").write_text(
         "# Tables\n\n```base\nfilters: 'kind == \"item\"'\n"
         "properties:\n  description: {displayName: Description}\n"
@@ -829,16 +829,16 @@ def features(root: Path) -> None:
         f"    obsHtml: {{detailFields: [rank]}}\n```\n\n```base\nfilters: 'kind == \"issue\"'\nviews:\n"
         f"  - type: table\n    name: Tracker\n    order: [file.name, number]\n{FEATURE_LIVE_SOURCE}```\n\n"
         "| Key | Meaning |\n|---|---|\n| pipe | A pipe table's row, long enough to be cut to one line on a phone. |\n\n"
-        f"{FEATURE_PROSE}\n", encoding="utf-8")
+        f"{FEATURE_PROSE}\n", encoding="utf-8", newline="\n")
     (root / "issues").mkdir()
     for number in (1, 2):
         (root / "issues" / f"widgets-{number}.md").write_text(
             f"---\nkind: issue\nrepo: widgets\nnumber: {number}\n---\n",
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
     for index in range(1, FEATURE_ITEMS + 1):
         (root / f"item-{index:02}.md").write_text(
             f"---\nkind: item\nrank: {index}\ndescription: Item {index} of the paged table, "
-            "with a description long enough to wrap in a narrow column.\n---\n", encoding="utf-8")
+            "with a description long enough to wrap in a narrow column.\n---\n", encoding="utf-8", newline="\n")
     (root / "logo.png").write_bytes(base64.b64decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="))
     (root / "prose.md").write_text(
@@ -848,25 +848,25 @@ def features(root: Path) -> None:
         "> [!warning] Check the limits\n> The callout's body links [[tables]].\n\n"
         "## Lists\n\n1. one\n2. two\n\n- a\n- b\n\n## Code\n\n```text\nplain code\n```\n\n"
         "## Decision\n\n```figure\nversion: 1\nkind: pugh\ncaption: The decision figure.\n"
-        f"content: {json.dumps(DECISION)}\n```\n^decision-figure\n\n{FEATURE_PROSE}\n", encoding="utf-8")
+        f"content: {json.dumps(DECISION)}\n```\n^decision-figure\n\n{FEATURE_PROSE}\n", encoding="utf-8", newline="\n")
     (root / "references.md").write_text(
         "---\nstatus: draft\n---\n# References\n\n![[sources.base]]\n\n"
         f"```property-editor\nversion: 1\nfield: status\nlabel: Status\n```\n\n{FEATURE_PROSE}\n\n"
-        f"## Summary\n\n```cards\n{json.dumps(FEATURE_CARDS)}\n```\n", encoding="utf-8")
+        f"## Summary\n\n```cards\n{json.dumps(FEATURE_CARDS)}\n```\n", encoding="utf-8", newline="\n")
     (root / "counts").mkdir()
     (root / "counts" / "items.md").write_text(
         "---\nkind: quantity\naliases: [itemCount]\nsource: '[[tables]]'\n"
-        "query: {where: [{field: kind, equals: item}]}\n---\n", encoding="utf-8")
+        "query: {where: [{field: kind, equals: item}]}\n---\n", encoding="utf-8", newline="\n")
     (root / "sources.base").write_text(
         "filters: 'kind == \"reference\"'\n"
         "properties:\n  obsHtml.label:\n    displayName: No.\n"
         "views:\n  - type: table\n    order: [obsHtml.label, document, description]\n"
         "    obs:\n      members:\n        - path: source-a.md\n          label: '[1]'\n"
-        "        - path: source-b.md\n          label: '[2]'\n", encoding="utf-8")
+        "        - path: source-b.md\n          label: '[2]'\n", encoding="utf-8", newline="\n")
     for name, text in (("source-a", "[Source A](overview.md)"), ("source-b", "Unlinked source")):
         (root / f"{name}.md").write_text(
             f"---\ndocument: '{text}'\ndescription: A source of the fixture.\nkind: reference\n---\n",
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
 
 
 COLUMN_CARDS = {"version": 1, "cards": [{"title": "Coverage", "body": "See [[columns#Details]].",
@@ -882,19 +882,19 @@ def columns(root: Path) -> None:
     in a row; and a block in the manifest's home. Not a moved interim vault."""
     (root / "manifest.md").write_text(
         "---\ntitle: Columns\n---\n- [[columns]]\n- [[more]]\n\n"
-        f"|||\nLeft **overview**.\n|||\n{ITEM_TABLE}|||\n", encoding="utf-8")
+        f"|||\nLeft **overview**.\n|||\n{ITEM_TABLE}|||\n", encoding="utf-8", newline="\n")
     (root / "columns.md").write_text(
         "# Columns\n\nThe claim beside its evidence.\n\n"
         f"||| 1:2\n```cards\n{json.dumps(COLUMN_CARDS)}\n```\n"
         f"|||\n## Details\n\nQuestion #mark/open_point/columns\n\n{ITEM_TABLE}|||\n\n"
         "```text\n|||\n|||\n|||\n```\n\n    |||\n\ninline ||| stays prose\n\n"
         "|||\n| Left | Value |\n|---|---|\n| One | 1 |\n"
-        "|||\n| Right | Value |\n|---|---|\n| Two | 2 |\n|||\n\nAfter the blocks.\n", encoding="utf-8")
+        "|||\n| Right | Value |\n|---|---|\n| Two | 2 |\n|||\n\nAfter the blocks.\n", encoding="utf-8", newline="\n")
     (root / "more.md").write_text(
         "# More\n\n|||\nFirst left `|||`.\n|||\nFirst right.\n|||\n\n"
-        "|||\nSecond left.\n|||\nSecond right.\n|||\n", encoding="utf-8")
+        "|||\nSecond left.\n|||\nSecond right.\n|||\n", encoding="utf-8", newline="\n")
     for index in (1, 2, 3):
-        (root / f"item-{index}.md").write_text(f"---\nkind: item\nrank: {index}\n---\n", encoding="utf-8")
+        (root / f"item-{index}.md").write_text(f"---\nkind: item\nrank: {index}\n---\n", encoding="utf-8", newline="\n")
 
 
 TEMPLATE_NOTE = "spec/capabilities/templates.md"
@@ -934,14 +934,14 @@ def template(root: Path) -> None:
     """test_templates.py's template vault: the folder ``template/`` of the worked example of obs
     capabilities/templates, as it stands. Not a moved interim vault."""
     for name, text in TEMPLATE.items():
-        (root / name).write_text(text, encoding="utf-8")
+        (root / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def filled(root: Path) -> None:
     """test_templates.py's filled vault: the folder ``document/`` of the same worked example. Not a
     moved interim vault."""
     for name, text in FILLED.items():
-        (root / name).write_text(text, encoding="utf-8")
+        (root / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 VAULTS = {"figures": figures, "equations": equations, "pugh": pugh, "decision-verdict": decision_verdict, "document": document, "complete": complete, "artifact-change": artifact_change, "projections": projections,
@@ -1036,7 +1036,7 @@ def build(core: Path, names: list[str], output: Path, offline: bool = False,
                 "--capability-reference", str(capabilities),
                 *(["--execute-commands"] if name in RUNS_COMMANDS else []),
                 *(["--embed-source"] if name in EMBEDS_SOURCE else [])]
-        (work / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8")
+        (work / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8", newline="\n")
         result = run(["uv", "run", *(["--offline"] if offline else []), "--project", str(core), "python",
                       "-c", DRIVER, str(work / "jobs.json"), str(work / "results.json")],
                      cwd=core, capture_output=True, text=True)
@@ -1053,7 +1053,7 @@ def build(core: Path, names: list[str], output: Path, offline: bool = False,
                 continue
             document = output / f"{name}.json"
             built = normalised(json.loads(document.read_text(encoding="utf-8")))
-            document.write_text(json.dumps(built, indent=2) + "\n", encoding="utf-8")
+            document.write_text(json.dumps(built, indent=2) + "\n", encoding="utf-8", newline="\n")
             diagnostics = built["diagnostics"]
             if diagnostics and (name not in DIAGNOSED or any(str(work) in item["message"] for item in diagnostics)):
                 refused[name] = (f"the {name} Document has diagnostics {diagnostics}, which a committed "
