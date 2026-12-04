@@ -150,7 +150,7 @@ def _target(command: list[str], cwd: Path, environment: dict[str, str]):
     """What ``command`` runs: a callable of no arguments that returns the exit code, and the argv
     the code sees; AssertionError for a command that is another door's."""
     head, *rest = command
-    if Path(head).name == "uv" and rest[:1] == ["run"]:
+    if Path(head).stem.lower() == "uv" and rest[:1] == ["run"]:
         project, rest = _uv_project(rest[1:], cwd, environment)
         if project is None:
             return (lambda: _refuse(f"error: No `pyproject.toml` found in `{cwd}` or any parent directory")), command

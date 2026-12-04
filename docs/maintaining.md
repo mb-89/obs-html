@@ -209,3 +209,5 @@ the packages that get there, is [test/browser/browser-door.md](../test/browser/b
 Dependency locks (`se.lock` and `uv.lock`) are ignored local caches, not source files. CI resolves
 Python dependencies afresh, excluding third-party releases less than seven days old. Playwright
 remains pinned exactly in `pyproject.toml`: moving it requires regenerating the hot recordings.
+The suite's setup command honors `OBS_CORE_ROOT`, just as its tests do, so an isolated pinned core
+checkout is used for both setup and validation.

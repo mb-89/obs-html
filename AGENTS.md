@@ -56,3 +56,9 @@ A new reader feature, part, table view option or figure kind follows
 - Removing a committed dependency lock must preserve a recorded browser's exact dependency pin.
   Right: pin Playwright in `pyproject.toml` and trigger the recording checks when that file changes.
   Wrong: let a fresh dependency resolution silently move the browser beneath committed recordings.
+- Tests compare native diagnostic paths built with `Path`, not slash-joined strings, and fixtures
+  must keep the LF bytes prescribed by `.gitattributes`. Right: use a distinct invalid theme
+  name when testing capitals; wrong: create a name that aliases an existing theme on Windows.
+- A new line-ending policy does not rewrite an existing checkout. Right: verify working bytes
+  with `git ls-files --eol` and explicitly format tracked text to LF; wrong: assume adding
+  `.gitattributes` or forcing an index checkout already converted every file.
