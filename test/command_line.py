@@ -18,8 +18,10 @@ all four are put back. A program's exit, ``SystemExit`` or a raised error, becom
 as the process would end. Any other command fails the test: it is another door's.
 
 ``installed`` is the fixture-free form the tests use: it patches the core's adapter call
-(``obs.document.run_adapter``) and obs-html's own call of the core, so a build that crosses from
-the core to the adapter and back stays in this process. The door's contract test,
+(``obs.document.run_adapter``), obs-html's own call of the core and the shared spec builder's
+commands, so a build that crosses from the core to the adapter and back stays in this process.
+Session builds enter it explicitly in ``spec_artifact`` before function fixtures run.
+The door's contract test,
 ``test/test_cli.py``'s ``test_installed_command_renders_through_the_adapter_contract``, runs the
 real command once and holds it to what this fake assumes: the exit code, stdout and stderr.
 """

@@ -68,3 +68,6 @@ A new reader feature, part, table view option or figure kind follows
 - Shared core test helpers are the objects conftest loads, not bare imports. Right: fake the
   shared spec builder's command door on that object; wrong: import another copy or leave that
   builder starting subprocesses.
+- Function-scoped fakes do not cover session fixture builds. Right: install the command fake
+  where the shared spec is built; wrong: infer there were no session starts from the guard's
+  per-test count alone.
