@@ -49,6 +49,10 @@ A new reader feature, part, table view option or figure kind follows
 
 - A probe waits for the product's own readiness signal before painting and measuring. A fixed
   number of frames alone can sample deferred content before its anchor scroll finishes.
+- Tests and test helpers create no symbolic links, hard links or junctions: Windows refuses
+  symbolic links without a privilege, and the suite then cannot start. Right: a plain copy, or
+  an adapter manifest that names the checkout, as [test/adapter_component.py](test/adapter_component.py)
+  installs the adapter. Wrong: link the checkout into a machine folder.
 - Removing a committed dependency lock must preserve a recorded browser's exact dependency pin.
   Right: pin Playwright in `pyproject.toml` and trigger the recording checks when that file changes.
   Wrong: let a fresh dependency resolution silently move the browser beneath committed recordings.
