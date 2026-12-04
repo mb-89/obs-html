@@ -199,9 +199,15 @@ the packages that get there, is [test/browser/browser-door.md](../test/browser/b
   hidden scrollbars are contexts of it.
 - `uv run pytest` runs no hot test and starts no browser. It fails when a recording is stale, its
   `artifactDigest` not the one its state's artifact builds to or its `chromium` taken with another
-  Playwright than `uv.lock` pins, naming each stale state with the remedy
+  Playwright than the local `uv.lock` resolves from `pyproject.toml`'s exact pin, naming each stale state with the remedy
   `uv run pytest -m hot --record`. The digest leaves out obs-html's version, so a version bump
   alone stales nothing.
-- CI's job `hot` records every state anew on a landing whose recordings, expectations or `uv.lock`
+- CI's job `hot` records every state anew on a landing whose recordings, expectations or `pyproject.toml`
   changed, and nightly against main, and fails naming each expectation whose answer is not the
   committed one (`test/browser/answers_changed.py`, which tolerates 2 px of jitter).
+
+Dependency locks (`se.lock` and `uv.lock`) are ignored local caches, not source files. CI resolves
+Python dependencies afresh, excluding third-party releases less than seven days old. Playwright
+remains pinned exactly in `pyproject.toml`: moving it requires regenerating the hot recordings.
+The suite's setup command honors `OBS_CORE_ROOT`, just as its tests do, so an isolated pinned core
+checkout is used for both setup and validation.

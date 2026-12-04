@@ -52,6 +52,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+import adapter_component
 import style_component
 from compare_builds import IDENTICAL, compare
 
@@ -169,12 +170,8 @@ def machine_folder(root: Path, folder: Path) -> Path:
     components), the style from test/style_component.py's cache. A ``KeyError``, an ``OSError`` or a
     ``ValueError`` names a side without that version or that name."""
     version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-    name = component(root)
     machine = folder / MACHINE
-    (machine / "components").mkdir(parents=True, exist_ok=True)
-    link = machine / "components" / name
-    if not link.is_symlink():
-        link.symlink_to(root.resolve(), target_is_directory=True)
+    name = adapter_component.install_into(machine, root)
     entry = {"name": name, "kind": "adapter", "version": version, "commit": COMMIT}
     style = style_component.install_into(machine, CORE_ROOT)
     (machine / "components.json").write_text(json.dumps({"components": [entry, style]}), encoding="utf-8")
