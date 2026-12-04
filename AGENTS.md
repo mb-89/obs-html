@@ -44,3 +44,8 @@ A browser test takes its page and its artifact from the shared fixtures, runs on
 A new reader feature, part, table view option or figure kind follows
 [Rendering and runtime](spec/architecture.md#rendering-and-runtime) and
 [Interactive engineering figures](spec/artifact-ui.md#interactive-engineering-figures).
+
+## Learnings
+
+- A probe waits for the product's own readiness signal before painting and measuring. A fixed
+  number of frames alone can sample deferred content before its anchor scroll finishes.

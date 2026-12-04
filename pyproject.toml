@@ -1,6 +1,6 @@
 [project]
 name = "obs-html"
-version = "0.1.0"
+version = "0.7.0"
 description = "Render a JSON Document as portable HTML or PDF."
 requires-python = ">=3.11"
 license = "MIT"
@@ -11,7 +11,7 @@ dependencies = [
     "latex2mathml>=3.81.1",
     "markdown-it-py>=3.0",
     "pillow>=13.0.0",
-    "playwright>=1.64.0",
+    "playwright==1.64.0",
     "pypdf>=6.21.2",
     "pypdfium2>=5.14.0",
     "pyyaml>=6.0",
@@ -37,6 +37,7 @@ dev = [
 ]
 
 [tool.uv]
+# Move the recorded browser pin together with regenerated hot recordings.
 # Build the adapter again when what hatch_build.py generates or copies from changes.
 cache-keys = [{ file = "pyproject.toml" }, { file = "hatch_build.py" }, { file = "maths/package-lock.json" },
               { file = "spec/**" }]

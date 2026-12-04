@@ -242,8 +242,7 @@ def write_recording(recording: dict) -> Path:
 # ---- Steps, in either engine: a Playwright Page or Frame, or a FakePage
 
 def run_step(target, step: dict) -> None:
-    """Take a state's step in the page: open the page (it waits for the artifact's ready mark) or
-    open a chapter by its address."""
+    """Open the page or chapter, await the product's content readiness, then let it paint."""
     if step.get("open") == "page":
         target.wait_for_function(READY)
     elif step.get("open") == "chapter":
@@ -253,6 +252,9 @@ def run_step(target, step: dict) -> None:
     else:
         raise ValueError(f"{OWNER}: the step {step!r} is none the door takes (open: page, or open: chapter with an id); "
                          f"see {EXPECTATIONS.relative_to(ROOT).as_posix()}")
+    if target.evaluate("() => globalThis.obsArtifact.whenChapterReady()") is False:
+        raise ValueError(f"{OWNER}: the chapter could not finish loading; no probes were taken")
+    target.evaluate(SETTLED)
 
 
 def page_function(function: str) -> str:
@@ -400,7 +402,6 @@ def _record_once(name: str, artifact: Path, fake_page, open_chromium, previous: 
     answers = []
     for index, step in enumerate(state["steps"]):
         run_step(target, step)
-        target.evaluate(SETTLED)
         step_asked = asked.get(index, {})
         answers.append({"step": index, "asked": step_asked, **measure(target, state, index, step_asked)})
     recording = {
