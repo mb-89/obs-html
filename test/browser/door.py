@@ -155,10 +155,10 @@ def build_artifact(name: str, folder: Path) -> Path:
             module, function = source.split("::")
             built = getattr(importlib.import_module(Path(module).stem), function)()
             if isinstance(built, str):
-                target.write_text(built, encoding="utf-8")
+                target.write_text(built, encoding="utf-8", newline="\n")
             else:
                 target.write_text(render(built, load_config(), built=build_time.instant(os.environ), target_root=folder),
-                                  encoding="utf-8")
+                                  encoding="utf-8", newline="\n")
         else:
             build_feature_file(ROOT / source, target)
     return target
@@ -235,7 +235,7 @@ def write_recording(recording: dict) -> Path:
     header = (f"# The browser door's recording of the state {recording['state']} (test/browser/expectations.yaml),\n"
               f"# written by `{REMEDY}` ({OWNER}); never edited by hand.\n")
     path.write_text(header + yaml.dump(recording, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=120),
-                    encoding="utf-8")
+                    encoding="utf-8", newline="\n")
     return path
 
 

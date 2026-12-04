@@ -63,6 +63,11 @@ def test_a_version_bump_alone_leaves_the_digest_as_it_was(tmp_path: Path, monkey
     assert door.digest(door.build_artifact(name, tmp_path / "second")) == first
 
 
+def test_a_state_artifact_keeps_the_line_endings_it_was_rendered_with(tmp_path: Path) -> None:
+    # A platform newline (CRLF on Windows) would change every digest from the recorded one.
+    assert b"\r" not in door.build_artifact("appearance-light", tmp_path).read_bytes()
+
+
 @pytest.mark.parametrize(("markexpr", "record", "runs"), [
     ("", False, False), ("not hot", False, False), ("dom", False, False),
     ("hot", False, True), ("hot and not slow", False, True), ("", True, True)])
