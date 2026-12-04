@@ -471,11 +471,15 @@ answers:
     html:1|fontSize: 16px
 ```
 
-`artifactDigest` is the SHA-256 of the artifact the state opens, built with the library fakes and
+`artifactDigest` is the SHA-256 of the artifact the state opens, with its data island decoded and
+its source archive listed by member name and member SHA-256, built with the library fakes and
 the build time fixed by `SOURCE_DATE_EPOCH`. It is built from its own folder, outside this
 checkout: a build records the commit and version of the repository it runs in as its target
 (spec/artifact-ui.md, Generation provenance), which made every commit change every digest. Built
-so, two builds were byte-identical across a commit on 22 Nov 2026. The page still records
+so, two builds were byte-identical across a commit on 22 Nov 2026. The island and the archive are
+decoded because the same bytes compress to others under another zlib (Windows' Python ships
+zlib-ng, Linux's zlib), and a ZIP member records the platform that wrote it, so a raw digest named
+the host, not the page. The page still records
 obs-html's own version, so a landing that bumps the version changes every digest: the staleness
 rule below meets that. The recordings are committed: every landing reads them without a browser.
 

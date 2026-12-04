@@ -71,3 +71,8 @@ A new reader feature, part, table view option or figure kind follows
 - Function-scoped fakes do not cover session fixture builds. Right: install the command fake
   where the shared spec is built; wrong: infer there were no session starts from the guard's
   per-test count alone.
+- Compressed bytes depend on the host: Windows CPython ships zlib-ng and ZIP entries record the
+  creating system. Right: an identity hashes the decoded content, as the browser door's
+  artifactDigest does; wrong: hash a gzip or ZIP payload and call the recording stale on another host.
+- A script that writes into a checkout starts by changing into that checkout. Right: `cd` into the
+  worktree first; wrong: trust the shell's default folder, which here is another worktree.

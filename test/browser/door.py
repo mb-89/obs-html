@@ -4,7 +4,7 @@ Reader: whoever records the browser door's states, opens a state in the fake bro
 the conformance check (test/test_browser_door.py) failed.
 
 test/browser/expectations.yaml holds the expectations and the states. A state's artifact is built
-with the library fakes and the build instant fixed (``build_artifact``); its SHA-256 is the
+with the library fakes and the build instant fixed (``build_artifact``); its ``digest`` is the
 recording's ``artifactDigest``. ``record_state`` records a state: the fake browser first lists, by
 step, each key and call the page asked (``listed``), then the one Chromium opens the state, runs
 each step and, after it, every expectation's probe over those keys (``measure``). It writes
@@ -177,7 +177,25 @@ def _stamp_version():
 
 
 def digest(path: Path) -> str:
-    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    """The SHA-256 of the artifact with its data island decoded and its source archive listed by
+    member name and member SHA-256: the digest names what the page holds, not the bytes this host's
+    zlib compressed the island and the ZIP to (zlib-ng and zlib differ)."""
+    import zipfile
+    from io import BytesIO
+
+    from obs_html import source_archive
+    from obs_html.artifact_data import ARTIFACT_PATTERN, decode_artifact_data, serialize_artifact_data
+
+    text = path.read_bytes().decode("utf-8")
+    if island := ARTIFACT_PATTERN.search(text):
+        text = (text[:island.start()] + '<script id="artifact-data">'
+                + serialize_artifact_data(decode_artifact_data(text)) + text[island.end(2):])
+    if (archive := source_archive.embedded(text, path)) is not None:
+        with zipfile.ZipFile(BytesIO(archive)) as zipped:
+            members = [[info.filename, hashlib.sha256(zipped.read(info)).hexdigest()]
+                       for info in zipped.infolist()]
+        text = source_archive._ISLAND.sub(lambda match: match[0].replace(match[1], json.dumps(members)), text, count=1)
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 # ---- Recordings
