@@ -62,3 +62,9 @@ A new reader feature, part, table view option or figure kind follows
 - A new line-ending policy does not rewrite an existing checkout. Right: verify working bytes
   with `git ls-files --eol` and explicitly format tracked text to LF; wrong: assume adding
   `.gitattributes` or forcing an index checkout already converted every file.
+- After LF formatting, refresh the index with `git add --renormalize .` and inspect the staged
+  diff. Right: require a clean status before an exact-tree suite; wrong: assume an empty diff
+  means the index's cached file state is already refreshed.
+- Shared core test helpers are the objects conftest loads, not bare imports. Right: fake the
+  shared spec builder's command door on that object; wrong: import another copy or leave that
+  builder starting subprocesses.

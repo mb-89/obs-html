@@ -253,16 +253,18 @@ def run_adapter(command: list[str], cwd: Path, capture: bool) -> subprocess.Comp
 
 @contextlib.contextmanager
 def installed():
-    """The core's adapter call and obs-html's call of the core run in this process while the block runs."""
+    """Core, adapter and shared spec-build commands run in this process while the block runs."""
+    from conftest import spec_build
     from obs import document
     from obs_html import cli
-    real = (document.run_adapter, cli.subprocess)
+    real = (document.run_adapter, cli.subprocess, spec_build.subprocess)
     document.run_adapter = run_adapter
     cli.subprocess = _Subprocess()
+    spec_build.subprocess = _Subprocess()
     try:
         yield
     finally:
-        document.run_adapter, cli.subprocess = real
+        document.run_adapter, cli.subprocess, spec_build.subprocess = real
 
 
 class _Subprocess:
