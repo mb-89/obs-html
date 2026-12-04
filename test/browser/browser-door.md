@@ -509,7 +509,8 @@ that the fake answers like the browser for what obs-html relies on.
   `uv run pytest -m hot --record`. The worker runs that and commits the recordings. CI's job `hot`
   runs the hot tests on that landing and checks that the committed answers are the ones Chromium
   gives. A landing with no stale recording starts no browser.
-- **When the browser changes.** A Playwright pin that `uv.lock` moves gives another revision, so
+- **When the browser changes.** Moving the exact Playwright pin in `pyproject.toml` changes the
+  revision resolved into the ignored local `uv.lock`, so
   every recording is stale and the hot tests run, as above.
 - **Nightly.** CI runs the hot tests against main and fails, naming each expectation whose answer
   changed, so a drift in the installed browser shows before a landing meets it.

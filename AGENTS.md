@@ -49,3 +49,6 @@ A new reader feature, part, table view option or figure kind follows
 
 - A probe waits for the product's own readiness signal before painting and measuring. A fixed
   number of frames alone can sample deferred content before its anchor scroll finishes.
+- Removing a committed dependency lock must preserve a recorded browser's exact dependency pin.
+  Right: pin Playwright in `pyproject.toml` and trigger the recording checks when that file changes.
+  Wrong: let a fresh dependency resolution silently move the browser beneath committed recordings.
