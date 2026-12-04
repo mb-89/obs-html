@@ -16,6 +16,7 @@ from filelock import FileLock
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+import adapter_component
 import command_line
 import git_fake
 import library_fakes
@@ -53,10 +54,8 @@ os.environ["OBS_HTML_LOCAL_FOLDER"] = str(ROOT.resolve() / "test" / "fixtures" /
 # own whose installed components are this checkout, as the adapter component obs-html, the name
 # adapter.json declares, and the default style component se.toml requires, obs-html-style-generic,
 # from the cache test/style_component.py installs it into once.
-COMPONENT = json.loads((ROOT / "adapter.json").read_text(encoding="utf-8"))["name"]
 MACHINE = Path(tempfile.mkdtemp(prefix="obs-html-machine-"))
-(MACHINE / "components").mkdir()
-(MACHINE / "components" / COMPONENT).symlink_to(ROOT.resolve(), target_is_directory=True)
+COMPONENT = adapter_component.install_into(MACHINE, ROOT)
 try:
     DEFAULT_STYLE = style_component.install_into(MACHINE, CORE_ROOT)
 except style_component.ProvisionError as error:
@@ -427,6 +426,7 @@ def pinned_browser(browsers: Path, name: str, revision: str | None = None) -> st
     if not found:
         raise BrowserEngineError(
             f"test/conftest.py: the browser tests' engine {name} at revision {revision}, which the installed "
+            # windows-parity: a diagnostic names the browser folder; no filesystem path is joined here
             f"Playwright pins, is not installed in {browsers} ({folder}/{platform}/{executable}). Remedy: run "
             f"`{' '.join(PLAYWRIGHT_INSTALL)} {name}`, which a test run does where it is missing, or set "
             "PLAYWRIGHT_BROWSERS_PATH to the folder that holds it.")

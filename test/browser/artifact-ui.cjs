@@ -1769,7 +1769,7 @@ async function verifyCommentExportOnly() {
     assert.match(document.querySelector("[data-comment-announcer]").textContent, /1 files rejected/);
     await returnedWith({...savedData, comments: [...savedData.comments, {...wholeComment, id: "imported-whole",
         created: "2026-12-01T10:00:00Z", body: {mediaType: "text/plain", text: "Imported whole item feedback."}}]});
-    const merged = context.obsComments.data.annotations.at(-1);
+    const merged = context.obsComments.data.annotations.find((annotation) => annotation.id === "imported-whole");
     assert.equal(merged.text, "Imported whole item feedback.");
     assert.equal(merged.target.node, whole.target.node);
     finish("verifyCommentExportOnly", "PASS: all comments/context, nested replies, batch/table identities, clipboard states, unchanged review state, and save/import compatibility.");

@@ -73,7 +73,9 @@ def test_the_core_finds_this_adapter_as_the_installed_component_obs_html_and_its
     name, manifest = found.stdout.split()
 
     assert name == _manifest()["name"] == "obs-html"
-    assert Path(manifest).samefile(ROOT / "adapter.json")
+    installed = json.loads(Path(manifest).read_text(encoding="utf-8"))
+    project = ["uv", "run", "--project", str(ROOT.resolve())]
+    assert installed == {**_manifest(), "command": [*project, "obs-html"], "serve": [*project, "obs-html", "serve"]}
     scripts = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
     assert _manifest()["command"] == ["uv", "run", "obs-html"]
     assert scripts["obs-html"] == "obs_html.cli:main"  # Other scripts, such as obs-html-inspect, are tools.
