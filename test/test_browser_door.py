@@ -106,3 +106,32 @@ def test_a_state_built_through_artifact_html_is_built_at_the_doors_instant(monke
     monkeypatch.setenv(build_time.VARIABLE, door.BUILD_EPOCH)
     assert artifacts.artifact_html({"state": "a page no other test renders"}) == "built"
     assert seen["built"] == build_time.fixed({build_time.VARIABLE: door.BUILD_EPOCH})
+
+
+@pytest.mark.parametrize("step", [{"open": "page"}, {"open": "chapter", "id": "plan"}])
+def test_a_step_waits_for_deferred_content_before_its_probes(step, door_artifact, fake_page) -> None:
+    door.open_state(fake_page, "timeline-desktop", door_artifact("timeline-desktop"),
+                    recorded("timeline-desktop"), through=0)
+    fake_page.evaluate("""() => {
+        const ready = obsArtifact.whenChapterReady;
+        globalThis.deferredProbeReady = false;
+        obsArtifact.whenChapterReady = async () => {
+            await ready();
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            globalThis.deferredProbeReady = true;
+            return true;
+        };
+    }""")
+
+    door.run_step(fake_page, step)
+
+    assert fake_page.evaluate("globalThis.deferredProbeReady") is True
+
+
+def test_a_step_refuses_probes_when_the_product_reports_failed_content(door_artifact, fake_page) -> None:
+    door.open_state(fake_page, "timeline-desktop", door_artifact("timeline-desktop"),
+                    recorded("timeline-desktop"), through=0)
+    fake_page.evaluate("() => { obsArtifact.whenChapterReady = async () => false; }")
+
+    with pytest.raises(ValueError, match="chapter could not finish loading; no probes were taken"):
+        door.run_step(fake_page, {"open": "page"})

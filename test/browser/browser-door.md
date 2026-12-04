@@ -436,8 +436,10 @@ computes it and finds the element a key names; both the recorder and the fake lo
 browser. [door.py](door.py) records a state. First the fake runs it, on the door's defaults and
 with the previous recording where there is one, and lists, by step, each key and call the runtime
 asked, the stylesheets' media rules and every image, whose decoded size a test reads where the
-runtime does not. Then the one Chromium opens the state, takes each step
-and, after it, runs every expectation's probe over those keys. It writes
+runtime does not. Then the one Chromium opens the state and takes each step. The door awaits
+`obsArtifact.whenChapterReady()` and then two animation frames before running any probe, so
+deferred content and its anchor scroll cannot split the measurements. A failed chapter load
+refuses the recording. It writes
 `test/browser/recordings/<state>.yaml`:
 
 ```yaml
