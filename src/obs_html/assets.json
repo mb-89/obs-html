@@ -473,6 +473,33 @@
             "light": "#8a4a2a",
             "dark": "#d39a7c"
           }
+        },
+        "progress-track": {
+          "ref": "color.accent-soft"
+        },
+        "progress-fill": {
+          "ref": "color.information"
+        },
+        "progress-success": {
+          "ref": "color.success"
+        },
+        "progress-error": {
+          "ref": "color.error"
+        },
+        "tree-guide": {
+          "ref": "color.border"
+        },
+        "tab-active": {
+          "ref": "color.text"
+        },
+        "live": {
+          "ref": "color.text"
+        },
+        "live-reconnecting": {
+          "ref": "color.text-muted"
+        },
+        "live-standalone": {
+          "ref": "color.text-muted"
         }
       }
     },

@@ -785,7 +785,8 @@ def features(root: Path) -> None:
     have a bottom line, for bottom-lines. Its chapters also hold what those checks read in obs's spec: prose with
     links, marks, an image, a callout and nested headings; a paged table of notes outside the contents,
     whose second view lists a kind no row has, for empty-groups, whose third folds its passing rows,
-    for passing-rows, and whose fourth opens a row with only its rank, for detail-fields; a second table,
+    for passing-rows, whose fourth opens a row with only its rank, for detail-fields, whose fifth
+    is a tree, for tree-view, and whose share property is a progress bar no item fills, for progress; a second table,
     of two issue notes, that declares a live source, for live-source; a pipe table, for pipe-tables;
     a figure reference across chapters; a register and a property editor; a card group with metrics
     and a quantity link (FEATURE_CARDS); and the template the manifest is filled from, for templates. As in obs's spec, the
@@ -818,7 +819,7 @@ def features(root: Path) -> None:
         f"^equations-figure\n\n{FEATURE_PROSE}\n", encoding="utf-8")
     (root / "tables.md").write_text(
         "# Tables\n\n```base\nfilters: 'kind == \"item\"'\n"
-        "properties:\n  description: {displayName: Description}\n"
+        "properties:\n  description: {displayName: Description}\n  share: {obsHtml: {progress: {}}}\n"
         "views:\n  - type: table\n    name: Items\n    order: [file.name, rank, description]\n"
         f"    sort: [{{property: rank, direction: ASC}}]\n"
         "  - type: table\n    name: Kinds\n    order: [file.name, rank]\n    groupBy: {property: kind, direction: ASC}\n"
@@ -826,7 +827,9 @@ def features(root: Path) -> None:
         "  - type: table\n    name: Checked\n    order: [file.name, rank]\n"
         f"    obsHtml: {{passing: {{filters: 'rank != 1', label: checked}}}}\n"
         "  - type: table\n    name: Brief\n    order: [file.name, description]\n"
-        f"    obsHtml: {{detailFields: [rank]}}\n```\n\n```base\nfilters: 'kind == \"issue\"'\nviews:\n"
+        f"    obsHtml: {{detailFields: [rank]}}\n"
+        "  - type: table\n    name: Tree\n    order: [file.name, rank]\n"
+        f"    obsHtml: {{tree: {{parent: parent}}}}\n```\n\n```base\nfilters: 'kind == \"issue\"'\nviews:\n"
         f"  - type: table\n    name: Tracker\n    order: [file.name, number]\n{FEATURE_LIVE_SOURCE}```\n\n"
         "| Key | Meaning |\n|---|---|\n| pipe | A pipe table's row, long enough to be cut to one line on a phone. |\n\n"
         f"{FEATURE_PROSE}\n", encoding="utf-8")

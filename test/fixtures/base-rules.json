@@ -6,6 +6,7 @@
     "empty-groups-without-group-order": "validate",
     "column-size-with-equal-sizing": "validate",
     "leading-lines-with-presentation": "validate",
+    "progress-with-presentation": "validate",
     "view-names": "validate",
     "expanded-column-not-ordered": "project"
   },
@@ -116,6 +117,33 @@
                      "views": [{"type": "table", "order": ["file.name", "description"]}]}
     },
     {
+      "name": "progress with linkProperty",
+      "rule": "progress-with-presentation",
+      "field": "base.properties.done.obsHtml.linkProperty",
+      "definition": {"properties": {"done": {"obsHtml": {"progress": {}, "linkProperty": "url"}}},
+                     "views": [{"type": "table", "order": ["file.name", "done"]}]}
+    },
+    {
+      "name": "progress with leadingLines names leadingLines, whose own check passes first",
+      "rule": "progress-with-presentation",
+      "field": "base.properties.done.obsHtml.leadingLines",
+      "definition": {"properties": {"done": {"obsHtml": {"progress": {"total": 4}, "leadingLines": ["date"]}}},
+                     "views": [{"type": "table", "order": ["file.name", "done"]}]}
+    },
+    {
+      "name": "progress with a total property obs-html cannot read",
+      "rule": "unsupported-property",
+      "field": "base.properties.done.obsHtml.progress.total",
+      "definition": {"properties": {"done": {"obsHtml": {"progress": {"total": "file.size"}}}},
+                     "views": [{"type": "table", "order": ["file.name", "done"]}]}
+    },
+    {
+      "name": "a tree whose parent obs-html cannot read",
+      "rule": "unsupported-property",
+      "field": "base.views[0].obsHtml.tree.parent",
+      "definition": {"views": [{"type": "table", "order": ["file.name"], "obsHtml": {"tree": {"parent": "file.ctime"}}}]}
+    },
+    {
       "name": "a formula property declared",
       "rule": "unsupported-property",
       "field": "base.properties.formula.total",
@@ -183,6 +211,12 @@
     }
   ],
   "accepted": [
+    {
+      "name": "a progress count with its state and a tree view",
+      "definition": {"properties": {"done": {"obsHtml": {"progress": {"total": "steps", "state": "status",
+                       "error": ["failed"]}}}},
+                     "views": [{"type": "table", "order": ["file.name", "done"], "obsHtml": {"tree": {"parent": "parent"}}}]}
+    },
     {
       "name": "showEmptyGroups false without groupOrder",
       "definition": {"views": [{"type": "table", "order": ["file.name"], "obsHtml": {"showEmptyGroups": false}}]}

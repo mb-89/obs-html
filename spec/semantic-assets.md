@@ -118,7 +118,11 @@ whether the action is enabled.
    path. Named nodes/properties merge; a local property replaces the same
    inherited property. A concrete `value` is atomic: replacing a glyph with an
    image must not leave both variants, and arrays are replaced, not concatenated.
-   A partial project node may inherit its packaged type/value.
+   A partial project node may inherit its packaged type/value. A concrete `value` and an alias
+   `ref` replace each other in the same way: an overlay's `value` for a name the index below
+   declares as an alias makes that name concrete, and an overlay's `ref` makes a concrete name an
+   alias, so a style gives the look of a name obs-html declares only as an alias
+   ([[#Interface colours]]). Within one index a node still holds one of the two.
 2. Walk lexical parents from outermost group to the node. The closest explicit
    field wins. Merge state maps by state name and appearance field, so overriding
    one child's active icon does not erase its inherited inactive state or color.
@@ -241,6 +245,39 @@ of those semantic colors, focus/disabled treatment and theme/print behavior.
 Generate the existing CSS custom-property values from that owner rather than
 maintaining an index palette and independent hardcoded stylesheet palette.
 Data-driven chart colors remain authored data, not a new domain-color algorithm.
+
+## Interface colours
+
+Provisional, from SE's UI direction (decision O7, 13 Dec 2026, not yet walked by a person): the
+reader's interface parts that SE's pages added have semantic names here and their concrete look in
+the style. obs-html declares each as an alias of an existing semantic colour, so a style without
+values of its own shows them as before (the tabs and the band's item exactly as before); the default style component, `obs-html-style-generic`,
+gives each its concrete `{light, dark}` value in its `assets.json`, which overlays this index
+([[#Deterministic inheritance and override order]], step 1). No second registry: they are children
+of `color`, as every colour is, and a local theme may set them as any packaged colour.
+
+| Name | Alias in obs-html | Where |
+|---|---|---|
+| `color.progress-track` | `color.accent-soft` | a progress bar's empty track ([[generic-tables#Progress]]) |
+| `color.progress-fill` | `color.information` | its fill in the tone active |
+| `color.progress-success` | `color.success` | its fill in the tone success |
+| `color.progress-error` | `color.error` | its fill in the tone error |
+| `color.tree-guide` | `color.border` | a tree view's indent guide ([[generic-tables#Tree view]]) |
+| `color.tab-active` | `color.text` | the selected tab's text: an app's views, a table detail's and a decision figure's tabs ([[artifact-ui#App]]) |
+| `color.live` | `color.text` | the band's "Live" ([[artifact-ui#Live connection]]) |
+| `color.live-reconnecting` | `color.text-muted` | the band's "Reconnecting" |
+| `color.live-standalone` | `color.text-muted` | the band's "Standalone" |
+
+The names follow the
+[Design Tokens Format Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/)
+as far as this profile goes ([[#Existing models and deliberate limits]]): a token is a typed value
+(`type: color`, the format's `$type`) at a dot-separated path inside groups, named for its purpose
+(`progress-fill`, never `blue`); an alias is a whole reference to another token
+(`{"ref": "color.success"}`, the format's `{color.success}`); and the light and dark values are the
+appearance's two contexts, as the format's resolver keeps contexts apart from values. Each part is
+one segment under `color` (`progress-track`, not `progress.track`), as a theme's `assets.json` sets
+only children of `color` ([[configuration#Local themes]]), and the stylesheet reads it as
+`--color-<name>`.
 
 ## Boundaries, packaging and diagnostics
 

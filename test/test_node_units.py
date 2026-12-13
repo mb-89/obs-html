@@ -17,6 +17,7 @@ def test_node_unit_tests_are_present():
     assert {path.name for path in NODE_TESTS} == {
         "attachment-replacement.test.js", "base-rules.test.js", "base-schema.test.js", "bases-filter-conformance.test.js",
         "canonical-transaction.test.js", "comment-model.test.js", "detail-fields.test.js", "empty-groups.test.js",
+        "progress.test.js", "tree-view.test.js",
         "equations.test.js", "limited-host.test.js", "live.test.js", "live-data.test.js", "notice-brief.test.js", "passing-rows.test.js",
         "pattern-conformance.test.js",
         "pugh-engine.test.mjs", "pugh-verdict.test.js", "pugh.test.js", "style-choice.test.js", "table-rows-one-line.test.js",

@@ -157,4 +157,4 @@ def test_every_throw_of_base_js_validate_has_a_rule_with_an_example(tmp_path: Pa
     grown = tmp_path / "base.js"
     grown.write_text(script.replace(anchor, anchor + '        if (definition.x) throw new TypeError("x");\n'),
                      encoding="utf-8")
-    assert _unnamed_throws(grown) == {"validate": (6, 5)}
+    assert _unnamed_throws(grown) == {"validate": (7, 6)}

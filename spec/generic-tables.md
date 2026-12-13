@@ -340,6 +340,52 @@ adapter's browser evaluator runs the same conformance fixture.
 - Filtering, grouping, and sorting compose in this order: base query, table-local filter, group tree,
   sibling sort.
 
+### Tree view
+
+Provisional, from SE's UI direction (decision O6, 13 Dec 2026, not yet walked by a person): one
+renderer for every tree, a process, dependencies, skills or a trace.
+
+A table view may be shown as a tree: `obsHtml.tree: {parent: <property>}` names the note property
+that links each note to its parent ([[input-model#Compact declarative table presentation]]). The
+view stays an Obsidian table view: Obsidian ignores `obsHtml` and shows the same rows as a plain
+table. The tree is the table runtime's own hierarchy, above, with the parent read from that
+property instead of the manifest; nothing else of the table changes, so its columns, filters,
+grouping, sorting, pagination, details and editors stay as they are.
+
+- **Parents:** a row's parents are the notes its property links to, in their written order, that
+  are rows of the view. A row without one is a root. Its first such parent holds it with its
+  children; it shows under every later parent too, as a row of its own that ends in the muted words
+  "also under" and the first parent's title, has no children and no disclosure of children of its
+  own, and repeats none of them. Such a row is the same note: it opens, links, filters, sorts and
+  takes comments as the note's row does. It is no item: the table's item count counts the note
+  once; on a page it takes a row's place, as a group's caption does not.
+- **Cycles:** a cycle of parent links fails the build, naming the view's field
+  (`base.views[i].obsHtml.tree.parent`, `views[i].obsHtml.tree.parent` in a `.base` file) and the
+  notes of the cycle in their order. The build reads the links of every note that carries the
+  property, as it cannot know which of them a fence's filters select, so a cycle among notes the
+  view does not show fails it as well.
+- **A filter** keeps each matching row with its ancestors, as for every table; the ancestors of a
+  match show though they do not match.
+- **Compact cells:** the view's other columns are compact cells: a tree view sizes as
+  `obsHtml.compact: true` does, and each row is one line where `artifact.tableRowsOneLine` is on.
+  An indent guide, a thin line in the colour `color.tree-guide` ([[semantic-assets]]), runs down
+  each level of the first column.
+- **Keys:** the rows take focus, as the
+  [WAI-ARIA APG treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) has them, because
+  their cells take focus (the note's link, an editor); a tree whose cells hold nothing focusable
+  would be the [APG tree view](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/), and no table
+  is. The table is a `treegrid`, named by the view's name where it has one; each data row has
+  `aria-level`, and a row with children `aria-expanded`. The rows are one tab stop: the focused row is in the tab order, every other row
+  is not. Down and Up move to the next and previous shown row, Home and End to the first and last;
+  Right opens a closed row with children and moves into an open one, to its first child; Left closes
+  an open row with children and moves from any other to its parent. A printable character moves to
+  the next row whose first cell starts with the characters typed, those typed less than half a
+  second apart counting as one word, and a word no row starts with begins again with its last
+  character (type-ahead). The cells' own controls keep their keys and stay
+  reachable with Tab.
+- **Code:** the part `tree-view` of the feature `tables` (`features.py`) ships only in an artifact
+  with a view that sets `obsHtml.tree`.
+
 ## Columns and cells
 
 - The Properties pill picker begins with the authored default displayed columns, in
@@ -576,6 +622,41 @@ adapter's browser evaluator runs the same conformance fixture.
   No additional on-table setting is required. Omission preserves current behavior; invalid
   values are errors. Printing removes the viewport constraint and retains the current table
   projection.
+
+### Progress
+
+Provisional, from SE's UI direction (decision O5, 13 Dec 2026, not yet walked by a person): the
+progress map, the plan and the queue show progress. Prior art: the determinate progress bars of
+Carbon, Spectrum and Fluent 2.
+
+A Base property may be presented as progress,
+`properties.<field>.obsHtml.progress` ([[input-model#Compact declarative table presentation]]):
+`{}` reads the note's value as a fraction from 0 to 1; `{total: <property or number>}` reads it as
+a count of that total, the total another property of the same note or a fixed number.
+
+- **The cell** holds a native `progress` element and, beside it, its value as text: the fraction as
+  a whole percentage ("40%"), the count with its total ("4 of 10"). The element is named by the
+  column's label, and its value text is the same text, so a screen reader reads what the eye does.
+  There is no indeterminate bar: a page has values, not running work.
+- **State:** `state: <property>` with `success: [...]` and `error: [...]` lists of that property's
+  values gives the bar the tone success or error where the note's value is listed, and the tone
+  active otherwise. The tones are the colours `color.progress-success`, `color.progress-error` and
+  `color.progress-fill` on the track `color.progress-track` ([[semantic-assets]]); a tone is never
+  colour alone, as the value text stays.
+- **A value it cannot show** (not a number; a fraction outside 0 to 1; a negative count, or one
+  above its total; a total that is not a number above 0) shows as the plain value, as a column
+  without `progress` shows it, with no bar.
+- The note's value stays its own: sorting, a `field: value` filter, grouping and a reviewed copy read
+  the value as without `progress`, a bare search word finds the value and the text the cell shows,
+  and a live row or a laid field ([[artifact-ui#Live connection]]) shows its new value at once. In
+  sizing its column a bar counts as the width of a few digits, its least width.
+- Where it shows: every table cell of the property, a tree view's ([[#Tree view]]) and a table's in
+  a card body included, and the static and printed table. A card's own metric is the core's
+  (obs's cards-metrics capability) and shows no bar.
+- `progress` cannot be combined with `icon`, `icons`, `reference`, `editable`, `leadingLines` or
+  `linkProperty`, and `success` and `error` need `state`; the build refuses each at its field.
+- **Code:** the part `progress` of the feature `tables` (`features.py`) ships only in an artifact
+  with a property that sets `obsHtml.progress`.
 
 ## Pipe tables
 

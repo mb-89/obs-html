@@ -1038,12 +1038,17 @@
                 {
                   "type": "bases",
                   "attrs": {
-                    "source": "filters: 'kind == \"item\"'\nproperties:\n  description: {displayName: Description}\nviews:\n  - type: table\n    name: Items\n    order: [file.name, rank, description]\n    sort: [{property: rank, direction: ASC}]\n  - type: table\n    name: Kinds\n    order: [file.name, rank]\n    groupBy: {property: kind, direction: ASC}\n    obsHtml: {groupOrder: [item, part], showEmptyGroups: true}\n  - type: table\n    name: Checked\n    order: [file.name, rank]\n    obsHtml: {passing: {filters: 'rank != 1', label: checked}}\n  - type: table\n    name: Brief\n    order: [file.name, description]\n    obsHtml: {detailFields: [rank]}\n",
+                    "source": "filters: 'kind == \"item\"'\nproperties:\n  description: {displayName: Description}\n  share: {obsHtml: {progress: {}}}\nviews:\n  - type: table\n    name: Items\n    order: [file.name, rank, description]\n    sort: [{property: rank, direction: ASC}]\n  - type: table\n    name: Kinds\n    order: [file.name, rank]\n    groupBy: {property: kind, direction: ASC}\n    obsHtml: {groupOrder: [item, part], showEmptyGroups: true}\n  - type: table\n    name: Checked\n    order: [file.name, rank]\n    obsHtml: {passing: {filters: 'rank != 1', label: checked}}\n  - type: table\n    name: Brief\n    order: [file.name, description]\n    obsHtml: {detailFields: [rank]}\n  - type: table\n    name: Tree\n    order: [file.name, rank]\n    obsHtml: {tree: {parent: parent}}\n",
                     "spec": {
                       "filters": "kind == \"item\"",
                       "properties": {
                         "description": {
                           "displayName": "Description"
+                        },
+                        "share": {
+                          "obsHtml": {
+                            "progress": {}
+                          }
                         }
                       },
                       "views": [
@@ -1107,12 +1112,25 @@
                               "rank"
                             ]
                           }
+                        },
+                        {
+                          "type": "table",
+                          "name": "Tree",
+                          "order": [
+                            "file.name",
+                            "rank"
+                          ],
+                          "obsHtml": {
+                            "tree": {
+                              "parent": "parent"
+                            }
+                          }
                         }
                       ]
                     }
                   },
                   "children": [],
-                  "id": "bases-7fdd4328"
+                  "id": "bases-594e7a18"
                 },
                 {
                   "type": "bases",
@@ -6344,7 +6362,7 @@
       },
       {
         "path": "tables.md",
-        "data": "IyBUYWJsZXMKCmBgYGJhc2UKZmlsdGVyczogJ2tpbmQgPT0gIml0ZW0iJwpwcm9wZXJ0aWVzOgogIGRlc2NyaXB0aW9uOiB7ZGlzcGxheU5hbWU6IERlc2NyaXB0aW9ufQp2aWV3czoKICAtIHR5cGU6IHRhYmxlCiAgICBuYW1lOiBJdGVtcwogICAgb3JkZXI6IFtmaWxlLm5hbWUsIHJhbmssIGRlc2NyaXB0aW9uXQogICAgc29ydDogW3twcm9wZXJ0eTogcmFuaywgZGlyZWN0aW9uOiBBU0N9XQogIC0gdHlwZTogdGFibGUKICAgIG5hbWU6IEtpbmRzCiAgICBvcmRlcjogW2ZpbGUubmFtZSwgcmFua10KICAgIGdyb3VwQnk6IHtwcm9wZXJ0eToga2luZCwgZGlyZWN0aW9uOiBBU0N9CiAgICBvYnNIdG1sOiB7Z3JvdXBPcmRlcjogW2l0ZW0sIHBhcnRdLCBzaG93RW1wdHlHcm91cHM6IHRydWV9CiAgLSB0eXBlOiB0YWJsZQogICAgbmFtZTogQ2hlY2tlZAogICAgb3JkZXI6IFtmaWxlLm5hbWUsIHJhbmtdCiAgICBvYnNIdG1sOiB7cGFzc2luZzoge2ZpbHRlcnM6ICdyYW5rICE9IDEnLCBsYWJlbDogY2hlY2tlZH19CiAgLSB0eXBlOiB0YWJsZQogICAgbmFtZTogQnJpZWYKICAgIG9yZGVyOiBbZmlsZS5uYW1lLCBkZXNjcmlwdGlvbl0KICAgIG9ic0h0bWw6IHtkZXRhaWxGaWVsZHM6IFtyYW5rXX0KYGBgCgpgYGBiYXNlCmZpbHRlcnM6ICdraW5kID09ICJpc3N1ZSInCnZpZXdzOgogIC0gdHlwZTogdGFibGUKICAgIG5hbWU6IFRyYWNrZXIKICAgIG9yZGVyOiBbZmlsZS5uYW1lLCBudW1iZXJdCm9ic0h0bWw6CiAgbGl2ZVNvdXJjZToKICAgIG5hbWU6IEV4YW1wbGUgVHJhY2tlcgogICAga2V5OiBbcmVwbywgbnVtYmVyXQogICAgbm90ZVBhdGg6ICdpc3N1ZXMve3JlcG99LXtudW1iZXJ9Lm1kJwogICAgZmllbGRzOiB7bnVtYmVyOiBudW1iZXJ9CiAgICBjaGFuZ2VzOgogICAgLSBwcm92aWRlcjogY29ubmVjdG9yCiAgICAgIHNlcnZlcjogRXhhbXBsZSBUcmFja2VyCiAgICAgIHRvb2w6IGxpc3RfaXNzdWVzCiAgICAgIHJvd3M6IGlzc3VlcwogICAgICBtYXhQYWdlczogMQogICAgICByZXF1ZXN0czoKICAgICAgLSBzZXQ6IHtyZXBvOiB3aWRnZXRzfQogICAgICAgIGlucHV0OiB7b3duZXI6IGV4YW1wbGUtb3JnLCByZXBvOiB3aWRnZXRzLCBzaW5jZTogJ3tzaW5jZX0nfQpgYGAKCnwgS2V5IHwgTWVhbmluZyB8CnwtLS18LS0tfAp8IHBpcGUgfCBBIHBpcGUgdGFibGUncyByb3csIGxvbmcgZW5vdWdoIHRvIGJlIGN1dCB0byBvbmUgbGluZSBvbiBhIHBob25lLiB8CgpQYXJhZ3JhcGggMSBvZiB0aGUgY2xvc2luZyB0ZXh0LCB3aGljaCByZWFkcyBvbiBhZnRlciB0aGUgY29udGVudCBhYm92ZSBpdC4gUGFyYWdyYXBoIDEgb2YgdGhlIGNsb3NpbmcgdGV4dCwgd2hpY2ggcmVhZHMgb24gYWZ0ZXIgdGhlIGNvbnRlbnQgYWJvdmUgaXQuIFBhcmFncmFwaCAxIG9mIHRoZSBjbG9zaW5nIHRleHQsIHdoaWNoIHJlYWRzIG9uIGFmdGVyIHRoZSBjb250ZW50IGFib3ZlIGl0LiAKClBhcmFncmFwaCAyIG9mIHRoZSBjbG9zaW5nIHRleHQsIHdoaWNoIHJlYWRzIG9uIGFmdGVyIHRoZSBjb250ZW50IGFib3ZlIGl0LiBQYXJhZ3JhcGggMiBvZiB0aGUgY2xvc2luZyB0ZXh0LCB3aGljaCByZWFkcyBvbiBhZnRlciB0aGUgY29udGVudCBhYm92ZSBpdC4gUGFyYWdyYXBoIDIgb2YgdGhlIGNsb3NpbmcgdGV4dCwgd2hpY2ggcmVhZHMgb24gYWZ0ZXIgdGhlIGNvbnRlbnQgYWJvdmUgaXQuIAo="
+        "data": "IyBUYWJsZXMKCmBgYGJhc2UKZmlsdGVyczogJ2tpbmQgPT0gIml0ZW0iJwpwcm9wZXJ0aWVzOgogIGRlc2NyaXB0aW9uOiB7ZGlzcGxheU5hbWU6IERlc2NyaXB0aW9ufQogIHNoYXJlOiB7b2JzSHRtbDoge3Byb2dyZXNzOiB7fX19CnZpZXdzOgogIC0gdHlwZTogdGFibGUKICAgIG5hbWU6IEl0ZW1zCiAgICBvcmRlcjogW2ZpbGUubmFtZSwgcmFuaywgZGVzY3JpcHRpb25dCiAgICBzb3J0OiBbe3Byb3BlcnR5OiByYW5rLCBkaXJlY3Rpb246IEFTQ31dCiAgLSB0eXBlOiB0YWJsZQogICAgbmFtZTogS2luZHMKICAgIG9yZGVyOiBbZmlsZS5uYW1lLCByYW5rXQogICAgZ3JvdXBCeToge3Byb3BlcnR5OiBraW5kLCBkaXJlY3Rpb246IEFTQ30KICAgIG9ic0h0bWw6IHtncm91cE9yZGVyOiBbaXRlbSwgcGFydF0sIHNob3dFbXB0eUdyb3VwczogdHJ1ZX0KICAtIHR5cGU6IHRhYmxlCiAgICBuYW1lOiBDaGVja2VkCiAgICBvcmRlcjogW2ZpbGUubmFtZSwgcmFua10KICAgIG9ic0h0bWw6IHtwYXNzaW5nOiB7ZmlsdGVyczogJ3JhbmsgIT0gMScsIGxhYmVsOiBjaGVja2VkfX0KICAtIHR5cGU6IHRhYmxlCiAgICBuYW1lOiBCcmllZgogICAgb3JkZXI6IFtmaWxlLm5hbWUsIGRlc2NyaXB0aW9uXQogICAgb2JzSHRtbDoge2RldGFpbEZpZWxkczogW3JhbmtdfQogIC0gdHlwZTogdGFibGUKICAgIG5hbWU6IFRyZWUKICAgIG9yZGVyOiBbZmlsZS5uYW1lLCByYW5rXQogICAgb2JzSHRtbDoge3RyZWU6IHtwYXJlbnQ6IHBhcmVudH19CmBgYAoKYGBgYmFzZQpmaWx0ZXJzOiAna2luZCA9PSAiaXNzdWUiJwp2aWV3czoKICAtIHR5cGU6IHRhYmxlCiAgICBuYW1lOiBUcmFja2VyCiAgICBvcmRlcjogW2ZpbGUubmFtZSwgbnVtYmVyXQpvYnNIdG1sOgogIGxpdmVTb3VyY2U6CiAgICBuYW1lOiBFeGFtcGxlIFRyYWNrZXIKICAgIGtleTogW3JlcG8sIG51bWJlcl0KICAgIG5vdGVQYXRoOiAnaXNzdWVzL3tyZXBvfS17bnVtYmVyfS5tZCcKICAgIGZpZWxkczoge251bWJlcjogbnVtYmVyfQogICAgY2hhbmdlczoKICAgIC0gcHJvdmlkZXI6IGNvbm5lY3RvcgogICAgICBzZXJ2ZXI6IEV4YW1wbGUgVHJhY2tlcgogICAgICB0b29sOiBsaXN0X2lzc3VlcwogICAgICByb3dzOiBpc3N1ZXMKICAgICAgbWF4UGFnZXM6IDEKICAgICAgcmVxdWVzdHM6CiAgICAgIC0gc2V0OiB7cmVwbzogd2lkZ2V0c30KICAgICAgICBpbnB1dDoge293bmVyOiBleGFtcGxlLW9yZywgcmVwbzogd2lkZ2V0cywgc2luY2U6ICd7c2luY2V9J30KYGBgCgp8IEtleSB8IE1lYW5pbmcgfAp8LS0tfC0tLXwKfCBwaXBlIHwgQSBwaXBlIHRhYmxlJ3Mgcm93LCBsb25nIGVub3VnaCB0byBiZSBjdXQgdG8gb25lIGxpbmUgb24gYSBwaG9uZS4gfAoKUGFyYWdyYXBoIDEgb2YgdGhlIGNsb3NpbmcgdGV4dCwgd2hpY2ggcmVhZHMgb24gYWZ0ZXIgdGhlIGNvbnRlbnQgYWJvdmUgaXQuIFBhcmFncmFwaCAxIG9mIHRoZSBjbG9zaW5nIHRleHQsIHdoaWNoIHJlYWRzIG9uIGFmdGVyIHRoZSBjb250ZW50IGFib3ZlIGl0LiBQYXJhZ3JhcGggMSBvZiB0aGUgY2xvc2luZyB0ZXh0LCB3aGljaCByZWFkcyBvbiBhZnRlciB0aGUgY29udGVudCBhYm92ZSBpdC4gCgpQYXJhZ3JhcGggMiBvZiB0aGUgY2xvc2luZyB0ZXh0LCB3aGljaCByZWFkcyBvbiBhZnRlciB0aGUgY29udGVudCBhYm92ZSBpdC4gUGFyYWdyYXBoIDIgb2YgdGhlIGNsb3NpbmcgdGV4dCwgd2hpY2ggcmVhZHMgb24gYWZ0ZXIgdGhlIGNvbnRlbnQgYWJvdmUgaXQuIFBhcmFncmFwaCAyIG9mIHRoZSBjbG9zaW5nIHRleHQsIHdoaWNoIHJlYWRzIG9uIGFmdGVyIHRoZSBjb250ZW50IGFib3ZlIGl0LiAK"
       }
     ],
     "build": {

@@ -469,4 +469,77 @@
     .data-table-group-count {
         white-space: pre;
     }
-}/* } part table-rows-one-line */
+}/* } part table-rows-one-line *//* part tree-view { */
+
+/* A tree view (generic-tables.md, Tree view): its focused row, a guide in color.tree-guide down each
+   level of the first column, and a later parent's muted "also under" words. */
+.data-table-shell[data-tree] tbody>tr[data-row-key]:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+.data-table-shell[data-tree] .data-table-tree-cell {
+    background-image: repeating-linear-gradient(to right, var(--color-tree-guide) 0 1px,
+        transparent 1px calc(var(--table-tree-indent) * 1rem));
+    background-position: calc((var(--table-cell-padding) + var(--table-toggle-size) / 2) * 1rem) 0;
+    background-repeat: no-repeat;
+    background-size: calc(var(--data-table-depth, 0) * var(--table-tree-indent) * 1rem) 100%;
+}
+
+.data-table-also-under {
+    color: var(--color-text-muted);
+    font-size: 0.85em;
+}
+/* } part tree-view *//* part progress { */
+
+/* A progress cell (generic-tables.md, Progress): a determinate bar on color.progress-track, filled in
+   its tone's colour, and its value as text beside it, which keeps its width. */
+.progress-cell {
+    --progress-fill: var(--color-progress-fill);
+    align-items: center;
+    display: flex;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.progress-cell[data-progress-tone="success"] {
+    --progress-fill: var(--color-progress-success);
+}
+
+.progress-cell[data-progress-tone="error"] {
+    --progress-fill: var(--color-progress-error);
+}
+
+.progress-cell progress {
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--color-progress-track);
+    block-size: 0.5rem;
+    border: 0;
+    border-radius: 0.25rem;
+    color: var(--progress-fill);
+    flex: 1 1 3rem;
+    min-inline-size: 2rem;
+    overflow: hidden;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.progress-cell progress::-webkit-progress-bar {
+    background: var(--color-progress-track);
+}
+
+.progress-cell progress::-webkit-progress-value {
+    background: var(--progress-fill);
+}
+
+.progress-cell progress::-moz-progress-bar {
+    background: var(--progress-fill);
+}
+
+.progress-text {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+/* } part progress */

@@ -34,10 +34,11 @@
 }
 
 /* The live connection's item at the band's end (live.js; artifact-ui.md, Live connection): plain
-   text in the interface font, or the Reload key where a newer build waits for the reader's word. */
+   text in the interface font, in its state's colour (semantic-assets.md, Interface colours), or the
+   Reload key where a newer build waits for the reader's word. */
 .live-status {
     align-self: center;
-    color: var(--color-text-muted);
+    color: var(--color-live-standalone);
     flex: 0 0 auto;
     font: 0.75rem/1 var(--font-interface);
     white-space: nowrap;
@@ -48,5 +49,9 @@
 }
 
 .live-status[data-live-status="live"] {
-    color: var(--color-text);
+    color: var(--color-live);
+}
+
+.live-status[data-live-status="reconnecting"] {
+    color: var(--color-live-reconnecting);
 }

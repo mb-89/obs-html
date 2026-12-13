@@ -43,6 +43,7 @@ TABLE_DEFINITION = "obs-html's generic-tables.md, Table definition"
 GROUPING = "obs-html's generic-tables.md, Hierarchy, grouping, and sorting"
 COLUMNS = "obs-html's generic-tables.md, Columns and cells"
 PRESENTATION = "obs-html's input-model.md, Compact declarative table presentation"
+PROGRESS = "obs-html's generic-tables.md, Progress"
 
 RULES: dict[str, str] = {
     "unsupported-property": "supportedProperty",
@@ -50,6 +51,7 @@ RULES: dict[str, str] = {
     "empty-groups-without-group-order": "validate",
     "column-size-with-equal-sizing": "validate",
     "leading-lines-with-presentation": "validate",
+    "progress-with-presentation": "validate",
     "view-names": "validate",
     "expanded-column-not-ordered": "project",
 }
@@ -57,6 +59,10 @@ RULES: dict[str, str] = {
 
 LEADING_LINES_CONFLICTS = ("icon", "icons", "reference", "editable")
 """The property options ``leadingLines`` cannot be combined with, in the order base.js names them."""
+
+PROGRESS_CONFLICTS = ("icon", "icons", "reference", "editable", "leadingLines", "linkProperty")
+"""The property options ``progress`` cannot be combined with, in the order base.js names them
+(generic-tables.md, Progress)."""
 
 
 @dataclass(frozen=True)
@@ -105,6 +111,9 @@ def _view(view: Mapping, index: int) -> Iterator[Breach]:
         yield Breach("empty-groups-without-group-order", (*at, "obsHtml", "showEmptyGroups"), "is true, but the "
                      "view has no obsHtml.groupOrder", f"Add obsHtml.groupOrder or remove "
                      f"obsHtml.showEmptyGroups; see {GROUPING}")
+    tree = _mapping(options.get("tree"))
+    if "parent" in tree:
+        yield from _property(tree["parent"], (*at, "obsHtml", "tree", "parent"))
     for key in _mapping(view.get("columnSize")):
         yield from _property(key, (*at, "columnSize", key))
     if "columnSize" in view and options.get("columnSizing") == "equal":
@@ -148,14 +157,22 @@ def breaches(definition: Mapping) -> Iterator[Breach]:
         yield from _view(view, index)
     for key, declaration in properties.items():
         options = _mapping(_mapping(declaration).get("obsHtml"))
-        if "leadingLines" not in options:
-            continue
-        for position, name in enumerate(options["leadingLines"] or []):
-            yield from _property(name, ("properties", key, "obsHtml", "leadingLines", position))
-        conflict = next((option for option in LEADING_LINES_CONFLICTS if option in options), None)
-        if conflict is not None:
-            yield Breach("leading-lines-with-presentation", ("properties", key, "obsHtml", conflict), "is set "
-                         "together with obsHtml.leadingLines", f"Remove one of the two; see {PRESENTATION}")
+        if "leadingLines" in options:
+            for position, name in enumerate(options["leadingLines"] or []):
+                yield from _property(name, ("properties", key, "obsHtml", "leadingLines", position))
+            conflict = next((option for option in LEADING_LINES_CONFLICTS if option in options), None)
+            if conflict is not None:
+                yield Breach("leading-lines-with-presentation", ("properties", key, "obsHtml", conflict), "is set "
+                             "together with obsHtml.leadingLines", f"Remove one of the two; see {PRESENTATION}")
+        if "progress" in options:
+            progress = _mapping(options["progress"])
+            for name in ("total", "state"):
+                if isinstance(progress.get(name), str):
+                    yield from _property(progress[name], ("properties", key, "obsHtml", "progress", name))
+            conflict = next((option for option in PROGRESS_CONFLICTS if option in options), None)
+            if conflict is not None:
+                yield Breach("progress-with-presentation", ("properties", key, "obsHtml", conflict), "is set "
+                             "together with obsHtml.progress", f"Remove one of the two; see {PROGRESS}")
     yield from _view_names(views)
     for field in _mapping(_mapping(definition.get("obsHtml")).get("expandProperties")):
         if not any(field in (view.get("order") or []) for view in views):

@@ -224,6 +224,22 @@
                 };
             });
         }
+        // part tree-view {
+        // A tree view's rows: the view's own rows, each under the notes its parent property links to
+        // (generic-tables.md, Tree view); a later parent's row names the first parent's title. It reads
+        // the note each row carries, a live row's projected note too, so it needs no owner lookup.
+        const tree = view.obsHtml?.tree;
+        if (tree) {
+            rows = rows.filter(row => selection.match(row));
+            const keyOfNote = new Map(rows.map(row => [row.noteId, row.key]));
+            const titles = new Map(rows.map(row => [row.key, row.note?.title ?? row.key]));
+            rows = globalThis.obsDataTable.treeRows(rows, row => {
+                const owner = row.note;
+                return owner ? globalThis.obsBases.referenceRecords(owner, fieldName(tree.parent), recordsBySlug)
+                    .map(({record}) => keyOfNote.get(record.slug)).filter(Boolean) : [];
+            }).map(row => row.alsoUnder === undefined ? row : {...row, alsoUnderLabel: titles.get(row.alsoUnder)});
+        }
+        // } part tree-view
         const matched = rows.filter((row) => selection.match(row));
         const fields = [...new Set([
             ...view.order,
@@ -306,6 +322,33 @@
                             return;
                         }
                     }
+                    // part progress {
+                    // A progress cell: a native bar named by its column, with its value as text
+                    // (generic-tables.md, Progress); a value it cannot show falls through to the plain cell.
+                    if (presentation.progress) {
+                        const progress = presentation.progress;
+                        const read = field => owner ? globalThis.obsBases.recordValue(owner, fieldName(field)) : undefined;
+                        const reading = globalThis.obsDataTable.progressReading(read(key), progress.total === undefined
+                            ? undefined : typeof progress.total === "number" ? progress.total : read(progress.total) ?? null);
+                        if (reading) {
+                            const wrap = document.createElement("span");
+                            wrap.className = "progress-cell";
+                            wrap.dataset.progressTone = globalThis.obsDataTable.progressTone(
+                                progress.state === undefined ? undefined : read(progress.state), progress.success, progress.error);
+                            const bar = document.createElement("progress");
+                            bar.setAttribute("max", String(reading.max));
+                            bar.setAttribute("value", String(reading.value));
+                            bar.setAttribute("aria-label", properties[key]?.displayName || key);
+                            bar.setAttribute("aria-valuetext", reading.text);
+                            const text = document.createElement("span");
+                            text.className = "progress-text";
+                            text.textContent = reading.text;
+                            wrap.append(bar, text);
+                            cell.append(wrap);
+                            return;
+                        }
+                    }
+                    // } part progress
                     const descriptor = row.cells[key];
                     appendTableCell(cell, staticView && descriptor?.type === "detail"/* part live-source { */ && !row.liveAdded/* } part live-source */
                         ? {...descriptor, type: "link"} : descriptor, row.values[key]);
@@ -320,9 +363,12 @@
             baseQuery: selection,
             maxRows: definition.obsHtml?.maxRows,
             wide: view.obsHtml?.wide === true,
-            compact: view.obsHtml?.compact === true,
-            minimumColumnWidth: view.obsHtml?.compact
+            compact: view.obsHtml?.compact === true/* part tree-view { */ || Boolean(view.obsHtml?.tree)/* } part tree-view */,
+            minimumColumnWidth: view.obsHtml?.compact/* part tree-view { */ || view.obsHtml?.tree/* } part tree-view */
                 ? artifactData.tableCompactColumnMinimumPixels : artifactData.tableColumnMinimumPixels,
+            // part tree-view {
+            tree: Boolean(view.obsHtml?.tree),
+            // } part tree-view
             columnDetails: view.obsHtml?.details === "columns",
             showEmptyDetailTabs: view.obsHtml?.showEmptyDetailTabs === true,
             // part empty-groups {
@@ -359,11 +405,16 @@
         };
     };
 
+    // part tree-view {
+    // The reader's filter keeps a tree view's matches with their ancestors (generic-tables.md, Tree view).
+    const withTreeAncestors = (rows, kept) => rows.some(row => row.tree)
+        ? globalThis.obsDataTable.keepAncestors(rows, kept) : kept;
+    // } part tree-view
     const filterTableRows = (rows, respectFilter = true) => !respectFilter || queryProfile.scope !== "records"
-        ? rows : rows.filter((row) => {
+        ? rows : /* part tree-view { */withTreeAncestors(rows, /* } part tree-view */rows.filter((row) => {
             const note = /* part live-source { */ownerOf(row, row.liveTable, /* } part live-source */recordsBySlug.get(row.noteId)/* part live-source { */)/* } part live-source */;
             return !note || !queryPopulation.match(note) || core.activeFilter.match(note);
-        });
+        })/* part tree-view { */)/* } part tree-view */;
     // Search and table filters read every row's reader-visible text from the model,
     // independent of which page, group or detail panel is currently rendered.
     let rowTextCache = new Map();
@@ -711,6 +762,9 @@
                 wide: definition.wide,
                 compact: definition.compact,
                 minimumColumnWidth: definition.minimumColumnWidth,
+                // part tree-view {
+                tree: definition.tree && !staticView,
+                // } part tree-view
                 columnDetails: definition.columnDetails,
                 showEmptyDetailTabs: definition.showEmptyDetailTabs,
                 // part empty-groups {

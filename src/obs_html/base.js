@@ -129,6 +129,9 @@
             // part passing-rows {
             compileFilter(view.obsHtml?.passing?.filters, () => undefined);
             // } part passing-rows
+            // part tree-view {
+            if (view.obsHtml?.tree) supportedProperty(view.obsHtml.tree.parent);
+            // } part tree-view
             Object.keys(view.columnSize || {}).forEach(supportedProperty);
             if (view.columnSize && view.obsHtml?.columnSizing === "equal") {
                 throw new TypeError("columnSize cannot be combined with columnSizing: equal.");
@@ -147,6 +150,16 @@
                 const conflict = ["icon", "icons", "reference", "editable"].find(key => Object.hasOwn(options, key));
                 if (conflict) throw new TypeError(`leadingLines cannot be combined with ${conflict}.`);
             }
+            // part progress {
+            if (options.progress) {
+                for (const key of ["total", "state"]) {
+                    if (typeof options.progress[key] === "string") supportedProperty(options.progress[key]);
+                }
+                const conflict = ["icon", "icons", "reference", "editable", "leadingLines", "linkProperty"]
+                    .find(key => Object.hasOwn(options, key));
+                if (conflict) throw new TypeError(`progress cannot be combined with ${conflict}.`);
+            }
+            // } part progress
             for (const icon of (options.icon ? [options.icon] : options.icons || [])) {
                 if (globalThis.obsAssets) {
                     for (const state of ["active", "inactive"]) globalThis.obsAssets.icon(icon.name, state);

@@ -186,6 +186,11 @@ class SemanticAssets:
                                          f"index it overlays declares {previous['type']!r}",
                                          "Keep the overlaid type or name another semantic ID")
                     local = {key: value for key, value in node.items() if key != "children"}
+                    # A value and an alias replace each other (semantic-assets.md, step 1): a style's
+                    # value gives the look of a name obs-html declares only as an alias.
+                    for own, other in (("value", "ref"), ("ref", "value")):
+                        if own in local:
+                            previous = {key: item for key, item in previous.items() if key != other}
                     self.nodes[name] = _merge(previous, local)
                     self.origins[name] = path
                     if "value" in node:

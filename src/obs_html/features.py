@@ -242,6 +242,21 @@ def _detail_fields(model: dict, _trusted_runtime: bool) -> bool:
                for view in table["definition"].get("views") or [] if isinstance(view, dict))
 
 
+def _tree_view(model: dict, _trusted_runtime: bool) -> bool:
+    """A Base table's view sets obsHtml.tree (generic-tables.md, Tree view)."""
+    return any(isinstance((view.get("obsHtml") or {}).get("tree"), dict)
+               for note in model["notes"] for table in note["tables"]
+               for view in table["definition"].get("views") or [] if isinstance(view, dict))
+
+
+def _progress(model: dict, _trusted_runtime: bool) -> bool:
+    """A Base table's property sets obsHtml.progress (generic-tables.md, Progress)."""
+    return any(isinstance(((declaration or {}).get("obsHtml") or {}).get("progress"), dict)
+               for note in model["notes"] for table in note["tables"]
+               for declaration in (table["definition"].get("properties") or {}).values()
+               if isinstance(declaration, dict))
+
+
 def _live_source(model: dict, _trusted_runtime: bool) -> bool:
     """A Base table's entry carries live: its Base declares obsHtml.liveSource (generic-tables.md,
     Current data)."""
@@ -354,6 +369,11 @@ FEATURES: tuple[Feature, ...] = (
                 Part("detail-fields", "a view that sets obsHtml.detailFields: an opened row shows only the "
                      "fields it lists, in its order (input-model.md, Compact declarative table presentation)",
                      _detail_fields, ()),
+                Part("tree-view", "a view that sets obsHtml.tree: its rows under the notes their parent "
+                     "property links to, as a treegrid with arrow keys and type-ahead (generic-tables.md, Tree "
+                     "view)", _tree_view, ()),
+                Part("progress", "a property that sets obsHtml.progress: its cells as progress bars with their "
+                     "value as text (generic-tables.md, Progress)", _progress, ()),
                 Part("live-source", "a Base that declares obsHtml.liveSource: its declaration checked against "
                      "the build's rows when the page starts, and the pure layer that maps fetched items onto "
                      "them (generic-tables.md, Current data)", _live_source, ("live-data.js",)),

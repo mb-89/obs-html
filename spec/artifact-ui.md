@@ -1360,7 +1360,9 @@ last event's id.
   open, "Reconnecting" while the browser retries, and "Standalone" where no server served the page
   live or the server refused the token. Standalone, the page works with the data it carries, as
   every artifact does. Screens connect the same way where a server served them live; there the
-  item shows only then, as a deck read as a file is no user interface that could be live.
+  item shows only then, as a deck read as a file is no user interface that could be live. Its
+  text is in the colour `color.live`, `color.live-reconnecting` or `color.live-standalone`, and a
+  selected tab's in `color.tab-active` ([[semantic-assets#Interface colours]]).
 - **`rows`** lays changed front-matter fields over the notes: its data is
   `{"generation": {...}, "changes": [{"slug": "<note>", "fields": {...}, "fieldsHtml": {...}}]}`.
   Tables, cards, filters and property editors show the new values at once, the tab and the scroll

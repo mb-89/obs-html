@@ -1242,7 +1242,7 @@ math {
 .data-table-detail-tabs [aria-selected="true"] {
     background: var(--color-surface);
     border-block-end-color: var(--color-surface);
-    color: var(--color-text);
+    color: var(--color-tab-active);
 }
 
 .data-table-detail-tabs [role="tab"]:disabled {

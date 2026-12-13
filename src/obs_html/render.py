@@ -30,6 +30,7 @@ from latex2mathml import exceptions as math_exceptions
 from latex2mathml.converter import convert as mathml
 
 from obs_html.base_rules import FILE_PROPERTIES, first_breach, unsupported_property
+from obs_html.tree_view import linked_slugs, parent_cycle
 from obs_html.bars import BarDefinition, discover_bars
 from obs_html import git_door
 from obs_html.config import Config, paper
@@ -92,6 +93,9 @@ class Context:
     unknown: dict[str, dict[str, str]] = field(default_factory=dict)
     fields: dict[str, dict[str, str]] = field(default_factory=dict)
     row_keys: dict[str, str] = field(default_factory=dict)
+    tree_views: list[tuple[str, str, str]] = field(default_factory=list)
+    """Each tree view's source, its field of the parent property and that property (generic-tables.md,
+    Tree view), which _check_tree_views reads once every note's links are known."""
     embed_attachments: bool = False
     """The evidence edition (obs-html --embed-attachments): a marked attachment is a download of
     its asset's bytes; otherwise (the light edition) it is provenance text."""
@@ -675,6 +679,11 @@ def _data_table(definition: dict[str, object], rows: list[list[str]] | None, con
         if error is not None:
             raise error
     context.assets.normalize_definition(definition, source)
+    for index, view in enumerate(definition.get("views", [])):
+        tree = view.get("obsHtml", {}).get("tree") if isinstance(view.get("obsHtml"), dict) else None
+        if isinstance(tree, dict):
+            place = f"views[{index if views is None else views[index]}].obsHtml.tree.parent"
+            context.tree_views.append((source, place if source.endswith(".base") else f"base.{place}", tree["parent"]))
     key = f"{context.chapter or HOME}-base-{len(context.tables) + 1}"
     places = [("filters", definition.get("filters")),
               *((f"views[{index}].filters", view.get("filters")) for index, view in enumerate(definition.get("views", []))),
@@ -1238,6 +1247,7 @@ def _model(document: dict[str, object], config: Config, context: Context, built:
     for note in notes:
         if note["frontmatter"].get("kind") == "quantity" and "value" in note["frontmatter"]:
             note["valueLabel"] = _quantity_label(note["frontmatter"])  # Its hover card shows it.
+    _check_tree_views(notes, context)
     inherited = _inherited_fields(document)
     return {
         "assets": context.assets.resources,
@@ -1278,6 +1288,23 @@ def _model(document: dict[str, object], config: Config, context: Context, built:
         "rowRecords": {key: record for record, key in context.row_keys.items()},
         "notes": [{key: value for key, value in note.items() if key != "record"} for note in notes],
     }
+
+
+def _check_tree_views(notes: list[dict[str, object]], context: Context) -> None:
+    """Refuse a tree view whose parent property links notes in a cycle, naming the view's field and
+    the cycle's notes (generic-tables.md, Tree view). It reads every note that carries the property,
+    as a fence's filters select its rows only in the page."""
+    by_slug = {note["slug"]: note for note in notes}
+    for source, place, prop in context.tree_views:
+        parents = {slug: [parent for parent in linked_slugs(note["frontmatterHtml"].get(prop, ""))
+                          if parent in by_slug]
+                   for slug, note in by_slug.items()}
+        cycle = parent_cycle(parents)
+        if cycle is not None:
+            names = " -> ".join(str(by_slug[slug].get("sourcePath") or slug) for slug in cycle)
+            raise InputError(source, place, f"links notes in a cycle, which no tree can show: {names}",
+                             f"Change the {prop} property of one of these notes so the cycle opens; see "
+                             "obs-html's generic-tables.md, Tree view")
 
 
 def _inherited_fields(document: dict[str, object]) -> dict[tuple[str, str], dict[str, object]]:

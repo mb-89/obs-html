@@ -15,6 +15,13 @@
                 return;
             }
             if (node.nodeType !== 1 || node.hidden || node.matches("button.disclosure-toggle, svg")) return;
+            // part progress {
+            // A progress bar holds no text; it counts as the width of a few digits, its least width.
+            if (node.matches("progress")) {
+                lines[lines.length - 1] += "00000 ";
+                return;
+            }
+            // } part progress
             if (node.matches("input, textarea")) {
                 editor ||= node;
                 String(node.value).split("\n").forEach((line, index) => {
@@ -237,6 +244,89 @@
     const cellControls = "input, textarea, select, [data-property-editor]";
 
     // } part table-rows-one-line
+    // part tree-view {
+    // A tree view's rows (obsHtml.tree; generic-tables.md, Tree view): the view's rows and each row's
+    // parents' keys, in their written order, in; out, each row under its first parent that is a row of
+    // the view, with its depth, and right after it an "also under" row for each later parent, keyed
+    // apart, which is the same note (alsoOf), names the first parent (alsoUnder) and holds no children.
+    // A parent that would close a cycle (rows laid live after the build's check) is no parent. Each row
+    // out is marked tree, so the reader's filter keeps its ancestors (tables.js, withTreeAncestors).
+    const treeRows = (rows, parentsOf) => {
+        const keys = new Set(rows.map(row => row.key));
+        const first = new Map();
+        const closes = (row, parent) => {
+            for (let key = parent; key; key = first.get(key)) if (key === row.key) return true;
+            return false;
+        };
+        const candidates = new Map(rows.map(row => {
+            const parents = [...new Set(parentsOf(row) || [])].filter(key => key !== row.key && keys.has(key));
+            const allowed = [];
+            parents.forEach(parent => {
+                if (first.has(row.key) || allowed.length) {
+                    if (!closes(row, parent)) allowed.push(parent);
+                    return;
+                }
+                if (!closes(row, parent)) {
+                    first.set(row.key, parent);
+                    allowed.push(parent);
+                }
+            });
+            return [row.key, allowed];
+        }));
+        const depths = new Map();
+        const depth = key => {
+            if (!depths.has(key)) depths.set(key, first.has(key) ? depth(first.get(key)) + 1 : 0);
+            return depths.get(key);
+        };
+        return rows.flatMap(row => {
+            const [parent = "", ...later] = candidates.get(row.key);
+            return [{...row, parentKey: parent, depth: depth(row.key), tree: true}, ...later.map(other => ({
+                ...row, key: `${row.key}\u0000also\u0000${other}`, parentKey: other, depth: depth(other) + 1,
+                tree: true, alsoUnder: parent, alsoOf: row.key,
+            }))];
+        });
+    };
+    // The rows a filter keeps in a tree: the kept rows and their ancestors, in the rows' order.
+    const keepAncestors = (rows, kept) => {
+        const keys = new Set(kept.map(row => row.key));
+        return retainMatchesAndAncestors(rows, {empty: false, match: row => keys.has(row.key)});
+    };
+    // Type-ahead: the labels of the shown rows, the focused row's index and the characters typed in;
+    // out, the index of the next row whose label starts with them, case aside, wrapping round, where a
+    // word of several characters may stay on the focused row; -1 where none does.
+    const typeAheadIndex = (labels, current, text) => {
+        const word = text.toLocaleLowerCase();
+        const start = word.length > 1 ? current : current + 1;
+        for (let step = 0; step < labels.length; step++) {
+            const index = (((start + step) % labels.length) + labels.length) % labels.length;
+            if (String(labels[index]).toLocaleLowerCase().startsWith(word)) return index;
+        }
+        return -1;
+    };
+
+    // } part tree-view
+    // part progress {
+    // A progress cell (obsHtml.progress; generic-tables.md, Progress): the note's value and, for a
+    // count, its total in (undefined for a fraction, null for a total the note lacks); out, the bar's
+    // value and maximum with the value as text, or null where the value cannot show as a bar.
+    const progressReading = (value, total) => {
+        const finite = number => typeof number === "number" && Number.isFinite(number);
+        if (!finite(value)) return null;
+        if (total === undefined) {
+            return value >= 0 && value <= 1 ? {value, max: 1, text: `${Math.round(value * 100)}%`} : null;
+        }
+        if (!finite(total) || total <= 0 || value < 0 || value > total) return null;
+        return {value, max: total, text: `${value} of ${total}`};
+    };
+    // The bar's tone: the state's value and the success and error lists in; success or error where the
+    // value, read as its text, is listed, else active.
+    const progressTone = (state, success = [], error = []) => {
+        if (state === undefined || state === null) return "active";
+        const text = String(state);
+        return success.includes(text) ? "success" : error.includes(text) ? "error" : "active";
+    };
+
+    // } part progress
     const render = ({
         key, columns: initialColumns, availableColumns = initialColumns, fieldCatalog, rows,
         views = [], activeView = 0, onViewChange,
@@ -245,7 +335,7 @@
             document.querySelector("[data-artifact-data]").textContent,
         )[compact ? "tableCompactColumnMinimumPixels" : "tableColumnMinimumPixels"],
         showEmptyDetailTabs = false, /* part empty-groups { */showEmptyGroups = false, /* } part empty-groups *//* part table-rows-one-line { */rowsOneLine = false, /* } part table-rows-one-line */screenPageBreaks = true,
-        initialRowKeys, onRowKeysChange,/* part passing-rows { */ passing, initialPassingOpen = false, onPassingChange,/* } part passing-rows *//* part live-source { */ live,/* } part live-source *//* part detail-comments { */ rowNote,/* } part detail-comments */
+        initialRowKeys, onRowKeysChange,/* part passing-rows { */ passing, initialPassingOpen = false, onPassingChange,/* } part passing-rows *//* part live-source { */ live,/* } part live-source *//* part detail-comments { */ rowNote,/* } part detail-comments *//* part tree-view { */ tree = false,/* } part tree-view */
         columnSizing, detailFontSize = JSON.parse(
             document.querySelector("[data-artifact-data]").textContent,
         ).tableDetailFontSizePoints,
@@ -419,6 +509,14 @@
         const head = document.createElement("thead");
         const body = document.createElement("tbody");
         table.append(columnGroup, head, body);
+        // part tree-view {
+        // A tree view is a treegrid whose rows take focus (generic-tables.md, Tree view).
+        if (tree) {
+            table.setAttribute("role", "treegrid");
+            if (views[activeView]) table.setAttribute("aria-label", views[activeView]);
+            shell.dataset.tree = "";
+        }
+        // } part tree-view
         scroller.append(table);
         const footer = document.createElement("footer");
         footer.className = "data-table-footer";
@@ -676,6 +774,72 @@
         let rowGroupParents = new WeakMap();
         let activeGroupRows = [];
         let suppressHeaderClick = false;
+        // part tree-view {
+        // The tree's one tab stop and its keys (generic-tables.md, Tree view; the WAI-ARIA APG
+        // treegrid): the focused row's key, and the type-ahead's word with the time of its last character.
+        let treeFocusKey = "";
+        let typedWord = {word: "", at: -Infinity};
+        const shownTreeRows = () => [...body.querySelectorAll(":scope > tr[data-row-key]")].filter(row => !row.hidden);
+        const treeRowLevel = row => Number(row.getAttribute("aria-level"));
+        const setTreeStop = (current) => shownTreeRows().forEach(row => { row.tabIndex = row === current ? 0 : -1; });
+        const focusTreeRow = (row) => {
+            if (!row) return;
+            treeFocusKey = row.dataset.rowKey;
+            setTreeStop(row);
+            row.focus();
+        };
+        if (tree) {
+            shell.addEventListener("obs-table-change", () => {
+                const rows = shownTreeRows();
+                setTreeStop(rows.find(row => row.dataset.rowKey === treeFocusKey) || rows[0]);
+            });
+            body.addEventListener("focusin", event => {
+                const row = event.target.closest?.("tr[data-row-key]");
+                if (!row || row.parentElement !== body) return;
+                treeFocusKey = row.dataset.rowKey;
+                setTreeStop(row);
+            });
+            body.addEventListener("keydown", event => {
+                const row = event.target;
+                if (!row.matches?.("tr[data-row-key]") || row.parentElement !== body ||
+                    event.ctrlKey || event.metaKey || event.altKey) return;
+                const rows = shownTreeRows();
+                const index = rows.indexOf(row);
+                const level = treeRowLevel(row);
+                const open = row.getAttribute("aria-expanded");
+                const toggle = () => {
+                    const key = row.dataset.rowKey;
+                    row.querySelector(".data-table-tree-toggle")?.click();
+                    focusTreeRow(shownTreeRows().find(other => other.dataset.rowKey === key));
+                };
+                if (event.key === "ArrowDown") focusTreeRow(rows[index + 1]);
+                else if (event.key === "ArrowUp") focusTreeRow(rows[index - 1]);
+                else if (event.key === "Home") focusTreeRow(rows[0]);
+                else if (event.key === "End") focusTreeRow(rows.at(-1));
+                else if (event.key === "ArrowRight") {
+                    if (open === "false") toggle();
+                    else if (open === "true" && rows[index + 1] && treeRowLevel(rows[index + 1]) > level) {
+                        focusTreeRow(rows[index + 1]);
+                    }
+                } else if (event.key === "ArrowLeft") {
+                    if (open === "true") toggle();
+                    else focusTreeRow(rows.slice(0, index).findLast(other => treeRowLevel(other) < level));
+                } else if (event.key.length === 1 && event.key !== " ") {
+                    const labels = rows.map(other =>
+                        other.querySelector(".data-table-tree-value")?.textContent.trim() ?? "");
+                    let word = event.timeStamp - typedWord.at < 500 ? typedWord.word + event.key : event.key;
+                    let found = typeAheadIndex(labels, index, word);
+                    if (found < 0 && word.length > 1) {
+                        word = event.key;
+                        found = typeAheadIndex(labels, index, word);
+                    }
+                    typedWord = {word, at: event.timeStamp};
+                    focusTreeRow(rows[found]);
+                } else return;
+                event.preventDefault();
+            });
+        }
+        // } part tree-view
         let visibleRows = baseRows;
         // part passing-rows {
         // The rows the table lists: every row the filters keep, or, while folded, those that do not pass.
@@ -1313,6 +1477,14 @@
             const showDetails = !hasChildren && hasDetails(item);
             const isExpanded = hasChildren
                 ? expanded.has(item.key) : expandedDetails.has(item.key);
+            // part tree-view {
+            if (tree) {
+                row.setAttribute("aria-level", String((item.depth || 0) + 1));
+                if (hasChildren) row.setAttribute("aria-expanded", String(isExpanded));
+                row.tabIndex = item.key === treeFocusKey ? 0 : -1;
+                if (item.alsoUnder !== undefined) row.dataset.alsoUnder = item.alsoUnder;
+            }
+            // } part tree-view
             // part table-rows-one-line {
             // An open row shows its cells in full: a parent opened to its children, a row with its details
             // shown, a row opened through the disclosure a cut gave it or revealed for a hit.
@@ -1373,6 +1545,15 @@
                 // } part table-rows-one-line
                 if (column.render) column.render(item, target);
                 else target.append(String(item.values[column.key] ?? ""));
+                // part tree-view {
+                // A later parent's row names the first parent, under which the note holds its children.
+                if (tree && index === 0 && item.alsoUnder !== undefined) {
+                    const also = document.createElement("span");
+                    also.className = "data-table-also-under";
+                    also.textContent = `also under ${item.alsoUnderLabel ?? ""}`.trim();
+                    target.append(" ", also);
+                }
+                // } part tree-view
                 // part table-rows-one-line {
                 if (rowsOneLine && !column.fixed) clampBoxes(target);
                 // } part table-rows-one-line
@@ -1763,7 +1944,7 @@
                 }
             });
             updateViewportHeight();
-            count.textContent = `${visibleRows.length} of ${baseRows.length} items`;
+            count.textContent = `${visibleRows/* part tree-view { */.filter(row => row.alsoUnder === undefined)/* } part tree-view */.length} of ${baseRows/* part tree-view { */.filter(row => row.alsoUnder === undefined)/* } part tree-view */.length} items`;
             // part passing-rows {
             if (passing && !passingOpen) {
                 count.textContent = `${listedRows().length} of ${foldPassingRows(baseRows, passing.match).listed.length} items`;
@@ -2030,5 +2211,5 @@
         };
     };
 
-    globalThis.obsDataTable = {render, fitStaticTable, compareGroupLabels/* part empty-groups { */, emptyGroupLabels/* } part empty-groups *//* part passing-rows { */, foldPassingRows, passingCaption/* } part passing-rows *//* part detail-fields { */, chosenDetailEntries, hiddenDetailFields, shownRowText/* } part detail-fields *//* part table-rows-one-line { */, isCut, rowCutToggle/* } part table-rows-one-line */};
+    globalThis.obsDataTable = {render, fitStaticTable, compareGroupLabels/* part empty-groups { */, emptyGroupLabels/* } part empty-groups *//* part passing-rows { */, foldPassingRows, passingCaption/* } part passing-rows *//* part detail-fields { */, chosenDetailEntries, hiddenDetailFields, shownRowText/* } part detail-fields *//* part table-rows-one-line { */, isCut, rowCutToggle/* } part table-rows-one-line *//* part tree-view { */, treeRows, keepAncestors, typeAheadIndex/* } part tree-view *//* part progress { */, progressReading, progressTone/* } part progress */};
 })();

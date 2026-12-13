@@ -552,6 +552,20 @@ neither shows as a column nor groups by; a `field: value` term still reads every
 note's own result, its page, is unchanged. Omitted, an opened row
 shows every field as before; its code ships only in an artifact with a view that sets it
 ([[architecture#Rendering and runtime]]).
+`tree: {parent: <property>}` under a table view's `obsHtml` shows the view as a tree, each note
+under the notes its property links to ([[generic-tables#Tree view]], provisional: SE's decision O6).
+`parent` is a nonblank property name and the only key; any other value fails the view's validation
+at `views[i].obsHtml.tree`, and a cycle of parent links fails the build at
+`views[i].obsHtml.tree.parent`. Omitted, the view is a table as before; its code ships only in an
+artifact with a view that sets it ([[architecture#Rendering and runtime]]).
+`properties.<field>.obsHtml.progress` presents the property as a progress bar
+([[generic-tables#Progress]], provisional: SE's decision O5): `{}` for a fraction from 0 to 1,
+`{total: <property or whole number above 0>}` for a count of that total, and optionally
+`state: <property>` with `success: [<value>, ...]` and `error: [<value>, ...]`, lists of 1 to 50
+nonblank texts, for the bar's tone. No other key is allowed. It cannot be combined with `icon`,
+`icons`, `reference`, `editable`, `leadingLines` or `linkProperty`; `success` or `error` without
+`state`, and `state` with neither, fail at their field. Its code ships only in an artifact with a
+property that sets it.
 `screenPageBreaks: false` under the view's `obsHtml` keeps the current table page,
 including expanded details, together on one variable-height HTML sheet. This is a
 screen pagination hint, not text `nowrap` or a change to row pagination. PDF retains
