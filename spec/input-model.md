@@ -50,7 +50,7 @@ contains no front-page titles, labels or opening mode of its own.
 ```yaml
 obsHtml:
   appearance: system         # or light, dark
-  layout: paged              # or scrolling, screens
+  layout: paged              # or scrolling, screens, app
   heading: cover             # or compact
   pages:
     - {page: cover}
@@ -66,7 +66,8 @@ obsHtml:
   during the session; that choice is not saved as the next opening's state.
   [[artifact-ui#Styling]] owns the appearances and their look.
 - `layout` chooses the view every opening starts in: `paged` (paper sheets), `scrolling`
-  (continuous reading) or `screens` (one chapter per screen). Readers can still switch during
+  (continuous reading), `screens` (one chapter per screen) or `app` (the top-level chapters as
+  tabs, [[artifact-ui#App]]). Readers can still switch during
   the session; that choice is not saved as the next opening's state. It replaces the removed
   `artifact.reading.paged` setting.
 
@@ -74,6 +75,8 @@ obsHtml:
   decisions that each fit one screen; use `paged` for a document that is read and printed as
   pages. Without `layout`, a manifest whose listed chapters all ask for a bless opens in
   `screens` and any other in `paged`; [[artifact-ui#Screens]] owns that rule and the view.
+  Use `app` for a page that is a user interface rather than a document, such as a cockpit whose
+  chapters are its views; `app` is never a default.
 - `heading` presents the cover metadata at the top of Home. `cover` (default) is the title box,
   which `pages` can also place as the title sheet.
 

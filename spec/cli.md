@@ -280,6 +280,32 @@ browser too, and Claude Code and Copilot take the same path. It is a subcommand 
 option, as the other operations are, because it runs until answers arrive instead of returning a
 result. Through the core, `obs-document --serve` reaches it after the build.
 
+## Serving live
+
+Provisional, from SE's UI direction (decision O2, 13 Dec 2026, not yet walked by a person).
+
+`obs-html serve ARTIFACT --live MANIFEST` serves ARTIFACT as `obs-html serve` does and keeps it
+current with the vault of MANIFEST, the manifest note it was built from. The page side is
+[[artifact-ui#Live connection]].
+
+- **Watch:** it reads the files below MANIFEST's folder every `execution.serveLivePollMilliseconds`;
+  hidden files and folders, ARTIFACT and `answers.json` are not watched. A change rebuilds once a
+  read finds the files as the read before it did, so a save of several files is one build.
+- **Rebuild:** the core of this environment parses the vault into a Document
+  (`python -m obs.document --source MANIFEST`, without `--execute-commands`), and obs-html renders it
+  over ARTIFACT, which it replaces at once, as `--build-own-spec` runs the core. It builds ARTIFACT
+  once when it starts, so ARTIFACT need not exist, and a first build that fails fails the command.
+  A later build that fails names the core's message on stderr and in a comment line of the stream
+  (`: build failed: ...`), which a browser ignores; ARTIFACT stays as it was and no event is sent.
+- **Events:** the URL it prints carries an `obs-live` token beside `obs-answers`, the same token;
+  `GET /obs-events?obs-live=<token>` answers a `text/event-stream`, and a request without the token
+  is refused (403). Each build sends one event, its id the count of builds sent: `rows` where the
+  new artifact's data differs from the one served before only in the values of notes' front-matter
+  fields (the same notes, each with the same field names), else `rebuilt`. A client that reconnects
+  with a `Last-Event-ID` older than the latest build gets `rebuilt` at once: it missed a build.
+- `--live` serves until stopped, so `--wait` and `--timeout` do not combine with it.
+- Through the core, `obs-document --serve` does not pass `--live`; that needs a change of the core.
+
 ## PowerShell callers
 
 The CLI writes diagnostics, such as warnings, to stderr; uv adds progress lines there,

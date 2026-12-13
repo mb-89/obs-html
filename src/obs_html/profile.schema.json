@@ -6,7 +6,7 @@
   "additionalProperties": true,
   "properties": {
     "appearance": {"enum": ["system", "light", "dark"]},
-    "layout": {"enum": ["paged", "scrolling", "screens"]},
+    "layout": {"enum": ["paged", "scrolling", "screens", "app"]},
     "heading": {"enum": ["cover", "compact"]},
     "cssSnippets": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "query": {

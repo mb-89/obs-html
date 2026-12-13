@@ -1312,6 +1312,69 @@ example deck (`spec/examples/bless-deck`) opens in screens by this rule.
 - The feature `screens` (`features.py`) ships only in an artifact that opens in screens, with
   its canary (`canaries/screens.js`), which reports a host that gives the page no viewport.
 
+## App
+
+Provisional, from SE's UI direction (decision O1, 13 Dec 2026, not yet walked by a person): a UI
+is not a document, so an artifact can open as an app.
+
+`obsHtml.layout: app` ([[input-model#Artifact presentation profile]]) is [[#Screens]] without the
+walk: each chapter at the reader's full width with no page frame, cover, running header, footer or
+page number, and Home opens the first chapter. It has no default: only a declared layout opens an
+app.
+
+- **Views are tabs:** the top-level chapters of the reading order are tabs in the top band, after
+  the breadcrumbs, as the [WAI-ARIA APG tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
+  has them: a `tablist` named "Views", one `tab` per chapter with `aria-selected`, and the chapter
+  shown as the `tabpanel` the selected tab labels. The tab list is one tab stop: the selected tab
+  takes focus, the arrow keys move to the previous and next tab and select it (automatic
+  activation), and Home and End the first and last; selecting a tab opens its chapter. The tab of
+  the open chapter, or of its top-level ancestor, is selected. It reuses the tab control of a
+  table's detail and a decision figure: its look and its keys.
+- **Children stay in the breadcrumbs:** a tab's own children are reached through the breadcrumbs'
+  chooser under it, as in every other layout.
+- **No walk:** no chapter arrows, no swipe and no arrow-key walk between chapters; the tabs and the
+  breadcrumbs move. The manifest's title does not show in the band, where the tabs take its room;
+  it stays Home's tooltip and the page's title.
+- **On a narrow band** the tab list scrolls sideways inside the band and keeps the selected tab in
+  view; nothing else in the band moves.
+- **A filter** hides the tab of a chapter that neither matches nor holds a match.
+- **Show as pages** switches to the paged view, the document view of the same content, without the
+  tabs; switching it off returns to the app. Printing prints as [[#Screens]] does.
+- An app's tabs ship with the feature `screens` (`features.py`), whose layout an app shares, and
+  act only in an app: a feature ships with the Documents its condition names, and the feature
+  fixture, which every feature must be shown on, opens in screens.
+
+### Live connection
+
+Provisional, from SE's UI direction (decision O2, 13 Dec 2026): server first, else standalone, with
+the smallest protocol another server can repeat.
+
+An app connects to the server that served it where `obs-html serve --live` did
+([[cli#Serving live]]): its address carries an `obs-live` token over http, as `obs-answers` marks a
+page `obs-html serve` serves. The page then opens a
+[server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html) stream,
+`/obs-events?obs-live=<token>` on its own origin, and the browser reconnects by itself with the
+last event's id.
+
+- **The band says which:** an item at the band's end, a `status`, reads "Live" while the stream is
+  open, "Reconnecting" while the browser retries, and "Standalone" where no server served the page
+  live or the server refused the token. Standalone, the page works with the data it carries, as
+  every artifact does. Screens connect the same way where a server served them live; there the
+  item shows only then, as a deck read as a file is no user interface that could be live.
+- **`rows`** lays changed front-matter fields over the notes: its data is
+  `{"generation": {...}, "changes": [{"slug": "<note>", "fields": {...}, "fieldsHtml": {...}}]}`.
+  Tables, cards, filters and property editors show the new values at once, the tab and the scroll
+  stay, and the laid fields are the served build's, not the reader's: they raise no changed-HTML
+  notice. A change the page cannot lay (an unknown note) is taken as `rebuilt`.
+- **`rebuilt`** reloads the page from the server. The reload keeps the tab and the chapter's place
+  (the address), the chapter's scroll and the global filter, which the page carries over in its
+  session storage, and the bless drafts, which live there already. A page that holds changes of the
+  reader's that a reload would lose (the changed-HTML notice: comments, property edits) does not
+  reload by itself: the band's item becomes the button "Reload", which reloads on the reader's
+  word.
+- The feature `live` (`features.py`) ships in an artifact that opens in screens or as an app; its
+  canary decides whether the page was served live, and stays silent where it was not.
+
 ## Internal-link previews
 
 - Internal note links across prose, tables, breadcrumbs, and navigation share a delayed

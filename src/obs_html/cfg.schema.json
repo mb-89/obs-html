@@ -23,7 +23,8 @@
       "additionalProperties": false,
       "required": [
         "renderedCheckTimeoutSeconds",
-        "serveAnswersMaxBytes"
+        "serveAnswersMaxBytes",
+        "serveLivePollMilliseconds"
       ],
       "properties": {
         "renderedCheckTimeoutSeconds": {
@@ -37,6 +38,12 @@
           "minimum": 2,
           "maximum": 16777216,
           "description": "Largest answers payload obs-html serve accepts in one POST, in bytes."
+        },
+        "serveLivePollMilliseconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 60000,
+          "description": "How often obs-html serve --live reads the vault's files for a change, in milliseconds."
         }
       }
     },

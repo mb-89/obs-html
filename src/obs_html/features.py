@@ -195,8 +195,9 @@ def _bless(model: dict, _trusted_runtime: bool) -> bool:
 
 
 def _screens(model: dict, _trusted_runtime: bool) -> bool:
-    """The artifact opens in screens (artifact-ui.md, Screens; render.py, _layout)."""
-    return model["reading"]["layout"] == "screens"
+    """The artifact opens in screens, or as an app, which shares screens' layout (artifact-ui.md, Screens
+    and App; render.py, _layout)."""
+    return model["reading"]["layout"] in {"screens", "app"}
 
 
 def _source_archive(model: dict, _trusted_runtime: bool) -> bool:
@@ -315,8 +316,12 @@ FEATURES: tuple[Feature, ...] = (
                      "Send's short confirmation under the top band (artifact-ui.md, Dock menu: the notice "
                      "center's passing line)", _bless, (), option=("reading", "briefNoticeMilliseconds")),)),
     Feature("screens", "an artifact that opens in screens (obsHtml.layout, or a deck whose chapters all ask "
-            "for a bless): the band's title and position (artifact-ui.md, Screens)", _screens, ("screens.js",),
-            styles=("screens.css",)),
+            "for a bless) or as an app (obsHtml.layout: app), which shares screens' layout: the band's title, and "
+            "an app's top-level chapters as tabs in the band without the walk (artifact-ui.md, Screens and App)",
+            _screens, ("screens.js", "app.js"), styles=("screens.css", "app.css")),
+    Feature("live", "an artifact that opens in screens or as an app: the live connection to obs-html serve --live "
+            "and the band's live, reconnecting or standalone (artifact-ui.md, Live connection)", _screens,
+            ("live.js",)),
     Feature("popups", "a guided card, a note a link opens as context, or a trusted runtime",
             _floating_window, ("guided-card.js",), base_styles=("popups.css",), parts=(
                 Part("style-sync", "a guided card's window on a page that carries local themes: the window "

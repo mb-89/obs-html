@@ -311,7 +311,7 @@ def _render(options: argparse.Namespace, config) -> None:
 
 
 def _write_artifact(document: dict, options: argparse.Namespace, config, destination: Path | None,
-                    local_themes: bool) -> None:
+                    local_themes: bool, quiet: bool = False) -> None:
     """Render ``document`` and write it to ``destination``, a PDF for a .pdf name; with --check, nothing.
     ``SOURCE_DATE_EPOCH``, where set, is the build's instant (spec/architecture.md, Build time). With
     ``local_themes`` the page carries the build machine's local themes (spec/configuration.md, Local themes)."""
@@ -359,6 +359,8 @@ def _write_artifact(document: dict, options: argparse.Namespace, config, destina
         existing = None if fixed is not None else _read_existing(destination)  # A fixed instant keeps only the same bytes.
         if existing is None or not same_artifact_content(artifact, existing):
             _write_if_changed(destination, artifact.encode("utf-8"))
+    if quiet:  # obs-html serve --live, whose stdout is its URL (serve.py).
+        return
     print(f"Generated {destination}.")
     publish = live_publish(document)
     if publish is not None and destination.suffix.lower() != ".pdf":
@@ -434,6 +436,29 @@ def _build_own_spec(options: argparse.Namespace, config) -> None:
         sys.stderr.write(result.stderr)  # The core's diagnostics, printed once.
         options.vault_root = str(vault)
         _write_artifact(_read_document(document), options, config, options.build_own_spec, local_themes=False)
+
+
+def live_build(manifest: Path, artifact: Path, config_path: Path | None) -> None:
+    """Build ``artifact`` from the vault of ``manifest`` for obs-html serve --live (cli.md, Serving live):
+    the core of this environment parses the vault into a Document, without running its command fences,
+    and this adapter renders it over ``artifact``, as --build-own-spec runs the core. A failure of
+    either names --live and the cause; ``artifact`` stays as it was."""
+    with tempfile.TemporaryDirectory(prefix="obs-html-live-") as work:
+        document = Path(work) / "document.json"
+        result = subprocess.run([sys.executable, "-m", "obs.document", "--source", str(manifest), "--document",
+                                 str(document)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if result.returncode:
+            raise InputError(serve.PROG, "--live", f"the core could not build {manifest}:\n{result.stderr.strip()}",
+                             "Correct the vault; the next change builds again")
+        sys.stderr.write(result.stderr)  # The core's diagnostics, printed once.
+        options = build_parser().parse_args([str(document), str(artifact), "--vault-root", str(manifest.parent),
+                                             *(["--config", str(config_path)] if config_path else [])])
+        try:
+            _write_artifact(_read_document(document), options, load_config(config_path), artifact,
+                            local_themes=True, quiet=True)
+        except InputError as error:
+            raise InputError(serve.PROG, "--live", f"obs-html could not render {manifest}: {error}",
+                             "Correct the vault; the next change builds again") from error
 
 
 def _attach_source(options: argparse.Namespace) -> None:

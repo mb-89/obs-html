@@ -588,6 +588,8 @@ def _deck(*asks: bool, layout: str | None = None) -> dict:
     ((True, True), "paged", "paged"),
     ((True, True), "scrolling", "scrolling"),
     ((False,), "screens", "screens"),
+    ((False,), "app", "app"),
+    ((True, True), "app", "app"),
 ])
 def test_a_manifest_whose_chapters_all_ask_for_a_bless_opens_in_screens_unless_it_declares_a_layout(
         asks, layout, opens) -> None:

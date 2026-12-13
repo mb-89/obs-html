@@ -612,8 +612,10 @@
         menuButton.setAttribute("aria-expanded", String(open));
     };
 
-    // Artifact-ui.md "Screens": the screens walk has no Home; Home opens its first chapter.
+    // Artifact-ui.md "Screens": the screens walk has no Home; Home opens its first chapter. An app
+    // shares that (artifact-ui.md, App) and has no walk at all.
     const screensWalk = () => document.documentElement.classList.contains("screens-mode");
+    const appView = () => document.documentElement.classList.contains("app-mode");
     const walkIndices = () => screensWalk()
         ? visibleIndices.filter((index) => chapters[index].generated !== "home")
         : visibleIndices;
@@ -727,6 +729,7 @@
         if (!start || !touch) return;
         const across = touch.clientX - start.x, down = touch.clientY - start.y;
         if (Math.abs(across) < artifactData.reading.swipePixels || Math.abs(across) < 2 * Math.abs(down)) return;
+        if (appView()) return;
         stepButtons.find((button) => Number(button.dataset.step) === (across < 0 ? 1 : -1))?.click();
     }, {passive: true});
     let previousScrollTop = chapterScroll.scrollTop;
@@ -2303,6 +2306,8 @@
                 (item) => item.removeAttribute("open"),
             );
         }
+        // Artifact-ui.md "App": an app has no walk; its tabs and breadcrumbs move.
+        if (appView()) return;
         if (event.key === "ArrowLeft" && !event.target.matches("input, textarea")) {
             stepButtons.find((button) => button.dataset.step === "-1")?.click();
         }
@@ -2445,6 +2450,54 @@
             if (changes[0].fields.length === 1) detail.field = changes[0].fields[0];
         }
         document.dispatchEvent(new CustomEvent("obs-canonical-property-change", {detail}));
+        setFilter(activeFilter);
+        return true;
+    };
+    // Artifact-ui.md "Live connection": a server's rows lay front-matter fields over the notes as
+    // the served build has them. They are the build's, not the reader's: a page that held no change
+    // of the reader's takes the build's generation and still holds none. False where a change names
+    // no note of the page, so the caller reloads instead.
+    const layLiveRows = (event) => {
+        const changes = Array.isArray(event?.changes) ? event.changes : [];
+        const isMap = value => value !== null && typeof value === "object" && !Array.isArray(value);
+        const known = change => isMap(change) && typeof change.slug === "string" && isMap(change.fields) &&
+            (change.fieldsHtml === undefined || isMap(change.fieldsHtml)) &&
+            notesBySlug.get(change.slug) && !notesBySlug.get(change.slug).generated &&
+            isMap(notesBySlug.get(change.slug).frontmatter);
+        if (!changes.length || !changes.every(known)) return false;
+        document.dispatchEvent(new CustomEvent("obs-live-rows-laying"));
+        beforeContentChange();
+        const clean = contentBaselines.has(contentSignature());
+        changes.forEach(({slug, fields, fieldsHtml = {}}) => {
+            const note = notesBySlug.get(slug);
+            const nextNote = {...note, frontmatter: {...note.frontmatter}, frontmatterHtml: {...(note.frontmatterHtml || {})}};
+            Object.entries(fields).forEach(([field, value]) => {
+                nextNote.frontmatter[field] = value;
+                if (typeof fieldsHtml[field] === "string") nextNote.frontmatterHtml[field] = fieldsHtml[field];
+                else delete nextNote.frontmatterHtml[field];
+            });
+            note.frontmatter = nextNote.frontmatter;
+            note.frontmatterHtml = nextNote.frontmatterHtml;
+            const record = recordsBySlug.get(slug);
+            const nextRecord = makeRecord(nextNote);
+            if (record.fields.review !== undefined) {
+                nextRecord.fields.review = record.fields.review;
+                nextRecord.filterAttributes.review = record.fields.review;
+            }
+            Object.assign(record, nextRecord);
+        });
+        const timestamp = event.generation?.timestamp ?? artifactData.document.generation?.timestamp;
+        if (clean) contentBaselines.set(contentSignature(), timestamp);
+        recordContentChange();
+        refreshQueryFields();
+        canonicalRevision += 1;
+        cachedContentTableRows = undefined;
+        subjectContentCache = new WeakMap();
+        cachedDocumentMetadataRows = undefined;
+        cachedArtifactTableRows = undefined;
+        document.dispatchEvent(new CustomEvent("obs-canonical-property-change", {detail: {
+            live: true, changes: changes.map(({slug, fields}) => ({slug, fields: Object.keys(fields)})),
+        }}));
         setFilter(activeFilter);
         return true;
     };
@@ -2830,6 +2883,7 @@
         setFilter,
         commitProperty,
         commitCanonicalProjection,
+        layLiveRows,
         registerApplication,
         validateApplicationRuntime,
         dispatchApplicationAction,
@@ -2887,5 +2941,8 @@
             .filter((record) => !record.generated),
         navigationChapters: () => visibleIndices.map((index) => chapterRecords[index])
             .filter(record => record.generated !== "home"),
+        // The reading order's chapters, filtered or not, Home left out, each with its depth (app.js).
+        contentsChapters: () => chapters.filter(chapter => chapter.generated !== "home")
+            .map(({slug, title, depth}) => ({slug, title, depth})),
     };
 })();

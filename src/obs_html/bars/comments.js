@@ -1613,7 +1613,18 @@
         updateReviewMode();
     });
 
-    document.addEventListener("obs-canonical-property-change", () => {
+    // Artifact-ui.md "Live connection": rows a server lays are the served build's, not the reader's;
+    // a page that held no unsaved change before them holds none after them.
+    let liveRebase = false;
+    document.addEventListener("obs-live-rows-laying", () => {
+        liveRebase = savedArtifactSnapshot !== null && !isDirty() && !isArtifactDirty();
+    });
+    document.addEventListener("obs-canonical-property-change", (event) => {
+        if (event.detail?.live && liveRebase) {
+            savedSnapshot = currentSnapshot();
+            savedArtifactSnapshot = currentArtifactSnapshot();
+        }
+        liveRebase = false;
         const slugs = new Set(globalThis.obsArtifact.records.map((record) => record.slug));
         reviewItemsCache.forEach((_, slug) => {
             if (!slugs.has(slug)) reviewItemsCache.delete(slug);

@@ -11,6 +11,12 @@ naming its field and the remedy, on stderr and in the response; the server keeps
 is written to ``answers.json`` beside the artifact atomically (a temporary file, then a replace).
 With ``--wait`` the command prints the payload on stdout, one JSON line, and exits 0; it fails
 naming ``--timeout`` when none arrives in time.
+
+With ``--live MANIFEST`` (spec/cli.md, Serving live) the command builds ARTIFACT from the vault of
+MANIFEST when it starts, then watches the vault's files from its own thread and rebuilds on a change
+(obs_html.cli.live_build). Each build that changes the artifact is one server-sent event at
+``/obs-events``, behind the ``obs-live`` token, the same token as ``obs-answers``: ``rows`` where only
+notes' front-matter values changed, else ``rebuilt``; a failed build is a comment line of the stream.
 """
 from __future__ import annotations
 
@@ -28,6 +34,7 @@ from pathlib import Path
 from typing import Sequence
 from urllib.parse import parse_qs, quote, urlsplit
 
+from obs_html.artifact_data import decode_artifact_data
 from obs_html.config import load_config
 from obs_html.errors import InputError, Parser, warn
 
@@ -35,7 +42,12 @@ PROG = "obs-html serve"
 HOST = "127.0.0.1"
 ANSWERS = "answers.json"
 PARAMETER = "obs-answers"
+LIVE = "obs-live"
+EVENTS = "/obs-events"
 OWNER = "spec/capabilities/answers.md"
+LIVE_OWNER = "spec/cli.md, Serving live"
+HEARTBEAT_SECONDS = 15
+"""How often an idle event stream carries a comment line, so a proxy or the browser keeps it open."""
 
 EPILOG = f"""Serving answers:
   Serves ARTIFACT and the files beside it on {HOST} only and prints the URL to open, its first
@@ -49,9 +61,19 @@ EPILOG = f"""Serving answers:
   The answers payload is one JSON object of at most execution.serveAnswersMaxBytes bytes
   (--config FILE merges over the packaged cfg.json); {OWNER} owns its contract.
 
+Serving live:
+  --live MANIFEST builds ARTIFACT from the vault of MANIFEST, its manifest note, when it starts and
+  again on each change of the vault's files (read every execution.serveLivePollMilliseconds; hidden
+  files, ARTIFACT and {ANSWERS} are not watched), through the core of this environment without
+  running command fences. The URL carries an {LIVE} token; the page reads server-sent events at
+  {EVENTS}?{LIVE}=TOKEN: rows where only notes' front-matter values changed, else rebuilt. A
+  build that fails is named on stderr and ARTIFACT stays. It serves until stopped, so it takes no
+  --wait. {LIVE_OWNER} owns it.
+
 Examples:
   obs-html serve artifact.html --wait --timeout 3600
   obs-html serve artifact.html --port 8765
+  obs-html serve app.html --live vault/manifest.md
 
 Exit status:
   0: an answers payload arrived (--wait), or the server was stopped; 2: invalid options, a port in
@@ -68,6 +90,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Exit after the first answers payload, printing it to stdout as JSON.")
     parser.add_argument("--timeout", type=float, metavar="S", help="With --wait: fail after S seconds without answers.")
     parser.add_argument("--config", type=Path, help="Settings JSON merged over the packaged cfg.json.")
+    parser.add_argument("--live", type=Path, metavar="MANIFEST",
+                        help="Build ARTIFACT from this manifest's vault and rebuild it on each change, telling the page.")
     return parser
 
 
@@ -87,7 +111,13 @@ def main(argv: Sequence[str]) -> int:
 
 
 def _serve(options: argparse.Namespace) -> int:
-    if not options.artifact.is_file():
+    if options.live is not None:
+        if not options.live.is_file():
+            raise InputError(PROG, "--live", f"{options.live} is no file", "Name the vault's manifest note")
+        if options.wait:
+            raise InputError(PROG, "--wait", "cannot be combined with --live, which serves until stopped",
+                             "Drop --wait, or drop --live")
+    elif not options.artifact.is_file():
         raise InputError(PROG, "ARTIFACT", f"{options.artifact} is no file", "Name a built HTML artifact")
     if not 0 <= options.port <= 65535:
         raise InputError(PROG, "--port", f"{options.port} is no port", "Give a port from 1 to 65535, or drop --port")
@@ -98,6 +128,12 @@ def _serve(options: argparse.Namespace) -> int:
                          "Give the seconds to wait, for example --timeout 600")
     config = load_config(options.config)
     artifact = options.artifact.resolve()
+    live = None
+    if options.live is not None:
+        from obs_html.cli import live_build  # cli imports this module.
+        manifest = options.live.resolve()
+        live = _Live(manifest, artifact, lambda: live_build(manifest, artifact, options.config))
+        live.build()
     token = secrets.token_urlsafe(16)
     arrived: list[dict] = []
     done = threading.Event()
@@ -108,18 +144,23 @@ def _serve(options: argparse.Namespace) -> int:
             done.set()
 
     handler = functools.partial(_Handler, directory=str(artifact.parent), artifact=artifact, token=token,
-                                limit=config.serve_answers_max_bytes, received=received)
+                                limit=config.serve_answers_max_bytes, received=received, live=live)
     try:
         server = _Server((HOST, options.port), handler)
     except OSError as error:
         raise InputError(PROG, "--port", f"{options.port} cannot be served on {HOST} ({error.strerror or error})",
                          "Name a free port with --port, or drop --port to take any free one") from error
     url = f"http://{HOST}:{server.server_address[1]}/{quote(artifact.name)}?{PARAMETER}={token}"
+    if live is not None:
+        url += f"&{LIVE}={token}"
     print(url, flush=True)
     print(f"{PROG}: open {url} in a browser; answers go to {artifact.parent / ANSWERS}.", file=sys.stderr, flush=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
+        if live is not None:
+            live.watch(thread, config.serve_live_poll_milliseconds / 1000)
+            return 0
         if not options.wait:
             thread.join()
             return 0
@@ -129,19 +170,176 @@ def _serve(options: argparse.Namespace) -> int:
     except KeyboardInterrupt:
         return 0
     finally:
+        if live is not None:
+            live.stop()
         server.shutdown()
         server.server_close()
     print(json.dumps(arrived[0], ensure_ascii=True), flush=True)
     return 0
 
 
+class _Live:
+    """The vault a live server watches, its builds and the events they sent (spec/cli.md, Serving live).
+
+    ``watch`` runs in the command's own thread; each request for the events reads ``messages`` under
+    ``changed``, so every client gets each message once, in order."""
+
+    def __init__(self, manifest: Path, artifact: Path, build) -> None:
+        self.manifest, self.artifact, self._build = manifest, artifact, build
+        self.changed = threading.Condition()
+        self.messages: list[str] = []
+        self.builds = 0
+        self.stopping = False
+
+    def build(self) -> None:
+        """The first build, when the command starts: a failure fails the command."""
+        self._build()
+
+    def watch(self, server: threading.Thread, interval: float) -> None:
+        """Read the vault every ``interval`` seconds while the server runs; a change builds once a read
+        finds the files as the read before it did."""
+        seen, pending = self._files(), False
+        while server.is_alive():
+            server.join(interval)
+            files = self._files()
+            if files != seen:
+                seen, pending = files, True
+            elif pending:
+                pending = False
+                self._rebuild()
+
+    def stop(self) -> None:
+        with self.changed:
+            self.stopping = True
+            self.changed.notify_all()
+
+    def _files(self) -> dict[str, tuple[int, int]]:
+        """Each watched file below the manifest's folder: its change time and size."""
+        root, found = self.manifest.parent, {}
+        skipped = {self.artifact, self.artifact.parent / ANSWERS}
+        for folder, folders, names in os.walk(root):
+            folders[:] = [name for name in folders if not name.startswith(".")]
+            for name in names:
+                path = Path(folder) / name
+                if name.startswith(".") or path in skipped:
+                    continue
+                try:
+                    status = path.stat()
+                except OSError:
+                    continue
+                found[str(path.relative_to(root))] = (status.st_mtime_ns, status.st_size)
+        return found
+
+    def _rebuild(self) -> None:
+        before = _read(self.artifact)
+        try:
+            self._build()
+        except InputError as error:
+            warn(error)
+            self._send(f": build failed: {' '.join(str(error).split())}\n\n")
+            return
+        event = _event(before, _read(self.artifact))
+        if event is not None:
+            self.builds += 1
+            kind, data = event
+            self._send(_message(self.builds, kind, data))
+
+    def _send(self, message: str) -> None:
+        with self.changed:
+            self.messages.append(message)
+            self.changed.notify_all()
+
+    def stream(self, write, last_event_id: str | None) -> None:
+        """Write the events to one client until it leaves or the server stops: first a ``rebuilt`` where
+        its ``Last-Event-ID`` is older than the latest build, then each new message as it comes."""
+        with self.changed:
+            seen = len(self.messages)
+            builds = self.builds
+        write("retry: 2000\n: open\n\n")
+        if last_event_id is not None and last_event_id.isdigit() and int(last_event_id) < builds:
+            write(_message(builds, "rebuilt", {}))
+        while True:
+            with self.changed:
+                self.changed.wait_for(lambda: self.stopping or len(self.messages) > seen, HEARTBEAT_SECONDS)
+                if self.stopping:
+                    return
+                fresh, seen = self.messages[seen:], len(self.messages)
+            write("".join(fresh) or ": keep\n\n")
+
+
+def _read(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+
+
+def _message(build: int, kind: str, data: dict) -> str:
+    return f"id: {build}\nevent: {kind}\ndata: {json.dumps(data, ensure_ascii=False, separators=(',', ':'))}\n\n"
+
+
+def _event(before: str | None, after: str | None) -> tuple[str, dict] | None:
+    """What a build tells the page: None where the artifact's data did not change, ``rows`` where only
+    the values of notes' front-matter fields did (the same notes, each with the same field names), else
+    ``rebuilt``."""
+    try:
+        old, new = decode_artifact_data(before or ""), decode_artifact_data(after or "")
+    except InputError:
+        return "rebuilt", {}
+
+    def rest(model: dict) -> str:
+        document = {key: value for key, value in model.get("document", {}).items() if key != "generation"}
+        notes = [{key: value for key, value in note.items() if key not in {"frontmatter", "frontmatterHtml"}}
+                 for note in model.get("notes", [])]
+        return json.dumps({**model, "document": document, "notes": notes}, sort_keys=True)
+
+    if rest(old) != rest(new):
+        return "rebuilt", {}
+    changes = []
+    for previous, note in zip(old["notes"], new["notes"]):
+        before_fields, fields = previous.get("frontmatter") or {}, note.get("frontmatter") or {}
+        if not isinstance(fields, dict) or not isinstance(before_fields, dict) or fields.keys() != before_fields.keys():
+            return "rebuilt", {}
+        changed = {name: value for name, value in fields.items() if value != before_fields[name]}
+        if changed:
+            html = note.get("frontmatterHtml") or {}
+            changes.append({"slug": note["slug"], "fields": changed,
+                            "fieldsHtml": {name: html[name] for name in changed if name in html}})
+    if not changes:
+        return None
+    return "rows", {"generation": new.get("document", {}).get("generation", {}), "changes": changes}
+
+
 class _Handler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, artifact: Path, token: str, limit: int, received, **kwargs) -> None:
-        self.artifact, self.token, self.limit, self.received = artifact, token, limit, received
+    def __init__(self, *args, artifact: Path, token: str, limit: int, received, live: _Live | None = None,
+                 **kwargs) -> None:
+        self.artifact, self.token, self.limit, self.received, self.live = artifact, token, limit, received, live
         super().__init__(*args, **kwargs)
 
     def log_message(self, *_args) -> None:
         pass
+
+    def do_GET(self) -> None:
+        address = urlsplit(self.path)
+        if self.live is None or address.path != EVENTS:
+            return super().do_GET()
+        if parse_qs(address.query).get(LIVE) != [self.token]:
+            refusal = _Refused(403, LIVE, "is missing or not this server's token",
+                               "Open the page at the URL obs-html serve --live printed")
+            return self._answer(refusal.status, {"error": str(refusal)})
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+        def write(text: str) -> None:
+            self.wfile.write(text.encode("utf-8"))
+            self.wfile.flush()
+
+        try:
+            self.live.stream(write, self.headers.get("Last-Event-ID"))
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # The page left; the browser reconnects where it still wants the events.
 
     def do_POST(self) -> None:
         try:

@@ -1,0 +1,52 @@
+/* App (features.py, app; artifact-ui.md, App): screens without the walk. screens.css lays the screen
+   out; the tabs reuse the look of the table detail's tab control (base.css, .data-table-detail-tabs)
+   and scroll sideways inside the band where it is narrow. */
+.app-mode .chapter-nav-zone,
+.app-mode .screens-title {
+    display: none;
+}
+
+.app-mode {
+    --chapter-nav-width: 0.75rem;
+}
+
+.app-tabs {
+    align-self: flex-end;
+    border-block-end: 0;
+    flex: 3 1 0;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.app-tabs [role="tab"] {
+    flex: 0 0 auto;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-tabs[hidden],
+.app-tabs [role="tab"][hidden] {
+    display: none;
+}
+
+/* The live connection's item at the band's end (live.js; artifact-ui.md, Live connection): plain
+   text in the interface font, or the Reload key where a newer build waits for the reader's word. */
+.live-status {
+    align-self: center;
+    color: var(--color-text-muted);
+    flex: 0 0 auto;
+    font: 0.75rem/1 var(--font-interface);
+    white-space: nowrap;
+}
+
+.live-status[hidden] {
+    display: none;
+}
+
+.live-status[data-live-status="live"] {
+    color: var(--color-text);
+}

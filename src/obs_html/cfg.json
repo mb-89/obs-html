@@ -3,7 +3,8 @@
   "schemaVersion": 1,
   "execution": {
     "renderedCheckTimeoutSeconds": 120,
-    "serveAnswersMaxBytes": 1048576
+    "serveAnswersMaxBytes": 1048576,
+    "serveLivePollMilliseconds": 500
   },
   "timings": {
     "relativeThreshold": 0.5,

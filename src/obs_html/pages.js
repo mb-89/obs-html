@@ -971,7 +971,8 @@
         chapter.hidden = false;
         screen.hidden = !enabled;
         root.classList.toggle("paged-mode", enabled);
-        root.classList.toggle("screens-mode", !enabled && data.reading.layout === "screens");
+        root.classList.toggle("screens-mode", !enabled && ["screens", "app"].includes(data.reading.layout));
+        root.classList.toggle("app-mode", !enabled && data.reading.layout === "app");
         const toggle = document.querySelector("[data-pages-toggle]");
         if (toggle) toggle.checked = enabled;
         if (enabled) renderScreen();
