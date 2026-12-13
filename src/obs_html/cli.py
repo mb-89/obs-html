@@ -138,8 +138,9 @@ PDF operations:
   execution.renderedCheckTimeoutSeconds.
 
 Serving answers:
-  obs-html serve ARTIFACT [--port N] [--wait] [--timeout S] serves a built artifact on 127.0.0.1
-  and takes its reader's answers; obs-html serve --help is its reference.
+  obs-html serve ARTIFACT [--port N] [--wait] [--timeout S] [--live MANIFEST] serves a built
+  artifact on 127.0.0.1 and takes its reader's answers; with --live it builds the artifact from the
+  vault and rebuilds it on each change, telling the page. obs-html serve --help is its reference.
 
 Timings:
   --timings prints "Timing: STAGE SECONDS s" for each stage the call ran, then its total.
