@@ -323,9 +323,12 @@ class _Handler(http.server.SimpleHTTPRequestHandler):
         address = urlsplit(self.path)
         if self.live is None or address.path != EVENTS:
             return super().do_GET()
-        if parse_qs(address.query).get(LIVE) != [self.token]:
-            refusal = _Refused(403, LIVE, "is missing or not this server's token",
+        try:
+            if parse_qs(address.query).get(LIVE) != [self.token]:
+                raise _Refused(403, LIVE, "is missing or not this server's token",
                                "Open the page at the URL obs-html serve --live printed")
+        except _Refused as refusal:
+            warn(refusal)
             return self._answer(refusal.status, {"error": str(refusal)})
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
