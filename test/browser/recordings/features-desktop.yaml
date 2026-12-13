@@ -16,7 +16,7 @@ steps:
   id: figures
 - open: chapter
   id: prose
-artifactDigest: sha256:5f6a6eaa559aa7f33a479f1977158cfbfc11aed2f637487e9022326b811f0caf
+artifactDigest: sha256:9d5bbc3277f343ee7e6c8097f6afb5cbf8741a863cf7b3bfea69e05dd896a381
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
