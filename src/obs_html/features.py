@@ -334,10 +334,11 @@ FEATURES: tuple[Feature, ...] = (
     Feature("bless", "a chapter that asks for a bless or a note with a property editor: the top band's verdict "
             "pill and keys, and Send (spec/capabilities/bless.md)", _answers, ("bless.js",),
             base_styles=("bless.css",), parts=(
-                Part("brief-notice", "a chapter that asks for a bless in an artifact built with "
-                     "artifact.reading.briefNoticeMilliseconds above 0: the notice center's passing line, "
-                     "Send's short confirmation under the top band (artifact-ui.md, Dock menu: the notice "
-                     "center's passing line)", _bless, (), option=("reading", "briefNoticeMilliseconds")),)),
+                Part("brief-notice", "a page with Send (a chapter that asks for a bless or a note with a property "
+                     "editor) in an artifact built with artifact.reading.briefNoticeMilliseconds above 0: the "
+                     "notice center's passing line, Send's short confirmation under the top band (artifact-ui.md, "
+                     "Dock menu: the notice center's passing line)", _answers, (),
+                     option=("reading", "briefNoticeMilliseconds")),)),
     Feature("screens", "an artifact that opens in screens (obsHtml.layout, or a deck whose chapters all ask "
             "for a bless) or as an app (obsHtml.layout: app), which shares screens' layout: the band's title, and "
             "an app's top-level chapters as tabs in the band without the walk (artifact-ui.md, Screens and App)",
