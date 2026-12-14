@@ -1215,20 +1215,29 @@
         return href && URL.canParse(href) && ["http:", "https:"].includes(new URL(href).protocol)
             ? new URL(href).href : undefined;
     };
-    const propertyEditor = (owner, field, presentation = {}) => {
-        const definition = owner?.editableProperties?.[field];
-        if (!definition) return null;
-        const singleLine = presentation.editor === "singleLine";
+    // A property editor's control: a native select of exactly its options for a choice (input-model.md,
+    // Reviewed copy; provisional, SE's UI direction O4), else a text box, one line where asked.
+    const editorControl = (definition, singleLine = false) => {
+        if (Array.isArray(definition.options)) {
+            const select = document.createElement("select");
+            select.append(...definition.options.map(option => new Option(option, option)));
+            return select;
+        }
         const editor = document.createElement(singleLine ? "input" : "textarea");
         if (singleLine) {
             editor.type = "text";
             editor.dataset.propertySingleLine = "";
-        }
+        } else editor.rows = 2;
+        editor.maxLength = definition.maxLength;
+        return editor;
+    };
+    const propertyEditor = (owner, field, presentation = {}) => {
+        const definition = owner?.editableProperties?.[field];
+        if (!definition) return null;
+        const editor = editorControl(definition, presentation.editor === "singleLine");
         editor.dataset.propertyEditor = "";
         editor.dataset.propertyNote = owner.slug;
         editor.dataset.propertyField = field;
-        editor.maxLength = definition.maxLength;
-        if (!singleLine) editor.rows = 2;
         editor.value = owner.frontmatter[field];
         editor.setAttribute("aria-label", definition.label);
         editor.dataset.hoverHelp = "Enter or leave the field to apply. Save reviewed HTML explicitly to retain changes.";
@@ -2570,13 +2579,11 @@
                 label.className = "property-editor";
                 const text = document.createElement("span");
                 text.textContent = definition.label;
-                const editor = document.createElement("textarea");
+                const editor = editorControl(definition);
                 editor.dataset.propertyEditor = "";
                 editor.dataset.propertyNote = note.slug;
                 editor.dataset.propertyField = node.field;
-                editor.maxLength = definition.maxLength;
                 editor.setAttribute("aria-label", definition.label);
-                editor.rows = 2;
                 label.append(text, editor);
                 parent.append(label);
                 return;
@@ -2831,6 +2838,10 @@
             typeof note.frontmatter[field] !== "string" || typeof value !== "string" ||
             value.length > definition.maxLength) {
             throw new Error("This property is not an enabled text editor or its text exceeds the declared limit.");
+        }
+        if (Array.isArray(definition.options) && !definition.options.includes(value)) {
+            throw new Error(`This property is a choice: ${JSON.stringify(value)} is none of its options ` +
+                `${JSON.stringify(definition.options)}. Choose one of them.`);
         }
         const branch = value.trim() ? "nonblank" : "blank";
         return commitCanonicalProjection([{

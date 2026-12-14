@@ -148,7 +148,8 @@
             },
             "writes": [
               "explanation"
-            ]
+            ],
+            "note": "one.md"
           },
           "children": [],
           "id": "property-editors-93d7ac83"
@@ -292,7 +293,8 @@
             },
             "writes": [
               "explanation"
-            ]
+            ],
+            "note": "two.md"
           },
           "children": [],
           "id": "property-editors-93d7ac83"
@@ -478,11 +480,11 @@
   "diagnostics": [
     {
       "level": "warning",
-      "message": "one.md:9: image without caption. Use a figure fence with kind: image, source: sample.svg and a caption; see input-model#Figure captions and references."
+      "message": "one.md:9: image without caption (image-caption). Use a figure fence with kind: image, source: sample.svg and a caption; see input-model#Figure captions and references."
     },
     {
       "level": "warning",
-      "message": "two.md:9: image without caption. Use a figure fence with kind: image, source: sample.svg and a caption; see input-model#Figure captions and references."
+      "message": "two.md:9: image without caption (image-caption). Use a figure fence with kind: image, source: sample.svg and a caption; see input-model#Figure captions and references."
     }
   ],
   "capabilities": [

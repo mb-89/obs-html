@@ -985,6 +985,10 @@ def _property_editor(node: dict[str, object], context: Context) -> str:
     if not isinstance(writes, list) or not writes or not all(isinstance(name, str) for name in writes):
         raise _stale(context, ["attrs", "writes"], "is missing or not a list of field names; the core "
                      "writes the fields a property editor may write there (obs capabilities/property-editors)")
+    note = node["attrs"].get("note")
+    if not isinstance(note, str) or not note:
+        raise _stale(context, ["attrs", "note"], "is missing or not the note's path; the core names the note "
+                     "whose field the editor edits there (obs capabilities/property-editors)")
     error = schema_error(list(PROPERTY_EDITOR.iter_errors(spec)), source, "obs-html's "
                          "property-editor.schema.json and obs capabilities/property-editors", prefix=fence)
     if error is not None:
@@ -999,16 +1003,33 @@ def _property_editor(node: dict[str, object], context: Context) -> str:
     if field in context.editable:
         raise InputError(source, f"{fence}.field", f"names {field!r}, which another property editor of the "
                          "note edits", "Keep one editor per field")
-    definition: dict[str, object] = {"label": spec["label"], "maxLength": limit, "writes": writes}
+    # The note's path for Send's edits and the value the build gave the field, from which an edit
+    # counts (spec/capabilities/bless.md, Contract; provisional, SE's UI direction O3).
+    definition: dict[str, object] = {"label": spec["label"], "maxLength": limit, "writes": writes,
+                                     "note": note, "built": context.frontmatter[field]}
     if "projection" in spec:  # The core enforces its rules (obs capabilities/property-editors).
         definition["projection"] = spec["projection"]
+    if "options" in spec:  # A choice; the core checks the options and the value (Options).
+        definition["options"] = spec["options"]
     context.editable[field] = definition
-    label = escape(spec["label"])
-    return ('<label class="property-editor">'
-            f"<span>{label}</span>"
-            f'<textarea data-property-editor data-property-note="{escape(context.chapter, quote=True)}" '
-            f'data-property-field="{escape(field, quote=True)}" maxlength="{limit}" '
-            f'aria-label="{escape(spec["label"], quote=True)}" rows="2"></textarea></label>\n')
+    attributes = (f'data-property-editor data-property-note="{escape(context.chapter, quote=True)}" '
+                  f'data-property-field="{escape(field, quote=True)}" aria-label="{escape(spec["label"], quote=True)}"')
+    recorded = ""
+    edit = node["attrs"].get("edit")
+    if isinstance(edit, dict) and isinstance(edit.get("value"), str):
+        # Built with answers: the committed edit, read-only under the editor; the vault keeps its value
+        # until the caller applies it (spec/input-model.md, Reviewed copy).
+        identifier = f"{context.chapter}--recorded-{_identifier(field)}"
+        attributes += f' aria-describedby="{escape(identifier, quote=True)}"'
+        recorded = (f'<span class="property-editor-recorded" id="{escape(identifier, quote=True)}" '
+                    f'data-property-recorded>Recorded answer: {escape(edit["value"])}</span>')
+    if "options" in spec:
+        options = "".join(f'<option value="{escape(option, quote=True)}">{escape(option)}</option>'
+                          for option in spec["options"])
+        control = f"<select {attributes}>{options}</select>"
+    else:
+        control = f'<textarea {attributes} maxlength="{limit}" rows="2"></textarea>'
+    return f'<label class="property-editor"><span>{escape(spec["label"])}</span>{control}{recorded}</label>\n'
 
 
 GUIDANCE_FIELDS = {"contents": "Contents", "motivation": "Motivation", "form": "Form", "sources": "Sources"}

@@ -18,7 +18,10 @@
    and artifact-ui.md the top band. A chapter's verdict, pick and comment are its draft, kept in
    session storage per deck and chapter version until a sink confirms the send (bless.md, Drafts);
    which were sent is kept in local storage per chapter version, so a sent verdict shows as sent
-   until its chapter changes. */
+   until its chapter changes.
+   Provisional (SE's UI direction, O3): Send also shows where a note has a property editor and carries
+   the edits committed in them, each field whose value differs from the build's and from the value last
+   sent (bless.md, Contract), so a page of editors alone has Send without the pill and the keys. */
 globalThis.obsBless = (() => {
   const LABELS = {bless: "Bless", decline: "Decline", ask: "Ask", pick: "Pick"};
   const GLYPHS = {bless: "✓", decline: "✗", ask: "?", pick: "⇄"};
@@ -84,6 +87,16 @@ globalThis.obsBless = (() => {
     try { globalThis.localStorage.setItem(sentKey(slug), JSON.stringify({version: requests.get(slug).version, verdict})); }
     catch (error) { globalThis.obsCapabilities?.fail("bless", `localStorage.setItem threw: ${error?.message || error}`); }
   };
+  // Each property editor's field: its slug, the note's path (the core's attrs.note) and where its
+  // edit counts from, the build's value, then the value last sent or a live rebuild laid (bless.md, Contract).
+  const editors = data.notes.filter(note => !note.generated).flatMap(note => Object.entries(note.editableProperties || {})
+    .map(([field, definition]) => ({slug: note.slug, field, note: definition.note, start: definition.built})));
+  const current = editor => (globalThis.obsArtifact?.records.find(record => record.slug === editor.slug)
+    ?? data.notes.find(note => note.slug === editor.slug)).frontmatter[editor.field];
+  /** The edits due: each editor's field whose value is not where it counts from, once per note and field. */
+  const edits = () => [...new Map(editors.filter(editor => current(editor) !== editor.start)
+    .map(editor => [JSON.stringify([editor.note, editor.field]),
+      {note: editor.note, field: editor.field, value: current(editor)}])).values()];
   const complete = verdict => Boolean(verdict?.verdict && (!NEEDS_COMMENT.has(verdict.verdict) || verdict.comment?.trim())
     && (verdict.verdict !== "pick" || verdict.pick));
   let active = null;
@@ -243,7 +256,7 @@ globalThis.obsBless = (() => {
   }
   function update() {
     const request = active && requests.get(active);
-    controls.hidden = !request && !asking.length;
+    controls.hidden = !request && !asking.length && !editors.length;
     pill.hidden = keys.hidden = !request;
     if (!request) closeEntry();
     else {
@@ -266,18 +279,26 @@ globalThis.obsBless = (() => {
     }
     const done = asking.filter(slug => complete(verdicts.get(slug))).length;
     const notes = asking.filter(slug => commented(verdicts.get(slug))).length;
-    send.hidden = !asking.length;
-    send.disabled = done + notes === 0;
-    send.textContent = `Send ${done}/${asking.length}${notes ? ` ✎${notes}` : ""}`;
-    send.setAttribute("aria-label", `Send ${done} of ${asking.length} verdicts${notes ? ` and ${count(notes, "comment")}` : ""}`);
+    const changed = edits().length;
+    send.hidden = !asking.length && !editors.length;
+    send.disabled = done + notes + changed === 0;
+    const changes = changed ? count(changed, "edit") : "";
+    send.textContent = asking.length
+      ? `Send ${done}/${asking.length}${notes ? ` ✎${notes}` : ""}${changes ? ` · ${changes}` : ""}`
+      : `Send${changes ? ` ${changes}` : ""}`;
+    const parts = [...(asking.length ? [`${done} of ${asking.length} verdicts`] : []),
+      ...(notes ? [count(notes, "comment")] : []), ...(changes ? [changes] : [])];
+    send.setAttribute("aria-label", ["Send", parts.join(" and ")].filter(Boolean).join(" "));
     send.title = send.getAttribute("aria-label");
   }
   const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+  /** Pure: a list in the reader's words, "a", "a and b", "a, b and c". */
+  const listed = parts => parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
   /** The payload: each complete verdict with its comment, the chapter's version and the reader's changes
       to its decision figures, and each other chapter's comment alone (bless.md, Contract). */
   function payload() {
-    const changes = globalThis.obsPugh?.readerState() ?? {};
-    return {verdicts: asking.filter(slug => complete(verdicts.get(slug)) || commented(verdicts.get(slug))).map(slug => {
+    const changes = globalThis.obsPugh?.readerState() ?? {}, due = edits();
+    const entries = asking.filter(slug => complete(verdicts.get(slug)) || commented(verdicts.get(slug))).map(slug => {
       const draft = verdicts.get(slug), version = requests.get(slug).version;
       const text = commented(draft) ? {comment: draft.comment.trim()} : {};
       if (!complete(draft)) return {chapter: slug, version, ...text};
@@ -288,44 +309,54 @@ globalThis.obsBless = (() => {
         .map(figure => [figure.anchor, {...accepted(figure), ...changes[figure.anchor]}]));
       return {chapter: slug, version, verdict: draft.verdict, ...text, ...(draft.pick ? {pick: draft.pick} : {}),
         ...(Object.keys(figures).length ? {figures} : {})};
-    })};
+    });
+    // verdicts where an entry is due, or where no edit is; edits where one is (bless.md, Contract).
+    return {...(entries.length || !due.length ? {verdicts: entries} : {}), ...(due.length ? {edits: due} : {})};
   }
   /** Pure: Send's entry, what was sent ("1 verdict and 2 comments") and, where the sink gives its name, where. */
   const sentRecord = (what, name) => `${what} sent${name ? ` to ${name}` : ""}.`;
   /** Pure: Send's entry where the sink failed, what was not sent and that it is kept, never the failure's
       message (answers.js gives that to the console). */
-  const unsentRecord = (what, kept) => `${what} were not sent. ${kept}`;
+  const unsentRecord = (what, were, kept) => `${what} ${were} not sent. ${kept}`;
   /** Say in the notice center what Send did (artifact-ui.md, Comments that are never lost). */
   const tell = (severity, title, detail) => {
     globalThis.obsNotices?.post({id: "bless-send", severity, title, details: [detail]});
   };
   async function sendVerdicts() {
-    const answers = payload();
-    if (!answers.verdicts.length) return;
-    const given = answers.verdicts.filter(entry => entry.verdict), notes = answers.verdicts.filter(entry => entry.comment);
-    const what = `${count(given.length, "verdict")} and ${count(notes.length, "comment")}`;
-    const kept = "Your verdicts and comments are kept in the deck; send again.";
+    const answers = payload(), entries = answers.verdicts ?? [], sentEdits = answers.edits ?? [];
+    if (!entries.length && !sentEdits.length) return;
+    const given = entries.filter(entry => entry.verdict), notes = entries.filter(entry => entry.comment);
+    const parts = [...(asking.length ? [count(given.length, "verdict"), count(notes.length, "comment")] : []),
+      ...(sentEdits.length ? [count(sentEdits.length, "edit")] : [])];
+    const what = listed(parts), were = parts.length === 1 && /^1 /.test(parts[0]) ? "was" : "were";
+    const kept = !sentEdits.length ? "Your verdicts and comments are kept in the deck; send again."
+      : asking.length ? "Your verdicts, comments and edits are kept in the deck; send again."
+        : "Your edits are kept in the page; send again.";
     send.disabled = true;
     try {
       const result = await globalThis.obsArtifact.sendAnswers(answers);
       if (result.sink === "text") {
-        tell("warning", "Not sent", `Sending is not available here, so ${what} were not sent. ${kept}`);
+        tell("warning", "Not sent", `Sending is not available here, so ${what} ${were} not sent. ${kept}`);
         return;
       }
       // The sink confirmed: what it took is sent, and its drafts are cleared.
       for (const entry of given) writeSent(entry.chapter, entry);
-      for (const entry of answers.verdicts) store(entry.chapter);
-      if (answers.verdicts.some(entry => entry.chapter === active)) { comment.value = ""; closeEntry(); }
+      for (const entry of entries) store(entry.chapter);
+      if (entries.some(entry => entry.chapter === active)) { comment.value = ""; closeEntry(); }
+      // A sent edit counts from its sent value: it is due again only where the reader changes it.
+      for (const edit of sentEdits) {
+        editors.filter(editor => editor.note === edit.note && editor.field === edit.field).forEach(editor => { editor.start = edit.value; });
+      }
       // Plain words: where the sink gives its name, it says where; never a file, command or sink id.
       tell("information", "Sent", sentRecord(what, result.name));
       // part brief-notice {
       globalThis.obsNotices?.brief(globalThis.obsNoticeBrief.sent(result.name));
       // } part brief-notice
-      for (const entry of answers.verdicts) document.dispatchEvent(new CustomEvent("obs-bless-change",
+      for (const entry of entries) document.dispatchEvent(new CustomEvent("obs-bless-change",
         {detail: {chapter: entry.chapter, verdict: null}}));
     } catch {
       // answers.js shows the payload as text and says in plain words where it did not get to.
-      tell("error", "Not sent", unsentRecord(what, kept));
+      tell("error", "Not sent", unsentRecord(what, were, kept));
     } finally {
       update();
     }
@@ -334,6 +365,17 @@ globalThis.obsBless = (() => {
   const asks = anchor => Boolean(chapterOf(anchor));
 
   document.querySelector("[data-top-band-end]").prepend(controls);
+  // An edit counts or stops counting as the reader commits; a live rebuild's rows are the build's, so
+  // the fields they lay count from their new value (artifact-ui.md, Live connection).
+  document.addEventListener("obs-canonical-property-change", ({detail}) => {
+    if (detail?.live) {
+      for (const {slug, fields} of detail.changes) {
+        editors.filter(editor => editor.slug === slug && fields.includes(editor.field))
+          .forEach(editor => { editor.start = current(editor); });
+      }
+    }
+    update();
+  });
   document.addEventListener("obs-chapter-change", ({detail}) => {
     active = detail.slug;
     closeEntry();

@@ -144,7 +144,8 @@
               "status",
               "accepted",
               "outputs"
-            ]
+            ],
+            "note": "finding.md"
           },
           "children": [],
           "id": "property-editors-b6e5cdd4"

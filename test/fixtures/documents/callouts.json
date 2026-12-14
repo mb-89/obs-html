@@ -297,7 +297,12 @@
     }
   ],
   "semanticResources": [],
-  "diagnostics": [],
+  "diagnostics": [
+    {
+      "level": "warning",
+      "message": "guide.md:8: external link https://example.org outside a reference note (external-link). Create a reference note with url: https://example.org and link it instead; see input-model#Reference notes and link text."
+    }
+  ],
   "capabilities": [
     "callouts",
     "chapter-inclusion",

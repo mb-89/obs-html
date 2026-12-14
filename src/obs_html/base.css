@@ -410,7 +410,8 @@ div.embed > .embed-source a {
 }
 
 .property-editor textarea,
-textarea[data-property-editor] {
+textarea[data-property-editor],
+select[data-property-editor] {
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     color: var(--color-text);
@@ -418,6 +419,19 @@ textarea[data-property-editor] {
     padding: 0.5rem;
     resize: vertical;
     width: 100%;
+}
+
+/* A choice editor is as wide as its options, not the column (input-model.md, Reviewed copy). */
+select[data-property-editor] {
+    justify-self: start;
+    resize: none;
+    width: auto;
+}
+
+/* The committed edit an answered artifact records, read-only under its editor. */
+.property-editor-recorded {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
 }
 
 input[data-property-single-line] {

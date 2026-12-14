@@ -1959,7 +1959,8 @@
             },
             "writes": [
               "status"
-            ]
+            ],
+            "note": "references.md"
           },
           "children": [],
           "id": "property-editors-72bb738d"
@@ -6156,7 +6157,24 @@
     }
   ],
   "semanticResources": [],
-  "diagnostics": [],
+  "diagnostics": [
+    {
+      "level": "warning",
+      "message": "tables.md:55: hand-written table in a template-controlled note (query-table). Render it from notes with a base fence of a table view; see input-model#Query lists and tables."
+    },
+    {
+      "level": "warning",
+      "message": "prose.md:6: external link https://example.org/ outside a reference note (external-link). Create a reference note with url: https://example.org/ and link it instead; see input-model#Reference notes and link text."
+    },
+    {
+      "level": "warning",
+      "message": "prose.md:15: hand-written list in a template-controlled note (query-list). Render it from notes with a base fence of a list view; see input-model#Query lists and tables."
+    },
+    {
+      "level": "warning",
+      "message": "prose.md:18: hand-written list in a template-controlled note (query-list). Render it from notes with a base fence of a list view; see input-model#Query lists and tables."
+    }
+  ],
   "capabilities": [
     "attachments",
     "bases",

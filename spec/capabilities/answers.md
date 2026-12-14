@@ -32,9 +32,10 @@ The first that applies takes the payload:
    under the title "Answers: sending is not available here", and its words say only "Copy the
    answers and hand them over.", naming no command or bundle.
 
-The feature ships only where the Document has a chapter that asks for a bless, as the feature
-`bless` does ([[capabilities/bless]]), whose Send hands its payload here; an artifact without one
-carries neither the sinks nor the canary.
+The feature ships only where the Document has a chapter that asks for a bless or, provisionally
+(14 Dec 2026, SE's UI direction, decision O3), a note with a property editor, as the feature
+`bless` does ([[capabilities/bless]]), whose Send hands its payload here; an artifact with
+neither carries neither the sinks nor the canary.
 
 The feature's canary (`canaries/answers.js`, registered as `answers` in `features.py`) decides
 whether the local server is reachable: the URL `obs-html serve` prints carries its `obs-answers`

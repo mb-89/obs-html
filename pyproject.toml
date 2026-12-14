@@ -26,7 +26,9 @@ obs-html-inspect = "obs_html.pdf_inspect:main"
 # The core release this adapter is built and tested against: it reads the core's schemas, its Document
 # contract, as the obs package's data, and imports no core module. The tests read the core's checkout
 # at the same tag beside this repository, ../obs (docs/maintaining.md "Core").
-obs = { git = "https://github.com/mb-89/obs", tag = "v10.4.0" }
+# Provisional (SE's UI direction, O3 and O4): the core's branch claude/se-ui-provisional, not a tag;
+# the pin goes back to a tag before any release.
+obs = { git = "https://github.com/mb-89/obs", branch = "claude/se-ui-provisional" }
 
 [dependency-groups]
 dev = [

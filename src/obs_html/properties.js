@@ -24,7 +24,8 @@
         }
     });
     document.addEventListener("keydown", event => {
-        if (event.target.matches?.("[data-property-editor]") && event.key === "Enter" && !event.shiftKey) {
+        if (event.target.matches?.("textarea[data-property-editor], input[data-property-editor]") &&
+                event.key === "Enter" && !event.shiftKey) {
             event.preventDefault();
             event.target.blur();
         }

@@ -14,7 +14,8 @@ Reader: whoever builds a deck of chapters that ask for a bless, reads the answer
 changes this feature.
 
 The feature `bless` (`features.py`) ships only in an artifact whose Document has a chapter that
-asks for a bless, and so does the answer sink, the feature `answers` ([[capabilities/answers]]).
+asks for a bless or a note with a property editor, and so does the answer sink, the feature
+`answers` ([[capabilities/answers]]).
 [[artifact-ui#Bless verdicts]] owns what the reader sees; this note owns what Send hands over.
 
 ## Contract
@@ -41,6 +42,16 @@ writes it and `obs-document --answers` reads it back, so the answered artifact i
   winner they give ([[artifact-ui#Decision figures]]). A Bless accepts each decision figure's
   winner, so it carries every one of the chapter's figures with at least its `winner`, changed or
   not, and the answer's record names that option, "Blessed B · Artifact".
+- Provisional, 14 Dec 2026 (SE's UI direction, decision O3; not yet walked by the person):
+  `edits` holds the edits committed in property editors
+  ([[input-model#Reviewed copy]]), one per note and field, each `note` (the editor's
+  `attrs.note`), `field` (its `attrs.spec.field`) and `value` (the field's text as it stands):
+  `{note: "settings/run.md", field: "state", value: "done"}`. A field counts while its value
+  differs from the build's and from the value last sent ([[artifact-ui#Bless verdicts]]); only
+  the edited field goes, since the caller applies the projection it selects. The payload holds
+  `verdicts` where an entry is due and `edits` where an edit is, so a page of editors alone sends
+  `{edits: [...]}`. Edits keep no draft of their own: they are the page's canonical data, kept
+  as every property edit is, in a saved reviewed copy.
 - `bless.js` keeps which verdicts were sent in browser storage, per chapter and version; the
   feature's canary (`canaries/bless.js`) reports a host that refuses it, where a sent verdict
   shows as unsent after a reload.

@@ -1224,6 +1224,14 @@ disabled until one is complete or a comment is written, and hands one payload to
 the answer sink ([[capabilities/answers]]); [[capabilities/bless]] owns its fields. A sent
 verdict shows as sent until its chapter's version changes.
 
+Provisional, 14 Dec 2026 (SE's UI direction, decision O3; not yet walked by the person): Send
+also shows, on every chapter, where a note has a property editor ([[input-model#Reviewed copy]]),
+and it also sends the edits committed in them: "Send 1/2 · 2 edits" where a chapter asks, "Send 2
+edits" where none does, and "Send" alone, disabled, before any edit. An edit counts while its
+field's value differs from the value the build gave it and from the value last sent; a confirmed
+send takes the sent values as the new start, a live rebuild's rows take the build's. The pill and
+the verdict keys stay where a chapter asks.
+
 A chapter whose answer the build carries (`obs-document --answers`) shows it read-only under
 its heading: the verdict, the picked option, the comment and the reader's changes, rulings and
 tripwires; its pill reads "· recorded" and it has no keys. An outdated answer shows the same way,

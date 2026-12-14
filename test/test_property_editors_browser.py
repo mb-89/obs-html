@@ -17,7 +17,8 @@ from documents import chapter, document as build, heading, node, paragraph
 
 pytestmark = pytest.mark.dom
 EDITOR = node("property-editors", source="version: 1\nfield: explanation\nlabel: Explanation\n",
-              spec={"version": 1, "field": "explanation", "label": "Explanation"}, writes=["explanation"])
+              spec={"version": 1, "field": "explanation", "label": "Explanation"}, writes=["explanation"],
+              note="one.md")
 TABLE = {"obs": {"records": "note"}, "views": [{"type": "table", "order": ["identifier", "explanation"]}]}
 
 # Chromium offers the save picker on a file page; without it the artifact's save is a download.
@@ -110,7 +111,7 @@ def test_the_runtime_commits_only_the_fields_the_notes_editors_declare(tmp_path,
     every other field, protected or not, and every field of a note without an editor."""
     spec = {"version": 1, "field": "explanation", "label": "Explanation",
             "projection": {"blank": {"status": "finding"}, "nonblank": {"status": "explained"}}}
-    editor = node("property-editors", source="", spec=spec, writes=["explanation", "status"])
+    editor = node("property-editors", source="", spec=spec, writes=["explanation", "status"], note="one.md")
     fields = {"explanation": "Original", "status": "explained", "identifier": "one", "title": "One"}
     source = build("Edits", chapter("one", "One", heading(1, "One"), editor, metadata=fields),
                    chapter("two", "Two", heading(1, "Two"), metadata=dict(fields)),

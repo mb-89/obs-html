@@ -995,6 +995,23 @@ Fresh artifacts keep authored defaults. Table-local filter, grouping, sorting, p
 expansion and edited base definitions remain session-only in this bounded contract.
 
 Enter or leaving the editor commits text; query fields and metadata caches are refreshed.
+
+Provisional, 14 Dec 2026 (SE's UI direction, decision O4; not yet walked by the person): an
+editor whose `attrs.spec` holds `options` (obs capabilities/property-editors, Options) is a
+choice: it renders as a native `select` with exactly those options, in their order, in place of
+the text box, wherever the editor shows (in the note and in a table's editable cell). Choosing an
+option commits it as Enter commits text; the runtime refuses a value outside the options as it
+refuses one over `maxLength`. The core checks the options and the note's value when it builds
+the Document, so the adapter adds no check of its own beyond its schema
+(`property-editor.schema.json`, which mirrors the core's `propertyEditor`).
+
+Provisional, 14 Dec 2026 (decision O3): an edit committed in an editor is also an edit to send.
+Each note's editors carry the core's `attrs.note`, the note's vault-relative path, and the value
+the build gave the field; [[capabilities/bless#Contract]] owns how Send hands the committed
+edits to the answer sink. A node built with answers carries the committed edit as `attrs.edit`
+(obs input-model, Answers): the editor keeps the note's value, the vault's, and shows under it,
+read-only, "Recorded answer: <value>", since obs never writes the vault and the caller applies
+the edit.
 Saved copies replace the artifact data island from the canonical model, not rendered inputs.
 Markdown and HTML are never interpreted in
 edited text; stale per-property rendered metadata is invalidated.

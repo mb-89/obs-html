@@ -194,6 +194,12 @@ def _bless(model: dict, _trusted_runtime: bool) -> bool:
     return any("bless" in note for note in model["notes"])
 
 
+def _answers(model: dict, trusted_runtime: bool) -> bool:
+    """A chapter asks for a bless, or a note has a property editor, whose committed edits Send hands over
+    (spec/capabilities/bless.md, Contract; provisional, SE's UI direction O3)."""
+    return _bless(model, trusted_runtime) or any(note.get("editableProperties") for note in model["notes"])
+
+
 def _screens(model: dict, _trusted_runtime: bool) -> bool:
     """The artifact opens in screens, or as an app, which shares screens' layout (artifact-ui.md, Screens
     and App; render.py, _layout)."""
@@ -322,10 +328,12 @@ FEATURES: tuple[Feature, ...] = (
                 Part("source-archive", "a source archive (obs-document --embed-source): Download source ZIP "
                      "and Attach source ZIP to PDF, with the PDF library", _source_archive, ("archive.js",)),)),
     Feature("clipboard", "always: the Comments bar offers Copy comments", _always),
-    Feature("answers", "a chapter that asks for a bless: the page hands a reader's answers to a sink "
-            "(obsArtifact.sendAnswers; spec/capabilities/answers.md)", _bless, ("answers.js",)),
-    Feature("bless", "a chapter that asks for a bless: the top band's verdict pill and keys, and Send "
-            "(spec/capabilities/bless.md)", _bless, ("bless.js",), base_styles=("bless.css",), parts=(
+    Feature("answers", "a chapter that asks for a bless or a note with a property editor: the page hands a "
+            "reader's answers to a sink (obsArtifact.sendAnswers; spec/capabilities/answers.md)", _answers,
+            ("answers.js",)),
+    Feature("bless", "a chapter that asks for a bless or a note with a property editor: the top band's verdict "
+            "pill and keys, and Send (spec/capabilities/bless.md)", _answers, ("bless.js",),
+            base_styles=("bless.css",), parts=(
                 Part("brief-notice", "a chapter that asks for a bless in an artifact built with "
                      "artifact.reading.briefNoticeMilliseconds above 0: the notice center's passing line, "
                      "Send's short confirmation under the top band (artifact-ui.md, Dock menu: the notice "

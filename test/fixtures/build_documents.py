@@ -967,10 +967,13 @@ the commit it runs from, which no committed file can hold, and this build runs w
 MACHINE_FIELDS = {("sourceArchive", "build"): FIXTURE_BUILD}
 """Each Document field that holds the build machine's state (its paths, times or commits), by its
 JSON path, with the value a committed fixture carries instead; ``normalised`` sets them."""
-DIAGNOSED = {"document", "complete", "artifact-change"}
+DIAGNOSED = {"document", "complete", "artifact-change", "callouts", "features", "filled"}
 """The vaults whose Document keeps its diagnostics: those name vault notes only, never the build
 machine's folders, which the build checks. complete and artifact-change keep the interim vaults'
-images alone in their paragraphs, which the core's figure lint warns about."""
+images alone in their paragraphs, which the core's figure lint warns about. callouts, features and
+filled keep what the core's style lint (obs input-model, obs#916) warns about and never refuses: an
+external link outside a reference note, and the hand-written lists and pipe table of a
+template-controlled note, which the feature fixture needs for pipe-tables and templates."""
 
 
 # Runs in the core's environment, with the core's one network read refused: builds the capability

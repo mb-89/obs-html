@@ -144,8 +144,9 @@ CASES = {
     "printing": ([plain()], []),
     "downloads": ([plain()], []),
     "clipboard": ([plain()], []),
-    "answers": ([with_bless()], [plain()]),
-    "bless": ([with_bless()], [plain(), with_figure("pugh", PUGH)]),
+    # Provisional (SE's UI direction, O3): Send and its sinks ship with a property editor too.
+    "answers": ([with_bless(), fixture("property-editor-projection")], [plain()]),
+    "bless": ([with_bless(), fixture("property-editor-projection")], [plain(), with_figure("pugh", PUGH)]),
     "screens": ([deck(), declared("screens", plain()), declared("app", plain())],
                 [plain(), with_bless(), declared("paged", deck()), declared("scrolling", deck())]),
     "live": ([declared("app", plain()), deck()], [plain(), with_bless(), declared("paged", deck())]),

@@ -358,7 +358,12 @@
     }
   ],
   "semanticResources": [],
-  "diagnostics": [],
+  "diagnostics": [
+    {
+      "level": "warning",
+      "message": "scope.md:1: hand-written list in a template-controlled note (query-list). Render it from notes with a base fence of a list view; see input-model#Query lists and tables."
+    }
+  ],
   "capabilities": [
     "chapter-inclusion",
     "manifest",
