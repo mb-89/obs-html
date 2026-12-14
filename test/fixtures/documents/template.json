@@ -352,7 +352,7 @@
               "obs": {
                 "guidance": {
                   "contents": "What the product does and what it leaves to others.",
-                  "form": "Two lists, in scope and out of scope.",
+                  "form": "Two sentences, what is in scope and what is out of scope.",
                   "gate": "mandatory"
                 }
               }
@@ -383,7 +383,7 @@
                   "type": "text",
                   "attrs": {},
                   "children": [],
-                  "text": "Two lists, in scope and out of scope."
+                  "text": "Two sentences, what is in scope and what is out of scope."
                 }
               ]
             },
@@ -409,7 +409,7 @@
             "profile": {
               "guidance": {
                 "contents": "What the product does and what it leaves to others.",
-                "form": "Two lists, in scope and out of scope.",
+                "form": "Two sentences, what is in scope and what is out of scope.",
                 "gate": "mandatory"
               }
             }
@@ -447,7 +447,7 @@
                   "type": "text",
                   "attrs": {},
                   "children": [],
-                  "text": "Two lists, in scope and out of scope."
+                  "text": "Two sentences, what is in scope and what is out of scope."
                 }
               ]
             }
@@ -478,7 +478,7 @@
         "obs": {
           "guidance": {
             "contents": "What the product does and what it leaves to others.",
-            "form": "Two lists, in scope and out of scope.",
+            "form": "Two sentences, what is in scope and what is out of scope.",
             "gate": "mandatory"
           }
         }
@@ -858,7 +858,7 @@
         "obs": {
           "guidance": {
             "contents": "What the product does and what it leaves to others.",
-            "form": "Two lists, in scope and out of scope.",
+            "form": "Two sentences, what is in scope and what is out of scope.",
             "gate": "mandatory"
           }
         }
@@ -888,7 +888,7 @@
               "type": "text",
               "attrs": {},
               "children": [],
-              "text": "Two lists, in scope and out of scope."
+              "text": "Two sentences, what is in scope and what is out of scope."
             }
           ]
         },

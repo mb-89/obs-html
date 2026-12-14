@@ -134,54 +134,29 @@
           "children": []
         },
         {
-          "type": "list",
-          "attrs": {
-            "ordered": false,
-            "tight": true
-          },
+          "type": "paragraph",
+          "attrs": {},
           "children": [
             {
-              "type": "list-item",
+              "type": "text",
               "attrs": {},
-              "children": [
-                {
-                  "type": "paragraph",
-                  "attrs": {},
-                  "children": [
-                    {
-                      "type": "text",
-                      "attrs": {},
-                      "children": [],
-                      "text": "In scope: the level loop and its alarms."
-                    }
-                  ],
-                  "id": "paragraph-8cb60b0d"
-                }
-              ],
-              "id": "list-item-8cb60b0d"
+              "children": [],
+              "text": "The level loop and its alarms are in scope. The pump drives are out of scope; the drive supplier"
             },
             {
-              "type": "list-item",
+              "type": "text",
               "attrs": {},
-              "children": [
-                {
-                  "type": "paragraph",
-                  "attrs": {},
-                  "children": [
-                    {
-                      "type": "text",
-                      "attrs": {},
-                      "children": [],
-                      "text": "Out of scope: the pump drives, which the drive supplier owns."
-                    }
-                  ],
-                  "id": "paragraph-c86d992d"
-                }
-              ],
-              "id": "list-item-c86d992d"
+              "children": [],
+              "text": " "
+            },
+            {
+              "type": "text",
+              "attrs": {},
+              "children": [],
+              "text": "owns them."
             }
           ],
-          "id": "list-9c692363"
+          "id": "paragraph-0005f8bd"
         }
       ],
       "children": [],
@@ -358,12 +333,7 @@
     }
   ],
   "semanticResources": [],
-  "diagnostics": [
-    {
-      "level": "warning",
-      "message": "scope.md:1: hand-written list in a template-controlled note (query-list). Render it from notes with a base fence of a list view; see input-model#Query lists and tables."
-    }
-  ],
+  "diagnostics": [],
   "capabilities": [
     "chapter-inclusion",
     "manifest",

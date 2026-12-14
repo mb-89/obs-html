@@ -1013,7 +1013,9 @@ def _property_editor(node: dict[str, object], context: Context) -> str:
         definition["options"] = spec["options"]
     context.editable[field] = definition
     attributes = (f'data-property-editor data-property-note="{escape(context.chapter, quote=True)}" '
-                  f'data-property-field="{escape(field, quote=True)}" aria-label="{escape(spec["label"], quote=True)}"')
+                  f'data-property-field="{escape(field, quote=True)}"'
+                  + ("" if "options" in spec else f' maxlength="{limit}"')
+                  + f' aria-label="{escape(spec["label"], quote=True)}"')
     recorded = ""
     edit = node["attrs"].get("edit")
     if isinstance(edit, dict) and isinstance(edit.get("value"), str):
@@ -1028,7 +1030,7 @@ def _property_editor(node: dict[str, object], context: Context) -> str:
                           for option in spec["options"])
         control = f"<select {attributes}>{options}</select>"
     else:
-        control = f'<textarea {attributes} maxlength="{limit}" rows="2"></textarea>'
+        control = f'<textarea {attributes} rows="2"></textarea>'
     return f'<label class="property-editor"><span>{escape(spec["label"])}</span>{control}{recorded}</label>\n'
 
 

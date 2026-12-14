@@ -92,7 +92,8 @@ def test_property_editor_is_explicit_and_canonical() -> None:
                            {"explanation": "Original", "identifier": "R-1"}))
     one = notes["one"]
     assert one["editableProperties"] == {"explanation": {"label": "Review explanation", "maxLength": 4096,
-                                                         "writes": ["explanation"]}}
+                                                         "writes": ["explanation"], "note": "one.md",
+                                                         "built": "Original"}}
     assert ('<textarea data-property-editor data-property-note="one" data-property-field="explanation" '
             'maxlength="4096" aria-label="Review explanation" rows="2"></textarea>') in one["html"]
     assert one["frontmatter"] == {"explanation": "Original", "identifier": "R-1"}

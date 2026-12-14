@@ -915,7 +915,7 @@ TEMPLATE = {
         "    gate: mandatory\n---\n\n{{slot}}\n"),
     "scope.md": (
         "---\nobs:\n  guidance:\n    contents: What the product does and what it leaves to others.\n"
-        "    form: Two lists, in scope and out of scope.\n    gate: mandatory\n---\n\n{{slot}}\n"),
+        "    form: Two sentences, what is in scope and what is out of scope.\n    gate: mandatory\n---\n\n{{slot}}\n"),
     "risks.md": (
         "---\nobs:\n  guidance:\n    contents: The risks that could stop the product, each with its owner.\n"
         "    motivation: A risk without an owner is not handled.\n    gate: judgment\n---\n\n{{slot}}\n"),
@@ -926,8 +926,8 @@ FILLED = {
         "---\ntitle: Pump controller requirements\nderived_from: {template: requirements, version: \"2\"}\n"
         "---\n\n- [[purpose|Purpose]]\n- [[scope|Scope]]\n- [[risks|Risks]]\n"),
     "purpose.md": "The pump controller keeps the tank level between its limits for the plant operators.\n",
-    "scope.md": ("- In scope: the level loop and its alarms.\n"
-                 "- Out of scope: the pump drives, which the drive supplier owns.\n"),
+    "scope.md": ("The level loop and its alarms are in scope. The pump drives are out of scope; the drive supplier\n"
+                 "owns them.\n"),
     "risks.md": "The level sensor may drift; the instrument team owns its calibration.\n",
 }
 """The worked example's folder ``document/``: one document filled from that template."""
@@ -967,11 +967,11 @@ the commit it runs from, which no committed file can hold, and this build runs w
 MACHINE_FIELDS = {("sourceArchive", "build"): FIXTURE_BUILD}
 """Each Document field that holds the build machine's state (its paths, times or commits), by its
 JSON path, with the value a committed fixture carries instead; ``normalised`` sets them."""
-DIAGNOSED = {"document", "complete", "artifact-change", "callouts", "features", "filled"}
+DIAGNOSED = {"document", "complete", "artifact-change", "callouts", "features"}
 """The vaults whose Document keeps its diagnostics: those name vault notes only, never the build
 machine's folders, which the build checks. complete and artifact-change keep the interim vaults'
-images alone in their paragraphs, which the core's figure lint warns about. callouts, features and
-filled keep what the core's style lint (obs input-model, obs#916) warns about and never refuses: an
+images alone in their paragraphs, which the core's figure lint warns about. callouts and features
+keep what the core's style lint (obs input-model, obs#916) warns about and never refuses: an
 external link outside a reference note, and the hand-written lists and pipe table of a
 template-controlled note, which the feature fixture needs for pipe-tables and templates."""
 
