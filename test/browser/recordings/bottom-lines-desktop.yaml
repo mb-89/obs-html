@@ -16,7 +16,7 @@ steps:
   id: product
 - open: chapter
   id: other
-artifactDigest: sha256:973974842fbff2bb175485b09cf8c9784f6803a4edef92a4b4f5e97c9e51c8b3
+artifactDigest: sha256:24e199aaf6601df5856e43bb93d94f784bae646978e7701f0631b9deaa09fdea
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

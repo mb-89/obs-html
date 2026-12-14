@@ -16,7 +16,7 @@ steps:
   id: intro
 - open: chapter
   id: appendix
-artifactDigest: sha256:d6804bb3ad01a3ad14329d63b338ee6f602c3677d2db662c8fd747dc50c24b10
+artifactDigest: sha256:b4e8314f2e7e4378e52e1e3f47c39d3bcaea7158cdf4d2104fa92574bff8fcd9
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

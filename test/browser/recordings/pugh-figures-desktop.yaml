@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: decisions
-artifactDigest: sha256:7deb25f60495ef30595cedd77da6baa9abeeca98bb5ca3a1cb85f17fb375b521
+artifactDigest: sha256:75ace2f4014bf4f3c4396c725533b29c9d0dd3b8291a90b263998d9420604fa5
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
