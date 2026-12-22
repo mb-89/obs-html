@@ -75,7 +75,7 @@ jobs:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           mkdir fresh && cd fresh
-          git clone --branch "$BRANCH" "$URL" obs-html && cd obs-html && uv run obs-components install obs-html-style-generic && uv run obs-html --build-own-spec obs-html-specification.html
+          git clone --branch "$BRANCH" "$URL" obs-html && cd obs-html && ./RUNME.cmd --build-own-spec obs-html-specification.html
   # The hot tests in the one Chromium (test/browser/browser-door.md, When hot tests run): on a landing
   # whose recordings or Playwright pin changed, the suite's staleness check having made the worker
   # record them, and nightly against main. It records every state anew and fails naming each

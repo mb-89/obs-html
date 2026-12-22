@@ -136,7 +136,7 @@ component), not in the current folder, so a call through
 RUNME runs from any folder, and a relative path resolves from the folder it is run in:
 
 ```sh
-/path/to/obs/RUNME.sh --adapter obs-html --source vault/manifest.md --destination document.html
+/path/to/obs/RUNME.cmd --adapter obs-html --source vault/manifest.md --destination document.html
 ```
 
 Without RUNME, a call from another folder names the checkout's project:
@@ -307,5 +307,6 @@ The project's PowerShell scripts and wrappers follow this rule for every native 
 
 ## Setup
 
-obs's `spec/design_input/cli.md`, Setup, owns obs's RUNME pair and what it installs; this adapter
-adds nothing to it.
+`RUNME.cmd` in a checkout of obs-html installs what the machine lacks and the default style, then hands
+every argument to `obs-html` in the caller's folder. The section `runme:` of `se.yaml` declares it, and
+the head of `RUNME.cmd` owns the format. obs has its own (its `spec/design_input/cli.md`, Setup).
