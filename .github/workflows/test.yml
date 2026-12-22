@@ -89,28 +89,30 @@ jobs:
         with:
           path: ~\AppData\Local\uv\cache
           key: start-windows-${{ hashFiles('my tools/obs-html/pyproject.toml') }}
-      - name: "cmd: the first start installs, the second one does not, a wrong word gives its exit code"
-        shell: cmd
+      - name: "PowerShell: the first start installs, the second one does not, a wrong word gives its exit code"
+        shell: powershell
         working-directory: my tools\obs-html
         run: |
-          call .\RUNME.cmd --help >..\help.txt || exit /b 1
-          findstr /b /c:"usage: obs-html" ..\help.txt || exit /b 1
-          call .\RUNME.cmd --help >..\help.txt 2>..\second.txt || exit /b 1
-          type ..\second.txt
-          findstr installing ..\second.txt && exit /b 1
-          call .\RUNME.cmd --no-such-word
-          if not %errorlevel%==2 exit /b 1
-          exit /b 0
-      - name: "PowerShell: builds a small document from another folder"
-        shell: powershell
-        working-directory: my tools
-        run: |
-          Copy-Item obs-html\test\fixtures\documents\callouts.json 'a document.json'
-          .\obs-html\RUNME.cmd 'a document.json' 'a page.html'
-          if ($LASTEXITCODE -or -not (Test-Path 'a page.html')) { exit 1 }
-          .\obs-html\RUNME.cmd --no-such-word
+          $ErrorActionPreference = 'Continue' # what a program writes to stderr is no error
+          $help = .\RUNME.cmd --help
+          if ($LASTEXITCODE -or $help[0] -notlike 'usage: obs-html*') { exit 1 }
+          $help = .\RUNME.cmd --help 2>..\second.txt
+          if ($LASTEXITCODE) { exit 1 }
+          Get-Content ..\second.txt
+          if (Select-String installing ..\second.txt) { exit 1 }
+          .\RUNME.cmd --no-such-word
           if ($LASTEXITCODE -ne 2) { exit 1 }
           exit 0
+      - name: "cmd: builds a small document from another folder"
+        shell: cmd
+        working-directory: my tools
+        run: |
+          copy obs-html\test\fixtures\documents\callouts.json "a document.json"
+          call .\obs-html\RUNME.cmd "a document.json" "a page.html" || exit /b 1
+          if not exist "a page.html" exit /b 1
+          call .\obs-html\RUNME.cmd --no-such-word
+          if not %errorlevel%==2 exit /b 1
+          exit /b 0
   # The hot tests in the one Chromium (test/browser/browser-door.md, When hot tests run): on a landing
   # whose recordings or Playwright pin changed, the suite's staleness check having made the worker
   # record them, and nightly against main. It records every state anew and fails naming each
