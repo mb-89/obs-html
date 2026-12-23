@@ -52,9 +52,25 @@ def test_every_state_lies_in_its_artifacts_book_and_in_no_other() -> None:
 def test_the_recordings_stay_small() -> None:
     """The recordings were 48 MB once. A state whose tests read only what a page function answers is a probe
     (test/browser/browser-door.md, Probes) and keeps that answer, not the whole layout."""
-    size = sum(path.stat().st_size for path in door.RECORDINGS.glob("*.txt"))
-    assert size < 2_000_000, (f"test/browser/recordings holds {size:,} bytes; its bound is 2,000,000. Remedy: make the "
-                              "largest new state a probe (test/browser/browser-door.md, Probes)")
+    sizes = {path.name: path.stat().st_size for path in door.RECORDINGS.iterdir()}
+    assert too_big(sizes) == []
+
+
+def too_big(sizes: dict[str, int], each: int = 250_000, together: int = 2_000_000) -> list[str]:
+    remedy = "Remedy: make its largest state a probe, which keeps only what the test reads (test/browser/browser-door.md, Probes)"
+    found = [f"test/browser/recordings/{name} holds {size:,} bytes; the bound of one file is {each:,}. {remedy}"
+             for name, size in sizes.items() if size >= each]
+    if (total := sum(sizes.values())) >= together:
+        found.append(f"test/browser/recordings holds {total:,} bytes; the bound of all is {together:,}, and "
+                     f"{max(sizes, key=sizes.get)} is the largest file. {remedy}")
+    return found
+
+
+def test_a_recording_over_its_bound_is_named_with_the_remedy() -> None:
+    [one] = too_big({"a.txt": 300_000, "b.txt": 10})
+    assert "recordings/a.txt holds 300,000 bytes; the bound of one file is 250,000. Remedy: make" in one
+    [both] = too_big({f"{number}.txt": 240_000 + number for number in range(9)})
+    assert "the bound of all is 2,000,000, and 8.txt is the largest file. Remedy: make" in both
 
 
 def test_changed_steps_make_a_recording_stale(door_artifact) -> None:
