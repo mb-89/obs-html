@@ -54,8 +54,9 @@ jobs:
         env:
           CORE_URL: ${{ github.server_url }}/${{ github.repository_owner }}/obs.git
         run: |
+          # obs declares no line endings of its own, so its files come as committed, with LF.
           tag=$(python -c 'import tomllib; print(tomllib.load(open("obs-html/pyproject.toml", "rb"))["tool"]["uv"]["sources"]["obs"]["tag"])')
-          git clone --quiet --depth 1 --branch "$tag" "$CORE_URL" obs
+          git clone -c core.autocrlf=input --quiet --depth 1 --branch "$tag" "$CORE_URL" obs
       - name: Set up the core's test packages and browser
         working-directory: obs
         run: uv run python test/suite.py --setup

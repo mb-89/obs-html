@@ -16,7 +16,7 @@ steps:
 - bar: comments
   side: right
 - wait: .review-mode .review-gutter
-artifactDigest: sha256:5f554ce5698bfa503f8e6802186d8595eb838bc3cc204db4f33d5a43d1db6638
+artifactDigest: sha256:57835dd6c6557f3d3c51b9c396736520aa10a8f31d3644d120f84adf06d81402
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

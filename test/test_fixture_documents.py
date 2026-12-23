@@ -12,6 +12,7 @@ import pytest
 from conftest import CORE_ROOT, ROOT, built_once
 from fixtures import build_documents
 import command_line
+from browser import door
 
 DOCUMENTS = ROOT / "test" / "fixtures" / "documents"
 REBUILD = "uv run python test/fixtures/build_documents.py <obs checkout> {name}"
@@ -57,6 +58,9 @@ def first_difference(committed, built, path="$"):
         if len(committed) != len(built):
             return f"{path}: committed {len(committed)} items, built {len(built)}"
         return None
+    if isinstance(committed, str) and isinstance(built, str) and \
+            door.without_font_measures(committed) == door.without_font_measures(built):
+        return None
     return None if committed == built else f"{path}: committed {committed!r:.80}, built {built!r:.80}"
 
 
@@ -89,6 +93,15 @@ def test_a_stale_document_names_the_first_differing_path() -> None:
     assert first_difference({"a": [1, {"b": 2}]}, {"a": [1, {"b": 3}]}) == "$.a[1].b: committed 2, built 3"
     assert first_difference({"a": [1]}, {"a": [1, 2]}) == "$.a: committed 1 items, built 2"
     assert first_difference({"a": 1}, {"a": 1}) is None
+
+
+def test_a_diagram_measured_in_other_fonts_is_the_same_and_another_diagram_is_not() -> None:
+    drawing = '<svg id="diagram-12ab" width="274.13"><text x="-3.5">Build 2</text></svg>'
+    assert first_difference(drawing, drawing.replace("274.13", "274.86").replace("-3.5", "-3.9")) is None
+    assert first_difference(drawing, drawing.replace("12ab", "12ac")) is not None
+    assert first_difference(drawing, drawing.replace("Build", "Test")) is not None
+    other = '<svg width="10"/>'
+    assert first_difference(other, other.replace("10", "11")) is not None
 
 
 def test_the_build_machines_fields_are_normalised_in_one_place() -> None:

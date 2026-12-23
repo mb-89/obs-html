@@ -586,7 +586,8 @@ the build time fixed by `SOURCE_DATE_EPOCH`. It is built from its own folder, ou
 checkout: a build records the commit and version of the repository it runs in as its target
 (spec/artifact-ui.md, Generation provenance), which made every commit change every digest. Built
 so, two builds were byte-identical across a commit on 22 Nov 2026. The island and the archive are
-decoded because the same bytes compress to others under another zlib (Windows' Python ships
+decoded, and a Mermaid drawing's lengths are left out, which the build machine's fonts give. The
+island and the archive are decoded because the same bytes compress to others under another zlib (Windows' Python ships
 zlib-ng, Linux's zlib), and a ZIP member records the platform that wrote it, so a raw digest named
 the host, not the page. The page still records
 obs-html's own version, so a landing that bumps the version changes every digest: the staleness

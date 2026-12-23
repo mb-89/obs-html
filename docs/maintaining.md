@@ -17,7 +17,7 @@ checkout as the component `obs-html` of a machine folder of their own. With that
 (`uv run python test/suite.py --setup` in it), the tests run from here and test only the adapter:
 
 ```sh
-git clone --branch <the pinned tag> <obs's address> ../obs
+git clone -c core.autocrlf=input --branch <the pinned tag> <obs's address> ../obs
 uv run pytest
 ```
 
@@ -70,7 +70,10 @@ file.
 obs-html passes its suite on Windows as on Linux: CI's job `windows` runs it there.
 `.gitattributes` gives every text file LF on both, and CRLF to `*.cmd` and `*.bat`, which Windows'
 command shell needs. `test/structure/test_windows_parity.py` holds those lines, the committed line
-endings and the file names on either system. A test compares paths as `pathlib` paths, never as
+endings and the file names on either system. The core has no such file for its notes, so the clone command under
+[Core](#core) sets `core.autocrlf=input`, which keeps their LF. A Mermaid drawing's lengths come from
+the build machine's fonts, so the tests compare it without them (`test/browser/door.py`,
+`without_font_measures`). A test compares paths as `pathlib` paths, never as
 text joined with `/`.
 
 ## Adapter
