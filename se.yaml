@@ -1,6 +1,5 @@
-# The start file RUNME.cmd reads this section: its head says what the lines mean. npm is there because the first build
-# fetches the maths and the core's diagram renderers with it. An install and an update bring the default style too.
+# The start file RUNME.cmd reads this section: its head says what the lines mean.
 runme:
   need: git uv npm
-  prepare: test -z "$RUNME_WORD" || uv run --project $here obs-components install obs-html-style-generic
+  prepare: uv run python scripts/default_style.py
   run: uv run --project $here obs-html
