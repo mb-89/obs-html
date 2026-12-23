@@ -167,9 +167,12 @@ SelectorItem.prototype.matchClass = function (element) {
 };
 const NodeClass = require(path.join(HAPPY_DOM, "lib", "nodes", "node", "Node.js")).default;
 const clearNodeCache = NodeClass.prototype[PropertySymbol.clearCache];
-NodeClass.prototype[PropertySymbol.clearCache] = function () {
-    const document = this[PropertySymbol.ownerDocument] || this;
+function changed(node) {
+    const document = node[PropertySymbol.ownerDocument] || node;
     changes.set(document, (changes.get(document) || 0) + 1);
+}
+NodeClass.prototype[PropertySymbol.clearCache] = function () {
+    changed(this);
     return clearNodeCache.call(this);
 };
 SelectorItem.prototype.matchPseudoItem = function (scope, element, parentChildren, pseudo, ignoreErrors) {
@@ -819,6 +822,9 @@ QuerySelector.matches = function (element, selector, options) {
             return best;
         }
     }
+    // A page asks only whether the element matches, not the weight.
+    const tests = typeof selector === "string" && !options?.ignoreErrors ? plain(selector) : null;
+    if (tests) return passes(element, tests) ? {priorityWeight: 0} : null;
     return fullMatch.call(this, element, selector, options);
 };
 const selectorLists = new Map();
@@ -910,6 +916,83 @@ CSSPropertyManager.prototype.clone = function () {
     for (const [name, entry] of Object.entries(this.properties)) copy.properties[name] = {...entry};
     copy.definedPropertyNames = {...this.definedPropertyNames};
     return copy;
+};
+
+// A selector whose every compound is alone and holds only a tag, ids, classes and attributes, as a list
+// of tests an element passes one of; null for any other. A page asks mostly these.
+const plainSelectors = new Map();
+const PLAIN = /^(?:\*|[a-zA-Z][\w-]*)?(?:#[\w-]+|\.[\w-]+|\[[a-zA-Z][\w-]*(?:="[^"\\\]]*")?\])*$/;
+function plain(selector) {
+    if (plainSelectors.has(selector)) return plainSelectors.get(selector);
+    const parts = topLevel(selector, ",").map((part) => part.trim());
+    const tests = !parts.every((part) => part && PLAIN.test(part)) ? null : parts.map((part) => ({
+        tag: /^[a-zA-Z][\w-]*/.exec(part)?.[0].toLowerCase(),
+        ids: [...part.replace(/\[[^\]]*\]/g, "").matchAll(/#([\w-]+)/g)].map((found) => found[1]),
+        classes: [...part.replace(/\[[^\]]*\]/g, "").matchAll(/\.([\w-]+)/g)].map((found) => found[1]),
+        attributes: [...part.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].map((found) => [found[1], found[2]]),
+    }));
+    plainSelectors.set(selector, tests);
+    return tests;
+}
+function passes(element, tests) {
+    return tests.some(({tag, ids, classes, attributes}) => (!tag || element.localName.toLowerCase() === tag)
+        && ids.every((id) => element.id === id)
+        && (!classes.length || classes.every((name) => classesOf(element)?.has(name)))
+        && attributes.every(([name, value]) => value === undefined ? element.hasAttribute(name) : element.getAttribute(name) === value));
+}
+
+// happy-dom's querySelectorAll builds a position text for each element it passes and adds the query to
+// each one's cache list. The fake walks the elements in document order, tries only those the selector
+// can match (`required`) and keeps each answer until the document changes (`changes`).
+const NodeList = require(path.join(HAPPY_DOM, "lib", "nodes", "node", "NodeList.js")).default;
+const queries = new WeakMap();
+const readSelectors = new Set();
+const happyQueries = {all: QuerySelector.querySelectorAll, first: QuerySelector.querySelector};
+function query(node, selector, first) {
+    const kind = first ? "first" : "all";
+    const needs = typeof selector === "string" && selector.trim() ? required(selector) : null;
+    if (!needs || node.host) return happyQueries[kind].call(QuerySelector, node, selector);
+    const document = node[PropertySymbol.ownerDocument] || node;
+    const at = changes.get(document) || 0;
+    let known = queries.get(node);
+    if (known?.at !== at) queries.set(node, known = {at, all: new Map(), first: new Map()});
+    if (known[kind].has(selector)) return known[kind].get(selector);
+    // happy-dom refuses a selector it cannot read, also where nothing would be tried.
+    if (!readSelectors.has(selector)) {
+        happyQueries.all.call(QuerySelector, document.createElement("div"), selector);
+        readSelectors.add(selector);
+    }
+    const tests = plain(selector);
+    const options = {scope: node === document ? document.documentElement : node};
+    const found = [];
+    const walk = (parent) => {
+        for (const element of parent[PropertySymbol.elementArray]) {
+            if (tests ? passes(element, tests) : possible(element, needs) && fullMatch.call(QuerySelector, element, selector, options)) {
+                found.push(element);
+                if (first) return true;
+            }
+            if (walk(element)) return true;
+        }
+        return false;
+    };
+    walk(node);
+    const answer = first ? found[0] || null : new NodeList(PropertySymbol.illegalConstructor, found);
+    known[kind].set(selector, answer);
+    return answer;
+}
+QuerySelector.querySelectorAll = (node, selector) => query(node, selector, false);
+QuerySelector.querySelector = (node, selector) => query(node, selector, true);
+
+// An attribute is looked up by name millions of times a run; most names are in lower case already.
+const NamedNodeMap = require(path.join(HAPPY_DOM, "lib", "nodes", "element", "NamedNodeMap.js")).default;
+const getNamedItem = NamedNodeMap.prototype.getNamedItem;
+const lowerNames = new Set();
+NamedNodeMap.prototype.getNamedItem = function (name) {
+    if (!lowerNames.has(name)) {
+        if (typeof name !== "string" || name !== name.toLowerCase()) return getNamedItem.call(this, name);
+        lowerNames.add(name);
+    }
+    return this[PropertySymbol.itemsByName].get(name)?.[0] || null;
 };
 
 // A structured clone in the page's own realm, so a clone's objects are the page's objects. It is
@@ -2359,6 +2442,7 @@ function installPopovers(window, page) {
     const hide = (element) => {
         if (!openPopovers.has(element)) return;
         openPopovers.delete(element);
+        changed(element);
         toggle(element, "open", "closed");
     };
     Object.defineProperty(prototype, "popover", {
@@ -2377,6 +2461,7 @@ function installPopovers(window, page) {
             }
         }
         openPopovers.add(this);
+        changed(this);
         toggle(this, "closed", "open");
     };
     prototype.hidePopover = function () { hide(this); };
