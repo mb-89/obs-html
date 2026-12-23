@@ -146,3 +146,11 @@ def test_the_pdf_has_the_same_pages_and_its_contents_name_them() -> None:
     assert chapters == [titles(FIRST), titles(LAST), ["Chapter styled"]]
     assert [entry["chapter"] for entry in printed["contents"]] == [*SHORT, *SECOND, *LAST, "styled"]
     assert all(entry["page"] == entry["onPage"] for entry in printed["contents"]), printed["contents"]
+
+
+def test_a_chapter_whose_figure_the_page_draws_stands_alone() -> None:
+    """The equations fixture's two chapters look short until their curves are drawn, so they are never
+    joined: Chromium's answer to the state equations-desktop names no shared sheet."""
+    recording = door.recording_header("equations-desktop")
+    assert recording["artifact"] == "test/fixtures/documents/equations.json"
+    assert "sharedSheets" not in recording

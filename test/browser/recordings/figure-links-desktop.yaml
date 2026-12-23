@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: chapter
-artifactDigest: sha256:b26e2b94477529ffe115ab72af0a3675d334abb7f1c37c4787dd6234740a142a
+artifactDigest: sha256:86d0eb9d55ce8f3556d2b7f7d6e0241c104e5fed911d5e5deb2d40b22e5878b4
 chromium: 159.0.8154.112 (Playwright 1.64.0)
 sharedSheets:
 - - chapter

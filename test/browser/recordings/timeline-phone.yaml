@@ -28,7 +28,7 @@ steps:
     open: true
 - probe: widths-dark
   script: test/test_timeline_figure_browser.py::WIDTHS
-artifactDigest: sha256:1968a9a8419ddf571026dbf7c6f6f0d807b62c986073b5d86d6b5e513b92864e
+artifactDigest: sha256:b19936f22ab2cbf12a504c0263fe727d582b88cfa3ca0d082d0a567719898ce7
 probeDigest: sha256:8091b96a185775f1ab517c84dabacf3fbf111e4aee6345e520c9966ca092e6c3
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:

@@ -14,7 +14,7 @@ steps:
 - open: page
 - open: chapter
   id: columns
-artifactDigest: sha256:426a6ec8c99c8af5491376b409a56f82d9dcb230ff64bd0834c6d585d4cdf212
+artifactDigest: sha256:9e56b716ad5f38616447e3ba11ffd8cf439153c3c2d43f621f6769e2c4da66e2
 chromium: 159.0.8154.112 (Playwright 1.64.0)
 sharedSheets:
 - - columns

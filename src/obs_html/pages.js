@@ -158,9 +158,17 @@
         source.querySelectorAll("[data-node-id]").forEach((element) => element.removeAttribute("data-node-id"));
         return source;
     };
+    // A chapter with a figure the page itself draws, such as a plot: its height is known only once
+    // drawn, and its controls belong to the open chapter.
+    const drawsFigure = (slug) => {
+        const template = document.createElement("template");
+        template.innerHTML = notesBySlug.get(slug)?.html || "";
+        return template.content.querySelector(".figure-live:first-child") !== null;
+    };
     // Whether two neighbouring chapters may share a sheet: neither asks for a bless, whose controls
-    // belong to the open chapter, and one style class set applies to both.
-    const mayShare = (left, right) => ![left, right].some((slug) => notesBySlug.get(slug)?.bless) &&
+    // belong to the open chapter, or draws a figure, and one style class set applies to both.
+    const mayShare = (left, right) =>
+        ![left, right].some((slug) => notesBySlug.get(slug)?.bless || drawsFigure(slug)) &&
         authorClasses(left).join(" ") === authorClasses(right).join(" ");
     // Finds the chapters that share a sheet, asked one laid-out entry at a time in reading order.
     const sheetSharing = () => {

@@ -28,7 +28,7 @@ steps:
 - dblclick: '[data-dock-region=''bottom''] > [data-bar-resize]'
   nth: 1
 - dblclick: '[data-dock-region=''bottom''] > [data-bar-resize]'
-artifactDigest: sha256:7bed0efc485e488c7c09d3c019c371af2a012c8aac2ad8a0e4f1864377bb2752
+artifactDigest: sha256:cf77e904688b374143ae96185ade658db6673157c64b3dd2fc9d60938292cb91
 chromium: 159.0.8154.112 (Playwright 1.64.0)
 sharedSheets:
 - - alpha

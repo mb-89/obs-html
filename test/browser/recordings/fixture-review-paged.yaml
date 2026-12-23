@@ -16,7 +16,7 @@ steps:
 - bar: comments
   side: right
 - wait: .review-mode .review-gutter
-artifactDigest: sha256:e724d99298318c3f789add0b388d381b3d49b0721bea14a6ecbc444356c95e5c
+artifactDigest: sha256:4d4856009da680ddba504bebefc3bb97029e62dc16ade742a636a41a79fe24ed
 chromium: 159.0.8154.112 (Playwright 1.64.0)
 sharedSheets:
 - - intro

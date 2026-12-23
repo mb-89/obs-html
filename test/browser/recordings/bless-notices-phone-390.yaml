@@ -18,7 +18,7 @@ steps:
   args:
   - false
 - run: '() => obsNotices.severities.forEach((severity) => obsNotices.post({id: severity, severity, title: severity}))'
-artifactDigest: sha256:39f125116d2f8667b2237dc6bb761484c181a517d935f0546b02032f3ea895d4
+artifactDigest: sha256:2a63509d9e7da1d87271087f1002f5ffcb5a1378be0fcd89e9727261a3b44196
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0
