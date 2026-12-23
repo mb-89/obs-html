@@ -20,7 +20,7 @@ steps:
   until: async () => { await globalThis.obsArtifact.whenChapterReady(); return true; }
 - run: async () => { document.querySelector('[data-chapter-body] a.internal-link[href="#long"]').click(); await globalThis.obsArtifact.whenChapterReady();
     }
-artifactDigest: sha256:ef5dbf2f0093441ca81592f0c65f179dd22fa3e3fe17654331b6030dcceae765
+artifactDigest: sha256:08991c08e8bfe01dd8cb5714c020de0268697fa1563bbaf35303c64fc0da8e84
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

@@ -12,7 +12,7 @@ context:
   frame: top
 steps:
 - open: page
-artifactDigest: sha256:5fe2c99d02aff5577aeb1e85974cac731db0d55fecb39cec7042d3180b2258c2
+artifactDigest: sha256:0a5bd97811aec8cdc072dcf017b858fdbeaa8a8277e71a0cee93aa67ae069888
 chromium: 159.0.8154.112 (Playwright 1.64.0)
 sharedSheets:
 - - one

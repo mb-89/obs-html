@@ -19,7 +19,7 @@ steps:
   wait: '[data-active-chapter] tr[data-row-key=''note:t1''][data-row-open], [data-active-chapter] tr[data-row-key=''note:t1''][data-pipe-row-open]'
 - click: '[data-comment-id=''pipe-comment''] .comment-target'
   wait: '[data-active-chapter] tr[data-node-id=''row-long''][data-row-open], [data-active-chapter] tr[data-node-id=''row-long''][data-pipe-row-open]'
-artifactDigest: sha256:28338a188bb99606ac592929a86560b4f78e874f13326780ccfe2d48503d73cc
+artifactDigest: sha256:98cff3e7eb9732d6efa6888ae95a46562fa32432c71e4970b6672113636af5d1
 chromium: 159.0.8154.112 (Playwright 1.64.0)
 sharedSheets:
 - - grouped

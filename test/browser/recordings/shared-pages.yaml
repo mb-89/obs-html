@@ -22,7 +22,7 @@ steps:
   script: test/test_shared_pages_browser.py::CLICK
 - probe: print
   script: test/test_shared_pages_browser.py::PRINT
-artifactDigest: sha256:d19deafb5c6bc5b2cfdf5ec3e2ef53e70bb01991fa5169a143f182b006864e6a
+artifactDigest: sha256:c40dc2abfb02676639d2b9b9e8dec03301e80e135bdc4918b834936cdf4a7e13
 probeDigest: sha256:39a8e9e155d5f5c8717c443d485b82f1f488b1ec8e6a755fad1c75c87c19261a
 chromium: 159.0.8154.112 (Playwright 1.64.0)
 answers:

@@ -1602,8 +1602,9 @@ Implementation decisions (4 Nov 2026, worker, reversible):
   **Short chapters share a page.** Consecutive chapters that together fit one configured paper
   sheet share it, in reading order and at any depth, in the paged view and in the PDF alike.
   Each sheet takes chapters until the next one would not fit. A chapter longer than a sheet, one with a
-  wide table, one that asks for a bless and one whose style classes differ from its neighbour's
-  start a sheet of their own, and the chapter after a long one starts a new sheet too. The rule
+  wide table, one with a figure the page itself draws (a plot, equations, a decision or a timeline),
+  one that asks for a bless and one whose style classes differ from its neighbour's have a sheet
+  of their own, and the chapter after a long one starts a new sheet too. The rule
   applies once the page numbers are measured, and a changed global filter measures it again.
 
   One chapter of a shared sheet is open: the breadcrumb, comments, reviews, search marks and live

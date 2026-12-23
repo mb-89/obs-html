@@ -101,7 +101,7 @@ steps:
 - run: test/browser/control-coverage.js
   arg:
     check: true
-artifactDigest: sha256:5cb2a05cff51b4258fc45d132323102228799a5850cd3274371d96dbc02de0f4
+artifactDigest: sha256:75169dcdeb972d6eacde6750ff53edda550b6b6a6da5d4b4834c0a5a656a2feb
 chromium: 159.0.8154.112 (Playwright 1.64.0)
 sharedSheets:
 - - one
