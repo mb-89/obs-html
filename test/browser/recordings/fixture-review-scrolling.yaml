@@ -15,7 +15,7 @@ steps:
 - run: () => obsPages.setPaged(false)
 - bar: comments
   side: right
-artifactDigest: sha256:5f554ce5698bfa503f8e6802186d8595eb838bc3cc204db4f33d5a43d1db6638
+artifactDigest: sha256:e724d99298318c3f789add0b388d381b3d49b0721bea14a6ecbc444356c95e5c
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

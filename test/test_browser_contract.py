@@ -28,10 +28,14 @@ def _answers(name: str, artifact: Path, folder: Path, browser, phone_browser) ->
     assert recording is not None, f"{name}: no recording; run `{door.REMEDY} {name}`"
     page, target = chromium_opener(name, artifact, folder, browser, phone_browser)()
     state = door.states()[name]
-    computed = {}
+    computed, shared = {}, []
     for index, step in enumerate(state["steps"]):
         computed[index] = door.take_step(target, state, index, step, recording["answers"][index]["asked"])
+        shared += [names for names in door.shared_sheets(target) if names not in shared]
     found = []
+    if door.replayed(name) and shared != recording.get("sharedSheets", []):
+        found.append(f"state {name}, sharedSheets: the recording holds {recording.get('sharedSheets', [])}, "
+                     f"Chromium answers {shared}")
     for answer in recording["answers"]:
         for within in ("box-sequence", "scrolled", "probe"):
             found += door._differences(name, answer["step"], within, answer.get(within), computed[answer["step"]].get(within))

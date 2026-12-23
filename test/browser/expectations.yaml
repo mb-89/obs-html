@@ -1127,6 +1127,18 @@ states:
       - {open: page}
       - {open: chapter, id: intro}
       - {open: chapter, id: appendix}
+  # test_shared_pages_browser.py: the short chapters of one sheet, read through its probes alone.
+  shared-pages:
+    artifact: test/test_shared_pages_browser.py::short_chapters
+    context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    replay: false
+    steps:
+      - {open: page}
+      - {probe: sheets, script: 'test/test_shared_pages_browser.py::SHEETS'}
+      - {probe: walk, script: 'test/test_shared_pages_browser.py::WALK'}
+      - {probe: contents, script: 'test/test_shared_pages_browser.py::CONTENTS'}
+      - {probe: click, script: 'test/test_shared_pages_browser.py::CLICK'}
+      - {probe: print, script: 'test/test_shared_pages_browser.py::PRINT'}
   # The states of test_callouts_embeds_attachments.py, test_figure_frame.py and test_timeline_figure_browser.py.
   callout-tones-desktop:
     artifact: test/test_callouts_embeds_attachments.py::tones_document

@@ -538,9 +538,11 @@ def test_a_bottom_line_leads_its_page_in_every_layout(fake_page, door_artifact) 
     printed = fake_page.evaluate("""() => [...document.querySelectorAll('.print-book aside[data-callout="bluf"]')]
         .map((box) => box.previousElementSibling.textContent.trim())""")
 
-    for view, title in ((scrolling["product"], "Product"), (scrolling["plan"], "Plan"), (paged["product"], "Product"),
-                        (paged["home"], "Abstract"), (narrow, "Product")):
-        assert [(box["before"], box["shown"], box["inColumn"]) for box in view["body"]] == [(title, True, True)], view
+    # Paged, the short chapter Vision shares Product's page (artifact-ui.md, Short chapters share a page).
+    for view, titles in ((scrolling["product"], ["Product"]), (scrolling["plan"], ["Plan"]),
+                         (paged["product"], ["Product", "Vision"]), (paged["home"], ["Abstract"]), (narrow, ["Product"])):
+        assert [(box["before"], box["shown"], box["inColumn"]) for box in view["body"]] == \
+            [(title, True, True) for title in titles], view
     assert narrow["sideways"] == [0, 0]
     assert printed == ["Abstract", "Product", "Vision", "Plan", "Step"]
     assert errors == [] and phone_errors == [] and paged_errors == []

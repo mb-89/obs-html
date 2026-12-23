@@ -14,14 +14,20 @@ steps:
 - open: page
 - open: chapter
   id: chapter
-artifactDigest: sha256:5b534475093ac6786d3086327b3054882206a8f1aa5ff1b6561c1a96707ebff3
-chromium: 156.0.8078.4 (Playwright 1.64.0)
+artifactDigest: sha256:b26e2b94477529ffe115ab72af0a3675d334abb7f1c37c4787dd6234740a142a
+chromium: 159.0.8154.112 (Playwright 1.64.0)
+sharedSheets:
+- - chapter
+  - target
+  - drawn
 answers:
 - step: 0
   asked:
     box:
     - '#chapter--figure-1'
     - '#chapter--figure-1 > svg:1'
+    - '#page-drawn'
+    - '#page-target'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
@@ -70,8 +76,12 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=home:1 > div:1
     - html:1 > body:1 > div:3 > section@sheet=target:1 > div:1
     text-rects:
+    - html:1 > body:1 > div:3 > section@sheet=chapter:1 > div:1 > section:2 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=chapter:1 > div:1 > section:3 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=drawn:1 > div:1 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=target:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=target:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=target:1 > div:1 > section:2 > p:1|text:1
   box:
     html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
     html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
@@ -170,11 +180,13 @@ answers:
     - '#chapter--figure-1'
     - '#chapter--figure-1 > svg:1'
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=chapter:1 > div:1 > section:1
     cascade:
     - '#chapter--chapter|display'
     - '#chapter--figure-1 > svg:1|display'
     - '#chapter--figure-1|marginBlockEnd'
     - '#chapter--figure-1|marginBlockStart'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=chapter:1 > div:1 > section:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=chapter:1 > div:1|display
     - html:1|fontSize
     image-size:
@@ -196,11 +208,13 @@ answers:
     '#chapter--figure-1': {border: [341.23, 205.16, 582.5, 86], rects: [[341.23, 205.16, 582.5, 86]]}
     '#chapter--figure-1 > svg:1': {border: [482.48, 218.16, 300, 60], rects: [[482.48, 218.16, 300, 60]]}
     html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1280, 656], rects: [[0, 64, 1280, 656]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=chapter:1 > div:1 > section:1: {
+      border: [341.23, 155.58, 582.5, 135.58], rects: [[341.23, 155.58, 582.5, 135.58]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1280, innerHeight: 720}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=chapter:1 > div:1: {clientWidth: 583,
-      clientHeight: 156, scrollWidth: 583, scrollHeight: 156, offsetWidth: 583, offsetHeight: 156, offsetLeft: 106, offsetTop: 76,
+      clientHeight: 367, scrollWidth: 583, scrollHeight: 367, offsetWidth: 583, offsetHeight: 367, offsetLeft: 106, offsetTop: 76,
       clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize:
     '#chapter--figure-1': {content: [582.5, 60], border: [582.5, 86]}
@@ -216,6 +230,7 @@ answers:
     '#chapter--figure-1 > svg:1|display': block
     '#chapter--figure-1|marginBlockEnd': 20px
     '#chapter--figure-1|marginBlockStart': 0px
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=chapter:1 > div:1 > section:1|display: block
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=chapter:1 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:

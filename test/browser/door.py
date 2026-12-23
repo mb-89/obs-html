@@ -1092,20 +1092,21 @@ def chromium_version(page) -> str:
 
 
 # How often the recorder lists a state again on the recording it just took, where the fake could not
-# take every step on the answers it had (record_state).
-ROUNDS = 3
+# take every step on the answers it had or laid other chapters out on one sheet (record_state).
+ROUNDS = 5
 
 
 def record_state(name: str, artifact: Path, fake_page, open_chromium) -> dict:
     """Record the state: the fake lists what the page asks, then ``open_chromium()`` opens it in the
     one Chromium and answers (page, target), the page and the page or frame the artifact runs in;
     after each step every expectation's probe runs there. Where the fake could not take every step
-    on the answers it had (a page the door's defaults cannot lay out), it lists the state again on
-    the recording just taken, up to ROUNDS times. Writes and returns the recording."""
+    on the answers it had (a page the door's defaults cannot lay out), or did not know which chapters
+    share a sheet, it lists the state again on the recording just taken, up to ROUNDS times. Writes
+    and returns the recording."""
     previous = load_recording(name)
     for _ in range(ROUNDS):
         recording, opened = _record_once(name, artifact, fake_page, open_chromium, previous)
-        if opened:
+        if opened and recording.get("sharedSheets") == (previous or {}).get("sharedSheets"):
             break
         previous = recording
     assert opened, (f"{OWNER}: the fake browser could not take every step of the state {name} on its "
@@ -1114,16 +1115,33 @@ def record_state(name: str, artifact: Path, fake_page, open_chromium) -> dict:
     return recording
 
 
+SHARED_SHEETS = """() => {
+    const sheets = [...document.querySelectorAll(".print-book .paper-sheet")]
+        .map((sheet) => [...sheet.querySelectorAll("[data-shared-chapter]")].map(({dataset}) => dataset.sharedChapter));
+    (globalThis.obsArtifact?.exportChapters() ?? []).forEach(({slug}) => sheets.push(globalThis.obsPages?.sharing(slug) ?? []));
+    return [...new Map(sheets.filter((names) => names.length).map((names) => [names.join(" "), names])).values()];
+}"""
+
+
+def shared_sheets(target) -> list[list[str]]:
+    """The chapters each shared sheet of the paged view or the print book holds now (spec/artifact-ui.md,
+    Short chapters share a page). The reader tries them on a measuring sheet it removes within the step,
+    so the recording names them (``sharedSheets``) and the fake lets the same chapters share."""
+    return target.evaluate(SHARED_SHEETS)
+
+
 def _record_once(name: str, artifact: Path, fake_page, open_chromium, previous: dict | None) -> tuple[dict, bool]:
     state = states()[name]
     # A state no test replays records its probes alone: the fake needs no answers for it.
     asked, opened = listed(fake_page, name, artifact, previous) if replayed(name) else ({}, True)
     page, target = open_chromium()
     answers = []
+    shared: list[list[str]] = []
     for index, step in enumerate(state["steps"]):
         unasked = set(state.get("unasked") or [])
         step_asked = {kind: keys for kind, keys in asked.get(index, {}).items() if kind not in unasked}
         answers.append(take_step(target, state, index, step, step_asked))
+        shared += [names for names in shared_sheets(target) if names not in shared]
     recording = {
         "state": name,
         "artifact": state["artifact"],
@@ -1132,6 +1150,7 @@ def _record_once(name: str, artifact: Path, fake_page, open_chromium, previous: 
         "artifactDigest": digest(artifact),
         **({"probeDigest": probe_digest(name)} if probe_digest(name) else {}),
         "chromium": chromium_version(page),
+        **({"sharedSheets": shared} if shared and replayed(name) else {}),
         "answers": answers,
     }
     if not replayed(name):

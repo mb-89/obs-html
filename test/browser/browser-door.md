@@ -580,6 +580,10 @@ answers:
     html:1|fontSize: 16px
 ```
 
+`sharedSheets`, where a state has it, lists the chapters of each sheet that short chapters share. The
+paged reader tries them on a measuring sheet it removes within the step, which no answer after the
+step holds, so the fake reads from this list which of them fit together; without it none do.
+
 `artifactDigest` is the SHA-256 of the artifact the state opens, with its data island decoded and
 its source archive listed by member name and member SHA-256, built with the library fakes and
 the build time fixed by `SOURCE_DATE_EPOCH`. It is built from its own folder, outside this

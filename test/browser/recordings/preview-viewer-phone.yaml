@@ -12,12 +12,18 @@ context:
   frame: viewer
 steps:
 - open: page
-artifactDigest: sha256:41e1a4660a5e57943bc02e44dccf89f0fa9d57979e2865915089faf4a1c8326a
-chromium: 156.0.8078.4 (Playwright 1.64.0)
+artifactDigest: sha256:94b01df9fa023aeb73f0301061801ecd410d32a06b1f35b9effc09a4bba82f1e
+chromium: 159.0.8154.112 (Playwright 1.64.0)
+sharedSheets:
+- - one
+  - two
+  - three
 answers:
 - step: 0
   asked:
     box:
+    - '#page-three'
+    - '#page-two'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
@@ -62,8 +68,13 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1
     text-rects:
     - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:2 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:3 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=three:1 > div:1 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > section:2 > p:1|text:1
   box:
     html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
     html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
