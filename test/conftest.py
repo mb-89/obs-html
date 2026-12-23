@@ -129,17 +129,21 @@ def hot_runs(markexpr: str) -> bool:
     return re.search(r"\bhot\b", markexpr) is not None and NOT_HOT.search(markexpr) is None
 
 
+def install_test_packages() -> None:
+    """This repository's Node test package where it is missing or stale, as the core's suite installs
+    its own (test/suite.py, install_node_packages), and the browsers the installed Playwright pins
+    where they are missing (install_pinned_browsers), by one process at a time."""
+    with FileLock(Path(tempfile.gettempdir()) / "obs-html-node-setup.lock"):
+        suite.install_node_packages([NODE_PACKAGE])
+        install_pinned_browsers(suite.playwright_browsers())
+
+
 def pytest_sessionstart(session):
-    """A run installs this repository's Node test package where it is missing or stale, as the
-    core's suite installs its own (test/suite.py, install_node_packages), and the browsers the
-    installed Playwright pins where they are missing (install_pinned_browsers); the JUnit report, where the
-    run writes one, names the worker count (test/suite.py)."""
+    """A run installs what its tests need (install_test_packages); the JUnit report, where the run
+    writes one, names the worker count (test/suite.py)."""
     if not hasattr(session.config, "workerinput"):
-        lock = Path(tempfile.gettempdir()) / "obs-html-node-setup.lock"
         try:
-            with FileLock(lock):
-                suite.install_node_packages([NODE_PACKAGE])
-                install_pinned_browsers(suite.playwright_browsers())
+            install_test_packages()
         except (suite.InstallError, BrowserEngineError) as error:
             pytest.exit(str(error), returncode=1)
     suite.record_workers(session.config)

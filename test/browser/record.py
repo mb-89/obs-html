@@ -108,8 +108,7 @@ def record(names: list[str], printing: bool) -> list[str]:
     from browser.fake_page import FakeBrowser
 
     written: list[str] = []
-    # The generator runs without pytest, so nothing else has installed the browser yet.
-    conftest.install_pinned_browsers(conftest.suite.playwright_browsers())
+    conftest.install_test_packages()  # It runs without pytest, whose session start installs them.
     fake = FakeBrowser()
     with tempfile.TemporaryDirectory() as scratch, sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=conftest._full_chromium())
