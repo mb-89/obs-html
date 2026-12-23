@@ -20,11 +20,13 @@ def triggers(workflow: str) -> dict:
 
 def test_the_flows_workflows_run_only_when_started() -> None:
     found = {path.name: set(triggers(path.name)) for path in WORKFLOWS.glob("flow-*.yml")}
-    assert found == {"flow-merge.yml": {"workflow_dispatch"}}
+    # Without flow-runner.yml the integrator's round starts no merge either.
+    assert found == {"flow-merge.yml": {"workflow_dispatch"}, "flow-runner.yml": {"workflow_dispatch"}}
 
 
-def test_the_check_the_flow_waits_for_can_be_started_and_has_its_job() -> None:
+def test_the_workflows_the_flow_starts_can_be_started() -> None:
     flow = SETTINGS["components"]["flow"]
+    assert "workflow_dispatch" in triggers(flow["after_merge"])
     assert "workflow_dispatch" in triggers(flow["runner_check"])
     jobs = yaml.safe_load((WORKFLOWS / flow["runner_check"]).read_text(encoding="utf-8"))["jobs"]
     assert flow["runner_check_jobs"] in jobs

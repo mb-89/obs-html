@@ -136,7 +136,7 @@ component), not in the current folder, so a call through
 RUNME runs from any folder, and a relative path resolves from the folder it is run in:
 
 ```sh
-/path/to/obs/RUNME.cmd --adapter obs-html --source vault/manifest.md --destination document.html
+/path/to/obs/RUNME.sh --adapter obs-html --source vault/manifest.md --destination document.html
 ```
 
 Without RUNME, a call from another folder names the checkout's project:

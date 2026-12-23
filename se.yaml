@@ -14,3 +14,5 @@ components:
     # The workflow whose job decides a merge.
     runner_check: test.yml
     runner_check_jobs: check
+    # A merge by the flow starts no workflow by itself; it starts this one, which tags the release.
+    after_merge: release-tag.yml

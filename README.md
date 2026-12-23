@@ -4,7 +4,7 @@
 git clone https://github.com/<owner>/<repository> obs-html && cd obs-html && ./RUNME.cmd --build-own-spec obs-html-specification.html
 ```
 
-That line gets obs-html, installs it with its default style and builds its own specification into
+That line (on Windows with `.\RUNME.cmd`) gets obs-html, installs it with its default style and builds its own specification into
 `obs-html-specification.html`; it exits non-zero when anything is broken. The
 [full documentation](spec/overview.md) is that specification; `<owner>/<repository>` is where you
 got obs-html from.
