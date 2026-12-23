@@ -20,13 +20,19 @@ steps:
   id: three
 - open: chapter
   id: home
-artifactDigest: sha256:41e1a4660a5e57943bc02e44dccf89f0fa9d57979e2865915089faf4a1c8326a
-chromium: 156.0.8078.4 (Playwright 1.64.0)
+artifactDigest: sha256:e218c24acddc9a0e9797da538dcdcde33016c73f97e94e96c9ada5dfa2ce334a
+chromium: 159.0.8154.112 (Playwright 1.64.0)
+sharedSheets:
+- - one
+  - two
+  - three
 answers:
 - step: 0
   asked:
     box:
     - '#breadcrumb-children-home > summary:1'
+    - '#page-three'
+    - '#page-two'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
@@ -77,8 +83,13 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1
     text-rects:
     - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:2 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:3 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=three:1 > div:1 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > section:2 > p:1|text:1
   box:
     '#breadcrumb-children-home > summary:1': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
     html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
@@ -210,6 +221,7 @@ answers:
     - html:1 > body:1 > header:1 > div:1 > nav:1 > details:1 > summary:1
     cascade:
     - '#one--one|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=one:1 > div:1 > section:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=one:1 > div:1|display
     - html:1|fontSize
     hit:
@@ -237,7 +249,7 @@ answers:
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=one:1 > div:1: {clientWidth: 608,
-      clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93, offsetTop: 76,
+      clientHeight: 303, scrollWidth: 608, scrollHeight: 303, offsetWidth: 608, offsetHeight: 303, offsetLeft: 93, offsetTop: 76,
       clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
@@ -281,6 +293,7 @@ answers:
       throws: SecurityError
   cascade:
     '#one--one|display': block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=one:1 > div:1 > section:1|display: block
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=one:1 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:
@@ -327,11 +340,14 @@ answers:
   asked:
     box:
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1 > section:2
     - html:1 > body:1 > div:1 > main:1 > div:3 > button:1 > span:1
     - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1
     - html:1 > body:1 > header:1 > div:1 > nav:1 > details:1 > summary:1
     cascade:
+    - '#one--one|display'
     - '#two--two|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1 > section:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1|display
     - html:1|fontSize
     hit:
@@ -350,6 +366,8 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1
   box:
     html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1100, 636], rects: [[0, 64, 1100, 636]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1 > section:2: {border: [
+        238.66, 247.81, 607.69, 71.58], rects: [[238.66, 247.81, 607.69, 71.58]]}
     html:1 > body:1 > div:1 > main:1 > div:3 > button:1 > span:1: {border: [1037.61, 364.8, 34.39, 34.39], rects: [[1037.61,
           364.8, 34.39, 34.39]]}
     html:1 > body:1 > header:1 > div:1 > nav:1 > a:1: {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
@@ -359,7 +377,7 @@ answers:
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1: {clientWidth: 608,
-      clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93, offsetTop: 76,
+      clientHeight: 303, scrollWidth: 608, scrollHeight: 303, offsetWidth: 608, offsetHeight: 303, offsetLeft: 93, offsetTop: 76,
       clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
@@ -402,7 +420,9 @@ answers:
     history.replaceState():
       throws: SecurityError
   cascade:
+    '#one--one|display': block
     '#two--two|display': block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1 > section:1|display: block
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:
@@ -449,11 +469,14 @@ answers:
   asked:
     box:
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1 > section:3
     - html:1 > body:1 > div:1 > main:1 > div:3 > button:1 > span:1
     - html:1 > body:1 > header:1 > div:1 > nav:1 > a:1
     - html:1 > body:1 > header:1 > div:1 > nav:1 > details:1 > summary:1
     cascade:
+    - '#one--one|display'
     - '#three--three|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1 > section:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1|display
     - html:1|fontSize
     hit:
@@ -472,6 +495,8 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1
   box:
     html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1100, 636], rects: [[0, 64, 1100, 636]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1 > section:3: {border: [
+        238.66, 356.05, 607.69, 71.58], rects: [[238.66, 356.05, 607.69, 71.58]]}
     html:1 > body:1 > div:1 > main:1 > div:3 > button:1 > span:1: {border: [1037.61, 364.8, 34.39, 34.39], rects: [[1037.61,
           364.8, 34.39, 34.39]]}
     html:1 > body:1 > header:1 > div:1 > nav:1 > a:1: {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
@@ -481,7 +506,7 @@ answers:
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1: {clientWidth: 608,
-      clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93, offsetTop: 76,
+      clientHeight: 303, scrollWidth: 608, scrollHeight: 303, offsetWidth: 608, offsetHeight: 303, offsetLeft: 93, offsetTop: 76,
       clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
@@ -524,7 +549,9 @@ answers:
     history.replaceState():
       throws: SecurityError
   cascade:
+    '#one--one|display': block
     '#three--three|display': block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1 > section:1|display: block
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:

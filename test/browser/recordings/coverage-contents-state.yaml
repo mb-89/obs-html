@@ -101,12 +101,18 @@ steps:
 - run: test/browser/control-coverage.js
   arg:
     check: true
-artifactDigest: sha256:c58d13ac4f92b58e3e415b96c0d2a3df5b1f673e1654261b589f76875ab02907
-chromium: 156.0.8078.4 (Playwright 1.64.0)
+artifactDigest: sha256:75169dcdeb972d6eacde6750ff53edda550b6b6a6da5d4b4834c0a5a656a2feb
+chromium: 159.0.8154.112 (Playwright 1.64.0)
+sharedSheets:
+- - one
+  - two
+  - three
 answers:
 - step: 0
   asked:
     box:
+    - '#page-three'
+    - '#page-two'
     - '@15'
     - '@16'
     - '@17'
@@ -114,8 +120,8 @@ answers:
     - '@28'
     - '@29'
     image-size:
-    - '@73'
-    - '@136'
+    - '@76'
+    - '@139'
     media:
     - '@9'
     - '@10'
@@ -139,8 +145,13 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1
     text-rects:
     - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:2 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=one:1 > div:1 > section:3 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=three:1 > div:1 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=two:1 > div:1 > section:2 > p:1|text:1
   box:
     '@15': {border: [0, 0, 0, 0], rects: []}
     '@16': {border: [0, 0, 0, 0], rects: []}
@@ -166,23 +177,23 @@ answers:
   scroll-into-view: {}
   hit: null
   text-width: {}
-  image-size: {'@73': [150, 150], '@136': [150, 150]}
+  image-size: {'@76': [150, 150], '@139': [150, 150]}
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -190,7 +201,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -257,12 +268,14 @@ answers:
     - '@38'
     - '@40'
     - '@41'
+    scroll-sequence:
+    - '@50'
   box: {}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
-    '@39': {clientWidth: 608, clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93,
-      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '@39': {clientWidth: 608, clientHeight: 303, scrollWidth: 608, scrollHeight: 303, offsetWidth: 608, offsetHeight: 303,
+      offsetLeft: 93, offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     '@30': null
     '@33': null
     '@36': null
@@ -274,19 +287,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -294,7 +307,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -362,6 +375,10 @@ answers:
     '@41':
     - - ''
       - 971
+  scroll-sequence:
+    '@50':
+    - - ''
+      - 0
 - step: 2
   asked:
     box:
@@ -369,27 +386,27 @@ answers:
     - '@3'
     - html:1
     - html:1 > body:1
-    - '@48'
-    - '@49'
-    - '@116'
-    - '@117'
+    - '@51'
+    - '@52'
     - '@119'
     - '@120'
-    - '@121'
+    - '@122'
+    - '@123'
     - '@124'
-    - '@126'
+    - '@127'
+    - '@129'
     image-size: {from: 0, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     scroll-into-view:
     - '@2'
     - '@3'
-    - '@48'
-    - '@49'
-    - '@116'
-    - '@117'
+    - '@51'
+    - '@52'
     - '@119'
     - '@120'
-    - '@121'
+    - '@122'
+    - '@123'
+    - '@124'
     hit-sequence:
     - 1018.41,35.2
     - 103.2,35.19
@@ -410,27 +427,24 @@ answers:
     - '@6'
     - '@7'
     - '@8'
-    - '@48'
-    - '@49'
-    - '@57'
-    - '@58'
-    - '@59'
+    - '@51'
+    - '@52'
     - '@60'
     - '@61'
     - '@62'
     - '@63'
+    - '@64'
+    - '@65'
     - '@66'
-    - '@67'
-    - '@68'
     - '@69'
     - '@70'
     - '@71'
     - '@72'
+    - '@73'
     - '@74'
-    - '@86'
-    - '@92'
-    - '@93'
-    - '@94'
+    - '@75'
+    - '@77'
+    - '@89'
     - '@95'
     - '@96'
     - '@97'
@@ -445,15 +459,15 @@ answers:
     - '@106'
     - '@107'
     - '@108'
-    - '@113'
+    - '@109'
+    - '@110'
+    - '@111'
     - '@116'
-    - '@117'
     - '@119'
     - '@120'
-    - '@121'
+    - '@122'
+    - '@123'
     - '@124'
-    - '@125'
-    - '@126'
     - '@127'
     - '@128'
     - '@129'
@@ -463,9 +477,9 @@ answers:
     - '@133'
     - '@134'
     - '@135'
+    - '@136'
     - '@137'
     - '@138'
-    - '@139'
     - '@140'
     - '@141'
     - '@142'
@@ -475,20 +489,23 @@ answers:
     - '@146'
     - '@147'
     - '@148'
+    - '@149'
+    - '@150'
+    - '@151'
   box:
     '@2': {border: [103.48, 48.58, 148.41, 25.19], rects: [[103.48, 48.58, 148.41, 25.19]]}
     '@3': {border: [97.69, 29.98, 11.02, 10.41], rects: [[97.69, 29.98, 11.02, 10.41]]}
     html:1: {border: [0, 0, 1100, 700], rects: [[0, 0, 1100, 700]]}
     html:1 > body:1: {border: [0, 0, 1100, 700], rects: [[0, 0, 1100, 700]]}
-    '@48': {border: [0, 64, 77, 636], rects: [[0, 64, 77, 636]]}
-    '@49': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
-    '@116': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
-    '@117': {border: [71.16, 28.19, 23.66, 14], rects: [[71.16, 28.19, 23.66, 14]]}
-    '@119': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
-    '@120': {border: [63.06, 73.77, 148.41, 25.19], rects: [[63.06, 73.77, 148.41, 25.19]]}
-    '@121': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
-    '@124': {border: [1045.61, 16, 38.39, 38.39], rects: [[1045.61, 16, 38.39, 38.39]]}
-    '@126': {border: [999.22, 16, 38.39, 38.39], rects: [[999.22, 16, 38.39, 38.39]]}
+    '@51': {border: [0, 64, 77, 636], rects: [[0, 64, 77, 636]]}
+    '@52': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
+    '@119': {border: [16, 16, 38.39, 38.39], rects: [[16, 16, 38.39, 38.39]]}
+    '@120': {border: [71.16, 28.19, 23.66, 14], rects: [[71.16, 28.19, 23.66, 14]]}
+    '@122': {border: [63.06, 48.58, 148.41, 25.19], rects: [[63.06, 48.58, 148.41, 25.19]]}
+    '@123': {border: [63.06, 73.77, 148.41, 25.19], rects: [[63.06, 73.77, 148.41, 25.19]]}
+    '@124': {border: [57.27, 29.98, 11.02, 10.41], rects: [[57.27, 29.98, 11.02, 10.41]]}
+    '@127': {border: [1045.61, 16, 38.39, 38.39], rects: [[1045.61, 16, 38.39, 38.39]]}
+    '@129': {border: [999.22, 16, 38.39, 38.39], rects: [[999.22, 16, 38.39, 38.39]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
@@ -496,32 +513,32 @@ answers:
   scroll-into-view:
     '@2': {top: 48.58, scrollTop: 0}
     '@3': {top: 29.98, scrollTop: 0}
-    '@48': {top: 64, scrollTop: 0}
-    '@49': {top: 64, scrollTop: 0}
-    '@116': {top: 16, scrollTop: 0}
-    '@117': {top: 28.19, scrollTop: 0}
-    '@119': {top: 48.58, scrollTop: 0}
-    '@120': {top: 73.77, scrollTop: 0}
-    '@121': {top: 29.98, scrollTop: 0}
+    '@51': {top: 64, scrollTop: 0}
+    '@52': {top: 64, scrollTop: 0}
+    '@119': {top: 16, scrollTop: 0}
+    '@120': {top: 28.19, scrollTop: 0}
+    '@122': {top: 48.58, scrollTop: 0}
+    '@123': {top: 73.77, scrollTop: 0}
+    '@124': {top: 29.98, scrollTop: 0}
   hit: null
   text-width: {}
   image-size: {}
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -529,7 +546,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -581,7 +598,7 @@ answers:
       - '@3'
     1045.5,382:
     - - ''
-      - '@50'
+      - '@53'
     1064.8,35.2:
     - - ''
       - html:1 > body:1 > header:1 > div:2 > button:1 > span:1
@@ -593,10 +610,10 @@ answers:
       - html:1 > body:1 > div:1 > main:1 > div:2 > button:1 > span:1
     62.77,35.19:
     - - ''
-      - '@121'
+      - '@124'
     82.98,35.19:
     - - ''
-      - '@117'
+      - '@120'
   visible-sequence:
     '@0':
     - - ''
@@ -628,21 +645,12 @@ answers:
     '@8':
     - - ''
       - false
-    '@48':
+    '@51':
     - - ''
       - true
-    '@49':
+    '@52':
     - - ''
       - true
-    '@57':
-    - - ''
-      - false
-    '@58':
-    - - ''
-      - false
-    '@59':
-    - - ''
-      - false
     '@60':
     - - ''
       - false
@@ -655,13 +663,13 @@ answers:
     '@63':
     - - ''
       - false
+    '@64':
+    - - ''
+      - false
+    '@65':
+    - - ''
+      - false
     '@66':
-    - - ''
-      - false
-    '@67':
-    - - ''
-      - false
-    '@68':
     - - ''
       - false
     '@69':
@@ -676,19 +684,19 @@ answers:
     '@72':
     - - ''
       - false
+    '@73':
+    - - ''
+      - false
     '@74':
     - - ''
       - false
-    '@86':
+    '@75':
     - - ''
       - false
-    '@92':
+    '@77':
     - - ''
       - false
-    '@93':
-    - - ''
-      - false
-    '@94':
+    '@89':
     - - ''
       - false
     '@95':
@@ -733,42 +741,42 @@ answers:
     '@108':
     - - ''
       - false
-    '@113':
+    '@109':
+    - - ''
+      - false
+    '@110':
+    - - ''
+      - false
+    '@111':
     - - ''
       - false
     '@116':
     - - ''
-      - true
-    '@117':
-    - - ''
-      - true
+      - false
     '@119':
     - - ''
-      - false
+      - true
     '@120':
     - - ''
-      - false
-    '@121':
-    - - ''
       - true
+    '@122':
+    - - ''
+      - false
+    '@123':
+    - - ''
+      - false
     '@124':
-    - - ''
-      - true
-    '@125':
-    - - ''
-      - false
-    '@126':
     - - ''
       - true
     '@127':
     - - ''
-      - false
+      - true
     '@128':
     - - ''
       - false
     '@129':
     - - ''
-      - false
+      - true
     '@130':
     - - ''
       - false
@@ -787,13 +795,13 @@ answers:
     '@135':
     - - ''
       - false
+    '@136':
+    - - ''
+      - false
     '@137':
     - - ''
       - false
     '@138':
-    - - ''
-      - false
-    '@139':
     - - ''
       - false
     '@140':
@@ -823,6 +831,15 @@ answers:
     '@148':
     - - ''
       - false
+    '@149':
+    - - ''
+      - false
+    '@150':
+    - - ''
+      - false
+    '@151':
+    - - ''
+      - false
 - step: 3
   asked:
     box:
@@ -831,8 +848,8 @@ answers:
       - '@17'
       drop: []
     image-size:
-    - '@64'
-    - '@136'
+    - '@67'
+    - '@139'
     media: {from: 0, add: [], drop: []}
     sizes-sequence:
     - '@26'
@@ -846,23 +863,23 @@ answers:
   scroll-into-view: {}
   hit: null
   text-width: {}
-  image-size: {'@64': [150, 150]}
+  image-size: {'@67': [150, 150]}
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -870,7 +887,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -967,16 +984,13 @@ answers:
       - '@23'
       - '@24'
       - '@25'
-      - '@51'
-      - '@52'
-      - '@53'
       - '@54'
       - '@55'
       - '@56'
-      - '@65'
-      - '@75'
-      - '@76'
-      - '@77'
+      - '@57'
+      - '@58'
+      - '@59'
+      - '@68'
       - '@78'
       - '@79'
       - '@80'
@@ -985,28 +999,28 @@ answers:
       - '@83'
       - '@84'
       - '@85'
+      - '@86'
       - '@87'
       - '@88'
-      - '@89'
       - '@90'
       - '@91'
-      drop:
-      - '@57'
-      - '@58'
-      - '@59'
-      - '@60'
-      - '@62'
-      - '@63'
-      - '@66'
-      - '@67'
-      - '@68'
-      - '@69'
-      - '@70'
-      - '@71'
-      - '@74'
       - '@92'
       - '@93'
       - '@94'
+      drop:
+      - '@60'
+      - '@61'
+      - '@62'
+      - '@63'
+      - '@65'
+      - '@66'
+      - '@69'
+      - '@70'
+      - '@71'
+      - '@72'
+      - '@73'
+      - '@74'
+      - '@77'
       - '@95'
       - '@96'
       - '@97'
@@ -1015,12 +1029,15 @@ answers:
       - '@100'
       - '@101'
       - '@102'
+      - '@103'
       - '@104'
       - '@105'
-      - '@106'
       - '@107'
       - '@108'
-      - '@113'
+      - '@109'
+      - '@110'
+      - '@111'
+      - '@116'
   box:
     '@18': {border: [781, 64, 319, 636], rects: [[781, 64, 319, 636]]}
     '@19': {border: [823.39, 124.8, 260.61, 28.16], rects: [[823.39, 124.8, 260.61, 28.16]]}
@@ -1030,7 +1047,7 @@ answers:
     '@23': {border: [1008, 82, 28, 28], rects: [[1008, 82, 28, 28]]}
     '@24': {border: [943.22, 82.8, 26.39, 26.39], rects: [[943.22, 82.8, 26.39, 26.39]]}
     '@25': {border: [973.61, 82.8, 26.39, 26.39], rects: [[973.61, 82.8, 26.39, 26.39]]}
-    '@49': {border: [687, 64, 77, 636], rects: [[687, 64, 77, 636]]}
+    '@52': {border: [687, 64, 77, 636], rects: [[687, 64, 77, 636]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
@@ -1049,19 +1066,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1069,7 +1086,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -1118,7 +1135,7 @@ answers:
       - html:1 > body:1 > div:1 > div:3 > aside:1 > header:1 > button:1 > span:1
     725.5,382:
     - - ''
-      - '@50'
+      - '@53'
     810.2,138.87:
     - - ''
       - html:1 > body:1 > div:1 > div:3 > aside:1 > div:1 > nav:1 > ol:1 > li:1 > div:1 > button:1 > span:1
@@ -1159,15 +1176,6 @@ answers:
     '@25':
     - - ''
       - true
-    '@51':
-    - - ''
-      - false
-    '@52':
-    - - ''
-      - false
-    '@53':
-    - - ''
-      - false
     '@54':
     - - ''
       - false
@@ -1177,16 +1185,16 @@ answers:
     '@56':
     - - ''
       - false
-    '@65':
+    '@57':
     - - ''
       - false
-    '@75':
+    '@58':
     - - ''
       - false
-    '@76':
+    '@59':
     - - ''
       - false
-    '@77':
+    '@68':
     - - ''
       - false
     '@78':
@@ -1213,19 +1221,28 @@ answers:
     '@85':
     - - ''
       - false
+    '@86':
+    - - ''
+      - false
     '@87':
     - - ''
       - false
     '@88':
     - - ''
       - false
-    '@89':
-    - - ''
-      - false
     '@90':
     - - ''
       - false
     '@91':
+    - - ''
+      - false
+    '@92':
+    - - ''
+      - false
+    '@93':
+    - - ''
+      - false
+    '@94':
     - - ''
       - false
 - step: 5
@@ -1245,19 +1262,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1265,7 +1282,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -1344,19 +1361,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1364,7 +1381,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -1417,21 +1434,29 @@ answers:
       - false
 - step: 7
   asked:
-    box: {from: 1, add: [], drop: []}
+    box:
+      from: 1
+      add:
+      - '@47'
+      drop: []
     image-size: {from: 3, add: [], drop: []}
     media: {from: 0, add: [], drop: []}
     sizes:
-    - '@45'
-    sizes-sequence:
     - '@46'
+    box-sequence:
     - '@47'
+    sizes-sequence:
+    - '@48'
+    - '@49'
+    scroll-sequence: {from: 1, add: [], drop: []}
   box:
     '@28': {border: [0, 64, 1100, 636], rects: [[0, 64, 1100, 636]]}
+    '@47': {border: [238.66, 247.81, 607.69, 71.58], rects: [[238.66, 247.81, 607.69, 71.58]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
-    '@45': {clientWidth: 608, clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93,
-      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '@46': {clientWidth: 608, clientHeight: 303, scrollWidth: 608, scrollHeight: 303, offsetWidth: 608, offsetHeight: 303,
+      offsetLeft: 93, offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
   hit: null
@@ -1440,19 +1465,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1460,7 +1485,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -1502,22 +1527,32 @@ answers:
   - first
   - second
   - nested
-  sequence-epochs: true
-  sizes-sequence:
-    '@46':
-    - - ''
-      - 971
+  box-sequence:
     '@47':
     - - ''
+      - [238.65625, 263.8125, 607.6875, 71.578125]
+  sequence-epochs: true
+  sizes-sequence:
+    '@48':
+    - - ''
       - 971
+    '@49':
+    - - ''
+      - 971
+  scroll-sequence:
+    '@50':
+    - - ''
+      - 0
+    - - ''
+      - 16
 - step: 8
   asked:
     box:
       from: 2
       add:
-      - '@118'
-      - '@122'
-      - '@123'
+      - '@121'
+      - '@125'
+      - '@126'
       drop:
       - '@2'
       - '@3'
@@ -1526,9 +1561,9 @@ answers:
     scroll-into-view:
       from: 2
       add:
-      - '@118'
-      - '@122'
-      - '@123'
+      - '@121'
+      - '@125'
+      - '@126'
       drop:
       - '@2'
       - '@3'
@@ -1544,16 +1579,16 @@ answers:
     visible-sequence:
       from: 4
       add:
-      - '@109'
-      - '@110'
-      - '@111'
       - '@112'
       - '@113'
       - '@114'
       - '@115'
+      - '@116'
+      - '@117'
       - '@118'
-      - '@122'
-      - '@123'
+      - '@121'
+      - '@125'
+      - '@126'
       drop:
       - '@2'
       - '@3'
@@ -1565,38 +1600,38 @@ answers:
       - '@24'
       - '@25'
   box:
-    '@49': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
-    '@117': {border: [71.16, 28.19, 22.98, 14], rects: [[71.16, 28.19, 22.98, 14]]}
-    '@118': {border: [110.91, 28.19, 23.41, 14], rects: [[110.91, 28.19, 23.41, 14]]}
-    '@122': {border: [102.81, 48.58, 148.41, 25.19], rects: [[102.81, 48.58, 148.41, 25.19]]}
-    '@123': {border: [97.02, 29.98, 11.02, 10.41], rects: [[97.02, 29.98, 11.02, 10.41]]}
+    '@52': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
+    '@120': {border: [71.16, 28.19, 22.98, 14], rects: [[71.16, 28.19, 22.98, 14]]}
+    '@121': {border: [110.91, 28.19, 23.41, 14], rects: [[110.91, 28.19, 23.41, 14]]}
+    '@125': {border: [102.81, 48.58, 148.41, 25.19], rects: [[102.81, 48.58, 148.41, 25.19]]}
+    '@126': {border: [97.02, 29.98, 11.02, 10.41], rects: [[97.02, 29.98, 11.02, 10.41]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
   resize: {}
   scroll-into-view:
-    '@118': {top: 28.19, scrollTop: 0}
-    '@122': {top: 48.58, scrollTop: 0}
-    '@123': {top: 29.98, scrollTop: 0}
+    '@121': {top: 28.19, scrollTop: 0}
+    '@125': {top: 48.58, scrollTop: 0}
+    '@126': {top: 29.98, scrollTop: 0}
   hit: null
   text-width: {}
   image-size: {}
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1604,7 +1639,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -1650,24 +1685,18 @@ answers:
   hit-sequence:
     102.52,35.19:
     - - ''
-      - '@123'
+      - '@126'
     122.61,35.19:
     - - ''
-      - '@118'
+      - '@121'
     82.65,35.19:
     - - ''
-      - '@117'
+      - '@120'
   visible-sequence:
-    '@109':
-    - - ''
-      - false
-    '@110':
-    - - ''
-      - false
-    '@111':
-    - - ''
-      - false
     '@112':
+    - - ''
+      - false
+    '@113':
     - - ''
       - false
     '@114':
@@ -1676,31 +1705,45 @@ answers:
     '@115':
     - - ''
       - false
-    '@118':
-    - - ''
-      - true
-    '@122':
+    '@117':
     - - ''
       - false
-    '@123':
+    '@118':
+    - - ''
+      - false
+    '@121':
+    - - ''
+      - true
+    '@125':
+    - - ''
+      - false
+    '@126':
     - - ''
       - true
 - step: 9
   asked:
-    box: {from: 1, add: [], drop: []}
+    box:
+      from: 1
+      add:
+      - '@43'
+      drop: []
     image-size: {from: 3, add: [], drop: []}
     media: {from: 1, add: [], drop: []}
     sizes:
     - '@42'
-    sizes-sequence:
+    box-sequence:
     - '@43'
+    sizes-sequence:
     - '@44'
-  box: {}
+    - '@45'
+    scroll-sequence: {from: 1, add: [], drop: []}
+  box:
+    '@43': {border: [238.66, 356.05, 607.69, 71.58], rects: [[238.66, 356.05, 607.69, 71.58]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
-    '@42': {clientWidth: 608, clientHeight: 86, scrollWidth: 608, scrollHeight: 86, offsetWidth: 608, offsetHeight: 86, offsetLeft: 93,
-      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    '@42': {clientWidth: 608, clientHeight: 303, scrollWidth: 608, scrollHeight: 303, offsetWidth: 608, offsetHeight: 303,
+      offsetLeft: 93, offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
   hit: null
@@ -1709,19 +1752,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1729,7 +1772,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -1771,14 +1814,19 @@ answers:
   - first
   - second
   - nested
-  sequence-epochs: true
-  sizes-sequence:
+  box-sequence:
     '@43':
     - - ''
-      - 971
+      - [238.65625, 372.046875, 607.6875, 71.578125]
+  sequence-epochs: true
+  sizes-sequence:
     '@44':
     - - ''
       - 971
+    '@45':
+    - - ''
+      - 971
+  scroll-sequence: {}
 - step: 10
   asked:
     box:
@@ -1806,11 +1854,11 @@ answers:
       from: 8
       add: []
       drop:
-      - '@118'
-      - '@122'
-      - '@123'
+      - '@121'
+      - '@125'
+      - '@126'
   box:
-    '@117': {border: [71.16, 28.19, 33.11, 14], rects: [[71.16, 28.19, 33.11, 14]]}
+    '@120': {border: [71.16, 28.19, 33.11, 14], rects: [[71.16, 28.19, 33.11, 14]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
@@ -1822,19 +1870,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1842,7 +1890,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -1888,13 +1936,15 @@ answers:
   hit-sequence:
     87.71,35.19:
     - - ''
-      - '@117'
+      - '@120'
   visible-sequence: {}
 - step: 11
   asked:
-    box: {from: 7, add: [], drop: []}
+    box:
+    - '@28'
     image-size: {from: 3, add: [], drop: []}
     media: {from: 3, add: [], drop: []}
+    scroll-sequence: {from: 1, add: [], drop: []}
   box: {}
   text-rects: null
   sizes:
@@ -1907,19 +1957,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -1927,7 +1977,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -1970,6 +2020,10 @@ answers:
   - second
   - nested
   sequence-epochs: true
+  scroll-sequence:
+    '@50':
+    - - ''
+      - 0
 - step: 12
   asked:
     box:
@@ -1989,7 +2043,7 @@ answers:
       - '@3'
       drop: []
   box:
-    '@117': {border: [71.16, 28.19, 23.66, 14], rects: [[71.16, 28.19, 23.66, 14]]}
+    '@120': {border: [71.16, 28.19, 23.66, 14], rects: [[71.16, 28.19, 23.66, 14]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
@@ -2001,19 +2055,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2021,7 +2075,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2085,19 +2139,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2105,7 +2159,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2163,7 +2217,7 @@ answers:
     visible-sequence: {from: 4, add: [], drop: []}
   box:
     '@22': {border: [823.39, 181.11, 260.61, 28.16], rects: [[823.39, 181.11, 260.61, 28.16]]}
-    '@49': {border: [687, 64, 77, 636], rects: [[687, 64, 77, 636]]}
+    '@52': {border: [687, 64, 77, 636], rects: [[687, 64, 77, 636]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
@@ -2176,19 +2230,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2196,7 +2250,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2261,19 +2315,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2281,7 +2335,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2350,19 +2404,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2370,7 +2424,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2420,9 +2474,10 @@ answers:
       - false
 - step: 17
   asked:
-    box: {from: 9, add: [], drop: []}
+    box: {from: 11, add: [], drop: []}
     image-size: {from: 9, add: [], drop: []}
     media: {from: 9, add: [], drop: []}
+    scroll-sequence: {from: 1, add: [], drop: []}
   box:
     '@28': {border: [0, 64, 1100, 636], rects: [[0, 64, 1100, 636]]}
   text-rects: null
@@ -2436,19 +2491,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2456,7 +2511,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2499,14 +2554,15 @@ answers:
   - second
   - nested
   sequence-epochs: true
+  scroll-sequence: {}
 - step: 18
   asked:
     box:
       from: 10
       add:
-      - '@118'
-      - '@122'
-      - '@123'
+      - '@121'
+      - '@125'
+      - '@126'
       drop: []
     image-size: {from: 10, add: [], drop: []}
     media: {from: 10, add: [], drop: []}
@@ -2514,8 +2570,8 @@ answers:
     hit-sequence: {from: 8, add: [], drop: []}
     visible-sequence: {from: 8, add: [], drop: []}
   box:
-    '@49': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
-    '@117': {border: [71.16, 28.19, 22.98, 14], rects: [[71.16, 28.19, 22.98, 14]]}
+    '@52': {border: [1007, 64, 77, 636], rects: [[1007, 64, 77, 636]]}
+    '@120': {border: [71.16, 28.19, 22.98, 14], rects: [[71.16, 28.19, 22.98, 14]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
@@ -2527,19 +2583,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2547,7 +2603,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2597,6 +2653,7 @@ answers:
     box: {from: 11, add: [], drop: []}
     image-size: {from: 11, add: [], drop: []}
     media: {from: 11, add: [], drop: []}
+    scroll-sequence: {from: 1, add: [], drop: []}
   box: {}
   text-rects: null
   sizes:
@@ -2609,19 +2666,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2629,7 +2686,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2672,6 +2729,7 @@ answers:
   - second
   - nested
   sequence-epochs: true
+  scroll-sequence: {}
 - step: 20
   asked:
     box:
@@ -2686,7 +2744,7 @@ answers:
     hit-sequence: {from: 10, add: [], drop: []}
     visible-sequence: {from: 10, add: [], drop: []}
   box:
-    '@117': {border: [71.16, 28.19, 33.11, 14], rects: [[71.16, 28.19, 33.11, 14]]}
+    '@120': {border: [71.16, 28.19, 33.11, 14], rects: [[71.16, 28.19, 33.11, 14]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1100, innerHeight: 700}
@@ -2698,19 +2756,19 @@ answers:
   fonts:
     status: loaded
   viewer-frame:
-    '@152':
+    '@155':
       throws: SecurityError
-    '@153':
+    '@156':
       throws: SecurityError
     document.cookie:
       throws: SecurityError
     window.open(): {returns: null}
     window.alert(): {returns: null}
-    '@150':
+    '@153':
       returns: false
     window.prompt(): {returns: null}
     window.print(): {returns: null}
-    '@149':
+    '@152':
       rejects: NotAllowedError
     location.href:
       returns: about:srcdoc
@@ -2718,7 +2776,7 @@ answers:
       returns: another window
     window.parent:
       returns: another window
-    '@151': {returns: null}
+    '@154': {returns: null}
     '@13': {returns: null}
     '@12':
       returns: false
@@ -2808,11 +2866,14 @@ strings:
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=one:1 > div:1|clientHeight
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=one:1 > div:1|scrollHeight
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1 > section:3
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1|clientHeight
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=three:1 > div:1|scrollHeight
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1
+- html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1 > section:2
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1|clientHeight
 - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=two:1 > div:1|scrollHeight
+- html:1 > body:1 > div:1 > main:1 > div:1|top
 - html:1 > body:1 > div:1 > main:1 > div:2 > button:1
 - html:1 > body:1 > div:1 > main:1 > div:3 > button:1
 - html:1 > body:1 > div:1 > main:1 > div:3 > button:1 > span:1 > span:1

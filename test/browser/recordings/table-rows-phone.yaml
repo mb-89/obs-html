@@ -16,18 +16,49 @@ steps:
   id: grouped
 - open: chapter
   id: references
-artifactDigest: sha256:49682bda60b1122cfad7c57ba3ce8df71cdd92ee6a0891ace738369bc5aacb77
-chromium: 156.0.8078.4 (Playwright 1.64.0)
+artifactDigest: sha256:98cff3e7eb9732d6efa6888ae95a46562fa32432c71e4970b6672113636af5d1
+chromium: 159.0.8154.112 (Playwright 1.64.0)
+sharedSheets:
+- - grouped
+  - fields
+- - paged
+  - references
+- - tree
+  - parent
+  - child
+  - c1
 answers:
 - step: 0
   asked:
     box:
+    - '#page-c1'
+    - '#page-child'
+    - '#page-fields'
+    - '#page-paged'
+    - '#page-parent'
+    - '#page-pipes'
+    - '#page-references'
+    - '#page-tree'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
     - html:1 > body:1 > div:1 > div:4
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:3 > table:1 > thead:1 > tr@node=row-head > th:1
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:3 > table:1 > thead:1 > tr@node=row-head > th:2
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:3 > table:2 > thead:1 > tr@node=five-head > th:1
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:3 > table:2 > thead:1 > tr@node=five-head > th:2
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:3 > table:2 > thead:1 > tr@node=five-head > th:3
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:3 > table:2 > thead:1 > tr@node=five-head > th:4
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:3 > table:2 > thead:1 > tr@node=five-head > th:5
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:1 > table:1 > thead:1 > tr@node=row-head > th:1
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:1 > table:1 > thead:1 > tr@node=row-head > th:2
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:1 > table:2 > thead:1 > tr@node=five-head > th:1
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:1 > table:2 > thead:1 > tr@node=five-head > th:2
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:1 > table:2 > thead:1 > tr@node=five-head > th:3
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:1 > table:2 > thead:1 > tr@node=five-head > th:4
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:1 > table:2 > thead:1 > tr@node=five-head > th:5
     - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > table:1 > thead:1 > tr@node=row-head > th:1
     - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > table:1 > thead:1 > tr@node=row-head > th:2
     - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > table:2 > thead:1 > tr@node=five-head > th:1
@@ -35,6 +66,13 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > table:2 > thead:1 > tr@node=five-head > th:3
     - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > table:2 > thead:1 > tr@node=five-head > th:4
     - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > table:2 > thead:1 > tr@node=five-head > th:5
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:2 > table:1 > thead:1 > tr@node=row-head > th:1
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:2 > table:1 > thead:1 > tr@node=row-head > th:2
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:2 > table:2 > thead:1 > tr@node=five-head > th:1
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:2 > table:2 > thead:1 > tr@node=five-head > th:2
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:2 > table:2 > thead:1 > tr@node=five-head > th:3
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:2 > table:2 > thead:1 > tr@node=five-head > th:4
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:2 > table:2 > thead:1 > tr@node=five-head > th:5
     - section:1 > div:1
     cascade:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1 > h1:1|display
@@ -47,6 +85,86 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1 > div:2|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1|display
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
     - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
     - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
     - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|font
@@ -87,6 +205,126 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
     - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
     - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
     - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
     - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
     - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|font
@@ -127,6 +365,86 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
     - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
     - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
     - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
     - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
     - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|font
@@ -167,6 +485,76 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
     - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
     - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@child > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > tbody:1 > tr@parent > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
     - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
     - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
     - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1|font
@@ -207,6 +595,36 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
     - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
     - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@child > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > tbody:1 > tr@parent > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
     - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > table:1 > tbody:1 > tr@child > td:1|borderInlineEndWidth
     - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > table:1 > tbody:1 > tr@child > td:1|borderInlineStartWidth
     - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > table:1 > tbody:1 > tr@child > td:1|font
@@ -265,17 +683,27 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=c1:1 > div:1
     - html:1 > body:1 > div:3 > section@sheet=child:1 > div:1
     - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:1 > table:1
+    - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > section:2 > table:1
     - html:1 > body:1 > div:3 > section@sheet=fields:1 > div:1 > table:1
     - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:1 > table:1
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:2 > table:1
+    - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > section:3 > table:1
     - html:1 > body:1 > div:3 > section@sheet=grouped:1 > div:1 > table:1
     - html:1 > body:1 > div:3 > section@sheet=home:1 > div:1
     - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:1 > table:1
+    - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > section:2 > table:1
     - html:1 > body:1 > div:3 > section@sheet=paged:1 > div:1 > table:1
     - html:1 > body:1 > div:3 > section@sheet=parent:1 > div:1
     - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=pipes:1 > div:1 > section:2 > table:1
     - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > section:1 > table:1
     - html:1 > body:1 > div:3 > section@sheet=references:1 > div:1 > table:1
     - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > section:1 > table:1
     - html:1 > body:1 > div:3 > section@sheet=tree:1 > div:1 > table:1
     - section:1 > div:1
     text-width:
@@ -296,6 +724,23 @@ answers:
     - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|r2
     - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|t1
     - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|—
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Child
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of
+      this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence
+      that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of
+      this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence
+      that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Fits.
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Parent
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|ada
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|bo
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|c1
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|r2
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|t1
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|—
     - 16px Georgia, "Times New Roman", serif|Child
     - 16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone's
       width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of this register
@@ -321,6 +766,10 @@ answers:
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|summary
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|title
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|Lead
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|file.name
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|summary
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|title
   box:
     html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
     html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
@@ -360,21 +809,36 @@ answers:
     '14.6667px / 22.0001px Georgia, "Times New Roman", serif|Parent': 37.44, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|ada': 20.34,
     '14.6667px / 22.0001px Georgia, "Times New Roman", serif|bo': 14.66, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|c1': 13.83,
     '14.6667px / 22.0001px Georgia, "Times New Roman", serif|r2': 12.21, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|t1': 11.4,
-    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|—': 14.66, '16px Georgia, "Times New Roman", serif|Child': 35.56,
-    ? '16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s
-      width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of this register
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|—': 14.66, '14.6667px / 22px Georgia, "Times New Roman", serif|Child': 32.58,
+    ? '14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule
+      of this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one
+      sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2340.69,
+    ? '14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule
+      of this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one
+      sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2348.86,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|Fits.': 25.66, '14.6667px / 22px Georgia, "Times New Roman", serif|Parent': 37.44,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|ada': 20.34, '14.6667px / 22px Georgia, "Times New Roman", serif|bo': 14.66,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|c1': 13.83, '14.6667px / 22px Georgia, "Times New Roman", serif|r2': 12.21,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|t1': 11.4, '14.6667px / 22px Georgia, "Times New Roman", serif|—': 14.66,
+    '16px Georgia, "Times New Roman", serif|Child': 35.56, ? '16px Georgia, "Times New Roman", serif|Each rule of this register
       reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence that runs
-      on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2555.3, ? '16px Georgia, "Times
-      New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of
-      this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence
+      on past any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each
+      rule of this register reads as one sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      zanzibar at end..' : 2555.3, ? '16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence
       that runs on past any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s
-      width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2564.22, '16px Georgia, "Times New Roman", serif|Fits.': 28.02,
-    '16px Georgia, "Times New Roman", serif|Lead': 31.98, '16px Georgia, "Times New Roman", serif|Parent': 40.88, '16px Georgia, "Times New Roman", serif|ada': 22.2,
-    '16px Georgia, "Times New Roman", serif|bo': 16, '16px Georgia, "Times New Roman", serif|c1': 15.1, '16px Georgia, "Times New Roman", serif|file.name': 59.97,
-    '16px Georgia, "Times New Roman", serif|r2': 13.33, '16px Georgia, "Times New Roman", serif|summary': 59.55, '16px Georgia, "Times New Roman", serif|t1': 12.45,
-    '16px Georgia, "Times New Roman", serif|title': 24.88, '16px Georgia, "Times New Roman", serif|—': 16, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Lead': 31.76,
+      width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of this register
+      reads as one sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..'
+    : 2564.22, '16px Georgia, "Times New Roman", serif|Fits.': 28.02, '16px Georgia, "Times New Roman", serif|Lead': 31.98,
+    '16px Georgia, "Times New Roman", serif|Parent': 40.88, '16px Georgia, "Times New Roman", serif|ada': 22.2, '16px Georgia, "Times New Roman", serif|bo': 16,
+    '16px Georgia, "Times New Roman", serif|c1': 15.1, '16px Georgia, "Times New Roman", serif|file.name': 59.97, '16px Georgia, "Times New Roman", serif|r2': 13.33,
+    '16px Georgia, "Times New Roman", serif|summary': 59.55, '16px Georgia, "Times New Roman", serif|t1': 12.45, '16px Georgia, "Times New Roman", serif|title': 24.88,
+    '16px Georgia, "Times New Roman", serif|—': 16, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Lead': 31.76,
     '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name': 57.39, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|summary': 59.43,
-    '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|title': 24.41}
+    '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|title': 24.41, '700 14.6667px / 22px Georgia, "Times New Roman", serif|Lead': 31.76,
+    '700 14.6667px / 22px Georgia, "Times New Roman", serif|file.name': 57.39, '700 14.6667px / 22px Georgia, "Times New Roman", serif|summary': 59.43,
+    '700 14.6667px / 22px Georgia, "Times New Roman", serif|title': 24.41}
   image-size: {'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [
       150, 150]}
   fonts:
@@ -450,6 +914,7 @@ answers:
     - '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all
       > th:1 > span:1 > span:2'
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
       div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
@@ -466,6 +931,23 @@ answers:
       div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
       div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:c1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:r2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:t1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    - section:1 > div:1
     cascade:
     - '#grouped--grouped|display'
     - '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all
@@ -492,6 +974,107 @@ answers:
       div:1 > table:1|borderCollapse
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
       div:1 > table:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1|--table-cell-padding
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1|--table-toggle-gap
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1|--table-toggle-size
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1|--table-tree-indent
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1|borderCollapse
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1|display
     - html:1 > body:1|font
     - html:1|fontSize
@@ -500,6 +1083,10 @@ answers:
       aside:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
       div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > aside:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
     media:
@@ -529,6 +1116,22 @@ answers:
       div:1 > table:1 > tbody:1 > tr@note:t1 > td:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
       div:1 > table:1 > tbody:1 > tr@note:t1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:r2 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:r2 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:t1 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:t1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1
     - section:1 > div:1
     text-width:
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Each rule of this register reads as one sentence that runs on past
@@ -543,6 +1146,18 @@ answers:
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|c1
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r2
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|t1
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of
+      this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence
+      that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of
+      this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence
+      that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Fits.
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|c1
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|r2
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|t1
     - 16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone's
       width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of this register
       reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence that runs
@@ -559,6 +1174,8 @@ answers:
     - 16px Georgia, "Times New Roman", serif|t1
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|summary
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|file.name
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|summary
   box:
     ? '#table-group--grouped-base-1--phase--a-phase-whose-caption-runs-far-wider-than-the-table-it-groups-on-any-phone-screen-at-all'
     : {border: [67.69, 240.38, 239.63, 34.59], rects: [[67.69, 240.38, 239.63, 34.59]]}
@@ -572,28 +1189,31 @@ answers:
       > th:1 > span:1 > span:2'
     : {border: [277.38, 249.56, 20.39, 15], rects: [[277.38, 249.56, 20.39, 15]]}
     html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 390, 780], rects: [[0, 64, 390, 780]]}
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 > div:1: {
-      border: [67.19, 208.89, 240.63, 170.36], rects: [[67.19, 208.89, 240.63, 170.36]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1: {
+      border: [67.19, 155.58, 240.63, 249.67], rects: [[67.19, 155.58, 240.63, 249.67]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1
+      section:1 > div:1
     : {border: [67.19, 208.89, 240.63, 170.36], rects: [[67.19, 208.89, 240.63, 170.36]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:c1
+      section:1 > div:1 > table:1
+    : {border: [67.19, 208.89, 240.63, 170.36], rects: [[67.19, 208.89, 240.63, 170.36]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:c1
     : {border: [67.69, 274.97, 239.63, 34.59], rects: [[67.69, 274.97, 239.63, 34.59]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:r2
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:r2
     : {border: [67.69, 344.16, 239.63, 34.59], rects: [[67.69, 344.16, 239.63, 34.59]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:t1
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:t1
     : {border: [67.69, 309.56, 239.63, 34.59], rects: [[67.69, 309.56, 239.63, 34.59]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > thead:1 > tr:1 > th:2
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2
     : {border: [144.69, 209.39, 162.63, 30.98], rects: [[144.69, 209.39, 162.63, 30.98]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
     : {border: [272.42, 213.68, 22.39, 22.39], rects: [[272.42, 213.68, 22.39, 22.39]]}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
     : {border: [297.22, 209.89, 9.59, 29.98], rects: [[297.22, 209.89, 9.59, 29.98]]}
   text-rects: null
   sizes:
@@ -603,35 +1223,40 @@ answers:
     : {clientWidth: 170, clientHeight: 20, scrollWidth: 619, scrollHeight: 20, offsetWidth: 170, offsetHeight: 20, offsetLeft: 39,
       offsetTop: 8, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1: {clientWidth: 241,
-      clientHeight: 250, scrollWidth: 241, scrollHeight: 250, offsetWidth: 241, offsetHeight: 250, offsetLeft: 67, offsetTop: 76,
+      clientHeight: 1188, scrollWidth: 241, scrollHeight: 1188, offsetWidth: 241, offsetHeight: 1188, offsetLeft: 67, offsetTop: 76,
       clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 > div:1: {
-      clientWidth: 241, clientHeight: 170, scrollWidth: 241, scrollHeight: 170, offsetWidth: 241, offsetHeight: 170, offsetLeft: 67,
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
+      section:1 > div:1
+    : {clientWidth: 241, clientHeight: 170, scrollWidth: 241, scrollHeight: 170, offsetWidth: 241, offsetHeight: 170, offsetLeft: 67,
       offsetTop: 129, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:c1 > td:1 > div:1 > div:1
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1 > div:1 > div:1
     : {clientWidth: 14, clientHeight: 20, scrollWidth: 14, scrollHeight: 20, offsetWidth: 14, offsetHeight: 20, offsetLeft: 38,
       offsetTop: 7, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:c1 > td:2 > div:1
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:2 > div:1
     : {clientWidth: 146, clientHeight: 20, scrollWidth: 146, scrollHeight: 387, offsetWidth: 146, offsetHeight: 20, offsetLeft: 8,
       offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:r2 > td:1 > div:1 > div:1
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:r2 > td:1 > div:1 > div:1
     : {clientWidth: 12, clientHeight: 20, scrollWidth: 12, scrollHeight: 20, offsetWidth: 12, offsetHeight: 20, offsetLeft: 38,
       offsetTop: 7, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:r2 > td:2 > div:1
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:r2 > td:2 > div:1
     : {clientWidth: 146, clientHeight: 20, scrollWidth: 146, scrollHeight: 20, offsetWidth: 146, offsetHeight: 20, offsetLeft: 8,
       offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:t1 > td:1 > div:1 > div:1
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:t1 > td:1 > div:1 > div:1
     : {clientWidth: 11, clientHeight: 20, scrollWidth: 11, scrollHeight: 20, offsetWidth: 11, offsetHeight: 20, offsetLeft: 38,
       offsetTop: 7, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > tbody:1 > tr@note:t1 > td:2 > div:1
+      section:1 > div:1 > table:1 > tbody:1 > tr@note:t1 > td:2 > div:1
     : {clientWidth: 146, clientHeight: 20, scrollWidth: 146, scrollHeight: 387, offsetWidth: 146, offsetHeight: 20, offsetLeft: 8,
       offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1
+    : {clientWidth: 241, clientHeight: 848, scrollWidth: 240, scrollHeight: 848, offsetWidth: 241, offsetHeight: 848, offsetLeft: 67,
+      offsetTop: 415, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
   hit: null
@@ -645,6 +1270,16 @@ answers:
       sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2419.27,
     '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Fits.': 25.67, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|c1': 14.36,
     '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r2': 12.09, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|t1': 11.34,
+    ? '14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule
+      of this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one
+      sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2340.69,
+    ? '14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule
+      of this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one
+      sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2348.86,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|Fits.': 25.66, '14.6667px / 22px Georgia, "Times New Roman", serif|c1': 13.83,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|r2': 12.21, '14.6667px / 22px Georgia, "Times New Roman", serif|t1': 11.4,
     ? '16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s
       width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of this register
       reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence that runs
@@ -655,12 +1290,13 @@ answers:
       width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2564.22, '16px Georgia, "Times New Roman", serif|Fits.': 28.02,
     '16px Georgia, "Times New Roman", serif|c1': 15.1, '16px Georgia, "Times New Roman", serif|file.name': 59.97, '16px Georgia, "Times New Roman", serif|r2': 13.33,
     '16px Georgia, "Times New Roman", serif|summary': 59.55, '16px Georgia, "Times New Roman", serif|t1': 12.45, '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name': 58.93,
-    '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|summary': 60.45}
+    '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|summary': 60.45, '700 14.6667px / 22px Georgia, "Times New Roman", serif|file.name': 57.39,
+    '700 14.6667px / 22px Georgia, "Times New Roman", serif|summary': 59.43}
   image-size: {? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 >
-      section:1 > aside:1 > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1
-      > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1
-      > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150],
-    'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
+      section:1 > section:1 > aside:1 > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1
+      > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 > section:1 > div:1 > table:1 > thead:1 >
+      tr:1 > th:2 > div:1 > button:1 > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
@@ -672,35 +1308,156 @@ answers:
       > th:1|paddingRight'
     : 8px
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
     : 1px
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
     : 1px
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > thead:1 > tr:1 > th:2|font
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
     : 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+      section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
     : 40px
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1|--table-cell-padding
+      section:1 > div:1 > table:1|--table-cell-padding
     : '0.5'
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1|--table-toggle-gap
+      section:1 > div:1 > table:1|--table-toggle-gap
     : '0.35'
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1|--table-toggle-size
+      section:1 > div:1 > table:1|--table-toggle-size
     : '1.5'
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1|--table-tree-indent
+      section:1 > div:1 > table:1|--table-tree-indent
     : '1.2'
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1|borderCollapse
+      section:1 > div:1 > table:1|borderCollapse
     : collapse
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1 >
-      div:1 > table:1|font
+      section:1 > div:1 > table:1|font
     : 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:1|display: block
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|font
+    : 700 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|font
+    : 700 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1 > section:2 >
+      table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    : 6.4px
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=grouped:1 > div:1|display: flow-root
     html:1 > body:1|font: 16px Georgia, "Times New Roman", serif
     html:1|fontSize: 16px
@@ -768,7 +1525,26 @@ answers:
       > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
       > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:c1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:r2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:t1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    - section:1 > div:1
     cascade:
+    - '#paged--paged|display'
     - '#references--references|display'
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
       > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
@@ -790,6 +1566,107 @@ answers:
       > div:1 > table:1|borderCollapse
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
       > div:1 > table:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1|display
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|--table-cell-padding
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|--table-toggle-gap
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|--table-toggle-size
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|--table-tree-indent
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|borderCollapse
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|font
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1|display
     - html:1 > body:1|font
     - html:1|fontSize
@@ -798,6 +1675,10 @@ answers:
       > aside:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
       > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > aside:1 > span:1 > span:1 > img:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1
     - html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1
     - html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1
     media:
@@ -825,6 +1706,22 @@ answers:
       > div:1 > table:1 > tbody:1 > tr@note:t1 > td:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
       > div:1 > table:1 > tbody:1 > tr@note:t1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:r2 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:r2 > td:2 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:t1 > td:1 > div:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:t1 > td:2 > div:1
     - section:1 > div:1
     text-width:
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|ada
@@ -833,74 +1730,104 @@ answers:
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r2
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|t1
     - 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|—
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of
+      this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence
+      that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone's width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of
+      this register reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence
+      that runs on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Fits.
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|c1
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|r2
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|t1
+    - 16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone's
+      width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of this register
+      reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence that runs
+      on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..
+    - 16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone's
+      width. Each rule of this register reads as one sentence that runs on past any phone's width. Each rule of this register
+      reads as one sentence that runs on past any phone's width. Each rule of this register reads as one sentence that runs
+      on past any phone's width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..
+    - 16px Georgia, "Times New Roman", serif|Fits.
     - 16px Georgia, "Times New Roman", serif|Lead
     - 16px Georgia, "Times New Roman", serif|ada
     - 16px Georgia, "Times New Roman", serif|bo
     - 16px Georgia, "Times New Roman", serif|c1
     - 16px Georgia, "Times New Roman", serif|file.name
     - 16px Georgia, "Times New Roman", serif|r2
+    - 16px Georgia, "Times New Roman", serif|summary
     - 16px Georgia, "Times New Roman", serif|t1
     - 16px Georgia, "Times New Roman", serif|—
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Lead
     - 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|file.name
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|summary
   box:
     html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 390, 780], rects: [[0, 64, 390, 780]]}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1
-    : {border: [67.19, 208.89, 240.63, 132.16], rects: [[67.19, 208.89, 240.63, 132.16]]}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1
-    : {border: [67.19, 208.89, 240.63, 132.16], rects: [[67.19, 208.89, 240.63, 132.16]]}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:c1
-    : {border: [67.69, 240.38, 239.63, 30.98], rects: [[67.69, 240.38, 239.63, 30.98]]}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:r2
-    : {border: [67.69, 305.95, 239.63, 34.59], rects: [[67.69, 305.95, 239.63, 34.59]]}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:t1
-    : {border: [67.69, 271.36, 239.63, 34.59], rects: [[67.69, 271.36, 239.63, 34.59]]}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:2
-    : {border: [144.69, 209.39, 162.63, 30.98], rects: [[144.69, 209.39, 162.63, 30.98]]}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
-    : {border: [272.42, 213.68, 22.39, 22.39], rects: [[272.42, 213.68, 22.39, 22.39]]}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
-    : {border: [297.22, 209.89, 9.59, 29.98], rects: [[297.22, 209.89, 9.59, 29.98]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2: {
+      border: [67.19, 642.67, 240.63, 211.47], rects: [[67.19, 642.67, 240.63, 211.47]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1
+    : {border: [67.19, 695.98, 240.63, 132.16], rects: [[67.19, 695.98, 240.63, 132.16]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1
+    : {border: [67.19, 695.98, 240.63, 132.16], rects: [[67.19, 695.98, 240.63, 132.16]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:c1
+    : {border: [67.69, 727.47, 239.63, 30.98], rects: [[67.69, 727.47, 239.63, 30.98]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:r2
+    : {border: [67.69, 793.05, 239.63, 34.59], rects: [[67.69, 793.05, 239.63, 34.59]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:t1
+    : {border: [67.69, 758.45, 239.63, 34.59], rects: [[67.69, 758.45, 239.63, 34.59]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2
+    : {border: [144.69, 696.48, 162.63, 30.98], rects: [[144.69, 696.48, 162.63, 30.98]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1
+    : {border: [272.42, 700.77, 22.39, 22.39], rects: [[272.42, 700.77, 22.39, 22.39]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > span:2
+    : {border: [297.22, 696.98, 9.59, 29.98], rects: [[297.22, 696.98, 9.59, 29.98]]}
   text-rects: null
   sizes:
     window: {innerWidth: 390, innerHeight: 844}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1: {clientWidth: 241,
-      clientHeight: 211, scrollWidth: 241, scrollHeight: 211, offsetWidth: 241, offsetHeight: 211, offsetLeft: 67, offsetTop: 76,
+      clientHeight: 1150, scrollWidth: 241, scrollHeight: 1150, offsetWidth: 241, offsetHeight: 1150, offsetLeft: 67, offsetTop: 76,
       clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1
+      > table:1
+    : {clientWidth: 241, clientHeight: 848, scrollWidth: 240, scrollHeight: 848, offsetWidth: 241, offsetHeight: 848, offsetLeft: 67,
+      offsetTop: 129, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1
     : {clientWidth: 241, clientHeight: 132, scrollWidth: 241, scrollHeight: 132, offsetWidth: 241, offsetHeight: 132, offsetLeft: 67,
-      offsetTop: 129, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1 > div:1 > div:1
+      offsetTop: 1067, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:1 > div:1 > div:1
     : {clientWidth: 14, clientHeight: 20, scrollWidth: 14, scrollHeight: 20, offsetWidth: 14, offsetHeight: 20, offsetLeft: 8,
       offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:c1 > td:2 > div:1
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:c1 > td:2 > div:1
     : {clientWidth: 146, clientHeight: 20, scrollWidth: 146, scrollHeight: 20, offsetWidth: 146, offsetHeight: 20, offsetLeft: 8,
       offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:r2 > td:1 > div:1 > div:1
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:r2 > td:1 > div:1 > div:1
     : {clientWidth: 12, clientHeight: 20, scrollWidth: 12, scrollHeight: 20, offsetWidth: 12, offsetHeight: 20, offsetLeft: 38,
       offsetTop: 7, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:r2 > td:2 > div:1
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:r2 > td:2 > div:1
     : {clientWidth: 146, clientHeight: 20, scrollWidth: 146, scrollHeight: 41, offsetWidth: 146, offsetHeight: 20, offsetLeft: 8,
       offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:t1 > td:1 > div:1 > div:1
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:t1 > td:1 > div:1 > div:1
     : {clientWidth: 11, clientHeight: 20, scrollWidth: 11, scrollHeight: 20, offsetWidth: 11, offsetHeight: 20, offsetLeft: 38,
       offsetTop: 7, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > tbody:1 > tr@note:t1 > td:2 > div:1
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > tbody:1 > tr@note:t1 > td:2 > div:1
     : {clientWidth: 146, clientHeight: 20, scrollWidth: 146, scrollHeight: 20, offsetWidth: 146, offsetHeight: 20, offsetLeft: 8,
       offsetTop: 5, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
   resize: {}
@@ -909,48 +1836,190 @@ answers:
   text-width: {'13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|ada': 22.68, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|bo': 15.12,
     '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|c1': 14.36, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|r2': 12.09,
     '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|t1': 11.34, '13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|—': 13.59,
+    ? '14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule
+      of this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one
+      sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2340.69,
+    ? '14.6667px / 22px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past
+      any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule
+      of this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one
+      sentence that runs on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2348.86,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|Fits.': 25.66, '14.6667px / 22px Georgia, "Times New Roman", serif|c1': 13.83,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|r2': 12.21, '14.6667px / 22px Georgia, "Times New Roman", serif|t1': 11.4,
+    ? '16px Georgia, "Times New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s
+      width. Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of this register
+      reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence that runs
+      on past any phone''s width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx zanzibar at end..' : 2555.3, ? '16px Georgia, "Times
+      New Roman", serif|Each rule of this register reads as one sentence that runs on past any phone''s width. Each rule of
+      this register reads as one sentence that runs on past any phone''s width. Each rule of this register reads as one sentence
+      that runs on past any phone''s width. Each rule of this register reads as one sentence that runs on past any phone''s
+      width. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx quokka at end..' : 2564.22, '16px Georgia, "Times New Roman", serif|Fits.': 28.02,
     '16px Georgia, "Times New Roman", serif|Lead': 31.98, '16px Georgia, "Times New Roman", serif|ada': 22.2, '16px Georgia, "Times New Roman", serif|bo': 16,
     '16px Georgia, "Times New Roman", serif|c1': 15.1, '16px Georgia, "Times New Roman", serif|file.name': 59.97, '16px Georgia, "Times New Roman", serif|r2': 13.33,
-    '16px Georgia, "Times New Roman", serif|t1': 12.45, '16px Georgia, "Times New Roman", serif|—': 16, '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Lead': 31.73,
-    '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name': 58.93}
+    '16px Georgia, "Times New Roman", serif|summary': 59.55, '16px Georgia, "Times New Roman", serif|t1': 12.45, '16px Georgia, "Times New Roman", serif|—': 16,
+    '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|Lead': 31.73, '700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif|file.name': 58.93,
+    '700 14.6667px / 22px Georgia, "Times New Roman", serif|file.name': 57.39, '700 14.6667px / 22px Georgia, "Times New Roman", serif|summary': 59.43}
   image-size: {? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1
-      > section:1 > aside:1 > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1
-      > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2 > div:1 >
-      button:1 > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
+      > section:2 > section:1 > aside:1 > span:1 > span:1 > img:1' : [150, 150], ? 'html:1 > body:1 > div:1 > main:1 > div:1
+      > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2 > section:1 > div:1 > table:1 > thead:1
+      > tr:1 > th:2 > div:1 > button:1 > span:2 > img:1' : [150, 150], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [
       150, 150], 'html:1 > body:1 > section:1 > div:2 > span:1 > span:1 > span:1 > img:1': [150, 150]}
   fonts:
     status: loaded
   cascade:
+    '#paged--paged|display': block
     '#references--references|display': block
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+      > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineEndWidth
     : 1px
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
+      > table:1 > tbody:1 > tr@note:c1 > td:1|borderInlineStartWidth
     : 1px
     ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:2|font
+      > table:1 > tbody:1 > tr@note:c1 > td:1|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:1|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:c1 > td:2|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:1|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:r2 > td:2|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:1|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|font
+    : 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > tbody:1 > tr@note:t1 > td:2|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|font
+    : 700 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|font
+    : 700 14.6667px / 22px Georgia, "Times New Roman", serif
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
+      > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    : 6.4px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1|display
+    : block
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:1|borderLeftWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|borderRightWidth
+    : 1px
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
     : 700 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
     : 40px
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1|--table-cell-padding
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|--table-cell-padding
     : '0.5'
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1|--table-toggle-gap
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|--table-toggle-gap
     : '0.35'
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1|--table-toggle-size
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|--table-toggle-size
     : '1.5'
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1|--table-tree-indent
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|--table-tree-indent
     : '1.2'
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1|borderCollapse
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|borderCollapse
     : collapse
-    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:1
-      > div:1 > table:1|font
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1 > section:2
+      > section:1 > div:1 > table:1|font
     : 13.6px / 20.4px Arial, "Helvetica Neue", sans-serif
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=references:1 > div:1|display: flow-root
     html:1 > body:1|font: 16px Georgia, "Times New Roman", serif

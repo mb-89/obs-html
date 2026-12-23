@@ -16,7 +16,7 @@ steps:
   side: right
 - drag: '[data-dock-region="right"] [data-dock-resize]'
   by: [-40, 0]
-artifactDigest: sha256:5f554ce5698bfa503f8e6802186d8595eb838bc3cc204db4f33d5a43d1db6638
+artifactDigest: sha256:4d4856009da680ddba504bebefc3bb97029e62dc16ade742a636a41a79fe24ed
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

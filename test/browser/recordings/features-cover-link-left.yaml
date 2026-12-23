@@ -24,7 +24,7 @@ steps:
   nth: 1
   into: center
   hit: true
-artifactDigest: sha256:73bd8a99a78e99325b59042d5af63c7c1ee982d4cc60ad1730252e7527f0aaf0
+artifactDigest: sha256:a519c7b695c842779907d802a0a88868fedda4254da304c8f1b318e4a88b003e
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

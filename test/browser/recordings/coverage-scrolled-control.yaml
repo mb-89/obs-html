@@ -34,7 +34,7 @@ steps:
 - run: test/browser/control-coverage.js
   arg:
     check: true
-artifactDigest: sha256:443dae5dc00ec52bf62f360e84c5f43bfb917899a732492d1b20d9b263632cf6
+artifactDigest: sha256:ed77c636428e60bdf325820354d21ca18fe0fe33887d642802bc2b9c27884336
 chromium: 156.0.8078.4 (Playwright 1.64.0)
 answers:
 - step: 0

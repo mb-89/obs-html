@@ -12,8 +12,11 @@ context:
   frame: top
 steps:
 - open: page
-artifactDigest: sha256:775ebf805e523ca51c5520addd9c0c9847b1f1dcb51a5b66c138ceefaff07e96
-chromium: 156.0.8078.4 (Playwright 1.64.0)
+artifactDigest: sha256:e419108f0e4b4023102eb022e2f301b236ec55a286ee8e8d875f69ac656221d2
+chromium: 159.0.8154.112 (Playwright 1.64.0)
+sharedSheets:
+- - intro
+  - guide-usage
 answers:
 - step: 0
   asked:
@@ -22,6 +25,8 @@ answers:
     - '#appendix--figure-3 > img:1'
     - '#appendix--figure-4'
     - '#appendix--figure-4 > img:1'
+    - '#page-appendix'
+    - '#page-guide-usage'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3
@@ -113,6 +118,131 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=appendix:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|font
     - html:1 > body:1 > div:3 > section@sheet=appendix:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
     - html:1 > body:1 > div:3 > section@sheet=appendix:1 > div:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:alpha > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:beta > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > tbody:1 > tr@note:gamma > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:3|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:3|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:3|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:3|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:alpha > td:3|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:3|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:3|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:3|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:3|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > tbody:1 > tr@note:beta > td:3|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:3|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:3|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:3|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:3|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1 > thead:1 > tr:1 > th:3|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:alpha > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:beta > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:1|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:2|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > tbody:1 > tr@note:gamma > td:2|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:1|paddingInlineStart
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|borderInlineEndWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|borderInlineStartWidth
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|font
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|paddingInlineEnd
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1 > thead:1 > tr:1 > th:2|paddingInlineStart
     - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > table:1 > tbody:1 > tr@note:alpha > td:1|borderInlineEndWidth
     - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > table:1 > tbody:1 > tr@note:alpha > td:1|borderInlineStartWidth
     - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > table:1 > tbody:1 > tr@note:alpha > td:1|font
@@ -195,9 +325,13 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=appendix:1 > div:1
     - html:1 > body:1 > div:3 > section@sheet=appendix:1 > div:1 > table:1
     - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:2 > table:1
     - html:1 > body:1 > div:3 > section@sheet=home:1 > div:1
     - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1
     - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > pre:1
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > pre:1
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:1 > table:1
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:3 > table:1
     - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > table:1
     - section:1 > div:1
     - section:1 > div:2
@@ -222,6 +356,8 @@ answers:
       > dl:1 > dt:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=@abstract:1 > div:1 > p:1|text:1
     - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=guide-usage:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=intro:1 > div:1 > section:2 > p:1|text:1
     text-width:
     - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|1
     - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|2
@@ -230,6 +366,12 @@ answers:
     - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|alpha
     - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|beta
     - 14.6667px / 22.0001px Georgia, "Times New Roman", serif|gamma
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|1
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|2
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Alpha
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|Beta
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|alpha
+    - 14.6667px / 22px Georgia, "Times New Roman", serif|beta
     - 16px Georgia, "Times New Roman", serif|1
     - 16px Georgia, "Times New Roman", serif|2
     - 16px Georgia, "Times New Roman", serif|Alpha
@@ -243,6 +385,9 @@ answers:
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Name
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name
     - 700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|rank
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|Name
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|file.name
+    - 700 14.6667px / 22px Georgia, "Times New Roman", serif|rank
   box:
     html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
     html:1 > body:1 > div:1 > div:2: {border: [0, 0, 0, 0], rects: []}
@@ -335,12 +480,16 @@ answers:
   text-width: {'14.6667px / 22.0001px Georgia, "Times New Roman", serif|1': 7.33, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|2': 7.33,
     '14.6667px / 22.0001px Georgia, "Times New Roman", serif|Alpha': 35.82, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|Beta': 26.86,
     '14.6667px / 22.0001px Georgia, "Times New Roman", serif|alpha': 31.74, '14.6667px / 22.0001px Georgia, "Times New Roman", serif|beta': 24.41,
-    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|gamma': 43.14, '16px Georgia, "Times New Roman", serif|1': 8,
-    '16px Georgia, "Times New Roman", serif|2': 8, '16px Georgia, "Times New Roman", serif|Alpha': 39.1, '16px Georgia, "Times New Roman", serif|Beta': 29.32,
-    '16px Georgia, "Times New Roman", serif|Name': 38.2, '16px Georgia, "Times New Roman", serif|alpha': 34.65, '16px Georgia, "Times New Roman", serif|beta': 26.65,
-    '16px Georgia, "Times New Roman", serif|file.name': 59.97, '16px Georgia, "Times New Roman", serif|gamma': 47.09, '16px Georgia, "Times New Roman", serif|rank': 28.43,
-    '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Name': 36.63, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name': 57.39,
-    '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|rank': 30.14}
+    '14.6667px / 22.0001px Georgia, "Times New Roman", serif|gamma': 43.14, '14.6667px / 22px Georgia, "Times New Roman", serif|1': 7.33,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|2': 7.33, '14.6667px / 22px Georgia, "Times New Roman", serif|Alpha': 35.82,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|Beta': 26.86, '14.6667px / 22px Georgia, "Times New Roman", serif|alpha': 31.74,
+    '14.6667px / 22px Georgia, "Times New Roman", serif|beta': 24.41, '16px Georgia, "Times New Roman", serif|1': 8, '16px Georgia, "Times New Roman", serif|2': 8,
+    '16px Georgia, "Times New Roman", serif|Alpha': 39.1, '16px Georgia, "Times New Roman", serif|Beta': 29.32, '16px Georgia, "Times New Roman", serif|Name': 38.2,
+    '16px Georgia, "Times New Roman", serif|alpha': 34.65, '16px Georgia, "Times New Roman", serif|beta': 26.65, '16px Georgia, "Times New Roman", serif|file.name': 59.97,
+    '16px Georgia, "Times New Roman", serif|gamma': 47.09, '16px Georgia, "Times New Roman", serif|rank': 28.43, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|Name': 36.63,
+    '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|file.name': 57.39, '700 14.6667px / 22.0001px Georgia, "Times New Roman", serif|rank': 30.14,
+    '700 14.6667px / 22px Georgia, "Times New Roman", serif|Name': 36.63, '700 14.6667px / 22px Georgia, "Times New Roman", serif|file.name': 57.39,
+    '700 14.6667px / 22px Georgia, "Times New Roman", serif|rank': 30.14}
   image-size: {? 'html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=home:1 > div:1 > header:1
       > div:3 > div:1 > img:1' : [1, 1], 'html:1 > body:1 > div:2 > aside:2 > header:1 > span:1 > span:1 > img:1': [150, 150],
     'html:1 > body:1 > div:2 > aside:4 > div:1 > section:2 > div:3 > div:1 > article:1 > div:1 > div:8 > div:1 > img:1': [
