@@ -15,12 +15,14 @@ answers where they differ.
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import functools
 import hashlib
 import importlib
 import json
 import os
+import re
 from importlib import metadata
 from pathlib import Path
 
@@ -208,10 +210,33 @@ def _stamp_version():
         yield
 
 
+_DIAGRAM = re.compile(r'(<svg id="diagram-[0-9a-f]+")(.*)', re.S)
+_SVG_IMAGE = re.compile(r"data:image/svg\+xml;base64,([A-Za-z0-9+/=]+)")
+
+
+def without_font_measures(svg: str) -> str:
+    """A Mermaid drawing with each number after its id as 0: the core measures its labels in the
+    build machine's fonts, so its lengths differ between Windows and Linux (obs#952). Its id is its
+    source's, so another diagram stays another drawing; any other SVG is returned as it is."""
+    drawing = _DIAGRAM.match(svg)
+    if drawing is None:
+        return svg
+    # ``data-points`` holds an edge's points again, as base64 of their JSON.
+    drawn = re.sub(r' data-points="[^"]*"', "", drawing[2])
+    return drawing[1] + re.sub(r"-?\d+(?:\.\d+)?(?:e-?\d+)?", "0", drawn)
+
+
+def _image_without_font_measures(match: re.Match) -> str:
+    svg = base64.b64decode(match[1]).decode("utf-8")
+    drawn = without_font_measures(svg)
+    return match[0] if drawn == svg else drawn
+
+
 def digest(path: Path) -> str:
     """The SHA-256 of the artifact with its data island decoded and its source archive listed by
     member name and member SHA-256: the digest names what the page holds, not the bytes this host's
-    zlib compressed the island and the ZIP to (zlib-ng and zlib differ)."""
+    zlib compressed the island and the ZIP to (zlib-ng and zlib differ), nor the lengths its fonts
+    gave a Mermaid drawing (without_font_measures)."""
     import zipfile
     from io import BytesIO
 
@@ -227,6 +252,7 @@ def digest(path: Path) -> str:
             members = [[info.filename, hashlib.sha256(zipped.read(info)).hexdigest()]
                        for info in zipped.infolist()]
         text = source_archive._ISLAND.sub(lambda match: match[0].replace(match[1], json.dumps(members)), text, count=1)
+    text = _SVG_IMAGE.sub(_image_without_font_measures, text)
     return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
