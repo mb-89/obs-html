@@ -69,6 +69,8 @@ def assert_contents_and_walk(fake_page, door_artifact, state: str, chapters: lis
     """The contents list exactly ``chapters``, and previous/next walk them both ways from Home."""
     errors: list[str] = []
     frame = open_state(fake_page, door_artifact, state, errors)
+    # The continuous view shows one chapter at a time; paged, short ones share a page (test_shared_pages_browser.py).
+    frame.evaluate("globalThis.obsPages.setPaged(false)")
     contents = frame.evaluate("""() => [...document.querySelectorAll("[data-toc-tree] [data-toc-link]")]
         .map((link) => link.getAttribute("href").slice(1))""")
     walk = []
