@@ -9,7 +9,6 @@ import json
 
 import pytest
 
-from artifacts import artifact_html
 from conftest import ROOT
 from obs_html.config import load_config
 from obs_html.errors import InputError
@@ -190,20 +189,17 @@ def tones_document() -> dict:
     return build("Doc", chapter("one", "One", *(_callout(kind, kind.capitalize(), f"{kind} body.") for kind in TONES)))
 
 
-@pytest.mark.hot("callout-tones-desktop")
-@pytest.mark.browser
-def test_callout_tones_are_distinct_titled_cards_in_the_reader(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_callout_tones_are_distinct_titled_cards_in_the_reader(fake_page, door_artifact) -> None:
     """Moved from the interim's browser tests: each tone has its own border and fill, and the
-    title takes the border colour, in the paged reader and the print book alike."""
+    title takes the border colour, in the paged reader and the print book alike. The page is the
+    browser door's state callout-tones-desktop, its chapter one opened."""
+    from browser import door
+
     kinds = TONES
-    artifact = tmp_path / "artifact.html"
-    artifact.write_text(artifact_html(tones_document()), encoding="utf-8")
-    page = reader_browser.new_page(viewport={"width": 1200, "height": 1000})
-    errors = []
+    page, errors = fake_page, []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate("obsArtifact.activateChapter('one')")
+    door.open_recorded(page, "callout-tones-desktop", door_artifact("callout-tones-desktop"))
     page.evaluate("window.print = () => {}; globalThis.obsPages.exportPDF()")
     for root in ("[data-chapter-body]", ".print-book"):
         cards = page.locator(f"{root} aside.content-callout").evaluate_all("""nodes => nodes.map(node => {
@@ -483,11 +479,9 @@ def test_a_stale_bottom_line_is_refused(change, field: str) -> None:
     assert "obs-document" in failure.value.remedy
 
 
-BOTTOM_LINE_PLACES = """async ({slug, paged}) => {
-    obsPages.setPaged(paged);
-    await obsArtifact.activateChapter(slug);
-    await obsArtifact.whenChapterReady();
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+# The bottom-line boxes' places as the page reads them now, with no step of its own: each state's
+# recording answers them at the step the test has reached.
+BOTTOM_LINE_PLACES = """() => {
     // The emphasis box bleeds into the margin as every card does (artifact-ui.md, Takeaways and orientation):
     // its text stays in the text column, and the box on the screen.
     const place = (root) => [...root.querySelectorAll('aside[data-callout="bluf"]')].map((box) => {
@@ -505,40 +499,51 @@ BOTTOM_LINE_PLACES = """async ({slug, paged}) => {
 }"""
 
 
-def _bottom_line_page(tmp_path, browser, width: int):
-    artifact = tmp_path / "bottom-lines.html"
-    artifact.write_text(artifact_html(json.loads(BOTTOM_LINES.read_text(encoding="utf-8"))), encoding="utf-8")
-    page = browser.new_page(viewport={"width": width, "height": 844 if width < 600 else 900})
+def scrolling_bottom_lines() -> dict:
+    """The bottom-lines Document in the scrolling layout: the artifact of the browser door's states
+    bottom-lines-scrolling and bottom-lines-narrow (test/browser/expectations.yaml)."""
+    document = json.loads(BOTTOM_LINES.read_text(encoding="utf-8"))
+    document["manifest"]["metadata"].setdefault("obsHtml", {})["layout"] = "scrolling"
+    return document
+
+
+def _places(fake_page, door_artifact, name: str) -> tuple[list[dict], list[str]]:
+    """The bottom lines' places after each step of the state ``name`` on the fake, with its recording,
+    and the page's errors."""
+    from browser import door
+
     errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    return page, errors
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    taken: list[dict] = []
+    door.open_state(fake_page, name, door_artifact(name), door.load_recording(name),
+                    after_step=lambda index: taken.append(fake_page.evaluate(BOTTOM_LINE_PLACES)))
+    return taken, errors
 
 
-@pytest.mark.hot("bottom-lines-desktop", "bottom-lines-narrow")
-@pytest.mark.browser
-def test_a_bottom_line_leads_its_page_in_every_layout(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_a_bottom_line_leads_its_page_in_every_layout(fake_page, door_artifact) -> None:
     """Scrolling at 1200 and 390 px and paged, the box stands right under the chapter's title, and on
     the paged Home under the Abstract page's; the print book shows each box under its chapter's title
-    (artifact-ui.md, Bottom lines)."""
-    page, errors = _bottom_line_page(tmp_path, reader_browser, 1200)
-    scrolling = {slug: page.evaluate(BOTTOM_LINE_PLACES, {"slug": slug, "paged": False}) for slug in ("product", "plan")}
-    paged = {slug: page.evaluate(BOTTOM_LINE_PLACES, {"slug": slug, "paged": True}) for slug in ("home", "product")}
-    page.evaluate("window.print = () => {}")
-    page.evaluate("globalThis.obsPages.exportPDF()")
-    page.wait_for_function("document.querySelectorAll('.print-book aside[data-callout=\"bluf\"]').length === 5")
-    printed = page.evaluate("""() => [...document.querySelectorAll('.print-book aside[data-callout="bluf"]')]
+    (artifact-ui.md, Bottom lines). The boxes are Chromium's, recorded in the states
+    bottom-lines-scrolling, bottom-lines-desktop (paged) and bottom-lines-narrow."""
+    scrolled, errors = _places(fake_page, door_artifact, "bottom-lines-scrolling")
+    scrolling = {"product": scrolled[1], "plan": scrolled[2]}
+    narrowed, phone_errors = _places(fake_page, door_artifact, "bottom-lines-narrow")
+    narrow = narrowed[1]
+    pages, paged_errors = _places(fake_page, door_artifact, "bottom-lines-desktop")
+    paged = {"product": pages[1], "home": pages[3]}
+    fake_page.evaluate("window.print = () => {}")
+    fake_page.evaluate("globalThis.obsPages.exportPDF()")
+    fake_page.wait_for_function("document.querySelectorAll('.print-book aside[data-callout=\"bluf\"]').length === 5")
+    printed = fake_page.evaluate("""() => [...document.querySelectorAll('.print-book aside[data-callout="bluf"]')]
         .map((box) => box.previousElementSibling.textContent.trim())""")
-    phone, phone_errors = _bottom_line_page(tmp_path, reader_browser, 390)
-    narrow = phone.evaluate(BOTTOM_LINE_PLACES, {"slug": "product", "paged": False})
 
     for view, title in ((scrolling["product"], "Product"), (scrolling["plan"], "Plan"), (paged["product"], "Product"),
                         (paged["home"], "Abstract"), (narrow, "Product")):
         assert [(box["before"], box["shown"], box["inColumn"]) for box in view["body"]] == [(title, True, True)], view
     assert narrow["sideways"] == [0, 0]
     assert printed == ["Abstract", "Product", "Vision", "Plan", "Step"]
-    assert errors == [] and phone_errors == []
+    assert errors == [] and phone_errors == [] and paged_errors == []
 
 
 # The browser door's state the logic test opens: the bottom-lines Document at 1200 by 900, its

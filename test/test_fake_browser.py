@@ -166,6 +166,53 @@ def test_the_page_runs_on_its_own_clock_and_a_wait_that_cannot_hold_ends_at_once
         == "two"
 
 
+def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    # A message posted on a channel's port is delivered to the other port as a task, after the script.
+    assert page.evaluate("""() => new Promise((resolve) => {
+        const order = [];
+        const channel = new MessageChannel();
+        channel.port1.onmessage = (event) => { order.push(event.data); resolve(order); };
+        channel.port2.postMessage("message");
+        order.push("script");
+    })""") == ["script", "message"]
+    # A task whose loop never ends is stopped at the fake's bound; every later wait on the page goes unanswered.
+    page.evaluate("""() => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => { for (;;) {} };
+        channel.port2.postMessage(null);
+        requestAnimationFrame(() => { window.after = true; });
+    }""")
+    with pytest.raises(FakeTimeoutError):
+        page.wait_for_function("window.after === true", timeout=60_000)
+
+
+def test_the_history_api_fires_no_hashchange_and_a_fragment_navigation_fires_popstate_then_hashchange(
+        tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    assert page.evaluate("""async () => {
+        const fired = [];
+        addEventListener("hashchange", () => fired.push("hashchange"));
+        addEventListener("popstate", () => fired.push("popstate"));
+        history.pushState({}, "", "#pushed");
+        history.replaceState({}, "", "#replaced");
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        location.hash = "navigated";
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        return fired;
+    }""") == ["popstate", "hashchange"]
+
+
+def test_the_overflow_shorthand_computes_its_longhands(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, '<div class="one"></div><div class="two"></div><div class="three"></div>',
+                 "<style>.one { overflow: hidden; } .two { overflow: hidden auto; } "
+                 ".three { overflow-x: auto; } div.three { overflow: visible; }</style>")
+    assert page.evaluate("""() => ["one", "two", "three"].map((name) => {
+        const style = getComputedStyle(document.querySelector(`.${name}`));
+        return [style.overflowX, style.overflowY];
+    })""") == [["hidden", "hidden"], ["hidden", "auto"], ["visible", "visible"]]
+
+
 def test_the_cascade_still_applies_every_rule_that_can_match(tmp_path, fake_page) -> None:
     """The host skips a style rule whose subject needs an id, class or tag the element lacks; each
     kind of selector below still applies where it matches, and only there."""
@@ -207,6 +254,20 @@ def test_logical_margins_compute_as_their_physical_sides_and_an_svg_style_ends_a
     assert page.locator("#drawn svg text").text_content() == "x"
     assert page.locator("#drawn svg rect.one").count() == 1
     assert page.locator("#drawn > p.after").text_content() == "after"
+
+
+def test_a_logical_border_computes_as_its_physical_sides(tmp_path, fake_page) -> None:
+    """happy-dom 21 dropped `border-inline`, which the figure frame sets (figures.css): each logical
+    side takes the whole border, as its physical one (browser-door.md, Logical margins, paddings and borders)."""
+    page = _open(tmp_path, fake_page, "<p>a</p>",
+                 "<style>:root { --edge: 3px solid rgb(200, 0, 0); }"
+                 " p { border-block: 1px dashed rgb(0, 0, 9); border-inline: var(--edge); }</style>")
+    assert page.evaluate("""() => {
+        const style = getComputedStyle(document.querySelector("p"));
+        return [style.borderTopWidth, style.borderTopStyle, style.borderBottomStyle,
+                style.borderLeftWidth + " " + style.borderLeftStyle + " " + style.borderLeftColor,
+                style.borderRightColor];
+    }""") == ["1px", "dashed", "dashed", "3px solid rgb(200, 0, 0)", "rgb(200, 0, 0)"]
 
 
 def test_a_modal_dialog_is_reported_and_dismissed(tmp_path, fake_page) -> None:
@@ -279,6 +340,21 @@ def test_the_computed_font_is_written_as_chromium_writes_it(tmp_path, fake_page)
     })""") == [["700 13.6px / 20.4px Arial, sans-serif"] * 2 + ["700"],
                ["13.6px / 20.4px Arial, sans-serif"] * 2 + ["400"],
                ["italic 600 20px / 30px Georgia"] * 2 + ["600"]]
+    # The line height alone, as Chromium computes it: pixels, a unitless factor times the font size.
+    assert page.evaluate("""() => ["td", "p.s", "body"].map((selector) => {
+        const style = getComputedStyle(document.querySelector(selector));
+        return [style.lineHeight, style.getPropertyValue("line-height")];
+    })""") == [["20.4px"] * 2, ["30px"] * 2, ["normal"] * 2]
+
+
+def test_a_select_s_layout_answers_are_keyed_as_the_recorder_keys_it(tmp_path, fake_page) -> None:
+    """happy-dom 21's children hold a select as the Proxy it wraps the element in, while the select's
+    own getBoundingClientRect sees the element itself, so its door key named the next position
+    (select:2 for the only select) and no recorded box was found (door-key.js)."""
+    page = _open(tmp_path, fake_page, '<span><b>x</b><select></select></span>', "")
+    page.evaluate("() => document.querySelector('span select').getBoundingClientRect()")
+    keys = [entry["answer"] for entry in page.take_defaults()]
+    assert any("span:1 > select:1 -> " in key for key in keys), keys
 
 
 def test_css_math_a_selector_lists_weight_and_an_inherited_colour_scheme_compute_as_in_chromium(tmp_path,
@@ -318,3 +394,74 @@ def test_a_table_section_lists_its_rows_and_enter_in_a_changed_field_fires_chang
     field.press("Enter")
     field.press("Enter")
     assert page.evaluate("() => changes") == ["1"]
+
+
+def test_a_library_script_and_a_drag_run_as_in_chromium(tmp_path, fake_page) -> None:
+    """What the equation and decision figures asked of the fake (browser-door.md, As built by
+    spawn-free-browser-tests): a script whose strings name `import(` runs as written, and a classic
+    script's `this` is its window, as a UMD library such as math.js takes it; a value the page
+    returns twice is serialized twice; `padding-inline` computes as its two sides; and the element
+    that captured the pointer receives its moves and its release, wherever the pointer is."""
+    page = _open(tmp_path, fake_page, '<div id="drag" style="padding-inline: 12px"></div><p id="away"></p>',
+                 """<script>var t = "import({a: f(x)=x^2})"; /x/.test(t); this.library = {ok: t.length};</script>""")
+    assert page.evaluate("[typeof window.library, window.library && window.library.ok]") == ["object", 21]
+    assert page.evaluate("() => { const shared = [1, 2]; return [shared, shared]; }") == [[1, 2], [1, 2]]
+    assert page.evaluate("getComputedStyle(document.getElementById('drag')).paddingInline") == "12px"
+    page.evaluate("""() => {
+        window.heard = [];
+        const drag = document.getElementById('drag');
+        for (const type of ['pointermove', 'pointerup', 'lostpointercapture']) {
+            drag.addEventListener(type, () => heard.push(type));
+        }
+    }""")
+    page.mouse.move(5, 5)
+    page.mouse.down()
+    page.locator("#drag").evaluate("node => node.setPointerCapture(1)")
+    page.mouse.move(900, 700)
+    page.mouse.up()
+    page.mouse.move(901, 701)
+    assert page.evaluate("heard.filter((type, index, all) => all.indexOf(type) === index)") == [
+        "pointermove", "pointerup", "lostpointercapture"]
+    assert page.evaluate("document.getElementById('drag').hasPointerCapture(1)") is False
+
+
+def test_a_range_reports_the_boxes_of_the_elements_it_holds_whole(tmp_path, fake_page) -> None:
+    """A Range's client rects (browser-door.md, As built by spawn-free-browser-tests): the border box
+    of each element it holds whole, and the recorded rects of its text nodes, which a page with no
+    recording has none of; its bounding rect is their union."""
+    page = _open(tmp_path, fake_page, '<p id="line">a <b>bold</b> word</p>')
+    assert page.evaluate("""() => { const range = document.createRange();
+        range.selectNodeContents(document.getElementById('line'));
+        const box = range.getBoundingClientRect();
+        return [range.getClientRects().length, box.width > 0]; }""") == [1, True]
+
+
+def test_a_resize_keeps_the_open_page_fires_resize_and_answers_media_queries_anew(tmp_path, fake_page) -> None:
+    """As Chromium resizes a window: the page is not reloaded, its inner size and media queries follow."""
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    page.evaluate("""() => {
+        globalThis.kept = true;
+        globalThis.resized = 0;
+        addEventListener("resize", () => globalThis.resized++);
+    }""")
+    page.resize({"width": 900, "height": 700})
+    assert page.evaluate("() => [globalThis.kept, globalThis.resized > 0, innerWidth, innerHeight, "
+                         "matchMedia('(max-width: 950px)').matches]") == [True, True, 900, 700, True]
+
+
+def test_a_history_write_fires_no_navigation_events_and_a_fragment_navigation_does(tmp_path, fake_page) -> None:
+    """happy-dom 21 fired hashchange for history.pushState and replaceState, and the fake's popstate
+    after it, so the runtime opened the chapter it had just opened again and dropped its search marks;
+    Chromium fires neither for a history write, and popstate then hashchange for a fragment navigation."""
+    page = _open(tmp_path, fake_page, "<p>x</p>")
+    assert page.evaluate("""async () => {
+        const seen = [];
+        addEventListener('hashchange', (event) => seen.push('hashchange ' + new URL(event.newURL).hash));
+        addEventListener('popstate', () => seen.push('popstate ' + location.hash));
+        history.pushState({}, '', '#one');
+        history.replaceState({}, '', '#two');
+        const navigated = new Promise((resolve) => addEventListener('hashchange', resolve));
+        location.hash = '#three';
+        await navigated;
+        return seen;
+    }""") == ["popstate #three", "hashchange #three"]

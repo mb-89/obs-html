@@ -23,8 +23,12 @@
 // check to those chapters. A layout's contents, "collapsed" or "expanded", is set with the
 // contents bar's own collapse-all or expand-all action before the check, so it never depends on
 // what opening earlier chapters expanded. Returns a list of {view, layout, chapter, controls,
-// faults: [{control, covering}]}.
-async (_, {views, layouts, firstChapterLayouts, chapters: only}) => {
+// faults: [{control, covering}]}. With {check: true} it runs one check of the page as it stands and
+// returns its {controls, faults}; with {arrange: {close, paged, chapter, layout}} it closes the bar
+// the last check opened, sets the view, opens the chapter and the layout's bar as its walk does
+// before a check, and answers true. A browser-door state takes each arrangement and each check as
+// a step of its own (test/test_parity_browser.py, coverage_steps).
+async (_, {views, layouts, firstChapterLayouts, chapters: only, check: one, arrange}) => {
     const CONTROLS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, ' +
         '[role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="tab"], ' +
         '[contenteditable="true"]';
@@ -237,6 +241,20 @@ async (_, {views, layouts, firstChapterLayouts, chapters: only}) => {
             await obsArtifact.whenChapterReady();
         }
     };
+    if (one) return check();
+    const lay = (layout) => {
+        if (layout) obsArtifact.openBar(layout[0], layout[1]);
+        if (layout?.[2]) document.querySelector(
+            `[data-toc-action="${layout[2] === "expanded" ? "expand" : "collapse"}"]`).click();
+    };
+    if (arrange) {
+        if (arrange.close) obsArtifact.closeBar(arrange.close);
+        if (arrange.paged !== undefined) obsPages.setPaged(arrange.paged);
+        if (arrange.chapter) await open(arrange.chapter);
+        lay(arrange.layout);
+        await frame();
+        return true;
+    }
     const chapters = [...document.querySelectorAll("[data-toc-tree] a")]
         .map((link) => link.getAttribute("href").slice(1))
         .filter((slug) => !slug.includes("/") && (!only || only.includes(slug)));
@@ -246,9 +264,7 @@ async (_, {views, layouts, firstChapterLayouts, chapters: only}) => {
         for (const [index, chapter] of chapters.entries()) {
             await open(chapter);
             for (const layout of index ? layouts : [...layouts, ...firstChapterLayouts]) {
-                if (layout) obsArtifact.openBar(layout[0], layout[1]);
-                if (layout?.[2]) document.querySelector(
-                    `[data-toc-action="${layout[2] === "expanded" ? "expand" : "collapse"}"]`).click();
+                lay(layout);
                 await frame();
                 results.push({view, layout, chapter, ...check()});
                 if (layout) obsArtifact.closeBar(layout[0]);

@@ -117,6 +117,11 @@ def sweep(new_page, artifact: Path, timeout: float, motions=MOTIONS, screenshots
     step after a page opened within ``stall`` times the seconds that page took to open."""
     from playwright.sync_api import Error as PlaywrightError
 
+    from browser.fake_page import FakeBrowserError
+
+    # A page of the fake browser fails as a FakeBrowserError (FakeTimeoutError on a wait unanswered
+    # within its bound), a page of Chromium as Playwright's Error.
+    PlaywrightError = (PlaywrightError, FakeBrowserError)
     artifact = Path(artifact)
     deadline = time.monotonic() + timeout
     chapters = {(viewport, motion): [] for viewport in viewports for motion in motions}
@@ -143,7 +148,8 @@ def sweep(new_page, artifact: Path, timeout: float, motions=MOTIONS, screenshots
                 try:
                     page.evaluate(START.format(step=step), argument)
                     answer = page.wait_for_function(ANSWER, timeout=max(1, (bound - time.monotonic()) * 1000))
-                    answer = answer.json_value()
+                    # A fake page answers the value; a Chromium page a handle to it.
+                    answer = answer.json_value() if hasattr(answer, "json_value") else answer
                 except PlaywrightError as error:
                     if "Timeout" not in type(error).__name__ and "Timeout" not in str(error):
                         raise Stopped(f"the sweep stopped at {state['place']}: {str(error).splitlines()[0]}") from None
@@ -159,7 +165,7 @@ def sweep(new_page, artifact: Path, timeout: float, motions=MOTIONS, screenshots
             try:
                 page.goto(artifact.resolve().as_uri(), timeout=max(1, (deadline - time.monotonic()) * 1000))
                 run(READY)
-                slugs = [chapter["slug"] for chapter in run("() => obsArtifact.navigationChapters()")]
+                slugs = run("() => obsArtifact.navigationChapters().map((chapter) => chapter.slug)")
                 state["opening"] = time.monotonic() - started
                 for number, slug in enumerate(slugs, 1):
                     steps = run(OPEN, slug, "opening it", slug)

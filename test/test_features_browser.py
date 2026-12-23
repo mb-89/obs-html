@@ -3,15 +3,14 @@
 The viewer frame hides its sandbox flags from the artifact, so the canaries that read them cannot
 decide: they raise nothing at load, and a feature whose failure shows on use raises its warning
 then (artifact-ui.md, notice center). The fake browser opens the artifact as the recorded viewer
-frame (``open_fake_viewer``); the order of scripts in a srcdoc frame stays a hot test of the one
-Chromium (browser/browser-door.md, Classification).
+frame (``open_fake_viewer``), a host's stand-in among its scripts.
 """
 import pytest
 
 from artifacts import artifact_html
 from canaries import undecided_where_flags_hidden
 from browser.fake_page import expect
-from browser.viewer import open_fake_viewer, open_viewer
+from browser.viewer import open_fake_viewer
 from test_features import plain, with_context_note
 
 
@@ -98,12 +97,12 @@ UNDECIDED_CLIPBOARD = """
 """
 
 
-@pytest.mark.hot("preview-viewer-frame")
-@pytest.mark.browser
-def test_a_host_stand_in_is_in_place_before_the_artifacts_first_script(tmp_path, full_chromium_browser) -> None:
+@pytest.mark.dom
+def test_a_host_stand_in_is_in_place_before_the_artifacts_first_script(tmp_path, fake_page) -> None:
+    """In the recorded viewer frame (preview-viewer-frame), whose document parses its scripts in order."""
     errors: list[str] = []
-    _page, frame = open_viewer(tmp_path, full_chromium_browser, errors, artifact_html(plain()), "light",
-                               init_script="globalThis.standInFirst = !document.getElementById('reader-startup-script');")
+    _page, frame = open_fake_viewer(fake_page, tmp_path, errors, artifact_html(plain()),
+                                    init_script="globalThis.standInFirst = !document.getElementById('reader-startup-script');")
     assert frame.locator("html").evaluate("() => globalThis.standInFirst") is True
     assert errors == []
 
