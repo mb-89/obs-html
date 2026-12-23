@@ -65,6 +65,14 @@ This repository owns it; se does not regenerate it.
 To switch it off, disable it (Actions, clean-branches, the menu's Disable workflow), or delete the
 file.
 
+## Windows
+
+obs-html passes its suite on Windows as on Linux: CI's job `windows` runs it there.
+`.gitattributes` gives every text file LF on both, and CRLF to `*.cmd` and `*.bat`, which Windows'
+command shell needs. `test/structure/test_windows_parity.py` holds those lines, the committed line
+endings and the file names on either system. A test compares paths as `pathlib` paths, never as
+text joined with `/`.
+
 ## Adapter
 
 obs finds this folder as the adapter component `obs-html` (obs's
