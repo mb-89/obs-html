@@ -190,10 +190,12 @@ def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tm
 
 
 def test_a_page_that_locks_without_a_bound_ends_its_host_and_says_so(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(fake_page_module, "REQUEST_BOUND", 1)
     browser = fake_page_module.FakeBrowser()
     page = _open(tmp_path, browser.new_page(), "<p>Text</p>")
-    with pytest.raises(fake_page_module.FakeBrowserError, match="main thread never ended"):
+    # The short bound holds for the locked request alone: a host's cold start may take longer.
+    with monkeypatch.context() as bounded, \
+            pytest.raises(fake_page_module.FakeBrowserError, match="main thread never ended"):
+        bounded.setattr(fake_page_module, "REQUEST_BOUND", 1)
         page.evaluate("() => { for (;;) {} }")
     assert _open(tmp_path, browser.new_page(), "<p>Text</p>").evaluate("() => 1 + 1") == 2  # The next page gets a fresh host.
     browser.close()
