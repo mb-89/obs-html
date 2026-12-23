@@ -96,8 +96,9 @@ def test_a_stale_document_names_the_first_differing_path() -> None:
 
 
 def test_a_diagram_measured_in_other_fonts_is_the_same_and_another_diagram_is_not() -> None:
-    drawing = '<svg id="diagram-12ab" width="274.13"><text x="-3.5">Build 2</text></svg>'
-    assert first_difference(drawing, drawing.replace("274.13", "274.86").replace("-3.5", "-3.9")) is None
+    drawing = '<svg id="diagram-12ab" width="274.13"><path data-points="W3t4"/><text x="-3.5">Build 2</text></svg>'
+    assert first_difference(drawing, drawing.replace("274.13", "274.86").replace("-3.5", "-3.9")
+                            .replace("W3t4", "W3t5")) is None
     assert first_difference(drawing, drawing.replace("12ab", "12ac")) is not None
     assert first_difference(drawing, drawing.replace("Build", "Test")) is not None
     other = '<svg width="10"/>'

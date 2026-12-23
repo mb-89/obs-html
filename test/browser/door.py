@@ -219,7 +219,11 @@ def without_font_measures(svg: str) -> str:
     build machine's fonts, so its lengths differ between Windows and Linux (obs#952). Its id is its
     source's, so another diagram stays another drawing; any other SVG is returned as it is."""
     drawing = _DIAGRAM.match(svg)
-    return svg if drawing is None else drawing[1] + re.sub(r"-?\d+(?:\.\d+)?(?:e-?\d+)?", "0", drawing[2])
+    if drawing is None:
+        return svg
+    # ``data-points`` holds an edge's points again, as base64 of their JSON.
+    drawn = re.sub(r' data-points="[^"]*"', "", drawing[2])
+    return drawing[1] + re.sub(r"-?\d+(?:\.\d+)?(?:e-?\d+)?", "0", drawn)
 
 
 def _image_without_font_measures(match: re.Match) -> str:
