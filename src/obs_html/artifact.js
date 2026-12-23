@@ -623,11 +623,15 @@
     };
     const stepTarget = (step) => {
         if (activeIndex < 0) return undefined;
-        const targets = [
-            ...walkIndices().map((index) => ({type: "chapter", index})),
-        ];
+        // Chapters that share a sheet of the paged view are one step, at the sheet's first chapter.
+        const sheetIndex = (index) => {
+            const first = globalThis.obsPages?.sharing(chapters[index].slug)?.[0];
+            return first === undefined ? index : chapters.findIndex((chapter) => chapter.slug === first);
+        };
+        const targets = walkIndices().filter((index) => sheetIndex(index) === index)
+            .map((index) => ({type: "chapter", index}));
         let position = targets.findIndex(
-            (target) => target.type === "chapter" && target.index === activeIndex,
+            (target) => target.type === "chapter" && target.index === sheetIndex(activeIndex),
         );
         if (position < 0) {
             position = step < 0
@@ -1520,7 +1524,8 @@
         // scrolled a wide (review-mode) body sideways.
         chapterScroll.scrollTop = 0;
         chapterScroll.scrollLeft = 0;
-        previousScrollTop = 0;
+        globalThis.obsPages?.placeOpenChapter();
+        previousScrollTop = chapterScroll.scrollTop;
         // The chapter takes keyboard focus only once the reader has acted on the page: a startup
         // focus() in a sandboxed frame is a permissions-policy violation on Chrome 158
         // (focus-without-user-activation, obs-html#74); focusChapterOnFirstGesture covers the start.
@@ -1558,7 +1563,7 @@
         const sourceField = new URLSearchParams(parameters).get("sourceField");
         if (sourceLine !== null) {
             revealSource([...chapterBody.querySelectorAll("[data-source-line]")].find(
-                (element) => element.dataset.sourceLine === sourceLine &&
+                (element) => !element.closest("[data-shared-copy]") && element.dataset.sourceLine === sourceLine &&
                     (sourceCell === null || element.dataset.sourceCell === sourceCell),
             ));
         }
@@ -1917,6 +1922,7 @@
     };
     document.addEventListener("obs-pages-layout", reanchor);
     document.addEventListener("obs-pages-layout", leaveHome);
+    document.addEventListener("obs-pages-layout", updateStepButtons);
     const releaseAnchor = () => {
         anchoredHit = null;
         anchorObserver?.disconnect();
@@ -1927,7 +1933,9 @@
 
     const highlight = (query) => {
         clearSearchHighlights();
-        markMatches(chapterBody, (node) => node.parentElement.closest("h1") ? "title" : "text", query);
+        // On a sheet that chapters share, only the open one's text is marked (pages.js, openSheet).
+        markMatches(chapterBody.querySelector("[data-shared-open]") || chapterBody,
+            (node) => node.parentElement.closest("h1") ? "title" : "text", query);
         // part pipe-table-rows-one-line {
         // A pipe table's row whose cut cell holds a highlight opens first, so it shows (generic-tables.md, Pipe tables).
         globalThis.obsPipeTables?.reveal(chapterBody.querySelectorAll(".search-highlight"));

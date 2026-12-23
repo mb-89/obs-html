@@ -210,10 +210,9 @@ every other page test runs on a fake browser that answers from those recordings.
   local `uv.lock` resolves from `pyproject.toml`'s exact pin, naming each stale state with the
   remedy `uv run python test/browser/record.py`. The digest leaves out obs-html's version, so a
   version bump alone stales nothing.
-- CI's job `hot` records every state anew on a landing that changes `test/browser` or
-  `pyproject.toml`, and nightly against main, fails naming each expectation whose answer is
-  not the committed one (`test/browser/answers_changed.py`, which tolerates 2 px of jitter), and
-  then runs the contract test (`uv run pytest -m hot`).
+- CI's job `hot` runs the contract test (`uv run pytest -m hot`) on a landing that changes
+  `test/browser` or `pyproject.toml`, and nightly against main, and fails naming each answer
+  Chromium gives that is not the committed one.
 
 Dependency locks (`se.lock` and `uv.lock`) are ignored local caches, not source files. CI resolves
 Python dependencies afresh, excluding third-party releases less than seven days old. Playwright

@@ -580,6 +580,10 @@ answers:
     html:1|fontSize: 16px
 ```
 
+`sharedSheets`, where a state has it, lists the chapters of each sheet that short chapters share. The
+paged reader tries them on a measuring sheet it removes within the step, which no answer after the
+step holds, so the fake reads from this list which of them fit together; without it none do.
+
 `artifactDigest` is the SHA-256 of the artifact the state opens, with its data island decoded and
 its source archive listed by member name and member SHA-256, built with the library fakes and
 the build time fixed by `SOURCE_DATE_EPOCH`. It is built from its own folder, outside this
@@ -648,8 +652,9 @@ recorder, `test/browser/record.py`, is a generator, not a test.
   differs from its state's artifact as the tree builds it, or its `chromium` from the version the
   contract test's Chromium reports. The landing then fails (`test/test_hot_recordings.py`), naming
   each stale state, with the remedy `uv run python test/browser/record.py`. The worker runs that and
-  commits the recordings. CI's job `hot` records every state anew, checks that the committed answers
-  are the ones Chromium gives (`test/browser/answers_changed.py`) and runs the contract test. A
+  commits the recordings. CI's job `hot` runs the contract test, which opens every state in Chromium
+  and fails naming each committed answer Chromium does not give. It records nothing: recording every
+  state takes hours on a runner, and the contract test compares the same answers in minutes. A
   landing with no stale recording starts no browser.
 - **When the browser changes.** Moving the exact Playwright pin in `pyproject.toml` changes the
   revision resolved into the ignored local `uv.lock`, so

@@ -18,12 +18,22 @@ steps:
   id: other
 - open: chapter
   id: home
-artifactDigest: sha256:11f4b5b289ff7f61c67732db5adc85e6145905b47f5ac6095e97f2308084c275
-chromium: 156.0.8078.4 (Playwright 1.64.0)
+artifactDigest: sha256:51c268fb88a7ea61458f1258735ffb54180232dd76e1df5453b088e758d2d23b
+chromium: 159.0.8154.112 (Playwright 1.64.0)
+sharedSheets:
+- - product
+  - vision
+- - plan
+  - step
+  - other
 answers:
 - step: 0
   asked:
     box:
+    - '#page-other'
+    - '#page-plan'
+    - '#page-step'
+    - '#page-vision'
     - html:1
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
@@ -35,6 +45,10 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1 > aside:1
     - html:1 > body:1 > div:3 > section@sheet=other:1 > div:1 > p:1 > a:1
     - html:1 > body:1 > div:3 > section@sheet=other:1 > div:1 > p:1 > a:2
+    - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > section:3 > p:1 > a:1
+    - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > section:3 > p:1 > a:2
+    - html:1 > body:1 > div:3 > section@sheet=step:1 > div:1 > section:2 > p:1 > a:1
+    - html:1 > body:1 > div:3 > section@sheet=step:1 > div:1 > section:2 > p:1 > a:2
     cascade:
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1 > h1:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=@abstract:1 > div:1|display
@@ -83,6 +97,19 @@ answers:
     - html:1 > body:1 > div:3 > section@sheet=other:1 > div:1 > p:1|text:2
     - html:1 > body:1 > div:3 > section@sheet=other:1 > div:1 > p:1|text:3
     - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > section:1 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > section:3 > p:1 > a:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > section:3 > p:1 > a:2|text:1
+    - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > section:3 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > section:3 > p:1|text:2
+    - html:1 > body:1 > div:3 > section@sheet=plan:1 > div:1 > section:3 > p:1|text:3
+    - html:1 > body:1 > div:3 > section@sheet=product:1 > div:1 > section:3 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=step:1 > div:1 > section:2 > p:1 > a:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=step:1 > div:1 > section:2 > p:1 > a:2|text:1
+    - html:1 > body:1 > div:3 > section@sheet=step:1 > div:1 > section:2 > p:1|text:1
+    - html:1 > body:1 > div:3 > section@sheet=step:1 > div:1 > section:2 > p:1|text:2
+    - html:1 > body:1 > div:3 > section@sheet=step:1 > div:1 > section:2 > p:1|text:3
+    - html:1 > body:1 > div:3 > section@sheet=vision:1 > div:1 > section:2 > p:1|text:1
   box:
     html:1: {border: [0, 0, 1200, 900], rects: [[0, 0, 1200, 900]]}
     html:1 > body:1 > div:1 > div:1: {border: [0, 0, 0, 0], rects: []}
@@ -192,8 +219,15 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > aside:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1 >
+      aside:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:2 >
+      aside:1
     cascade:
     - '#product--product|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1|display
     - html:1|fontSize
     image-size:
@@ -209,26 +243,51 @@ answers:
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > aside:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1 >
+      aside:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:2 >
+      aside:1
   box:
     html:1: {border: [0, 0, 1200, 900], rects: [[0, 0, 1200, 900]]}
     html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1200, 836], rects: [[0, 64, 1200, 836]]}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1: {border: [295.64,
-        155.58, 593.69, 438.75], rects: [[295.64, 155.58, 593.69, 438.75]]}
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > aside:1: {border: [
-        282.64, 205.16, 619.69, 291.86], rects: [[282.64, 205.16, 619.69, 291.86]]}
+        155.58, 593.69, 694.3], rects: [[295.64, 155.58, 593.69, 694.3]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1: {
+      border: [295.64, 155.58, 593.69, 424.09], rects: [[295.64, 155.58, 593.69, 424.09]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1 >
+      aside:1
+    : {border: [282.64, 205.16, 619.69, 291.86], rects: [[282.64, 205.16, 619.69, 291.86]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:2: {
+      border: [295.64, 616.33, 593.69, 218.89], rects: [[295.64, 616.33, 593.69, 218.89]]}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:2 >
+      aside:1
+    : {border: [282.64, 665.91, 619.69, 123.31], rects: [[282.64, 665.91, 619.69, 123.31]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1200, innerHeight: 900}
     html:1: {clientWidth: 1200, clientHeight: 900, scrollWidth: 1200, scrollHeight: 900, offsetWidth: 1200, offsetHeight: 900,
       offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 1185, clientHeight: 836, scrollWidth: 1185, scrollHeight: 852,
+    html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 1185, clientHeight: 836, scrollWidth: 1185, scrollHeight: 877,
       offsetWidth: 1200, offsetHeight: 836, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1: {clientWidth: 594,
-      clientHeight: 439, scrollWidth: 607, scrollHeight: 439, offsetWidth: 594, offsetHeight: 439, offsetLeft: 100, offsetTop: 76,
+      clientHeight: 694, scrollWidth: 607, scrollHeight: 694, offsetWidth: 594, offsetHeight: 694, offsetLeft: 100, offsetTop: 76,
       clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
-    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > aside:1: {clientWidth: 618,
-      clientHeight: 290, scrollWidth: 618, scrollHeight: 290, offsetWidth: 620, offsetHeight: 292, offsetLeft: 87, offsetTop: 125,
-      clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1: {
+      clientWidth: 594, clientHeight: 424, scrollWidth: 607, scrollHeight: 424, offsetWidth: 594, offsetHeight: 424, offsetLeft: 100,
+      offsetTop: 76, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1 >
+      aside:1
+    : {clientWidth: 618, clientHeight: 290, scrollWidth: 618, scrollHeight: 290, offsetWidth: 620, offsetHeight: 292, offsetLeft: 87,
+      offsetTop: 125, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:2: {
+      clientWidth: 594, clientHeight: 219, scrollWidth: 607, scrollHeight: 219, offsetWidth: 594, offsetHeight: 219, offsetLeft: 100,
+      offsetTop: 536, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    ? html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:2 >
+      aside:1
+    : {clientWidth: 618, clientHeight: 121, scrollWidth: 618, scrollHeight: 121, offsetWidth: 620, offsetHeight: 123, offsetLeft: 87,
+      offsetTop: 586, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
   hit: null
@@ -239,6 +298,7 @@ answers:
     status: loaded
   cascade:
     '#product--product|display': block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1 > section:1|display: block
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=product:1 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:
@@ -289,8 +349,15 @@ answers:
     box:
     - html:1
     - html:1 > body:1 > div:1 > main:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1 > aside:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:2 > aside:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:3
     cascade:
     - '#other--other|display'
+    - '#plan--plan|display'
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1|display
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1|display
     - html:1|fontSize
     image-size:
@@ -305,19 +372,45 @@ answers:
     - html:1
     - html:1 > body:1 > div:1 > main:1 > div:1
     - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1 > aside:1
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:2
+    - html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:2 > aside:1
   box:
     html:1: {border: [0, 0, 1200, 900], rects: [[0, 0, 1200, 900]]}
     html:1 > body:1 > div:1 > main:1 > div:1: {border: [0, 64, 1200, 836], rects: [[0, 64, 1200, 836]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1: {border: [
+        295.64, 139.58, 593.69, 292.73], rects: [[295.64, 139.58, 593.69, 292.73]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1 > aside:1: {
+      border: [282.64, 189.16, 619.69, 159.97], rects: [[282.64, 189.16, 619.69, 159.97]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:2: {border: [
+        295.64, 468.97, 593.69, 136.23], rects: [[295.64, 468.97, 593.69, 136.23]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:2 > aside:1: {
+      border: [282.64, 518.55, 619.69, 86.66], rects: [[282.64, 518.55, 619.69, 86.66]]}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:3: {border: [
+        295.64, 641.86, 593.69, 108.83], rects: [[295.64, 641.86, 593.69, 108.83]]}
   text-rects: null
   sizes:
     window: {innerWidth: 1200, innerHeight: 900}
     html:1: {clientWidth: 1200, clientHeight: 900, scrollWidth: 1200, scrollHeight: 900, offsetWidth: 1200, offsetHeight: 900,
       offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
     html:1 > body:1 > div:1 > main:1 > div:1: {clientWidth: 1185, clientHeight: 836, scrollWidth: 1185, scrollHeight: 852,
-      offsetWidth: 1200, offsetHeight: 836, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+      offsetWidth: 1200, offsetHeight: 836, offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, scrollTop: 16, scrollLeft: 0}
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1: {clientWidth: 594,
-      clientHeight: 109, scrollWidth: 594, scrollHeight: 109, offsetWidth: 594, offsetHeight: 109, offsetLeft: 100, offsetTop: 76,
+      clientHeight: 611, scrollWidth: 607, scrollHeight: 611, offsetWidth: 594, offsetHeight: 611, offsetLeft: 100, offsetTop: 76,
       clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1: {clientWidth: 594,
+      clientHeight: 293, scrollWidth: 607, scrollHeight: 293, offsetWidth: 594, offsetHeight: 293, offsetLeft: 100, offsetTop: 76,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1 > aside:1: {
+      clientWidth: 618, clientHeight: 158, scrollWidth: 618, scrollHeight: 158, offsetWidth: 620, offsetHeight: 160, offsetLeft: 87,
+      offsetTop: 125, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:2: {clientWidth: 594,
+      clientHeight: 136, scrollWidth: 607, scrollHeight: 136, offsetWidth: 594, offsetHeight: 136, offsetLeft: 100, offsetTop: 405,
+      clientLeft: 0, clientTop: 0, scrollTop: 0, scrollLeft: 0}
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:2 > aside:1: {
+      clientWidth: 618, clientHeight: 85, scrollWidth: 618, scrollHeight: 85, offsetWidth: 620, offsetHeight: 87, offsetLeft: 87,
+      offsetTop: 455, clientLeft: 1, clientTop: 1, scrollTop: 0, scrollLeft: 0}
   resize: {}
   scroll-into-view: {}
   hit: null
@@ -328,6 +421,8 @@ answers:
     status: loaded
   cascade:
     '#other--other|display': block
+    '#plan--plan|display': block
+    html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1 > section:1|display: block
     html:1 > body:1 > div:1 > main:1 > div:1 > article:1 > div:1 > div:1 > section@sheet=other:1 > div:1|display: flow-root
     html:1|fontSize: 16px
   media:

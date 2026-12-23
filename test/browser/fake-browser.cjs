@@ -45,6 +45,10 @@ const BOX = {width: 384, height: 24};
 // (browser-door.md, The fake browser: printing).
 const PAPER_SELECTOR = ".paper-sheet, .paper-content";
 const PAPER = {width: 720, height: 912};
+// A chapter tried on a measuring sheet with the chapters before it. It has a height only where the
+// recording names a sheet that starts with them (`sharedSheets`), so the paged reader joins the
+// chapters Chromium joined, and none on the door's defaults.
+const TRIED_CHAPTER_SELECTOR = ".measuring-pages .shared-chapter";
 // One frame of the page's clock, and the time that passes between two requests: one frame.
 const FRAME_MS = 16;
 // The canvas stand-in's text width: every character 7 pixels wide.
@@ -2178,11 +2182,16 @@ function installLayout(window, page) {
             });
         }});
     }
+    const sharesSheet = (chapter) => {
+        const tried = [...chapter.parentElement.children].map((each) => each.dataset.sharedChapter);
+        return (page.recording?.sharedSheets || []).some((names) => tried.every((name, index) => names[index] === name));
+    };
     // The root element's box is the viewport, the window's inner size, which happy-dom knows.
     const measure = (element) => element === window.document.documentElement
         ? {x: 0, y: 0, width: page.viewport[0], height: page.viewport[1]}
         : !rendered(window, element) ? {x: 0, y: 0, width: 0, height: 0}
-        : element.matches(PAPER_SELECTOR) ? {x: 0, y: 0, ...PAPER} : {x: 0, y: 0, ...BOX};
+        : element.matches(PAPER_SELECTOR) ? {x: 0, y: 0, ...PAPER}
+            : element.matches(TRIED_CHAPTER_SELECTOR) && !sharesSheet(element) ? {x: 0, y: 0, width: 0, height: 0} : {x: 0, y: 0, ...BOX};
     const fromRecording = (element) => {
         const recorded = page.recorded("box", doorKey(element));
         if (!recorded) return null;

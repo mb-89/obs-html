@@ -12,12 +12,20 @@ context:
   frame: top
 steps:
 - open: page
-artifactDigest: sha256:a149f5868ebb0d7378d3b179ad8ca0a7dd2b3becb8951d0a956ab185b08b40d0
-chromium: 156.0.8078.4 (Playwright 1.64.0)
+artifactDigest: sha256:5fe2c99d02aff5577aeb1e85974cac731db0d55fecb39cec7042d3180b2258c2
+chromium: 159.0.8154.112 (Playwright 1.64.0)
+sharedSheets:
+- - one
+  - one-a
+  - one-b
+  - two
 answers:
 - step: 0
   asked:
     box:
+    - '#page-one-a'
+    - '#page-one-b'
+    - '#page-two'
     - html:1 > body:1 > div:1 > div:1
     - html:1 > body:1 > div:1 > div:2
     - html:1 > body:1 > div:1 > div:3

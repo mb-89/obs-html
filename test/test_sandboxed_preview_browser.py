@@ -70,6 +70,8 @@ def test_artifact_runs_as_srcdoc_of_a_scripts_only_sandbox(tmp_path: Path, fake_
     chapter_element = frame.locator("[data-active-chapter]")
     expect(chapter_element).to_have_attribute("data-chapter", "home")
 
+    # One chapter at a time; paged, these two short chapters share a page.
+    frame.locator("html").evaluate("() => globalThis.obsPages.setPaged(false)")
     frame.locator('[data-step="1"]').first.click()
     expect(chapter_element).to_have_attribute("data-chapter", "one")
     expect(frame.locator("[data-chapter-body]")).to_contain_text("First chapter text.")
