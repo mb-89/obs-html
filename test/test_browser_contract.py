@@ -9,7 +9,8 @@ each state opened there, at its context, gives after each step every expectation
 recording holds, over the keys the recording lists; and the fixture Document printed by the PDF path
 on the fake browser (test/browser/fake_pdf.py) has Chromium's page size, named destinations and link
 addresses. A difference names the state, the step, the key and both answers; the remedy is to record
-again (`uv run python test/browser/record.py`) or to fix the fake. It runs in the hot run (`uv run
+again (`uv run python test/browser/record.py`) or to fix the fake. A few pixels are no difference
+(test/browser/answers_changed.py, TOLERANCE). It runs in the hot run (`uv run
 pytest -m hot`, browser-door.md, When hot tests run), never on a landing without a stale recording.
 """
 from pathlib import Path
@@ -18,8 +19,20 @@ import pytest
 from pypdf import PdfReader
 
 from browser import door
+from browser.answers_changed import same
 from browser.record import PRINT, chromium_opener
 from conftest import FakeChromium
+
+
+def _differences(name: str, step: int, expectation: str, held, given) -> list[str]:
+    """door._differences without the answers that differ by at most answers_changed.TOLERANCE pixels."""
+    if isinstance(held, dict) and isinstance(given, dict):
+        apart = {key for key in held.keys() | given.keys() if not same(held.get(key), given.get(key))}
+        held = {key: held[key] for key in apart & held.keys()}
+        given = {key: given[key] for key in apart & given.keys()}
+    elif same(held, given):
+        return []
+    return door._differences(name, step, expectation, held, given)
 
 
 def _answers(name: str, artifact: Path, folder: Path, browser, phone_browser) -> list[str]:
@@ -34,9 +47,9 @@ def _answers(name: str, artifact: Path, folder: Path, browser, phone_browser) ->
     found = []
     for answer in recording["answers"]:
         for within in ("box-sequence", "scrolled", "probe"):
-            found += door._differences(name, answer["step"], within, answer.get(within), computed[answer["step"]].get(within))
+            found += _differences(name, answer["step"], within, answer.get(within), computed[answer["step"]].get(within))
         for expectation in door.asked_in(state, None, answer["step"]):
-            found += door._differences(name, answer["step"], expectation["name"],
+            found += _differences(name, answer["step"], expectation["name"],
                                        answer.get(expectation["name"]), computed[answer["step"]].get(expectation["name"]))
     if not state.get("replay", True) and recording.get("pageErrors", []) != getattr(page, "door_errors", []):
         found.append(f"state {name}, page errors: the fake answers {recording.get('pageErrors', [])}, "

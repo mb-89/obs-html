@@ -24,7 +24,9 @@ ROOT = BROWSER.parents[1]
 RECORDINGS = BROWSER / "recordings"
 # What is the browser's answer in a recording, by step; the rest says what was asked.
 SKIPPED = {"step", "asked"}
-TOLERANCE = 2
+# Chromium's column widths jitter by up to 2 px between two readings of one page, and a symbol the
+# page's font lacks is up to 2.3 px wider in one host's fallback font than in another's.
+TOLERANCE = 3
 
 
 def same(before, after) -> bool:
