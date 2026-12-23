@@ -1,11 +1,11 @@
 """Name each expectation whose recorded answer changed (test/browser/browser-door.md, When hot tests run).
 
-Reader: whoever reads why CI's job ``hot`` failed, on a landing or in its nightly run.
+Reader: whoever has recorded states anew and asks which answers changed.
 
-The job records every state anew with `uv run python test/browser/record.py`, then runs this script. It
+Run it after `uv run python test/browser/record.py`, before committing. It
 compares each recording in the tree with the one the commit holds (``git show HEAD:<path>``) and
-names, by state, step and expectation, each answer that differs, so a committed answer that is not
-the one Chromium gives, or a drift of the installed browser, fails the job. Numbers that differ by
+names, by state, step and expectation, each answer that differs, so a changed page
+is told from a changed digest. Numbers that differ by
 at most TOLERANCE pixels count as equal: Chromium's column widths jitter by up to 2 px between
 recordings of one tree. Exit status 1 when an answer changed, 0 otherwise.
 
