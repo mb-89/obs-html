@@ -30,6 +30,28 @@ Moving the pin is one change of that tag, made with `uv lock`. CI does the same
 This page and the specification name a note of the core as obs's `<path>` and its section, a
 note of that checkout; no link of theirs leaves this repository (`test/structure/test_links.py`).
 
+## Work on obs-html
+
+A person says "let's continue working on obs-html" to a session of the agent `dispatcher`, started in the
+Claude app. It looks at the issues, starts the sessions that work them, and names what waits for the
+person's yes. Nothing starts before that sentence, and no design or output goes in without that yes
+(`se.yaml`, `by_rule`).
+
+- `.flow/flow.html` is the flow's tool, the same file as in SE; `node .flow/flow.html help` lists its
+  commands. A new version replaces the file.
+- `.mcp.json` gives the tool to the sessions, and `.claude/agents/` starts the three roles.
+- `.github/workflows/flow-merge.yml` merges an output that has its yes and then starts the release
+  (`after_merge`). `flow-runner.yml` works one issue on API credits; no session starts it while
+  `.flow/setup.json` says `"sign_in": false`, but the flow merges only where the file is there. Both run
+  only when started. The flow's other two workflows are left out: one acts by itself on each change of an
+  issue, the other starts paid runs on a clock.
+- The flow finds its issues by labels, which this repository needs once: `node .flow/flow.html setup --write`,
+  with a token in `GH_TOKEN`, makes them. It also writes the two workflows left out here, rules in
+  `.claude/settings.json` and a draft into the checkout: remove those before you commit.
+
+`se.yaml` holds the settings of the flow and of `RUNME.cmd`, which starts obs-html. `se.toml` stays beside it
+while the release workflow and the core's component command read it.
+
 ## Release
 
 A release is the tag `v<version>` on main, at the version `se.toml` holds. Nobody tags by hand:
@@ -72,7 +94,7 @@ file.
 
 obs-html passes its suite on Windows as on Linux: CI's job `windows` runs it there.
 `.gitattributes` gives every text file LF on both, and CRLF to `*.cmd` and `*.bat`, which Windows'
-command shell needs. `test/structure/test_windows_parity.py` holds those lines, the committed line
+command shell needs, but for `RUNME.cmd`, which `sh` reads too. `test/structure/test_windows_parity.py` holds those lines, the committed line
 endings and the file names on either system. The core has no such file for its notes, so the clone command under
 [Core](#core) sets `core.autocrlf=input`, which keeps their LF. A Mermaid drawing's lengths come from
 the build machine's fonts, so the tests compare it without them (`test/browser/door.py`,

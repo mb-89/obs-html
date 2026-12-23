@@ -6,6 +6,8 @@ name: release-tag
 on:
   push:
     branches: [main]
+  # The flow starts it after its own merge (se.yaml, after_merge), which GitHub reports as no push.
+  workflow_dispatch:
 
 permissions:
   contents: write

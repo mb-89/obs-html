@@ -1,0 +1,18 @@
+# The project's settings. RUNME.cmd reads the section runme:, whose lines its head explains, and the flow
+# reads components: flow:. `node .flow/flow.html settings` lists every setting of the flow, its default and
+# its meaning.
+runme:
+  need: git uv npm
+  prepare: uv run python scripts/default_style.py
+  run: uv run --project $here obs-html
+
+components:
+  flow:
+    # A session starts work once the person says so, and every design and output waits for the person's yes.
+    by_rule: "off"
+    max_workers: 3
+    # The workflow whose job decides a merge.
+    runner_check: test.yml
+    runner_check_jobs: check
+    # A merge by the flow starts no workflow by itself; it starts this one, which tags the release.
+    after_merge: release-tag.yml
