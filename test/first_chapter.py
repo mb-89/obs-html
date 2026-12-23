@@ -73,6 +73,7 @@ def once(folder: Path) -> dict:
                                                mktemp=lambda name, numbered=True: Path(tempfile.mkdtemp(dir=folder)))
                          ).read_text(encoding="utf-8")
     errors: list[str] = []
+    conftest.install_test_packages()  # It runs without pytest, whose session start installs them.
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=conftest._full_chromium())
         try:
