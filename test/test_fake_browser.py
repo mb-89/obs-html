@@ -479,3 +479,39 @@ def test_a_history_write_fires_no_navigation_events_and_a_fragment_navigation_do
         await navigated;
         return seen;
     }""") == ["popstate #three", "hashchange #three"]
+
+
+@pytest.mark.parametrize(("body", "selector", "change", "after"), [
+    ("<ul><li id=a></li><li id=b></li></ul>", "li:last-child", "document.querySelector('ul').append(made)", ["made"]),
+    ("<ul><li id=a></li><li id=b></li></ul>", "li:nth-child(2)", "document.querySelector('ul').prepend(made)", ["a"]),
+    ("<ul><li id=a></li><li id=b></li></ul>", "li:only-child", "b.remove()", ["a"]),
+    ("<ul><li id=a></li><li id=b></li></ul>", "li + li", "document.querySelector('ul').prepend(made)", ["a", "b"]),
+    ("<ul id=u><li id=a></li></ul>", "ul:has(.x)", "a.className = 'x'", ["u"]),
+    ("<input type=radio name=n id=a><input type=radio name=n id=b checked>", "input:checked", "a.checked = true", ["a"]),
+])
+def test_a_query_asked_again_after_the_page_changed_answers_for_the_page_as_it_is(
+        tmp_path, fake_page, body, selector, change, after) -> None:
+    page = _open(tmp_path, fake_page, body)
+    asked = "[...document.querySelectorAll(%r)].map((element) => element.id)" % selector
+    assert page.evaluate(f"""() => {{
+        const [a, b] = ["a", "b"].map((id) => document.getElementById(id));
+        const made = Object.assign(document.createElement("li"), {{id: "made"}});
+        {asked};
+        {change};
+        return {asked};
+    }}""") == after
+
+
+def test_an_em_is_the_elements_own_font_size_and_a_rem_the_roots(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<div class=big><p>Text</p></div>", """<style>html {font-size: 20px}
+        .big {font-size: 30px} .big p {padding-left: 2em; margin-left: 1rem} .big p {font-size: 0.5em}
+        .big {padding-left: 2em}</style>""")
+    read = "(name) => getComputedStyle(document.querySelector(name[0]))[name[1]]"
+    assert [page.evaluate(read, each) for each in (["p", "marginLeft"], ["p", "fontSize"], [".big", "paddingLeft"])] == [
+        "20px", "15px", "60px"]
+
+
+def test_a_selector_no_browser_reads_is_refused(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    for call in ("matches('#1a')", "closest('.1a')"):
+        assert page.evaluate(f"() => {{ try {{ document.body.{call}; }} catch (error) {{ return true; }} return false; }}")

@@ -182,8 +182,8 @@ EVENTS = ("pageerror", "console", "request", "requestfailed", "dialog")
 # The fake host's old-space limit in MB: the parity file and the register file, the heaviest run of
 # fake pages, pass with 400; RSS then peaks near the limit instead of growing to gigabytes.
 HOST_HEAP_MB = 768
-# Pages make short-lived objects by the million; a larger young space collects them in fewer passes. The
-# hosts run one per worker, so each collects on its own thread and takes no core from another.
+# Pages make short-lived objects by the million; a larger young space collects them in fewer passes.
+# Each worker has a host of its own, so a host collects on one thread and leaves the other cores free.
 HOST_YOUNG_MB = 64
 # The seconds one request may take before the host counts as locked, below a test's own time bound.
 REQUEST_BOUND = 25
@@ -250,7 +250,9 @@ class FakeBrowser:
                 # route's handler answers it, and the host goes on (FakePage.route).
                 while line.startswith('{"route":'):
                     asked = json.loads(line)
+                    self._asked = None  # The test's own handler answers now, not the page.
                     answer = self._pages[asked["page"]]._routed(asked)
+                    self._asked = time.monotonic()
                     self._process.stdin.write(json.dumps({"routeReply": asked["route"], "answer": answer}) + "\n")
                     self._process.stdin.flush()
                     line = self._process.stdout.readline()

@@ -209,7 +209,7 @@ every other page test runs on a fake browser that answers from those recordings.
 
 - A browser start outside the contract test is refused (`test/conftest.py`, `refuse_browser_start`).
 - `uv run pytest` starts no browser. It fails when a recording is stale, its `artifactDigest` not
-  the one its state's artifact builds to or its `chromium` taken with another Playwright than the
+  the one its state's artifact builds to, its steps changed, or its `chromium` taken with another Playwright than the
   local `uv.lock` resolves from `pyproject.toml`'s exact pin, naming each stale state with the
   remedy `uv run python test/browser/record.py`. The digest leaves out obs-html's version, so a
   version bump alone stales nothing.
@@ -217,9 +217,8 @@ every other page test runs on a fake browser that answers from those recordings.
   `test/browser` or `pyproject.toml`, and nightly against main, and fails naming each answer
   Chromium gives that is not the committed one.
 
-The 241 recordings take 46 MB in a checkout. Git packs them well: a full clone is about 12 MB with
-them and 3 MB without. Recording every state again adds up to about 4 MB, so record only the states a change
-makes stale.
+The recordings of all 241 states take 1 MB in a checkout and 0.15 MB in a clone
+(`test/browser/book.py`); a test keeps them below 2 MB.
 
 Dependency locks (`se.lock` and `uv.lock`) are ignored local caches, not source files. CI resolves
 Python dependencies afresh, excluding third-party releases less than seven days old. Playwright

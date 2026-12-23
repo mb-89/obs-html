@@ -29,6 +29,7 @@ from pathlib import Path
 
 import yaml
 
+from browser import door
 from structure.test_quality import BROWSER_FIXTURES, FAKE_BROWSER_FIXTURES, fixture_names, is_fixture
 
 ROOT = Path(__file__).parents[2]
@@ -114,7 +115,8 @@ def recordings_wrong(path: Path, states: dict, recordings: set[str]) -> list[str
 
 def test_each_hot_test_names_the_recordings_of_the_pages_it_visits() -> None:
     states = yaml.safe_load(EXPECTATIONS.read_text(encoding="utf-8"))["states"]
-    recordings = {path.stem for path in RECORDINGS.iterdir()}
+    recordings = {path.stem for path in RECORDINGS.glob("*.pdf")} | {
+        name for path in RECORDINGS.glob("*.txt") for name in door.recorded_states(path)}
     wrong = [line for path in sorted(TESTS.rglob("test_*.py")) if "node_modules" not in path.parts
              for line in recordings_wrong(path, states, recordings)]
     assert not wrong, (f"{wrong}. Remedy: name in the hot mark each state the test visits "

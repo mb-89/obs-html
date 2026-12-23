@@ -11,8 +11,8 @@ Reader: whoever adds or changes a state, or meets a stale recording.
 For each state the fake browser lists what the page asks at each step, then full Chromium opens the
 state's artifact at the state's context (a phone's at test/conftest.py's PHONE_CONTEXT, a viewer
 frame's in the scripts-only sandboxed srcdoc frame, test/preview.py), takes each step and runs every
-expectation's probe after it; test/browser/door.py writes test/browser/recordings/<state>.yaml, whose
-first line names this generator. ``print`` prints the fixture Document by the PDF path into
+expectation's probe after it; test/browser/door.py writes them into the artifact's book,
+test/browser/recordings/<artifact>.txt (test/browser/book.py), whose first line names this generator. ``print`` prints the fixture Document by the PDF path into
 test/browser/recordings/fixture-print.pdf, which the PDF inspection tools read. It is a generator, not
 a test: no test records, and the browser door's one contract test (test/test_browser_contract.py)
 holds the recordings to Chromium.
@@ -108,6 +108,7 @@ def record(names: list[str], printing: bool) -> list[str]:
     from browser.fake_page import FakeBrowser
 
     written: list[str] = []
+    taken: list[dict] = []
     conftest.install_test_packages()  # It runs without pytest, whose session start installs them.
     fake = FakeBrowser()
     with tempfile.TemporaryDirectory() as scratch, sync_playwright() as playwright:
@@ -121,10 +122,10 @@ def record(names: list[str], printing: bool) -> list[str]:
 
                 fake_page = fake.new_page()
                 try:
-                    door.record_state(name, artifact, fake_page, open_chromium)
+                    taken.append(door.record_state(name, artifact, fake_page, open_chromium))
                 finally:
                     fake_page.close()
-                written.append(door.recording_path(name).relative_to(door.ROOT).as_posix())
+            written += [path.relative_to(door.ROOT).as_posix() for path in door.write_recordings(taken)]
             if printing:
                 from obs_html import pdf
 

@@ -17,10 +17,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
-
 BROWSER = Path(__file__).parent
 ROOT = BROWSER.parents[1]
+if str(ROOT / "test") not in sys.path:
+    sys.path.insert(0, str(ROOT / "test"))
 RECORDINGS = BROWSER / "recordings"
 # What is the browser's answer in a recording, by step; the rest says what was asked.
 SKIPPED = {"step", "asked"}
@@ -65,16 +65,22 @@ def changed(name: str, before: dict | None, after: dict | None) -> list[str]:
     return found
 
 
-def committed(path: Path) -> dict | None:
+def committed(path: Path) -> dict[str, dict]:
+    from browser import book
+
     shown = subprocess.run(["git", "show", f"HEAD:{path.relative_to(ROOT).as_posix()}"], cwd=ROOT,
                            capture_output=True, text=True, encoding="utf-8")
-    return yaml.safe_load(shown.stdout) if shown.returncode == 0 else None
+    return book.unpack(shown.stdout) if shown.returncode == 0 else {}
 
 
 def main() -> int:
+    from browser import book
+
     found = []
-    for path in sorted(RECORDINGS.glob("*.yaml")):
-        found += changed(path.stem, committed(path), yaml.safe_load(path.read_text(encoding="utf-8")))
+    for path in sorted(RECORDINGS.glob("*.txt")):
+        before, after = committed(path), book.unpack(path.read_text(encoding="utf-8"))
+        for name in sorted(before.keys() | after.keys()):
+            found += changed(name, before.get(name), after.get(name))
     if found:
         print("test/browser/answers_changed.py: these answers differ from the committed recordings:", *found,
               "Remedy: where the page changed, commit the recordings `uv run python test/browser/record.py` wrote; "

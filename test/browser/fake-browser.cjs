@@ -695,26 +695,29 @@ function computedFrom(computed, parent, text, root) {
     }
     const parsed = CSSTextParser.parse(text);
     const variables = {...parent?.variables, ...parsed.variables};
-    let rootFontSize = 16, parentFontSize = 16;
+    // An em is the parent's font size in font-size and the element's own elsewhere.
+    const parentFontSize = parent?.fontSize ?? 16;
+    let fontSize = parentFontSize, rootFontSize = parent?.rootFontSize ?? 16;
     for (const {name, value: written, important} of parsed.rules) {
         const value = CSSVariableFormatter.resolveVariables(written.trim(), variables);
         if (!value || value === "inherit" || (manager.get(name)?.important && !important)) continue;
         const affected = manager.set(name, value, important);
         if (affected.includes("font-size")) {
-            const size = computed.parseMeasurementsInValue({value: manager.properties["font-size"].value, rootFontSize,
-                parentFontSize, parentSize: parentFontSize});
-            if (root) rootFontSize = size;
-            else parentFontSize = size;
+            const size = parseFloat(computed.parseMeasurementsInValue({value: manager.properties["font-size"].value,
+                rootFontSize, parentFontSize, parentSize: parentFontSize}));
+            if (!Number.isNaN(size)) fontSize = size;
+            if (root) rootFontSize = fontSize;
         }
         for (const key of affected) {
             const property = MEASURED[key] && manager.properties[key];
             if (property) {
-                property.value = computed.parseMeasurementsInValue({value: property.value, rootFontSize, parentFontSize,
+                property.value = computed.parseMeasurementsInValue({value: property.value, rootFontSize,
+                    parentFontSize: key === "font-size" ? parentFontSize : fontSize,
                     parentSize: key === "font-size" ? parentFontSize : null});
             }
         }
     }
-    return {manager, variables: {...parent?.variables, ...manager.getVariables()}, children: new Map()};
+    return {manager, fontSize, rootFontSize, variables: {...parent?.variables, ...manager.getVariables()}, children: new Map()};
 }
 function cascade(computed, element) {
     const held = element[PropertySymbol.cache].computedStyle?.result;
@@ -734,11 +737,16 @@ function cascade(computed, element) {
 }
 
 // The cascade's speed: happy-dom matches every style rule against every element it computes. A rule
-// whose selectors each need an id, a class, an attribute or a tag that the element, or for a compound
-// to the left its ancestors, lack cannot match it, so the full match is skipped; every other rule is matched as before. Only the
+// is skipped where the element lacks an id, class, attribute or tag that each of its selectors needs, or
+// no ancestor has what a selector needs of one; every other rule is matched as before. Only the
 // cascade's calls are filtered (they ignore errors); a page's own matches() is not.
 const QuerySelector = require(path.join(HAPPY_DOM, "lib", "query-selector", "QuerySelector.js")).default;
-const fullMatch = QuerySelector.matches;
+const happyMatches = QuerySelector.matches;
+// happy-dom keeps an element's last answer though a sibling, a child or another radio button changed.
+function fullMatch(element, selector, options) {
+    element[PropertySymbol.cache].matches.delete(selector);
+    return happyMatches.call(QuerySelector, element, selector, options);
+}
 const requirements = new Map();
 
 function topLevel(text, separators) {
@@ -841,7 +849,7 @@ QuerySelector.matches = function (element, selector, options) {
         if (list.length > 1) {
             let best = null;
             for (const each of list) {
-                const match = fullMatch.call(this, element, each, options);
+                const match = fullMatch(element, each, options);
                 if (match && (!best || match.priorityWeight > best.priorityWeight)) best = match;
             }
             return best;
@@ -850,7 +858,7 @@ QuerySelector.matches = function (element, selector, options) {
     // A page asks only whether the element matches, not the weight.
     const tests = typeof selector === "string" && !options?.ignoreErrors ? plain(selector) : null;
     if (tests) return passes(element, tests) ? {priorityWeight: 0} : null;
-    return fullMatch.call(this, element, selector, options);
+    return fullMatch(element, selector, options);
 };
 const selectorLists = new Map();
 
@@ -949,7 +957,7 @@ CSSPropertyManager.prototype.clone = function () {
 // A selector whose every compound is alone and holds only a tag, ids, classes and attributes, as a list
 // of tests an element passes one of; null for any other. A page asks mostly these.
 const plainSelectors = new Map();
-const PLAIN = /^(?:\*|[a-zA-Z][\w-]*)?(?:#[\w-]+|\.[\w-]+|\[[a-zA-Z][\w-]*(?:="[^"\\\]]*")?\])*$/;
+const PLAIN = /^(?:\*|[a-zA-Z][\w-]*)?(?:#(?!\d)[\w-]+|\.(?!\d)[\w-]+|\[[a-zA-Z][\w-]*(?:="[^"\\\]]*")?\])*$/;
 function plain(selector) {
     if (plainSelectors.has(selector)) return plainSelectors.get(selector);
     const parts = topLevel(selector, ",").map((part) => part.trim());
@@ -997,7 +1005,7 @@ function query(node, selector, first) {
         const children = parent[PropertySymbol.elementArray];
         for (let index = 0; index < children.length; index += 1) {
             const element = children[index];
-            if (tests ? passes(element, tests) : possible(element, needs) && fullMatch.call(QuerySelector, element, selector, options)) {
+            if (tests ? passes(element, tests) : possible(element, needs) && fullMatch(element, selector, options)) {
                 found.push(element);
                 if (first) return true;
             }
@@ -3769,11 +3777,11 @@ const OPERATIONS = {
         // An observed element whose recorded resize answer the new step changes is reported again.
         for (const each of page.observed) each.again();
     },
-    // The test has taken the state's step it reached: within-step answers no longer apply.
     // A test of a page that locks takes a shorter bound, so it need not spin for the whole of it.
     async bound(page, request) {
         page.taskBound = request.milliseconds;
     },
+    // The test has taken the state's step it reached: within-step answers no longer apply.
     async end_step(page) {
         page.stepEnded = true;
     },
