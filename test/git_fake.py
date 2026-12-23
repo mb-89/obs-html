@@ -1,13 +1,18 @@
 """The git door's fake: answers obs-html's provenance queries from the ``.git`` folder in-process.
 
-Reader: whoever adds a git query to obs_html/git_door.py's callers. test/conftest.py installs
-``output`` as the door for the whole suite; test/test_git_door.py proves it answers each query as
-the real git does. It knows the three queries render.py asks and answers any other with None.
+Reader: whoever adds a git query to obs_html/git_door.py's callers or to the core's source archive
+(obs.sources.run_git). test/conftest.py installs ``output`` as obs-html's door and ``run`` as the
+core's for the whole suite; test/test_git_door.py proves it answers each query as the real git
+does. It knows the three queries render.py asks and the two more the core's ``--embed-source``
+asks (its lockfiles and its origin), and answers any other with None.
 """
 
 from __future__ import annotations
 
+import re
+import subprocess
 import zlib
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 
@@ -72,14 +77,57 @@ def _head(git: Path) -> str | None:
     return _refs(_common(git)).get(head.removeprefix("ref:").strip())
 
 
+def _tracked(git: Path) -> list[str]:
+    """The paths the index holds, in its order, from an index of version 2 or 3."""
+    index = git / "index"
+    if not index.is_file():
+        return []
+    data = index.read_bytes()
+    version, count = int.from_bytes(data[4:8], "big"), int.from_bytes(data[8:12], "big")
+    if data[:4] != b"DIRC" or version not in (2, 3):
+        raise AssertionError(f"test/git_fake.py: {index} is a version {version} index; the fake reads versions 2 and 3")
+    paths, at = [], 12
+    for _ in range(count):
+        # 62 bytes of stat data, object name and flags; an extended entry has 2 more.
+        extended = version == 3 and int.from_bytes(data[at + 60:at + 62], "big") & 0x4000
+        start = at + 62 + (2 if extended else 0)
+        end = data.index(b"\0", start)
+        paths.append(data[start:end].decode("utf-8"))
+        at += (end - at + 8) // 8 * 8
+    return list(dict.fromkeys(paths))
+
+
+def _listed(top: Path, git: Path, directory: Path, specs: tuple[str, ...]) -> str | None:
+    """``ls-files -z -- specs`` from ``directory``: the tracked paths below it that a spec matches, a
+    wildcard across folders, as git's pathspecs match."""
+    below = Path(directory).resolve().relative_to(top).as_posix()
+    prefix = "" if below == "." else below + "/"
+    found = [path[len(prefix):] for path in _tracked(git) if path.startswith(prefix)]
+    found = [path for path in found
+             if any(fnmatchcase(path, spec) or path == spec or path.startswith(spec.rstrip("/") + "/") for spec in specs)]
+    return "".join(f"{path}\0" for path in found) or None
+
+
+def _origin(git: Path) -> str | None:
+    """The url of the remote origin in the repository's config."""
+    config = _common(git) / "config"
+    section = re.search(r'^\[remote "origin"\]\s*$(.*?)(?=^\[|\Z)', config.read_text(encoding="utf-8"), re.M | re.S)
+    url = section and re.search(r"^\s*url\s*=\s*(.+?)\s*$", section[1], re.M)
+    return url[1] if url else None
+
+
 def output(directory: Path, *arguments: str) -> str | None:
-    """What ``git -C directory *arguments`` prints for render.py's queries, None where git fails."""
+    """What ``git -C directory *arguments`` prints for the known queries, None where git fails or prints nothing."""
     found = _checkout(directory)
     if found is None:
         return None
     top, git = found
     if arguments == ("rev-parse", "--show-toplevel"):
         return top.as_posix()
+    if arguments[:3] == ("ls-files", "-z", "--"):
+        return _listed(top, git, directory, arguments[3:])
+    if arguments == ("remote", "get-url", "origin"):
+        return _origin(git)
     commit = _head(git)
     if commit is None:
         return None
@@ -90,3 +138,13 @@ def output(directory: Path, *arguments: str) -> str | None:
                       if ref.startswith("refs/tags/") and target == commit)
         return tags[0] if tags else commit[:7]
     return None
+
+
+def run(directory: Path, *arguments: str) -> subprocess.CompletedProcess:
+    """The core's source-archive door (obs.sources.run_git) answered by ``output``: a listing that
+    matches nothing is empty, any other query without an answer fails as git does."""
+    command = ["git", "-C", str(directory), *arguments]
+    answer = output(directory, *arguments)
+    if answer is None and not (arguments[:1] == ("ls-files",) and _checkout(directory)):
+        return subprocess.CompletedProcess(command, 128, "", f"fatal: test/git_fake.py: no answer to {' '.join(arguments)}\n")
+    return subprocess.CompletedProcess(command, 0, (answer or "") + ("" if arguments[:1] == ("ls-files",) else "\n"), "")

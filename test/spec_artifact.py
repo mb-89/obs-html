@@ -38,7 +38,9 @@ def uv() -> str:
 
 def spec_artifact(tmp_path_factory) -> Path:
     """The spec artifact, rendered once per run from the shared Document and shared by every xdist worker."""
-    document = spec_build.built(spec_build.base(tmp_path_factory), "document") / spec_build.DOCUMENT
+    # Session fixtures run before the function-scoped command fake.
+    with command_line.installed():
+        document = spec_build.built(spec_build.base(tmp_path_factory), "document") / spec_build.DOCUMENT
 
     def build(folder: Path) -> None:
         assert obs_html([str(document), str(folder / "adapter.html")]) == 0, \

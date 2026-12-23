@@ -285,17 +285,15 @@ console.log(JSON.stringify(Object.fromEntries(Object.entries(fixtures).map(
 
 
 @pytest.mark.dom
-def test_every_native_thread_fixture_maps_onto_core_targets_the_core_accepts(document) -> None:
+def test_every_native_thread_fixture_maps_onto_core_targets_the_core_accepts(document, node_host) -> None:
     """The browser's mapping (comment-model.js) of each native fixture is an overlay the core's schema
     accepts, and each target is a block of the fixture Document (test/fixtures/comment-threads.json)."""
-    import shutil
-    import subprocess
     from importlib.resources import files
 
-    result = subprocess.run(
-        [shutil.which("node"), "-e", MAPPED, str(files("obs_html") / "comment-model.js"),
-         str(Path(__file__).parent / "fixtures" / "comment-threads.json")],
-        capture_output=True, text=True, check=True)
+    code = MAPPED.replace("process.argv[1]", json.dumps(str(files("obs_html") / "comment-model.js")))
+    code = code.replace("process.argv[2]", json.dumps(str(Path(__file__).parent / "fixtures" / "comment-threads.json")))
+    result = node_host.eval(code)
+    assert result.returncode == 0, result.stderr
     mapped = json.loads(result.stdout)
     assert len(mapped) == 9
     validate_overlays([{"version": 1, "principal": "alice", "names": core["names"], "comments": core["comments"],

@@ -25,9 +25,11 @@ import style_component
 from browser import door
 from obs_html import git_door
 
-# The git door's fake answers every test's git query in-process; only test/test_git_door.py, its
-# contract, runs the real git (SE's guidance note tests-spawn-no-processes).
+# The git door's fake answers every test's git query in-process, obs-html's and the core's source
+# archive's; only test/test_git_door.py, its contract, runs the real git (SE's guidance note
+# tests-spawn-no-processes).
 git_door.output = git_fake.output
+command_line.answer_core_git(git_fake.run)
 
 network_guard.install()
 library_fakes.install()
