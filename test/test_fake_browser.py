@@ -13,6 +13,7 @@ import types
 import pytest
 
 import network_guard
+from browser import fake_page as fake_page_module
 from browser.fake_page import NOTE, FakeBrowserUnsupported, FakeTimeoutError, expect
 from conftest import FAKE_DEFAULTS_SECTION, fake_defaults
 
@@ -177,6 +178,7 @@ def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tm
         order.push("script");
     })""") == ["script", "message"]
     # A task whose loop never ends is stopped at the fake's bound; every later wait on the page goes unanswered.
+    page.bound_tasks(300)
     page.evaluate("""() => {
         const channel = new MessageChannel();
         channel.port1.onmessage = () => { for (;;) {} };
@@ -185,6 +187,16 @@ def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tm
     }""")
     with pytest.raises(FakeTimeoutError):
         page.wait_for_function("window.after === true", timeout=60_000)
+
+
+def test_a_page_that_locks_without_a_bound_ends_its_host_and_says_so(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(fake_page_module, "REQUEST_BOUND", 1)
+    browser = fake_page_module.FakeBrowser()
+    page = _open(tmp_path, browser.new_page(), "<p>Text</p>")
+    with pytest.raises(fake_page_module.FakeBrowserError, match="main thread never ended"):
+        page.evaluate("() => { for (;;) {} }")
+    assert _open(tmp_path, browser.new_page(), "<p>Text</p>").evaluate("() => 1 + 1") == 2  # The next page gets a fresh host.
+    browser.close()
 
 
 def test_the_history_api_fires_no_hashchange_and_a_fragment_navigation_fires_popstate_then_hashchange(

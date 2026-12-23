@@ -23,6 +23,7 @@ import importlib
 import json
 import os
 import re
+import tempfile
 from importlib import metadata
 from pathlib import Path
 
@@ -105,7 +106,7 @@ RANGES = """(door) => door.asked.flatMap((selector) => [...document.querySelecto
 
 @functools.cache
 def _loaded() -> dict:
-    loaded = yaml.safe_load(EXPECTATIONS.read_text(encoding="utf-8"))
+    loaded = yaml.load(EXPECTATIONS.read_text(encoding="utf-8"), Loader=LOADER)
     # A state's steps may be ``<module>.py::<function>``: a function of a test module that returns
     # them for the state's name, where they follow from a test's own matrix.
     for name, state in loaded["states"].items():
@@ -233,6 +234,13 @@ def _image_without_font_measures(match: re.Match) -> str:
 
 
 def digest(path: Path) -> str:
+    """The digest of the artifact at ``path`` (_digest), once for each file: many states open one artifact."""
+    stat = path.stat()
+    return _digest(path, stat.st_mtime_ns, stat.st_size)
+
+
+@functools.lru_cache(maxsize=None)
+def _digest(path: Path, _changed: int, _size: int) -> str:
     """The SHA-256 of the artifact with its data island decoded and its source archive listed by
     member name and member SHA-256: the digest names what the page holds, not the bytes this host's
     zlib compressed the island and the ZIP to (zlib-ng and zlib differ), nor the lengths its fonts
@@ -318,10 +326,30 @@ def recording_path(name: str) -> Path:
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
+# Each recording as JSON, by the SHA-256 of its file: several tests read one recording, in several
+# workers, and YAML takes 30 times as long to parse. The folder is a cache; delete it at any time.
+PARSED = Path(tempfile.gettempdir()) / "obs-html-recordings"
+
+
 def load_recording(name: str) -> dict | None:
     path = recording_path(name)
-    recording = yaml.load(path.read_text(encoding="utf-8"), Loader=LOADER) if path.is_file() else None
-    return expand(recording) if recording and recording.get("compact") else recording
+    if not path.is_file():
+        return None
+    written = path.read_bytes()
+    parsed = PARSED / f"{hashlib.sha256(written).hexdigest()}.json"
+    with contextlib.suppress(OSError, ValueError):
+        return _expanded(json.loads(parsed.read_bytes()))
+    recording = yaml.load(written.decode("utf-8"), Loader=LOADER)
+    with contextlib.suppress(OSError):
+        PARSED.mkdir(exist_ok=True)
+        staged = parsed.with_suffix(f".{os.getpid()}")
+        staged.write_text(json.dumps(recording), encoding="utf-8")
+        os.replace(staged, parsed)
+    return _expanded(recording)
+
+
+def _expanded(recording: dict) -> dict:
+    return expand(recording) if recording.get("compact") else recording
 
 
 def recording_header(name: str) -> dict | None:
@@ -1225,6 +1253,7 @@ def conformance(fake_page, name: str, artifact: Path, recording: dict) -> list[s
     return compare(name, recording, computed)
 
 
+@functools.cache
 def pinned_playwright(lock: Path = LOCK) -> str:
     """The Playwright version uv.lock pins: it fixes the Chromium revision the hot tests run."""
     import tomllib
