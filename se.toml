@@ -25,7 +25,13 @@ readme = ["uv", "run", "--no-project", "python", "test/readme_check.py"]
 [tests]
 # The complete suite, with the core checked out beside as ../obs at the pinned tag (docs/maintaining.md "Core",
 # .github/workflows/test.yml); setup installs the core's test packages and browser there.
-setup = ["uv", "run", "--directory", "../obs", "python", "test/suite.py", "--setup"]
+# Use the same core override as conftest, without setting up a different sibling checkout.
+setup = ["uv", "run", "python", "-c", '''
+import os, runpy, sys
+from pathlib import Path
+core = Path(os.environ.get("OBS_CORE_ROOT") or "../obs").resolve()
+sys.exit(runpy.run_path(str(core / "test" / "suite.py"))["main"](["--setup"]))
+''']
 command = ["uv", "run", "pytest", "-q"]
 # Measured once on 22 Nov 2026: CI's Suite step 409 s, a 4-core cloud session 421 s.
 target_seconds = 420

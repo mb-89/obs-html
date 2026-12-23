@@ -159,14 +159,15 @@ def test_raster_tools_need_an_output(printed, capsys) -> None:
 
 
 @pytest.mark.parametrize("arguments, source, field", [
-    (["text", "{tmp}/missing.pdf", "--page", "1"], "{tmp}/missing.pdf", "PDF"),
-    (["render", "{pdf}", "--page", "1", "--output", "{tmp}/absent/page.png"], "{tmp}/absent/page.png", "--output"),
-    (["render", "{pdf}", "--page", "1", "--output", "{tmp}/page.raster"], "{tmp}/page.raster", "--output"),
+    (["text", Path("{tmp}") / "missing.pdf", "--page", "1"], Path("{tmp}") / "missing.pdf", "PDF"),
+    (["render", "{pdf}", "--page", "1", "--output", Path("{tmp}") / "absent" / "page.png"],
+     Path("{tmp}") / "absent" / "page.png", "--output"),
+    (["render", "{pdf}", "--page", "1", "--output", Path("{tmp}") / "page.raster"], Path("{tmp}") / "page.raster", "--output"),
     (["paths", "{pdf}", "--page", "1", "--output", "{pdf}"], "{pdf}", "--output"),
 ])
 def test_paths_are_explicit_and_checked(printed, tmp_path, capsys, arguments, source, field) -> None:
-    def fill(text: str) -> str:
-        return text.format(tmp=tmp_path, pdf=printed)
+    def fill(text: str | Path) -> str:
+        return str(Path(str(text).format(tmp=tmp_path, pdf=printed)))
 
     with pytest.raises(SystemExit) as exit_info:
         pdf_inspect.main([fill(argument) for argument in arguments])

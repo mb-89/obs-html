@@ -37,6 +37,7 @@ dev = [
 ]
 
 [tool.uv]
+exclude-newer = "7 days"
 # Move the recorded browser pin together with regenerated hot recordings.
 # Build the adapter again when what hatch_build.py generates or copies from changes.
 cache-keys = [{ file = "pyproject.toml" }, { file = "hatch_build.py" }, { file = "maths/package-lock.json" },

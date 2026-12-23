@@ -49,3 +49,30 @@ A new reader feature, part, table view option or figure kind follows
 
 - A probe waits for the product's own readiness signal before painting and measuring. A fixed
   number of frames alone can sample deferred content before its anchor scroll finishes.
+- Tests and test helpers create no symbolic links, hard links or junctions: Windows refuses
+  symbolic links without a privilege, and the suite then cannot start. Right: a plain copy, or
+  an adapter manifest that names the checkout, as [test/adapter_component.py](test/adapter_component.py)
+  installs the adapter. Wrong: link the checkout into a machine folder.
+- Removing a committed dependency lock must preserve a recorded browser's exact dependency pin.
+  Right: pin Playwright in `pyproject.toml` and trigger the recording checks when that file changes.
+  Wrong: let a fresh dependency resolution silently move the browser beneath committed recordings.
+- Tests compare native diagnostic paths built with `Path`, not slash-joined strings, and fixtures
+  must keep the LF bytes prescribed by `.gitattributes`. Right: use a distinct invalid theme
+  name when testing capitals; wrong: create a name that aliases an existing theme on Windows.
+- A new line-ending policy does not rewrite an existing checkout. Right: verify working bytes
+  with `git ls-files --eol` and explicitly format tracked text to LF; wrong: assume adding
+  `.gitattributes` or forcing an index checkout already converted every file.
+- After LF formatting, refresh the index with `git add --renormalize .` and inspect the staged
+  diff. Right: require a clean status before an exact-tree suite; wrong: assume an empty diff
+  means the index's cached file state is already refreshed.
+- Shared core test helpers are the objects conftest loads, not bare imports. Right: fake the
+  shared spec builder's command door on that object; wrong: import another copy or leave that
+  builder starting subprocesses.
+- Function-scoped fakes do not cover session fixture builds. Right: install the command fake
+  where the shared spec is built; wrong: infer there were no session starts from the guard's
+  per-test count alone.
+- Compressed bytes depend on the host: Windows CPython ships zlib-ng and ZIP entries record the
+  creating system. Right: an identity hashes the decoded content, as the browser door's
+  artifactDigest does; wrong: hash a gzip or ZIP payload and call the recording stale on another host.
+- A script that writes into a checkout starts by changing into that checkout. Right: `cd` into the
+  worktree first; wrong: trust the shell's default folder, which here is another worktree.

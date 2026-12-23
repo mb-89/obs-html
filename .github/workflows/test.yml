@@ -36,7 +36,7 @@ jobs:
         run: uv run python test/suite.py --setup
       - name: Suite
         working-directory: obs-html
-        run: uv run pytest
+        run: uv run --upgrade pytest
   # The spec artifact's first chapter within a second (spec/artifact-ui.md), judged outside the
   # suite: test/first_chapter.py runs that one test alone five times and judges their median; its
   # docstring owns how, and its BLOCKING whether a miss fails this job.
@@ -62,7 +62,7 @@ jobs:
         run: uv run python test/suite.py --setup
       - name: First chapter, median of five runs alone
         working-directory: obs-html
-        run: uv run python test/first_chapter.py
+        run: uv run --upgrade python test/first_chapter.py
   # The README's one command as a person runs it, on a fresh runner with nothing but uv beside it,
   # at this push's branch. Keep the command here the same as the README's first block.
   showcase:
@@ -98,7 +98,7 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=$(git rev-parse HEAD~1); fi
-          paths=$(git diff --name-only "$BASE" HEAD -- test/browser/recordings test/browser/expectations.yaml uv.lock)
+          paths=$(git diff --name-only "$BASE" HEAD -- test/browser/recordings test/browser/expectations.yaml pyproject.toml)
           echo "changed since $BASE: ${paths:-nothing}"
           if [ -n "$paths" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: astral-sh/setup-uv@v7
@@ -121,7 +121,7 @@ jobs:
       - name: Hot tests, recording every state
         if: steps.changed.outputs.run == 'true'
         working-directory: obs-html
-        run: uv run pytest -m hot --record
+        run: uv run --upgrade pytest -m hot --record
       - name: The committed answers are the ones Chromium gives
         if: steps.changed.outputs.run == 'true'
         working-directory: obs-html

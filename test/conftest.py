@@ -25,9 +25,11 @@ import style_component
 from browser import door
 from obs_html import git_door
 
-# The git door's fake answers every test's git query in-process; only test/test_git_door.py, its
-# contract, runs the real git (SE's guidance note tests-spawn-no-processes).
+# The git door's fake answers every test's git query in-process, obs-html's and the core's source
+# archive's; only test/test_git_door.py, its contract, runs the real git (SE's guidance note
+# tests-spawn-no-processes).
 git_door.output = git_fake.output
+command_line.answer_core_git(git_fake.run)
 
 network_guard.install()
 library_fakes.install()
@@ -447,7 +449,12 @@ def full_chromium(browsers: Path, revision: str | None = None) -> str:
 
 def install_pinned_browsers(browsers: Path, run=subprocess.run) -> list[str]:
     """Install each pinned browser (PINNED_BROWSERS) that ``browsers`` lacks, with one Playwright
-    install, beside any other revision there; the names it installed."""
+    install, beside any other revision there; the names it installed. Where BROWSER_REVISION names
+    another revision to run on, it installs nothing and fails where that one is missing."""
+    if chosen := os.environ.get(BROWSER_REVISION):
+        for name in PINNED_BROWSERS:
+            pinned_browser(browsers, name, chosen)
+        return []
     missing = []
     for name in PINNED_BROWSERS:
         try:
