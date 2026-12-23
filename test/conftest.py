@@ -449,7 +449,12 @@ def full_chromium(browsers: Path, revision: str | None = None) -> str:
 
 def install_pinned_browsers(browsers: Path, run=subprocess.run) -> list[str]:
     """Install each pinned browser (PINNED_BROWSERS) that ``browsers`` lacks, with one Playwright
-    install, beside any other revision there; the names it installed."""
+    install, beside any other revision there; the names it installed. Where BROWSER_REVISION names
+    another revision to run on, it installs nothing and fails where that one is missing."""
+    if chosen := os.environ.get(BROWSER_REVISION):
+        for name in PINNED_BROWSERS:
+            pinned_browser(browsers, name, chosen)
+        return []
     missing = []
     for name in PINNED_BROWSERS:
         try:
