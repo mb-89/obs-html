@@ -8,8 +8,9 @@ The artifact is the phone deck (fixtures/phone-deck), built through the core onc
 test_pugh_phone_browser.py builds it: "three" has context, concern, success criteria and marks with
 reasons, and two ``##`` sections after its figure; "five" is superseded, and one of its criteria's
 labels starts with an acronym, another with a code span. The logic tests open it on the fake browser
-at its recorded states, a desktop (1280 by 720) and a phone (390 by 844); the hot tests in the real
-browser, a desktop reader (1200 px) or an emulated phone (390 px, conftest.py, PHONE_CONTEXT).
+at its recorded states: a desktop (1280 by 720) and a phone (390 by 844), the hover card's on an
+emulated phone (conftest.py, PHONE_CONTEXT) of 390 and of 1200 px, and the option rows' on a phone
+of 390 px and a desktop of 1200 px.
 """
 import sys
 from pathlib import Path
@@ -47,12 +48,6 @@ def others_deck() -> str:
     return phone_deck(OTHERS_DECK)
 
 
-@pytest.fixture
-def deck(door_artifact) -> Path:
-    """The phone deck's artifact, as the states build it, for the hot tests' real browser."""
-    return door_artifact(DESKTOP)
-
-
 def _opened(page, chapter: str):
     errors: list[str] = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -66,17 +61,6 @@ def _open(fake_page, door_artifact, state: str, chapter: str):
     fake_page.evaluate(f"obsArtifact.activateChapter('{chapter}')")
     fake_page.wait_for_selector(f"#{chapter}--figure-1.figure-pugh-ready")
     return fake_page, errors
-
-
-def _open_real(browser, deck: Path, width: int, chapter: str):
-    """The deck in the real browser, for the hot tests."""
-    page = browser.new_page(viewport={"width": width, "height": 780})
-    errors = _opened(page, chapter)
-    page.goto(deck.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate(f"obsArtifact.activateChapter('{chapter}')")
-    page.wait_for_selector(f"#{chapter}--figure-1.figure-pugh-ready")
-    return page, errors
 
 
 def _card(page) -> str | None:
@@ -270,17 +254,24 @@ OVER = """anchor => {
 }"""
 
 
-@pytest.mark.hot("pugh-solutions-phone", "pugh-solutions-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", [390, 1200])
-def test_a_counts_hover_card_lies_over_the_matrix_unclipped_and_a_tap_elsewhere_hides_it(phone_browser, deck, width):
-    page, errors = _open_real(phone_browser, deck, width, "three")
-    count = page.locator(f'[data-pugh-details="{THREE}"] [data-pugh-texts="losses"] [data-pugh-count="C"]')
+def test_a_counts_hover_card_lies_over_the_matrix_unclipped_and_a_tap_elsewhere_hides_it(fake_page, door_artifact, width):
+    """The boxes are Chromium's, recorded on an emulated phone in the states pugh-solutions-card-390 and
+    pugh-solutions-card-1200, whose last two steps scroll the count to the centre and tap it."""
+    state = f"pugh-solutions-card-{width}"
+    errors = _opened(fake_page, "three")
+    shown: list = []
 
-    count.evaluate("node => node.scrollIntoView({block: 'center'})")
-    count.tap()
-    page.wait_for_selector(f"{CARD}:not([hidden])", timeout=1500)
-    shown = _card(page), page.evaluate(OVER, THREE)
+    def read(index: int) -> None:
+        if index == 1:
+            fake_page.wait_for_selector(f"#{THREE}.figure-pugh-ready")
+        if index == 3:
+            fake_page.wait_for_selector(f"{CARD}:not([hidden])", timeout=1500)
+            shown.extend([_card(fake_page), fake_page.evaluate(OVER, THREE)])
+
+    door.open_state(fake_page, state, door_artifact(state), door.load_recording(state), after_step=read)
+    page = fake_page
     page.locator("[data-chapter-body] h1").tap()
     hidden = _card(page)
 
@@ -414,15 +405,18 @@ CENTRES = """anchor => {
 }"""
 
 
-@pytest.mark.hot("pugh-solutions-phone", "pugh-solutions-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", [390, 1200])
-def test_each_options_row_holds_its_radio_arrow_letter_and_name_on_one_centre_line(request, deck, width):
+def test_each_options_row_holds_its_radio_arrow_letter_and_name_on_one_centre_line(fake_page, door_artifact, width):
     """artifact-ui.md, Decision figures: in every row of Potential solutions, None of the above
     included, the radio, the expander's arrow, the letter chip and the short name share one
-    vertical centre, on a phone and on a desktop."""
-    browser = request.getfixturevalue("phone_browser" if width < 600 else "reader_browser")
-    page, errors = _open_real(browser, deck, width, "three")
+    vertical centre, on a phone and on a desktop. The boxes and the name's text rects are Chromium's,
+    recorded in the states pugh-solutions-rows-390 (a phone) and pugh-solutions-rows-1200."""
+    state = f"pugh-solutions-rows-{width}"
+    errors = _opened(fake_page, "three")
+    door.open_recorded(fake_page, state, door_artifact(state))
+    fake_page.wait_for_selector(f"#{THREE}.figure-pugh-ready")
+    page = fake_page
 
     rows = page.evaluate(CENTRES, THREE)
 

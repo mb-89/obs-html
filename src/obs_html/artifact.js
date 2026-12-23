@@ -1537,7 +1537,22 @@
                 : null);
             revealSource(element, "start");
         };
+        // An image above the heading that decodes after the reveal grows the chapter and pushes the
+        // heading down: the reader landed as far off it as the image was tall, by timing alone (the
+        // browser door's contract caught it, obs-html#98 field report). Once the chapter's images
+        // are in, the heading is revealed again, unless the reader scrolled or navigated since.
+        const revealOnceImagesSettle = () => {
+            if (!heading) return;
+            const pending = [...chapterBody.querySelectorAll("img")].filter((image) => !image.complete);
+            if (!pending.length) return;
+            const scrolled = chapterScroll.scrollTop;
+            Promise.all(pending.map((image) => image.decode().catch(() => {}))).then(() => {
+                if (generation !== navigationGeneration || chapterScroll.scrollTop !== scrolled) return;
+                revealHeading();
+            });
+        };
         revealHeading();
+        revealOnceImagesSettle();
         const sourceLine = new URLSearchParams(parameters).get("sourceLine");
         const sourceCell = new URLSearchParams(parameters).get("sourceCell");
         const sourceField = new URLSearchParams(parameters).get("sourceField");
@@ -1577,6 +1592,7 @@
                     detail: {slug: record.slug},
                 }));
                 revealHeading();
+                revealOnceImagesSettle();
                 return true;
             })().catch(error => {
                 if (generation !== navigationGeneration) return false;

@@ -4,15 +4,15 @@ Reader: whoever reads or changes how CI checks that obs's spec artifact shows it
 within a second (spec/artifact-ui.md), and CI's `first chapter` job (.github/workflows/test.yml),
 which runs it outside the suite.
 
-test/test_startup_browser.py proves the order of the startup in every run and judges
-its second only where it runs alone, but one runner's speed varies too much for one run to judge it.
-So this runs that one test RUNS times, each alone in its own pytest process, from this
-repository's root, with the test's MEDIAN_VARIABLE set: each run then judges only the order and records its
-painted time and its budget as junit properties (PAINTED, BUDGET). The runs share one build of
-the spec (the core's test/spec_build.py, RUN_FOLDER). It prints every run's painted time and their median
-(statistics.median: the middle time of an odd count), judges the median against the budget the
-runs recorded (verdict: over it, not at it, misses), and names its own time. On GitHub Actions it
-also writes one annotation titled TITLE.
+It measures the spec artifact itself, in the one real Chromium, as no test does (the suite's tests
+run on the fake browser; test/test_startup_browser.py proves the startup's order there). Each of
+its RUNS runs is a process of its own (`--once`): it builds the spec once per run folder (the
+core's test/spec_build.py, RUN_FOLDER), opens it in Claude's preview frame (test/preview.py) in full
+Chromium, reads the artifact's own startup marks (test_startup_browser.py's READ) and prints its
+painted time, the budget and whether its order held. It prints every run's painted time and their
+median (statistics.median: the middle time of an odd count), judges the median against the budget
+(verdict: over it, not at it, misses), and names its own time. On GitHub Actions it also writes
+one annotation titled TITLE.
 
 While BLOCKING is false nothing it finds fails it: a missed median is a warning, and a run that
 failed (the test's order or errors, which the suite's shards judge as well) or recorded no time is
@@ -21,21 +21,19 @@ which needs its job, fails with it.
 
     uv run python test/first_chapter.py
 """
+import json
 import os
 import statistics
 import subprocess
 import sys
 import tempfile
 import time
-import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 ADAPTER = Path(__file__).resolve().parents[1]
-TEST = "test/test_startup_browser.py::test_the_spec_artifact_shows_its_first_chapter_within_a_second"
+TEST = "test/first_chapter.py --once"
 RUNS = 5
 TITLE = "obs first chapter"
-# test_startup_browser.py's MEDIAN_VARIABLE (test/test_first_chapter.py holds them equal).
-MEDIAN_VARIABLE = "OBS_HTML_FIRST_CHAPTER_MEDIAN"
 RUN_FOLDER = "OBS_SPEC_BUILD"  # the core's test/spec_build.py's RUN_FOLDER
 PAINTED = "startup painted ms"
 BUDGET = "startup first chapter budget ms"
@@ -57,22 +55,47 @@ def verdict(median_ms: float, budget_ms: float, blocking: bool) -> str:
     return "fail" if blocking else "warn"
 
 
-def properties(report: Path) -> dict[str, str]:
-    """A JUnit report's test properties by name."""
-    return {item.get("name"): item.get("value")
-            for item in ElementTree.parse(report).getroot().iter("property")}
+def once(folder: Path) -> dict:
+    """One run in this process: the spec built into ``folder``, opened in full Chromium in the
+    preview frame; its painted time, the budget and the order's failure ("" where it held)."""
+    import types
+
+    from playwright.sync_api import sync_playwright
+
+    sys.path.insert(0, str(ADAPTER / "test"))
+    import conftest
+    from preview import open_preview
+    from spec_artifact import spec_artifact
+    from test_startup_browser import FIRST_CHAPTER_MILLISECONDS, MARKS, READ, order_failure
+
+    os.environ[RUN_FOLDER] = str(folder)
+    html = spec_artifact(types.SimpleNamespace(getbasetemp=lambda: folder,
+                                               mktemp=lambda name, numbered=True: Path(tempfile.mkdtemp(dir=folder)))
+                         ).read_text(encoding="utf-8")
+    errors: list[str] = []
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=conftest._full_chromium())
+        try:
+            _page, frame = open_preview(Path(tempfile.mkdtemp(dir=folder)), browser, errors, html, "null-origin")
+            measured = frame.evaluate(READ, MARKS)
+        finally:
+            browser.close()
+    failure = "; ".join(errors) or order_failure(measured)
+    return {PAINTED: measured.get("painted"), BUDGET: FIRST_CHAPTER_MILLISECONDS, "failure": failure}
 
 
 def measure(run: int, folder: Path, environment: dict[str, str]) -> tuple[float | None, float | None, str]:
-    """One run of TEST alone: its painted time, its budget (None where not recorded) and its failure."""
-    report = folder / f"run-{run}.xml"
-    result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", TEST, f"--junitxml={report}"],
-        cwd=ADAPTER, env={**environment, MEDIAN_VARIABLE: "1", RUN_FOLDER: str(folder)},
-        capture_output=True, text=True)
-    recorded = properties(report) if report.is_file() else {}
-    painted, budget = (float(recorded[name]) if name in recorded else None for name in (PAINTED, BUDGET))
-    failure = "" if result.returncode == 0 else (result.stdout + result.stderr).strip()[-2000:]
+    """One run alone, in a process of its own: its painted time, its budget (None where not recorded)
+    and its failure."""
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--once", str(folder)],
+                            cwd=ADAPTER, env=environment, capture_output=True, text=True)
+    lines = result.stdout.strip().splitlines()
+    try:
+        recorded = json.loads(lines[-1])
+    except (IndexError, ValueError):
+        return None, None, (result.stdout + result.stderr).strip()[-2000:] or f"run {run} printed nothing"
+    painted, budget = (float(recorded[name]) if recorded.get(name) is not None else None for name in (PAINTED, BUDGET))
+    failure = recorded.get("failure") or ("" if result.returncode == 0 else result.stderr.strip()[-2000:])
     return painted, budget, failure
 
 
@@ -87,7 +110,7 @@ def judge(runs: list[tuple[float | None, float | None, str]], blocking: bool,
         lines.append(f"first chapter: run {index} failed: {runs[index - 1][2] or 'it recorded no time'}")
     if failed:
         summary = (f"test/first_chapter.py: runs {failed} of {TEST} failed or recorded no time, so "
-                   f"no median is judged. Remedy: run `uv run pytest {TEST}` here.")
+                   f"no median is judged. Remedy: run `uv run python {TEST} FOLDER` here.")
         state = "fail" if blocking else "error"
     else:
         times = [painted for painted, _budget, _failure in runs]
@@ -116,4 +139,7 @@ def main(environment: dict[str, str] = os.environ, clock=time.monotonic, run=mea
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--once"]:
+        print(json.dumps(once(Path(sys.argv[2]))), flush=True)
+        raise SystemExit(0)
     raise SystemExit(main())

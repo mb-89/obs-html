@@ -1,9 +1,10 @@
 """The notice center: at most three severity icons with count pills, each opening its list.
 
-The logic tests run on the fake browser (test/browser/browser-door.md), each from the browser
-door's recorded state it opens: the preview Document and the artifact-change fixture at desktop
-size, and the sent deck on a phone. The tests that place the icons' list or the passing line on
-the screen stay in the real Chromium and carry the hot mark.
+The tests run on the fake browser (test/browser/browser-door.md), each from the browser door's
+recorded state it opens: the preview Document and the artifact-change fixture at desktop size, and
+the sent deck on a phone. Where a test places the passing line on the screen, its boxes are
+Chromium's, recorded in the states sent-line-phone, sent-line-desktop and sent-line-overlay-phone,
+whose steps send a verdict or open the figure overlay (test/browser/expectations.yaml).
 """
 import json
 import os
@@ -16,7 +17,6 @@ from browser import door
 from browser.fake_page import expect
 from conftest import built_once
 from test_moved_dom_contracts import _document
-from test_sandboxed_preview_browser import keep_screenshot, open_page, preview_artifact
 
 PREVIEW = "notice-center-desktop"
 """The browser door's state of the preview Document at desktop size."""
@@ -29,16 +29,6 @@ SENT = "sent-deck-phone"
 def artifact_change_document() -> dict:
     """The Document of the state artifact-change-desktop (test/browser/expectations.yaml)."""
     return _document("artifact-change")
-
-
-def open_artifact(tmp_path: Path, reader_browser, errors: list[str]):
-    from playwright.sync_api import expect
-
-    path = tmp_path / "artifact.html"
-    path.write_text(preview_artifact(), encoding="utf-8")
-    page = open_page(reader_browser, path, errors)
-    expect(page.locator("html")).to_have_attribute("data-artifact-status", "ready")
-    return page
 
 
 def open_state(fake_page, door_artifact, state: str, errors: list[str], url: str | None = None):
@@ -95,13 +85,11 @@ def test_ten_notices_of_one_severity_give_one_icon_with_pill_ten(door_artifact, 
     assert errors == []
 
 
-@pytest.mark.hot("notice-center-desktop")
-@pytest.mark.browser
-def test_icon_opens_its_list_an_entry_expands_and_escape_closes(tmp_path: Path, full_chromium_browser) -> None:
-    from playwright.sync_api import expect
-
+@pytest.mark.dom
+def test_icon_opens_its_list_an_entry_expands_and_escape_closes(door_artifact, fake_page) -> None:
     errors: list[str] = []
-    page = open_artifact(tmp_path, full_chromium_browser, errors)
+    page = open_state(fake_page, door_artifact, PREVIEW, errors)
+    expect(page.locator("html")).to_have_attribute("data-artifact-status", "ready")
     post(page, [
         {"id": "e1", "severity": "error", "title": "Broken figure", "details": "The figure failed."},
         {"id": "w1", "severity": "warning", "title": "Disk almost full",
@@ -115,7 +103,6 @@ def test_icon_opens_its_list_an_entry_expands_and_escape_closes(tmp_path: Path, 
     expect(icon).to_have_attribute("aria-expanded", "true")
     expect(notices).to_be_visible()
     expect(page.locator('[data-notice-list="error"]')).to_be_hidden()
-    keep_screenshot(page, "notice-center-open-list")
     entry = notices.locator('[data-notice="w1"]')
     details = entry.locator("[data-notice-details]")
     expect(details).to_be_hidden()
@@ -123,7 +110,6 @@ def test_icon_opens_its_list_an_entry_expands_and_escape_closes(tmp_path: Path, 
     expect(details).to_be_visible()
     expect(details).to_contain_text("Remedy: free some space.")
     expect(entry.locator("[data-notice-title]")).to_have_attribute("aria-expanded", "true")
-    keep_screenshot(page, "notice-center-expanded-entry")
     page.keyboard.press("Escape")
     expect(notices).to_be_hidden()
     expect(icon).to_be_focused()
@@ -198,6 +184,12 @@ globalThis.received = [];
 globalThis.obsArtifact.trustedExtension("obsHtml.answers").register({{id: "{SINK_ID}", name: "Claude",
     send: async payload => {{ globalThis.received.push(payload); return "saved"; }}}});"""
 SENT_VIEWPORTS = [{"width": 390, "height": 844}, {"width": 1100, "height": 800}]
+SENT_LINE = {390: "sent-line-phone", 1100: "sent-line-desktop"}
+"""The browser door's state of each viewport's Send: the deck on chapter one, a verdict given and sent
+(step 3), then the line gone (step 4)."""
+SENT_STEP, GONE_STEP = 3, 4
+OVERLAY = "sent-line-overlay-phone"
+"""The browser door's state of the deck on a phone with the figure overlay open and a line shown in it."""
 DRAWING = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 60" width="300" height="60">'
            '<rect x="4" y="4" width="60" height="24"/></svg>')
 BAND_BOXES = """() => [...document.querySelectorAll('.top-band a, .top-band button, .top-band summary, '
@@ -294,47 +286,47 @@ def line_zero(tmp_path_factory) -> Path:
                       lambda folder: _build_sent(folder, settings, True, "deck.html")) / "deck.html"
 
 
-def _open_deck(reader_browser, url: str, viewport: dict):
-    page = reader_browser.new_page(viewport=viewport)
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(f"{url}#one")
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    return page, errors
-
-
 def _send_a_verdict(page) -> None:
     page.locator('[data-bless-key="bless"]').click()
     page.locator("[data-bless-send]").click()
 
 
-@pytest.mark.hot("sent-deck-phone", "bless-deck-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("viewport", SENT_VIEWPORTS, ids=["phone", "desktop"])
 def test_a_confirmed_send_shows_the_sinks_name_under_the_band_and_the_line_goes(
-        line_on: Path, reader_browser, viewport: dict) -> None:
+        door_artifact, fake_page, viewport: dict) -> None:
     """Requirements 1, 3 and 6: after Send the line says where the answers went, under the band and
     no wider than its content, in the viewport; it moves no control of the band and goes after its
-    time; the entry says the same in plain words, without the file or the sink's id."""
-    from playwright.sync_api import expect
+    time; the entry says the same in plain words, without the file or the sink's id. The state's
+    steps give the verdict and send it, so the boxes are Chromium's after Send and after the line went."""
+    state = SENT_LINE[viewport["width"]]
+    errors: list[str] = []
+    page = fake_page
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    read: dict = {}
 
-    page, errors = _open_deck(reader_browser, line_on.as_uri(), viewport)
-    _send_a_verdict(page)
-    line = page.locator("[data-brief-notice]")
-    expect(line).to_have_text("Sent to Claude.")
-    expect(line).to_have_attribute("role", "status")
-    expect(line).to_have_attribute("data-transient-view", "")
-    keep_screenshot(page, f"sent-line-{viewport['width']}-shown")
-    box = page.evaluate(LINE_BOX)
+    def after(index: int) -> None:
+        if index == SENT_STEP:
+            line = page.locator("[data-brief-notice]")
+            expect(line).to_have_text("Sent to Claude.")
+            expect(line).to_have_attribute("role", "status")
+            expect(line).to_have_attribute("data-transient-view", "")
+            read["box"] = page.evaluate(LINE_BOX)
+            read["shown"] = page.evaluate(BAND_BOXES)
+            read["fades"] = page.evaluate(FADES)
+            expect(line).to_be_hidden(timeout=BRIEF_MILLISECONDS + 2000)
+        elif index == GONE_STEP:
+            read["gone"] = page.evaluate(BAND_BOXES)
+
+    door.open_state(page, state, door_artifact(state), door.load_recording(state), after_step=after)
+    box = read["box"]
     assert box["top"] >= box["bandBottom"] - 0.5 and box["bottom"] <= box["height"] + 0.5, box
     assert abs(box["left"] - box["bandLeft"]) <= 0.5 and abs(box["right"] - box["bandRight"]) <= 0.5, box
     assert box["left"] >= 0 and box["right"] <= box["width"], box
-    shown = page.evaluate(BAND_BOXES)
-    assert page.evaluate(FADES) is True
-    expect(line).to_be_hidden(timeout=BRIEF_MILLISECONDS + 2000)
-    assert page.get_by_role("status").filter(has_text="Sent to Claude.").count() == 0
-    keep_screenshot(page, f"sent-line-{viewport['width']}-gone")
-    assert page.evaluate(BAND_BOXES) == shown
+    assert read["fades"] is True
+    # As get_by_role does, only the shown status regions: those the accessibility tree holds.
+    assert page.locator('[role="status"], output').filter(has_text="Sent to Claude.", visible=True).count() == 0
+    assert read["gone"] == read["shown"]
     entry = page.locator('[data-notice="bless-send"]')
     expect(entry.locator("[data-notice-details]")).to_have_text("1 verdict and 0 comments sent to Claude.",
                                                                   use_inner_text=False)
@@ -363,17 +355,14 @@ def test_a_new_line_replaces_the_shown_one_and_reduced_motion_drops_the_fade(doo
     assert errors == []
 
 
-@pytest.mark.hot("sent-deck-phone")
-@pytest.mark.browser
-def test_in_a_figure_overlay_the_line_shows_with_the_notice_icons(line_on: Path, reader_browser) -> None:
-    """Requirement 1: where a figure overlay holds the notice icons, the line shows there with them."""
-    from playwright.sync_api import expect
-
-    page, errors = _open_deck(reader_browser, line_on.as_uri(), SENT_VIEWPORTS[0])
-    page.locator("[data-chapter-body] .figure-expand").first.click()
+@pytest.mark.dom
+def test_in_a_figure_overlay_the_line_shows_with_the_notice_icons(door_artifact, fake_page) -> None:
+    """Requirement 1: where a figure overlay holds the notice icons, the line shows there with them.
+    The state's steps open the overlay and show the line in it, so its box is Chromium's."""
+    errors: list[str] = []
+    page = open_state(fake_page, door_artifact, OVERLAY, errors)
     overlay = page.locator("dialog.figure-overlay")
     expect(overlay).to_be_visible()
-    page.evaluate("globalThis.obsNotices.brief('Shown in the overlay.')")
     line = overlay.locator("[data-brief-notice]")
     expect(line).to_be_visible()
     box = line.bounding_box()
