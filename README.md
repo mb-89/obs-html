@@ -1,7 +1,7 @@
 # obs-html
 
 ```sh
-git clone https://github.com/<owner>/<repository> obs-html && cd obs-html && uv run obs-components install obs-html-style-generic && uv run obs-html --build-own-spec obs-html-specification.html
+git clone https://github.com/<owner>/<repository> obs-html && cd obs-html && ./RUNME.cmd --build-own-spec obs-html-specification.html
 ```
 
 That line gets obs-html, installs it with its default style and builds its own specification into

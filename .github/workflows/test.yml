@@ -5,6 +5,8 @@ name: test
 on:
   push:
   pull_request:
+  # The flow starts it on the branch of an output, whose push by a workflow starts none (se.yaml, runner_check).
+  workflow_dispatch:
   # Nightly: the hot tests against main, so a drift of the installed browser shows before a landing
   # meets it (test/browser/browser-door.md, When hot tests run).
   schedule:
@@ -101,7 +103,44 @@ jobs:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           mkdir fresh && cd fresh
-          git clone --branch "$BRANCH" "$URL" obs-html && cd obs-html && uv run obs-components install obs-html-style-generic && uv run obs-html --build-own-spec obs-html-specification.html
+          git clone --branch "$BRANCH" "$URL" obs-html && cd obs-html && ./RUNME.cmd --build-own-spec obs-html-specification.html
+  # The start on Windows as a person makes it: RUNME.cmd in cmd and in PowerShell, from a folder with a space in its name,
+  # on a runner that has no uv.
+  windows-start:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: my tools/obs-html
+      - uses: actions/cache@v5
+        with:
+          path: ~\AppData\Local\uv\cache
+          key: start-windows-${{ hashFiles('my tools/obs-html/pyproject.toml') }}
+      - name: "PowerShell: the first start installs, the second one does not, a wrong word gives its exit code"
+        shell: powershell
+        working-directory: my tools\obs-html
+        run: |
+          $ErrorActionPreference = 'Continue' # what a program writes to stderr is no error
+          $help = .\RUNME.cmd --help
+          if ($LASTEXITCODE -or $help[0] -notlike 'usage: obs-html*') { exit 1 }
+          $help = .\RUNME.cmd --help 2>..\second.txt
+          if ($LASTEXITCODE) { exit 1 }
+          Get-Content ..\second.txt
+          if (Select-String installing ..\second.txt) { exit 1 }
+          .\RUNME.cmd --no-such-word
+          if ($LASTEXITCODE -ne 2) { exit 1 }
+          exit 0
+      - name: "cmd: builds a small document from another folder"
+        shell: cmd
+        working-directory: my tools
+        run: |
+          copy obs-html\test\fixtures\documents\callouts.json "a document.json"
+          call .\obs-html\RUNME.cmd "a document.json" "a page.html" || exit /b 1
+          if not exist "a page.html" exit /b 1
+          call .\obs-html\RUNME.cmd --no-such-word
+          if not %errorlevel%==2 exit /b 1
+          exit /b 0
   # The browser door's contract test in the one Chromium (test/browser/browser-door.md, When hot tests
   # run): on a landing that changes test/browser or the Playwright pin, and nightly against main. It
   # opens every recorded state there and fails naming each answer that is not the committed one.

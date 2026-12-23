@@ -2,3 +2,5 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 test/browser/recordings/fixture-print.pdf linguist-generated generated-by=test/browser/record.py
+# RUNME is one file for cmd and for sh, and sh needs LF.
+/RUNME.cmd text eol=lf
