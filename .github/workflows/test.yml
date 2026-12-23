@@ -36,7 +36,7 @@ jobs:
         run: uv run python test/suite.py --setup
       - name: Suite
         working-directory: obs-html
-        run: uv run --upgrade pytest
+        run: uv run --upgrade pytest -n auto --dist loadgroup
   # The same suite on Windows, with Windows' own line endings, paths and encodings (docs/maintaining.md
   # "Windows").
   windows:
@@ -62,7 +62,7 @@ jobs:
         run: uv run python test/suite.py --setup
       - name: Suite
         working-directory: obs-html
-        run: uv run --upgrade pytest
+        run: uv run --upgrade pytest -n auto --dist loadgroup
   # The spec artifact's first chapter within a second (spec/artifact-ui.md), judged outside the
   # suite: test/first_chapter.py runs that one test alone five times and judges their median; its
   # docstring owns how, and its BLOCKING whether a miss fails this job.

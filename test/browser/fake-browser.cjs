@@ -87,6 +87,31 @@ class FakeError extends Error {
     }
 }
 
+// happy-dom gives each node 11 to 16 maps, a text node's among them, and nearly all stay empty: half of
+// what a page allocates. In the modules that make them, a map is made once it holds something.
+class LazyMap {
+    get size() { return this.map ? this.map.size : 0; }
+    get(key) { return this.map?.get(key); }
+    has(key) { return this.map ? this.map.has(key) : false; }
+    set(key, value) { (this.map ??= new Map()).set(key, value); return this; }
+    delete(key) { return this.map ? this.map.delete(key) : false; }
+    clear() { this.map = undefined; }
+    keys() { return (this.map ?? EMPTY_MAP).keys(); }
+    values() { return (this.map ?? EMPTY_MAP).values(); }
+    entries() { return (this.map ?? EMPTY_MAP).entries(); }
+    [Symbol.iterator]() { return this.entries(); }
+    forEach(visit, self) { this.map?.forEach((value, key) => visit.call(self, value, key, this)); }
+}
+const EMPTY_MAP = new Map();
+const LAZY_MAPS = /\/happy-dom\/lib\/(?:nodes\/node\/Node|nodes\/element\/(?:Element|NamedNodeMap)|event\/EventTarget)\.js$/;
+globalThis[Symbol.for("fake-browser.map")] = LazyMap;
+// Node.js 22.15 or newer has the hook; an older one runs the same tests with happy-dom's own maps.
+require("node:module").registerHooks?.({load(url, context, next) {
+    const loaded = next(url, context);
+    if (!LAZY_MAPS.test(url) || !loaded.source) return loaded;
+    return {...loaded, source: String(loaded.source).replaceAll("new Map()", 'new globalThis[Symbol.for("fake-browser.map")]()')};
+}});
+
 let happyDom;
 let PropertySymbol;
 try {
@@ -896,13 +921,16 @@ CSSComputedStyle.prototype.parseCSSRules = function (options) {
         }
         for (const element of options.elements) {
             const node = element.element;
-            const found = new Set(part.any);
-            const add = (list) => list?.forEach((at) => found.add(at));
+            const found = part.any.slice();
+            const add = (list) => { if (list) for (let index = 0; index < list.length; index += 1) found.push(list[index]); };
             add(part.ids.get(node.id));
             classesOf(node)?.forEach((name) => add(part.classes.get(name)));
-            for (const name of node.getAttributeNames()) add(part.attributes.get(name.toLowerCase()));
+            if (part.attributes.size) for (const name of node.getAttributeNames()) add(part.attributes.get(name.toLowerCase()));
             add(part.tags.get(node.localName.toLowerCase()));
-            for (const at of [...found].sort((left, right) => left - right)) {
+            found.sort((left, right) => left - right);
+            for (let index = 0; index < found.length; index += 1) {
+                const at = found[index];
+                if (at === found[index - 1]) continue;
                 const rule = part.rules[at];
                 const match = QuerySelector.matches(node, rule.selectorText, {ignoreErrors: true, scope: options.scopeElement?.element});
                 if (match) element.cssTexts.push({cssText: rule[PropertySymbol.cssText], priorityWeight: match.priorityWeight});
@@ -966,7 +994,9 @@ function query(node, selector, first) {
     const options = {scope: node === document ? document.documentElement : node};
     const found = [];
     const walk = (parent) => {
-        for (const element of parent[PropertySymbol.elementArray]) {
+        const children = parent[PropertySymbol.elementArray];
+        for (let index = 0; index < children.length; index += 1) {
+            const element = children[index];
             if (tests ? passes(element, tests) : possible(element, needs) && fullMatch.call(QuerySelector, element, selector, options)) {
                 found.push(element);
                 if (first) return true;

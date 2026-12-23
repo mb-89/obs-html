@@ -18,8 +18,11 @@ checkout as the component `obs-html` of a machine folder of their own. With that
 
 ```sh
 git clone -c core.autocrlf=input --branch <the pinned tag> <obs's address> ../obs
-uv run pytest
+uv run pytest -n auto --dist loadgroup
 ```
+
+The options run the tests side by side, one worker for each core, and keep a module's tests on one
+worker, so what they share is built once.
 
 Moving the pin is one change of that tag, made with `uv lock`. CI does the same
 (`.github/workflows/test.yml`).
@@ -213,6 +216,10 @@ every other page test runs on a fake browser that answers from those recordings.
 - CI's job `hot` runs the contract test (`uv run pytest -m hot`) on a landing that changes
   `test/browser` or `pyproject.toml`, and nightly against main, and fails naming each answer
   Chromium gives that is not the committed one.
+
+The 241 recordings take 46 MB in a checkout. Git packs them well: a full clone is about 12 MB with
+them and 3 MB without. Recording every state again adds up to about 4 MB, so record only the states a change
+makes stale.
 
 Dependency locks (`se.lock` and `uv.lock`) are ignored local caches, not source files. CI resolves
 Python dependencies afresh, excluding third-party releases less than seven days old. Playwright

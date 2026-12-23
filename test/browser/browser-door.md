@@ -212,6 +212,16 @@ only before one that is not simple: a local server a test starts for a file page
 `print()` fires `beforeprint` and `afterprint` with no print media in between, since nothing is
 laid out for print; `emulate_media` gives print media.
 
+The fake does each piece of work once, since the suite opens some 1000 pages. A style is computed once
+for all elements with one parent style and one set of declarations; a rule is tried only on an element
+that has the id, class, attribute or tag its selector needs, and an ancestor its compounds need; a query
+and an element's key are kept until the document changes; and a node's cache maps are made when first
+used. None of these changes an answer: the conformance check holds each state to Chromium's.
+
+A page whose main thread locks ends the host after `REQUEST_BOUND` seconds, and the test fails naming the
+loop; the next test gets a fresh host. A test whose subject is such a page bounds its tasks
+(`FakePage.bound_tasks`), so it does not spin that long.
+
 The default answers are listed in each test's report, in the section "fake browser: default
 answers", as `<call> <element key> -> <answer> (<times>x)`; the key is
 [door-key.js](door-key.js)'s, which the recorder and the replay share.
