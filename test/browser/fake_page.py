@@ -27,6 +27,7 @@ import re
 import subprocess
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 import network_guard
@@ -181,6 +182,11 @@ EVENTS = ("pageerror", "console", "request", "requestfailed", "dialog")
 # The fake host's old-space limit in MB: the parity file and the register file, the heaviest run of
 # fake pages, pass with 400; RSS then peaks near the limit instead of growing to gigabytes.
 HOST_HEAP_MB = 768
+# Pages make short-lived objects by the million; a larger young space collects them in fewer passes.
+# Each worker has a host of its own, so a host collects on one thread and leaves the other cores free.
+HOST_YOUNG_MB = 64
+# The seconds one request may take before the host counts as locked, below a test's own time bound.
+REQUEST_BOUND = 25
 
 
 class FakeBrowser:
@@ -192,6 +198,19 @@ class FakeBrowser:
         self._serial = 0
         self._lock = threading.Lock()
         self._pages: dict[int, FakePage] = {}
+        self._asked = None  # When the request the host now answers was sent.
+
+    def _watch(self, process) -> None:
+        """End the host once one request takes longer than REQUEST_BOUND: its page's main thread locks."""
+        ended = threading.Event()  # Never set: its wait is the watch's own pace.
+        while process.poll() is None:
+            asked = self._asked
+            if asked is not None and time.monotonic() - asked > REQUEST_BOUND:
+                self._stderr.write(f"a request took over {REQUEST_BOUND} s: a loop on the page's main thread never ended")
+                self._stderr.flush()
+                process.kill()
+                return
+            ended.wait(1)
 
     def _start(self) -> None:
         if self._process is not None and self._process.poll() is None:
@@ -203,10 +222,13 @@ class FakeBrowser:
             # The host's live set stays a few hundred MB (pages release their windows on close), but
             # V8 left to its own limit lets a long run's garbage reach gigabytes of RSS before it
             # collects: HOST_HEAP_MB bounds the old space, so it collects in time.
-            self._process = subprocess.Popen([node, f"--max-old-space-size={HOST_HEAP_MB}", str(HOST)],
+            self._process = subprocess.Popen([node, f"--max-old-space-size={HOST_HEAP_MB}",
+                                              f"--max-semi-space-size={HOST_YOUNG_MB}",
+                                              "--single-threaded-gc", str(HOST)],
                                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                              stderr=self._stderr, text=True, encoding="utf-8", bufsize=1,
                                              env={**os.environ, "NODE_NO_WARNINGS": "1"})
+            threading.Thread(target=self._watch, args=(self._process,), daemon=True).start()
         except FileNotFoundError as error:
             raise FakeBrowserError(f"{OWNER}: node is not on PATH, so the fake browser {HOST.name} cannot start. "
                                    "Remedy: install Node.js 22 or newer.") from error
@@ -219,6 +241,7 @@ class FakeBrowser:
             request = {"id": self._serial, "op": op, **fields}
             if page is not None:
                 request["page"] = page.id
+            self._asked = time.monotonic()
             try:
                 self._process.stdin.write(json.dumps(request) + "\n")
                 self._process.stdin.flush()
@@ -227,12 +250,16 @@ class FakeBrowser:
                 # route's handler answers it, and the host goes on (FakePage.route).
                 while line.startswith('{"route":'):
                     asked = json.loads(line)
+                    self._asked = None  # The test's own handler answers now, not the page.
                     answer = self._pages[asked["page"]]._routed(asked)
+                    self._asked = time.monotonic()
                     self._process.stdin.write(json.dumps({"routeReply": asked["route"], "answer": answer}) + "\n")
                     self._process.stdin.flush()
                     line = self._process.stdout.readline()
             except (BrokenPipeError, OSError):
                 line = ""
+            finally:
+                self._asked = None
             if not line:
                 self._stderr.seek(0)
                 said = self._stderr.read().strip()
@@ -745,6 +772,10 @@ class FakePage:
     def reach(self, step: int) -> None:
         """The test begins the state's step ``step``: the page answers from its recording from now on."""
         self._call("reach", step=step)
+
+    def bound_tasks(self, milliseconds: int) -> None:
+        """Stop a task of this page that runs longer than ``milliseconds``, for a test whose page locks."""
+        self._call("bound", milliseconds=milliseconds)
 
     def end_step(self) -> None:
         """The test has taken the step it reached: the sizes read within it (``size-sequence``) no

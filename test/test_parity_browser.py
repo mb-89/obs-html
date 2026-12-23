@@ -447,11 +447,13 @@ def sweep_layouts(bars: list[str]) -> tuple[list, list]:
     return layouts, first
 
 
-# The sweep runs on the fake browser from recorded states (test/browser/expectations.yaml, the block
-# "test_parity_browser.py"): each view, chapter and bar layout the sweep checks is a step of its own,
-# and the check is one step (control-coverage.js with {check: true}) within which the recording
-# answers Chromium's boxes, client rects, scroll offsets and hit tests in the order the check asked
-# them (``within: hits``). Each state's steps are coverage_steps(name).
+# The feature fixture's sweep is a probe: the one Chromium runs control-coverage.js's own walk, and the
+# recording keeps what it answers, the faults of each check (feature_steps). The fixtures that hold the
+# script itself run on the fake browser from recorded states (test/browser/expectations.yaml, the block
+# "test_parity_browser.py"): each view, chapter and bar layout they check is a step of its own, and the
+# check is one step (control-coverage.js with {check: true}) within which the recording answers
+# Chromium's boxes, client rects, scroll offsets and hit tests in the order the check asked them
+# (``within: hits``). Their steps are coverage_steps(name).
 COVERAGE_SCRIPT = COVERAGE.relative_to(Path(__file__).parents[1]).as_posix()
 # The page's top-level chapters, as control-coverage.js finds them, and its bars.
 DISCOVERED = """() => [[...document.querySelectorAll("[data-toc-tree] a")].map((link) => link.getAttribute("href").slice(1))
@@ -541,8 +543,7 @@ def self_link() -> str:
 # holds the page to them, so a fixture change that adds one names the states to record anew.
 FEATURE_CHAPTERS = ["overview", "figures", "equations", "tables", "prose", "references"]
 FEATURE_BARS = ["toc", "filter", "search", "comments", "settings"]
-# The feature fixture's sweep, one recorded state per frame, width, view and chapter, so that each
-# replays well within the tier's bound: (frame kind, width, view, chapter).
+# The feature fixture's sweep, one recorded state per (frame kind, width, view, chapter).
 FEATURE_SWEEP = [(frame_kind, width, view, chapter) for frame_kind in SANDBOXES for width in WIDTHS
                  for view in VIEWS for chapter in FEATURE_CHAPTERS]
 
@@ -553,7 +554,7 @@ def coverage_state(frame_kind: str, width: int, view: str, chapter: str) -> str:
 
 def coverage_plan(name: str) -> dict:
     """What the state ``name`` sweeps: its views, layouts on every chapter and on the first only,
-    chapters, and the page function that prepares the page first, where any. A feature fixture
+    chapters, and the page function that prepares the page first, where any. A feature fixture's
     state sweeps one chapter in one view, with the first chapter's own layouts where it is the
     first (sweep_layouts)."""
     for frame_kind, width, view, chapter in FEATURE_SWEEP:
@@ -604,6 +605,17 @@ def coverage_steps(name: str) -> list[dict]:
     return coverage_sweep(name)[0]
 
 
+def feature_steps(name: str) -> list[dict]:
+    """The steps of the feature fixture's state ``name``: the sweep's own walk of its view and chapter,
+    a probe whose answer the recording keeps, and the chapters and bars the page lists."""
+    plan = coverage_plan(name)
+    return [{"open": "page"},
+            {"probe": "sweep", "script": COVERAGE_SCRIPT, "arg": {
+                "views": plan["views"], "layouts": plan["layouts"], "chapters": plan["chapters"],
+                "firstChapterLayouts": plan["first"]}},
+            {"probe": "discovered", "script": "test/test_parity_browser.py::DISCOVERED"}]
+
+
 def covered(fake_page, door_artifact, name: str) -> tuple[list[dict], list[str], list[list[str]]]:
     """The sweep of the recorded state ``name`` on the fake: each check's {view, layout, chapter,
     controls, faults}, the page errors, and the chapters and bars the page lists."""
@@ -619,14 +631,16 @@ def covered(fake_page, door_artifact, name: str) -> tuple[list[dict], list[str],
     return results, errors, fake_page.evaluate(DISCOVERED)
 
 
-@pytest.mark.dom
 @pytest.mark.parametrize(("frame_kind", "width", "view", "chapter"), [
-    pytest.param(*case, id="-".join(map(str, case)), marks=pytest.mark.xdist_group("coverage-" + "-".join(map(str, case))))
-    for case in FEATURE_SWEEP])
-def test_no_control_is_covered_in_preview_frames(fake_page, door_artifact, frame_kind: str, width: int, view: str,
-                                                 chapter: str) -> None:
-    """No visible control lies under another element's pointer area (test/browser/control-coverage.js)."""
-    results, errors, (chapters, bars) = covered(fake_page, door_artifact, coverage_state(frame_kind, width, view, chapter))
+    pytest.param(*case, id="-".join(map(str, case))) for case in FEATURE_SWEEP])
+def test_no_control_is_covered_in_preview_frames(frame_kind: str, width: int, view: str, chapter: str) -> None:
+    """No visible control lies under another element's pointer area (test/browser/control-coverage.js),
+    as the one Chromium answered the sweep."""
+    from browser import door
+
+    state = coverage_state(frame_kind, width, view, chapter)
+    probed, errors = door.probed(state), door.page_errors(state)
+    results, (chapters, bars) = probed["sweep"], probed["discovered"]
     assert (chapters, bars) == (FEATURE_CHAPTERS, FEATURE_BARS), (
         "test/test_parity_browser.py: the feature fixture's chapters or bars changed; set FEATURE_CHAPTERS and "
         "FEATURE_BARS to them and record the coverage states anew with `uv run python test/browser/record.py`")
@@ -648,19 +662,19 @@ def test_no_control_is_covered_in_preview_frames(fake_page, door_artifact, frame
         "controls):\n" + "\n".join(problems))
 
 
-def test_the_sweep_runs_one_test_per_frame_and_width_each_in_its_own_group() -> None:
-    """Every frame and width is its own case with its own xdist group, so the workers sweep them
-    side by side; none is left out."""
-    params = next(mark for mark in test_no_control_is_covered_in_preview_frames.pytestmark
-                  if mark.name == "parametrize").args[1]
-    cases = [tuple(param.values) for param in params]
-    groups = [mark.kwargs.get("name", mark.args[0] if mark.args else None)
-              for param in params for mark in param.marks if mark.name == "xdist_group"]
-    # Each frame and width, split by view and chapter so that each case's replay stays short.
-    assert cases == [(frame_kind, width, view, chapter) for frame_kind in SANDBOXES for width in WIDTHS
-                     for view in VIEWS for chapter in FEATURE_CHAPTERS]
-    assert all(isinstance(width, int) for _, width, _, _ in cases), "one width per case, not a group of widths"
-    assert len(groups) == len(cases) == len(set(groups))
+def test_the_sweep_covers_every_frame_width_view_and_chapter() -> None:
+    """Every frame, width, view and chapter is a recorded state of its own, and its sweep checked every
+    layout the plan names, in the plan's order; none is left out."""
+    from browser import door
+
+    assert FEATURE_SWEEP == [(frame_kind, width, view, chapter) for frame_kind in SANDBOXES for width in WIDTHS
+                             for view in VIEWS for chapter in FEATURE_CHAPTERS]
+    for case in FEATURE_SWEEP:
+        plan = coverage_plan(coverage_state(*case))
+        checked = door.probed(coverage_state(*case))["sweep"]
+        assert [(each["view"], each["layout"], each["chapter"]) for each in checked] == [
+            (case[2], layout, case[3]) for layout in [*plan["layouts"], *plan["first"]]]
+        assert all(each["controls"] for each in checked), f"{case}: a check found no control"
 
 
 def test_the_sweep_checks_the_contents_bar_collapsed_and_expanded() -> None:
@@ -677,8 +691,7 @@ def test_the_sweep_checks_the_contents_bar_collapsed_and_expanded() -> None:
 def test_the_coverage_states_take_the_sweeps_order() -> None:
     """Each coverage state checks what control-coverage.js's own walk checks, in its order: every
     view, then every chapter, the first with its extra layouts, each layout once."""
-    for name in ("coverage-contents-state", "coverage-self-link", coverage_state("null-origin", 360, "pages", "overview"),
-                 coverage_state("same-origin", 1600, "continuous", "tables")):
+    for name in ("coverage-contents-state", "coverage-self-link"):
         plan = coverage_plan(name)
         expected = [(view, layout, chapter) for view in plan["views"]
                     for index, chapter in enumerate(plan["chapters"])

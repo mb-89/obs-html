@@ -7,8 +7,8 @@ test/browser/expectations.yaml holds the expectations and the states. A state's 
 with the library fakes and the build instant fixed (``build_artifact``); its ``digest`` is the
 recording's ``artifactDigest``. ``record_state`` records a state: the fake browser first lists, by
 step, each key and call the page asked (``listed``), then the one Chromium opens the state, runs
-each step and, after it, every expectation's probe over those keys (``measure``). It writes
-test/browser/recordings/<state>.yaml. ``open_state`` opens a state in the fake with its recording,
+each step and, after it, every expectation's probe over those keys (``measure``). The
+recordings of one artifact lie in one book, test/browser/recordings/<artifact>.txt (book.py). ``open_state`` opens a state in the fake with its recording,
 so the fake answers every supplied call from the latest step reached, and ``conformance`` compares
 the fake's computed answers with the recording's, naming the state, the step, the key and both
 answers where they differ.
@@ -23,10 +23,14 @@ import importlib
 import json
 import os
 import re
+import shutil
+import tempfile
 from importlib import metadata
 from pathlib import Path
 
 import yaml
+
+from browser import book
 
 BROWSER = Path(__file__).parent
 ROOT = BROWSER.parents[1]
@@ -105,7 +109,7 @@ RANGES = """(door) => door.asked.flatMap((selector) => [...document.querySelecto
 
 @functools.cache
 def _loaded() -> dict:
-    loaded = yaml.safe_load(EXPECTATIONS.read_text(encoding="utf-8"))
+    loaded = yaml.load(EXPECTATIONS.read_text(encoding="utf-8"), Loader=LOADER)
     # A state's steps may be ``<module>.py::<function>``: a function of a test module that returns
     # them for the state's name, where they follow from a test's own matrix.
     for name, state in loaded["states"].items():
@@ -233,6 +237,13 @@ def _image_without_font_measures(match: re.Match) -> str:
 
 
 def digest(path: Path) -> str:
+    """The digest of the artifact at ``path`` (_digest), once for each file: many states open one artifact."""
+    stat = path.stat()
+    return _digest(path, stat.st_mtime_ns, stat.st_size)
+
+
+@functools.lru_cache(maxsize=None)
+def _digest(path: Path, _changed: int, _size: int) -> str:
     """The SHA-256 of the artifact with its data island decoded and its source archive listed by
     member name and member SHA-256: the digest names what the page holds, not the bytes this host's
     zlib compressed the island and the ZIP to (zlib-ng and zlib differ), nor the lengths its fonts
@@ -258,37 +269,6 @@ def digest(path: Path) -> str:
 
 # ---- Recordings
 
-class _Dumper(yaml.SafeDumper):
-    """Lists of numbers on one line, so a box reads as [x, y, width, height], and mappings of them
-    (a box, an element's sizes) too; other keys one per line."""
-
-
-def _numbers(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
-def _list(dumper: yaml.SafeDumper, value: list):
-    flow = not value or all(map(_numbers, value)) or all(
-        isinstance(each, list) and all(map(_numbers, each)) for each in value)
-    return dumper.represent_sequence("tag:yaml.org,2002:seq", value, flow_style=flow)
-
-
-def _flat(value) -> bool:
-    return _numbers(value) or isinstance(value, str) or value is None or (
-        isinstance(value, list) and all(_numbers(each) or (isinstance(each, list) and all(map(_numbers, each))) for each in value))
-
-
-def _dict(dumper: yaml.SafeDumper, value: dict):
-    """A mapping of numbers and lists of them (an element's box or sizes) on one line, so a recording
-    stays short; any other mapping a key per line."""
-    flow = bool(value) and all(isinstance(key, str) and _flat(each) and not isinstance(each, str) for key, each in value.items())
-    return dumper.represent_mapping("tag:yaml.org,2002:map", value, flow_style=flow)
-
-
-_Dumper.add_representer(list, _list)
-_Dumper.add_representer(dict, _dict)
-
-
 # The fixture Document's printed PDF, the supplied answer of the print expectation that
 # test_pdf.py records and the PDF inspection tools read (test_pdf_inspect.py).
 PRINTED_PDF = RECORDINGS / "fixture-print.pdf"
@@ -311,197 +291,84 @@ def print_fixture(folder: Path) -> Path:
 
 
 def recording_path(name: str) -> Path:
-    return RECORDINGS / f"{name}.yaml"
+    """The book that holds the state's recording: one for each artifact, named by its file or function."""
+    source = states()[name]["artifact"]
+    return RECORDINGS / f"{re.sub(r'[^a-z0-9]+', '-', re.split('::|/', source)[-1].removesuffix('.json').lower())}.txt"
 
 
-# libyaml's parser where PyYAML has it: a recording runs to thousands of lines.
+# libyaml's parser where PyYAML has it: expectations.yaml runs to thousands of lines.
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+# Each book's recordings as JSON, in a folder named by the SHA-256 of the book: several tests read one
+# recording, in several workers. The folder is a cache; delete it at any time.
+UNPACKED = Path(tempfile.gettempdir()) / "obs-html-recordings"
+
+
+@functools.lru_cache(maxsize=None)
+def _unpacked(path: Path, _changed: int, _size: int) -> Path:
+    """The folder that holds the book's recordings, unpacked once a machine."""
+    written = path.read_bytes()
+    unpacker = Path(book.__file__).read_bytes()
+    folder = UNPACKED / hashlib.sha256(unpacker + written).hexdigest()
+    if not folder.is_dir():
+        UNPACKED.mkdir(exist_ok=True)
+        staged = Path(tempfile.mkdtemp(dir=UNPACKED))
+        for name, recording in book.unpack(written.decode("utf-8")).items():
+            (staged / f"{name}.json").write_text(json.dumps(recording), encoding="utf-8")
+        try:
+            staged.rename(folder)
+        except OSError:  # Another worker was first.
+            shutil.rmtree(staged, ignore_errors=True)
+    return folder
 
 
 def load_recording(name: str) -> dict | None:
     path = recording_path(name)
-    recording = yaml.load(path.read_text(encoding="utf-8"), Loader=LOADER) if path.is_file() else None
-    return expand(recording) if recording and recording.get("compact") else recording
+    if not path.is_file():
+        return None
+    stat = path.stat()
+    recording = _unpacked(path, stat.st_mtime_ns, stat.st_size) / f"{name}.json"
+    if not recording.is_file():
+        return None
+    return {**json.loads(recording.read_bytes()), "steps": states()[name]["steps"]}
+
+
+@functools.lru_cache(maxsize=None)
+def _heads(path: Path, _changed: int, _size: int) -> dict[str, dict]:
+    with path.open(encoding="utf-8") as lines:
+        return book.heads(lines)
 
 
 def recording_header(name: str) -> dict | None:
-    """The recording's fields before its answers (state, artifact, context, steps, artifactDigest,
-    chromium): what staleness reads, without parsing the answers."""
+    """The recording's fields before its answers (state, artifact, context, stepsDigest, artifactDigest,
+    chromium): what staleness reads, without unpacking the answers."""
     path = recording_path(name)
     if not path.is_file():
         return None
-    head = []
-    with path.open(encoding="utf-8") as lines:
-        for line in lines:
-            if line.startswith("answers:"):
-                break
-            head.append(line)
-    return yaml.load("".join(head), Loader=LOADER)
+    stat = path.stat()
+    return _heads(path, stat.st_mtime_ns, stat.st_size).get(name)
 
 
-# The step answers a compact recording writes once: each list of keys a step asked, as the keys it
-# adds to and drops from the nearest such list of the NEAREST steps before it, and each answer by
-# key of an expectation the step asked by key, where it differs from that key's answer at an
-# earlier step.
-NEAREST = 8
+def recorded_states(path: Path) -> list[str]:
+    """The states whose recordings the book holds."""
+    stat = path.stat()
+    return list(_heads(path, stat.st_mtime_ns, stat.st_size))
 
 
-def compact(recording: dict) -> dict:
-    """The recording as a state with many steps writes it (``within: hits``): each step's asked keys
-    and keyed answers only where they changed since an earlier step; ``expand`` gives it back."""
-    asked: dict[str, list] = {}
-    last: dict[str, dict] = {}
-    answers = []
-    for answer in recording["answers"]:
-        kept = {}
-        # A sequence kind's keys are listed beside the asked ones (SEQUENCES), so that a key's
-        # sequence is written only where it changed since an earlier step, as a keyed answer is.
-        answer = {**answer, "asked": {**(answer.get("asked") or {}), **{
-            kind: sorted(value) for kind, value in answer.items() if kind.endswith(SEQUENCES)}}}
-        for kind, value in answer.items():
-            if kind == "asked":
-                kept["asked"] = {}
-                for name, keys in value.items():
-                    # Against the earlier step whose list of this name is nearest (a check and the
-                    # arrangement before it alternate): which step, what this one adds and drops.
-                    history = asked.setdefault(name, [])
-                    nearest = min(((len(set(keys) ^ set(earlier)), step) for step, earlier in history[-NEAREST:]),
-                                  default=None)
-                    if nearest is not None and nearest[0] < len(keys) and keys == sorted(keys):
-                        earlier = dict(history)[nearest[1]]
-                        kept["asked"][name] = {"from": nearest[1], "add": sorted(set(keys) - set(earlier)),
-                                               "drop": sorted(set(earlier) - set(keys))}
-                    else:
-                        kept["asked"][name] = keys
-                    history.append((answer["step"], keys))
-            elif kind in answer.get("asked", {}) and isinstance(value, dict):
-                known = last.setdefault(kind, {})
-                listed = set(answer["asked"][kind])
-                kept[kind] = {key: each for key, each in value.items()
-                              if key not in listed or key not in known or known[key] != each}
-                # A key the step asked that has no answer now, though it had one before: null.
-                kept[kind] |= {key: None for key in answer["asked"][kind] if key not in value and key in known}
-                for key in answer["asked"][kind]:
-                    if key not in value:
-                        known.pop(key, None)
-                known.update(value)
-            else:
-                kept[kind] = value
-        answers.append(kept)
-    return {**recording, "compact": True, **_interned(answers)}
-
-
-# The answers within a step that a compact recording lists by key beside the asked keys.
-SEQUENCES = "-sequence"
-
-
-# A compact recording writes each long string it repeats (an element's key, mostly) once, in its
-# ``strings``, and "@<index>" in its place: a string of at least INTERNED characters.
-INTERNED = 16
-
-
-def _interned(answers: list) -> dict:
-    counts: dict[str, int] = {}
-
-    def count(value) -> None:
-        if isinstance(value, str):
-            counts[value] = counts.get(value, 0) + 1
-        elif isinstance(value, dict):
-            for key, each in value.items():
-                count(key)
-                count(each)
-        elif isinstance(value, list):
-            for each in value:
-                count(each)
-
-    for answer in answers:
-        for kind, value in answer.items():
-            if kind == "asked":
-                for keys in value.values():
-                    count(keys)
-            else:
-                count(value)
-    assert not any(text.startswith("@") for text in counts), f"{OWNER}: a recorded string starts with @"
-    strings = sorted(text for text, times in counts.items() if times > 1 and len(text) >= INTERNED)
-    index = {text: f"@{number}" for number, text in enumerate(strings)}
-
-    def put(value):
-        if isinstance(value, str):
-            return index.get(value, value)
-        if isinstance(value, dict):
-            return {put(key): put(each) for key, each in value.items()}
-        if isinstance(value, list):
-            return [put(each) for each in value]
-        return value
-
-    return {"strings": strings, "answers": [
-        {kind: ({name: put(keys) for name, keys in value.items()} if kind == "asked" else put(value))
-         for kind, value in answer.items()} for answer in answers]}
-
-
-def _restored(recording: dict) -> list:
-    strings = recording.get("strings") or []
-
-    def get(value):
-        if isinstance(value, str):
-            return strings[int(value[1:])] if value.startswith("@") else value
-        if isinstance(value, dict):
-            return {get(key): get(each) for key, each in value.items()}
-        if isinstance(value, list):
-            return [get(each) for each in value]
-        return value
-
-    return [{kind: ({name: get(keys) for name, keys in value.items()} if kind == "asked" else get(value))
-             for kind, value in answer.items()} for answer in recording["answers"]]
-
-
-def expand(recording: dict) -> dict:
-    """The compact recording's every step as the recorder took it (compact)."""
-    asked: dict[str, dict] = {}
-    last: dict[str, dict] = {}
-    answers = []
-    for answer in _restored(recording):
-        full = {}
-        for name, keys in (answer.get("asked") or {}).items():
-            history = asked.setdefault(name, {})
-            if isinstance(keys, dict):
-                history[answer["step"]] = sorted((set(history[keys["from"]]) - set(keys["drop"])) | set(keys["add"]))
-            else:
-                history[answer["step"]] = keys
-        if "asked" in answer:
-            full["asked"] = {name: asked[name][answer["step"]] for name in answer["asked"]}
-        for kind, value in answer.items():
-            if kind == "asked":
-                continue
-            if kind in full.get("asked", {}) and isinstance(value, dict):
-                known = last.setdefault(kind, {})
-                for key, each in value.items():
-                    if each is None:
-                        known.pop(key, None)
-                    else:
-                        known[key] = each
-                full[kind] = {key: known[key] for key in full["asked"][kind] if key in known} | {
-                    key: each for key, each in value.items() if each is not None}
-            else:
-                full[kind] = value
-        for name in [name for name in full.get("asked", {}) if name.endswith(SEQUENCES)]:
-            full["asked"].pop(name)
-        answers.append(full)
-    expanded = {**recording, "answers": answers}
-    expanded.pop("compact")
-    expanded.pop("strings", None)
-    return expanded
-
-
-def write_recording(recording: dict) -> Path:
-    path = recording_path(recording["state"])
-    path.parent.mkdir(exist_ok=True)
-    if states().get(recording["state"], {}).get("within") == "hits":
-        recording = compact(recording)
-    header = (f"{MARKER}\n# The browser door's recording of the state {recording['state']}, written by `{REMEDY}`.\n")
-    path.write_text(header + yaml.dump(recording, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=120),
-                    encoding="utf-8", newline="\n")
-    return path
+def write_recordings(recordings: list[dict]) -> list[Path]:
+    """Write the recordings into their books, beside the other states each holds."""
+    written: dict[Path, dict[str, dict]] = {}
+    for recording in recordings:
+        path = recording_path(recording["state"])
+        if path not in written:
+            held = book.unpack(path.read_text(encoding="utf-8")) if path.is_file() else {}
+            written[path] = {name: each for name, each in held.items() if name in states()}
+        # As a book gives it back: with JSON's lists for tuples, and the digest of the steps in their place.
+        written[path][recording["state"]] = json.loads(json.dumps(
+            {name: value for name, value in recording.items() if name != "steps"}))
+    for path, held in written.items():
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(f"{MARKER}\n{book.pack([held[name] for name in sorted(held)])}", encoding="utf-8", newline="\n")
+    return list(written)
 
 
 # The drag step's page function: the mouse's pointerdown at the element's centre, three moves to
@@ -748,6 +615,11 @@ def probe_digest(name: str) -> str:
     changed probe makes its recording stale as a changed artifact does."""
     scripts = [probe_script(step) for step in states()[name]["steps"] if "probe" in step]
     return "sha256:" + hashlib.sha256("\n".join(scripts).encode("utf-8")).hexdigest() if scripts else ""
+
+
+def steps_digest(name: str) -> str:
+    """The digest of the state's steps, which its recording holds: changed steps make it stale."""
+    return "sha256:" + hashlib.sha256(json.dumps(states()[name]["steps"]).encode("utf-8")).hexdigest()
 
 
 def probed(name: str) -> dict:
@@ -1127,8 +999,8 @@ def record_state(name: str, artifact: Path, fake_page, open_chromium) -> dict:
     one Chromium and answers (page, target), the page and the page or frame the artifact runs in;
     after each step every expectation's probe runs there. Where the fake could not take every step
     on the answers it had (a page the door's defaults cannot lay out), or did not know which chapters
-    share a sheet, it lists the state again on the recording just taken, up to ROUNDS times. Writes
-    and returns the recording."""
+    share a sheet, it lists the state again on the recording just taken, up to ROUNDS times. Returns
+    the recording; ``write_recordings`` writes it."""
     previous = load_recording(name)
     for _ in range(ROUNDS):
         recording, opened = _record_once(name, artifact, fake_page, open_chromium, previous)
@@ -1137,7 +1009,6 @@ def record_state(name: str, artifact: Path, fake_page, open_chromium) -> dict:
         previous = recording
     assert opened, (f"{OWNER}: the fake browser could not take every step of the state {name} on its "
                            f"recording after {ROUNDS} rounds; open it with door.open_state to see where it stops")
-    write_recording(recording)
     return recording
 
 
@@ -1173,6 +1044,7 @@ def _record_once(name: str, artifact: Path, fake_page, open_chromium, previous: 
         "artifact": state["artifact"],
         "context": state["context"],
         "steps": state["steps"],
+        "stepsDigest": steps_digest(name),
         "artifactDigest": digest(artifact),
         **({"probeDigest": probe_digest(name)} if probe_digest(name) else {}),
         "chromium": chromium_version(page),
@@ -1225,6 +1097,7 @@ def conformance(fake_page, name: str, artifact: Path, recording: dict) -> list[s
     return compare(name, recording, computed)
 
 
+@functools.cache
 def pinned_playwright(lock: Path = LOCK) -> str:
     """The Playwright version uv.lock pins: it fixes the Chromium revision the hot tests run."""
     import tomllib
@@ -1241,6 +1114,9 @@ def stale(name: str, artifact: Path, recording: dict | None, playwright: str | N
     if recording["artifactDigest"] != digest(artifact):
         return (f"the recording of {name} was taken of an artifact with the digest {recording['artifactDigest']}; "
                 f"its artifact now builds to {digest(artifact)}")
+    if recording["stepsDigest"] != steps_digest(name):
+        return (f"the recording of {name} was taken with steps of the digest {recording['stepsDigest']}; "
+                f"its steps now digest to {steps_digest(name)}")
     if recording.get("probeDigest", "") != probe_digest(name):
         return (f"the recording of {name} was taken with probes of the digest {recording.get('probeDigest') or 'none'}; "
                 f"its probes now digest to {probe_digest(name) or 'none'}")

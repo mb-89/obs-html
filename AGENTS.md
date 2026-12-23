@@ -11,7 +11,7 @@ Run from this folder:
 
 ```powershell
 uv run obs-html --help
-uv run pytest
+uv run pytest -n auto --dist loadgroup
 ```
 
 The spec artifact's reading checks hold the rows of features.md that name them; the module

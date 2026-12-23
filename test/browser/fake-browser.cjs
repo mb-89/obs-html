@@ -33,11 +33,23 @@ const util = require("node:util");
 const vm = require("node:vm");
 const {fileURLToPath} = require("node:url");
 const {resolveObjectURL} = require("node:buffer");
-const {doorKey, doorElement} = require("./door-key.js");
+const {doorKey: computeKey, doorElement} = require("./door-key.js");
 
 const NAME = "test/browser/fake-browser.cjs";
 const NOTE = "test/browser/browser-door.md";
 const HAPPY_DOM = path.join(__dirname, "node_modules", "happy-dom");
+// An element's key, worked out again only once its document has changed: a hit test asks every
+// element's. `changes` counts a document's changes (happy-dom reports each to the node it changed).
+const changes = new WeakMap();
+const keys = new WeakMap();
+function doorKey(element) {
+    const at = changes.get(element.ownerDocument) || 0;
+    const known = keys.get(element);
+    if (known && known.at === at) return known.key;
+    const key = computeKey(element);
+    keys.set(element, {at, key});
+    return key;
+}
 // The door's default box (browser-door.md, Recording and replay).
 const BOX = {width: 384, height: 24};
 // The door's default paper: a print book's sheet and its content area are a Letter page at 96 px
@@ -56,11 +68,11 @@ const CHARACTER_WIDTH = 7;
 // How many tasks the page may run at one instant of its clock before a wait gives up on it: a
 // timer loop of zero delays never lets the clock move.
 const TASKS_PER_INSTANT = 10000;
-// The wall-clock milliseconds one task of the page's clock may run before the fake stops it, as a
-// browser's hang monitor stops a page whose main thread locks: the page is then locked, and every
-// later wait on it ends unanswered (browser-door.md, The fake browser).
-const TASK_BOUND_MS = 10000;
-// Each task runs through this script in the page's context, so its bound interrupts the task.
+// A page a test bounds (`bound`) runs each task of its clock through this script in its context, so the
+// bound interrupts a task that locks the main thread, as a browser's hang monitor does: the page is
+// then locked, and every later wait on it ends unanswered (browser-door.md, The fake browser). The
+// bound starts a thread for each task, 100 times the cost of a short one, so other pages take none:
+// where one locks, fake_page.py ends the host (REQUEST_BOUND).
 const TASK = Symbol.for("fake-browser.task");
 const BOUNDED_TASK = new vm.Script("globalThis[Symbol.for('fake-browser.task')]()");
 // How many turns of Node's event loop a settling page may wait for work it awaits outside happy-dom
@@ -74,6 +86,31 @@ class FakeError extends Error {
         this.kind = kind;
     }
 }
+
+// happy-dom gives each node 11 to 16 maps, a text node's among them, and nearly all stay empty: half of
+// what a page allocates. In the modules that make them, a map is made once it holds something.
+class LazyMap {
+    get size() { return this.map ? this.map.size : 0; }
+    get(key) { return this.map?.get(key); }
+    has(key) { return this.map ? this.map.has(key) : false; }
+    set(key, value) { (this.map ??= new Map()).set(key, value); return this; }
+    delete(key) { return this.map ? this.map.delete(key) : false; }
+    clear() { this.map = undefined; }
+    keys() { return (this.map ?? EMPTY_MAP).keys(); }
+    values() { return (this.map ?? EMPTY_MAP).values(); }
+    entries() { return (this.map ?? EMPTY_MAP).entries(); }
+    [Symbol.iterator]() { return this.entries(); }
+    forEach(visit, self) { this.map?.forEach((value, key) => visit.call(self, value, key, this)); }
+}
+const EMPTY_MAP = new Map();
+const LAZY_MAPS = /\/happy-dom\/lib\/(?:nodes\/node\/Node|nodes\/element\/(?:Element|NamedNodeMap)|event\/EventTarget)\.js$/;
+globalThis[Symbol.for("fake-browser.map")] = LazyMap;
+// Node.js 22.15 or newer has the hook; an older one runs the same tests with happy-dom's own maps.
+require("node:module").registerHooks?.({load(url, context, next) {
+    const loaded = next(url, context);
+    if (!LAZY_MAPS.test(url) || !loaded.source) return loaded;
+    return {...loaded, source: String(loaded.source).replaceAll("new Map()", 'new globalThis[Symbol.for("fake-browser.map")]()')};
+}});
 
 let happyDom;
 let PropertySymbol;
@@ -149,6 +186,20 @@ JavaScriptCompiler.prototype.compile = function (sourceURL, code) {
 const openPopovers = new WeakSet();
 const SelectorItem = require(path.join(HAPPY_DOM, "lib", "query-selector", "SelectorItem.js")).default;
 const matchPseudoItem = SelectorItem.prototype.matchPseudoItem;
+SelectorItem.prototype.matchClass = function (element) {
+    const names = this.classNames && classesOf(element);
+    return names && this.classNames.every((name) => names.has(name)) ? {priorityWeight: 10 * this.classNames.length} : null;
+};
+const NodeClass = require(path.join(HAPPY_DOM, "lib", "nodes", "node", "Node.js")).default;
+const clearNodeCache = NodeClass.prototype[PropertySymbol.clearCache];
+function changed(node) {
+    const document = node[PropertySymbol.ownerDocument] || node;
+    changes.set(document, (changes.get(document) || 0) + 1);
+}
+NodeClass.prototype[PropertySymbol.clearCache] = function () {
+    changed(this);
+    return clearNodeCache.call(this);
+};
 SelectorItem.prototype.matchPseudoItem = function (scope, element, parentChildren, pseudo, ignoreErrors) {
     if (pseudo.name === "popover-open") return openPopovers.has(element) ? {priorityWeight: 10} : null;
     return matchPseudoItem.call(this, scope, element, parentChildren, pseudo, ignoreErrors);
@@ -279,6 +330,7 @@ function cssMath(text, units = {}) {
 const ABSOLUTE = {pt: 4 / 3, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6};
 function resolvedValue(value) {
     if (typeof value !== "string") return value;
+    if (/\.\d{5}/.test(value)) value = value.replace(/-?\d*\.\d{5,}(?=px)/g, (length) => String(Math.round(length * 10000) / 10000));
     const absolute = /^\s*(-?[\d.]+)(pt|pc|in|cm|mm|q)\s*$/i.exec(value);
     if (absolute) return lengthText(Number(absolute[1]) * ABSOLUTE[absolute[2].toLowerCase()]);
     if (/^\s*light-dark\(/i.test(value)) return CSSValueFormatter.getColor(value) ?? value;
@@ -294,7 +346,8 @@ const CSSMeasurementConverter = require(path.join(HAPPY_DOM, "lib", "css", "decl
 const toPixels = CSSMeasurementConverter.toPixels;
 CSSMeasurementConverter.toPixels = function (options) {
     const found = /^(-?[\d.]+)(pt|pc|in|cm|mm|q)$/i.exec(String(options.value).trim());
-    if (found) return CSSMeasurementConverter.round(Number(found[1]) * ABSOLUTE[found[2].toLowerCase()]);
+    // Kept whole, since a line height is a multiple of it; resolvedValue rounds what the page reads.
+    if (found) return Number(found[1]) * ABSOLUTE[found[2].toLowerCase()];
     return toPixels.call(this, options);
 };
 
@@ -574,21 +627,126 @@ class HeldStyle {
 }
 const computeStyle = CSSComputedStyle.prototype.getComputedStyle;
 CSSComputedStyle.prototype.getComputedStyle = function () {
-    const result = computeStyle.call(this);
-    for (let element = this.element; element && element.nodeType === 1; element = element.parentNode) {
-        const entry = element[PropertySymbol.cache]?.computedStyle;
-        const held = entry?.result && !(entry.result instanceof HeldStyle) ? entry.result.deref() : null;
-        if (held) entry.result = new HeldStyle(held);
+    const element = this.element;
+    if (!element[PropertySymbol.isConnected]) return computeStyle.call(this);
+    // Each property read asks for the whole style again: one still held needs no walk up the page.
+    const kept = element[PropertySymbol.cache]?.computedStyle?.result;
+    if (kept instanceof HeldStyle) return kept.value;
+    for (let node = element; node; node = node.parentNode) {
+        if (node.shadowRoot || node.nodeType === 11) return computeStyle.call(this);
     }
-    return result;
+    return cascade(this, element).manager;
 };
 
+// Most elements of a page share their style: every cell of a table column has one parent style and one
+// set of declarations. A style is computed once for each pair of the two, in happy-dom's own steps
+// (CSSComputedStyle.getComputedStyle), and kept with the parent's, which a change of the parent
+// replaces. An element's own entry is dropped where happy-dom drops it: it stands on the same lists.
+const computedStyleModules = path.join(HAPPY_DOM, "lib", "css", "declaration");
+const MEASURED = require(path.join(computedStyleModules, "computed-style", "config",
+    "CSSComputedStyleMeasurementProperties.js")).default;
+const CSSVariableFormatter = require(path.join(computedStyleModules, "property-manager", "utilities",
+    "CSSVariableFormatter.js")).default;
+const styleSheets = new WeakMap();
+const DocumentClass = require(path.join(HAPPY_DOM, "lib", "nodes", "document", "Document.js")).default;
+const clearStyles = DocumentClass.prototype[PropertySymbol.clearComputedStyleCache];
+// happy-dom calls this where a style sheet joins, leaves or changes.
+DocumentClass.prototype[PropertySymbol.clearComputedStyleCache] = function () {
+    styleSheets.delete(this);
+    return clearStyles.call(this);
+};
+function declarations(computed, element) {
+    const own = {element, cssTexts: []};
+    const document = element[PropertySymbol.ownerDocument];
+    if (!styleSheets.has(document)) styleSheets.set(document, computed.getStyleSheets(document));
+    let scopeElements;
+    for (const sheet of styleSheets.get(document)) {
+        computed.parseCSSRules({elements: [own], cssRules: sheet.cssRules, get scopeElements() {
+            if (!scopeElements) {
+                scopeElements = [own];
+                for (let node = element.parentNode; node?.nodeType === 1; node = node.parentNode) {
+                    scopeElements.unshift({element: node, cssTexts: []});
+                }
+            }
+            return scopeElements;
+        }});
+    }
+    own.cssTexts.sort((left, right) => left.priorityWeight - right.priorityWeight);
+    const defaults = elementDefaults[element[PropertySymbol.tagName]];
+    let text = "";
+    if (typeof defaults === "string") text += defaults;
+    else if (defaults) for (const key of Object.keys(defaults)) if (key === "default" || element[key]) text += defaults[key];
+    for (const {cssText} of own.cssTexts) text += cssText;
+    return text + (element.getAttribute("style") || "");
+}
+function computedFrom(computed, parent, text, root) {
+    const manager = new CSSPropertyManager();
+    // What an element inherits, prepared once for all children of one style.
+    if (parent) {
+        if (!parent.inherited) {
+            parent.inherited = new CSSPropertyManager();
+            for (const name of Object.keys(parent.manager.properties)) {
+                const {value, important} = parent.manager.properties[name];
+                if (INHERITED[name]) parent.inherited.set(name, value, important);
+            }
+        }
+        for (const [name, entry] of Object.entries(parent.inherited.properties)) manager.properties[name] = {...entry};
+        Object.assign(manager.definedPropertyNames, parent.inherited.definedPropertyNames);
+    }
+    const parsed = CSSTextParser.parse(text);
+    const variables = {...parent?.variables, ...parsed.variables};
+    // An em is the parent's font size in font-size and the element's own elsewhere.
+    const parentFontSize = parent?.fontSize ?? 16;
+    let fontSize = parentFontSize, rootFontSize = parent?.rootFontSize ?? 16;
+    for (const {name, value: written, important} of parsed.rules) {
+        const value = CSSVariableFormatter.resolveVariables(written.trim(), variables);
+        if (!value || value === "inherit" || (manager.get(name)?.important && !important)) continue;
+        const affected = manager.set(name, value, important);
+        if (affected.includes("font-size")) {
+            const size = parseFloat(computed.parseMeasurementsInValue({value: manager.properties["font-size"].value,
+                rootFontSize, parentFontSize, parentSize: parentFontSize}));
+            if (!Number.isNaN(size)) fontSize = size;
+            if (root) rootFontSize = fontSize;
+        }
+        for (const key of affected) {
+            const property = MEASURED[key] && manager.properties[key];
+            if (property) {
+                property.value = computed.parseMeasurementsInValue({value: property.value, rootFontSize,
+                    parentFontSize: key === "font-size" ? parentFontSize : fontSize,
+                    parentSize: key === "font-size" ? parentFontSize : null});
+            }
+        }
+    }
+    return {manager, fontSize, rootFontSize, variables: {...parent?.variables, ...manager.getVariables()}, children: new Map()};
+}
+function cascade(computed, element) {
+    const held = element[PropertySymbol.cache].computedStyle?.result;
+    if (held instanceof HeldStyle && held.style) return held.style;
+    const parent = element.parentNode?.nodeType === 1 ? cascade(computed, element.parentNode) : null;
+    const text = declarations(computed, element);
+    let style = parent?.children.get(text);
+    if (!style) {
+        style = computedFrom(computed, parent, text, element[PropertySymbol.tagName] === "HTML");
+        parent?.children.set(text, style);
+    }
+    const entry = {result: Object.assign(new HeldStyle(style.manager), {style})};
+    element[PropertySymbol.cache].computedStyle = entry;
+    element[PropertySymbol.ownerDocument][PropertySymbol.affectsComputedStyleCache].push(entry);
+    for (let node = element.parentNode; node?.nodeType === 1; node = node.parentNode) node[PropertySymbol.affectsCache].push(entry);
+    return style;
+}
+
 // The cascade's speed: happy-dom matches every style rule against every element it computes. A rule
-// whose selectors each need, in their rightmost compound, an id, a class or a tag the element lacks
-// cannot match it, so the full match is skipped; every other rule is matched as before. Only the
+// is skipped where the element lacks an id, class, attribute or tag that each of its selectors needs, or
+// no ancestor has what a selector needs of one; every other rule is matched as before. Only the
 // cascade's calls are filtered (they ignore errors); a page's own matches() is not.
 const QuerySelector = require(path.join(HAPPY_DOM, "lib", "query-selector", "QuerySelector.js")).default;
-const fullMatch = QuerySelector.matches;
+const happyMatches = QuerySelector.matches;
+// happy-dom keeps an element's last answer though a sibling, a child or another radio button changed.
+function fullMatch(element, selector, options) {
+    element[PropertySymbol.cache].matches.delete(selector);
+    return happyMatches.call(QuerySelector, element, selector, options);
+}
 const requirements = new Map();
 
 function topLevel(text, separators) {
@@ -613,36 +771,71 @@ function topLevel(text, separators) {
     return parts;
 }
 
-// For each comma-separated selector, what its subject must have, or null where nothing is sure.
+// A class attribute's names, read once for each value: selectors ask them of every element.
+const classNames = new Map();
+function classesOf(element) {
+    const value = element.getAttribute("class");
+    if (!value) return null;
+    if (!classNames.has(value)) classNames.set(value, new Set(value.trim().split(/\s+/)));
+    return classNames.get(value);
+}
+
+// A selector's compounds, each with whether it stands for an ancestor of the subject: it does where a
+// descendant or child combinator follows it, not where a sibling's does.
+function compoundsOf(selector) {
+    const compounds = [];
+    let rest = selector.trim();
+    while (rest) {
+        const [compound] = topLevel(rest, " >+~\n\t");
+        const after = rest.slice(compound.length);
+        const [combinator] = /^[\s>+~]*/.exec(after);
+        compounds.push({text: compound, ancestor: !/[+~]/.test(combinator)});
+        rest = after.slice(combinator.length);
+        if (!compound && !combinator) break;
+    }
+    return compounds;
+}
+// What an element must have to match a compound, outside the arguments of its pseudo-classes: an id,
+// a class, an attribute or a tag; null where nothing is sure.
+function needOf(compound) {
+    let outside = compound.split("::")[0];
+    for (let before = ""; before !== outside;) {
+        before = outside;
+        outside = outside.replace(/\([^()]*\)/g, "");
+    }
+    const attribute = /\[\s*([a-zA-Z][\w-]*)/.exec(outside);
+    const names = outside.replace(/\[[^\]]*\]/g, "");
+    const id = /#([\w-]+)/.exec(names);
+    const name = /\.([\w-]+)/.exec(names);
+    const tag = /^([a-zA-Z][\w-]*)/.exec(names);
+    return id ? {id: id[1]} : name ? {className: name[1]} : attribute ? {attribute: attribute[1].toLowerCase()}
+        : tag ? {tag: tag[1].toLowerCase()} : /:root(?![\w-])/.test(names) ? {tag: "html"} : null;
+}
+function meets(element, need) {
+    return need.id !== undefined ? element.id === need.id
+        : need.className !== undefined ? Boolean(classesOf(element)?.has(need.className))
+            : need.attribute !== undefined ? element.hasAttribute(need.attribute)
+                : element.localName.toLowerCase() === need.tag;
+}
+// For each comma-separated selector, what its subject and its ancestors must have, or null where a
+// selector is not read here (an escape or a namespace).
 function required(selector) {
     if (requirements.has(selector)) return requirements.get(selector);
-    let needs = [];
-    if (/[\\|]/.test(selector)) needs = null;
-    else {
-        for (const part of topLevel(selector, ",")) {
-            const compounds = topLevel(part.trim(), " >+~").filter(Boolean);
-            const subject = (compounds[compounds.length - 1] || "").split("::")[0];
-            const outside = subject.replace(/\([^()]*\)|\[[^\]]*\]/g, "");
-            const id = /#([\w-]+)/.exec(outside);
-            const name = /\.([\w-]+)/.exec(outside);
-            const tag = /^([a-zA-Z][\w-]*)/.exec(outside);
-            if (id) needs.push({id: id[1]});
-            else if (name) needs.push({className: name[1]});
-            else if (tag) needs.push({tag: tag[1].toLowerCase()});
-            else {
-                needs = null;
-                break;
-            }
-        }
-    }
+    const needs = /[\\|]/.test(selector) ? null : topLevel(selector, ",").map((part) => {
+        const compounds = compoundsOf(part);
+        const subject = compounds.pop();
+        return {subject: subject ? needOf(subject.text) : null,
+            ancestors: compounds.filter(({ancestor}) => ancestor).map(({text}) => needOf(text)).filter(Boolean)};
+    });
     requirements.set(selector, needs);
     return needs;
 }
 
 function possible(element, needs) {
-    return needs.some((need) => need.id !== undefined ? element.id === need.id
-        : need.className !== undefined ? element.classList.contains(need.className)
-            : element.localName.toLowerCase() === need.tag);
+    return needs.some(({subject, ancestors}) => (!subject || meets(element, subject)) && ancestors.every((need) => {
+        for (let node = element.parentNode; node?.nodeType === 1; node = node.parentNode) if (meets(node, need)) return true;
+        return false;
+    }));
 }
 
 // A rule's selector list weighs as the most specific of its selectors the element matches, as in
@@ -656,15 +849,189 @@ QuerySelector.matches = function (element, selector, options) {
         if (list.length > 1) {
             let best = null;
             for (const each of list) {
-                const match = fullMatch.call(this, element, each, options);
+                const match = fullMatch(element, each, options);
                 if (match && (!best || match.priorityWeight > best.priorityWeight)) best = match;
             }
             return best;
         }
     }
-    return fullMatch.call(this, element, selector, options);
+    // A page asks only whether the element matches, not the weight.
+    const tests = typeof selector === "string" && !options?.ignoreErrors ? plain(selector) : null;
+    if (tests) return passes(element, tests) ? {priorityWeight: 0} : null;
+    return fullMatch(element, selector, options);
 };
 const selectorLists = new Map();
+
+// happy-dom tries each style rule of a sheet on each element of the cascade. The fake finds a run of
+// style rules by the id, class, attribute or tag their subjects need (`required`) and tries only those an element
+// can match, in the sheet's order, so an element takes the same declarations in the same order.
+const CSSRuleTypeEnum = require(path.join(HAPPY_DOM, "lib", "css", "CSSRuleTypeEnum.js")).default;
+const parseRules = CSSComputedStyle.prototype.parseCSSRules;
+const rulePlans = new WeakMap();
+function rulePlan(cssRules) {
+    const known = rulePlans.get(cssRules);
+    // A page can insert and delete rules in place, so a plan holds only for the rules it was made of.
+    if (known && known.rules.length === cssRules.length && known.rules.every((rule, index) => rule === cssRules[index])) {
+        return known.parts;
+    }
+    const parts = [];
+    let run = null;
+    const file = (index, key, at) => index.get(key)?.push(at) ?? index.set(key, [at]);
+    [...cssRules].forEach((rule) => {
+        if (rule.type !== CSSRuleTypeEnum.styleRule) {
+            // Of the other rules only these hold style rules the cascade reads.
+            if ([CSSRuleTypeEnum.mediaRule, CSSRuleTypeEnum.supportsRule, CSSRuleTypeEnum.containerRule].includes(rule.type)) {
+                run = null;
+                parts.push({other: [rule]});
+            }
+            return;
+        }
+        if (!rule.selectorText) return;
+        if (!run) parts.push(run = {rules: [], ids: new Map(), classes: new Map(), attributes: new Map(), tags: new Map(), any: []});
+        const at = run.rules.push(rule) - 1;
+        const needs = required(rule.selectorText);
+        if (!needs || needs.some(({subject}) => !subject)) run.any.push(at);
+        else for (const {subject: need} of needs) {
+            if (need.attribute !== undefined) file(run.attributes, need.attribute, at);
+            else if (need.id !== undefined) file(run.ids, need.id, at);
+            else if (need.className !== undefined) file(run.classes, need.className, at);
+            else file(run.tags, need.tag, at);
+        }
+    });
+    rulePlans.set(cssRules, {rules: [...cssRules], parts});
+    return parts;
+}
+// Whether a media rule applies, decided once for the viewport and the device settings it was asked at.
+// A length in em or rem in a media query is of the initial font size (Media Queries 4, Units).
+const MediaQueryList = require(path.join(HAPPY_DOM, "lib", "match-media", "MediaQueryList.js")).default;
+const mediaAnswers = new WeakMap();
+function mediaMatches(window, media) {
+    const device = windowPages.get(window)?.browser?.settings.device;
+    const at = `${window.innerWidth}x${window.innerHeight} ${device ? Object.values(device).join(" ") : ""}`;
+    let known = mediaAnswers.get(window);
+    if (known?.at !== at) mediaAnswers.set(window, known = {at, answers: new Map()});
+    if (!known.answers.has(media)) {
+        known.answers.set(media, new MediaQueryList({window, media, rootFontSize: ROOT_FONT_SIZE}).matches);
+    }
+    return known.answers.get(media);
+}
+CSSComputedStyle.prototype.parseCSSRules = function (options) {
+    if (!options.hostElement && !options.elements.length) return;
+    for (const part of rulePlan(options.cssRules)) {
+        if (part.other) {
+            const [rule] = part.other;
+            if (rule.type !== CSSRuleTypeEnum.mediaRule) parseRules.call(this, {...options, cssRules: part.other});
+            else if (mediaMatches(this.element[PropertySymbol.window], rule.conditionText)) {
+                this.parseCSSRules({elements: options.elements, cssRules: rule.cssRules, hostElement: options.hostElement,
+                    scopeElement: options.scopeElement});
+            }
+            continue;
+        }
+        for (const element of options.elements) {
+            const node = element.element;
+            const found = part.any.slice();
+            const add = (list) => { if (list) for (let index = 0; index < list.length; index += 1) found.push(list[index]); };
+            add(part.ids.get(node.id));
+            classesOf(node)?.forEach((name) => add(part.classes.get(name)));
+            if (part.attributes.size) for (const name of node.getAttributeNames()) add(part.attributes.get(name.toLowerCase()));
+            add(part.tags.get(node.localName.toLowerCase()));
+            found.sort((left, right) => left - right);
+            for (let index = 0; index < found.length; index += 1) {
+                const at = found[index];
+                if (at === found[index - 1]) continue;
+                const rule = part.rules[at];
+                const match = QuerySelector.matches(node, rule.selectorText, {ignoreErrors: true, scope: options.scopeElement?.element});
+                if (match) element.cssTexts.push({cssText: rule[PropertySymbol.cssText], priorityWeight: match.priorityWeight});
+            }
+        }
+    }
+};
+// An inherited style is copied with a structured clone, which is slow for its flat entries.
+CSSPropertyManager.prototype.clone = function () {
+    const copy = new CSSPropertyManager();
+    for (const [name, entry] of Object.entries(this.properties)) copy.properties[name] = {...entry};
+    copy.definedPropertyNames = {...this.definedPropertyNames};
+    return copy;
+};
+
+// A selector whose every compound is alone and holds only a tag, ids, classes and attributes, as a list
+// of tests an element passes one of; null for any other. A page asks mostly these.
+const plainSelectors = new Map();
+const PLAIN = /^(?:\*|[a-zA-Z][\w-]*)?(?:#(?!\d)[\w-]+|\.(?!\d)[\w-]+|\[[a-zA-Z][\w-]*(?:="[^"\\\]]*")?\])*$/;
+function plain(selector) {
+    if (plainSelectors.has(selector)) return plainSelectors.get(selector);
+    const parts = topLevel(selector, ",").map((part) => part.trim());
+    const tests = !parts.every((part) => part && PLAIN.test(part)) ? null : parts.map((part) => ({
+        tag: /^[a-zA-Z][\w-]*/.exec(part)?.[0].toLowerCase(),
+        ids: [...part.replace(/\[[^\]]*\]/g, "").matchAll(/#([\w-]+)/g)].map((found) => found[1]),
+        classes: [...part.replace(/\[[^\]]*\]/g, "").matchAll(/\.([\w-]+)/g)].map((found) => found[1]),
+        attributes: [...part.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].map((found) => [found[1], found[2]]),
+    }));
+    plainSelectors.set(selector, tests);
+    return tests;
+}
+function passes(element, tests) {
+    return tests.some(({tag, ids, classes, attributes}) => (!tag || element.localName.toLowerCase() === tag)
+        && ids.every((id) => element.id === id)
+        && (!classes.length || classes.every((name) => classesOf(element)?.has(name)))
+        && attributes.every(([name, value]) => value === undefined ? element.hasAttribute(name) : element.getAttribute(name) === value));
+}
+
+// happy-dom's querySelectorAll builds a position text for each element it passes and adds the query to
+// each one's cache list. The fake walks the elements in document order, tries only those the selector
+// can match (`required`) and keeps each answer until the document changes (`changes`).
+const NodeList = require(path.join(HAPPY_DOM, "lib", "nodes", "node", "NodeList.js")).default;
+const queries = new WeakMap();
+const readSelectors = new Set();
+const happyQueries = {all: QuerySelector.querySelectorAll, first: QuerySelector.querySelector};
+function query(node, selector, first) {
+    const kind = first ? "first" : "all";
+    const needs = typeof selector === "string" && selector.trim() ? required(selector) : null;
+    if (!needs || node.host) return happyQueries[kind].call(QuerySelector, node, selector);
+    const document = node[PropertySymbol.ownerDocument] || node;
+    const at = changes.get(document) || 0;
+    let known = queries.get(node);
+    if (known?.at !== at) queries.set(node, known = {at, all: new Map(), first: new Map()});
+    if (known[kind].has(selector)) return known[kind].get(selector);
+    // happy-dom refuses a selector it cannot read, also where nothing would be tried.
+    if (!readSelectors.has(selector)) {
+        happyQueries.all.call(QuerySelector, document.createElement("div"), selector);
+        readSelectors.add(selector);
+    }
+    const tests = plain(selector);
+    const options = {scope: node === document ? document.documentElement : node};
+    const found = [];
+    const walk = (parent) => {
+        const children = parent[PropertySymbol.elementArray];
+        for (let index = 0; index < children.length; index += 1) {
+            const element = children[index];
+            if (tests ? passes(element, tests) : possible(element, needs) && fullMatch(element, selector, options)) {
+                found.push(element);
+                if (first) return true;
+            }
+            if (walk(element)) return true;
+        }
+        return false;
+    };
+    walk(node);
+    const answer = first ? found[0] || null : new NodeList(PropertySymbol.illegalConstructor, found);
+    known[kind].set(selector, answer);
+    return answer;
+}
+QuerySelector.querySelectorAll = (node, selector) => query(node, selector, false);
+QuerySelector.querySelector = (node, selector) => query(node, selector, true);
+
+// An attribute is looked up by name millions of times a run; most names are in lower case already.
+const NamedNodeMap = require(path.join(HAPPY_DOM, "lib", "nodes", "element", "NamedNodeMap.js")).default;
+const getNamedItem = NamedNodeMap.prototype.getNamedItem;
+const lowerNames = new Set();
+NamedNodeMap.prototype.getNamedItem = function (name) {
+    if (!lowerNames.has(name)) {
+        if (typeof name !== "string" || name !== name.toLowerCase()) return getNamedItem.call(this, name);
+        lowerNames.add(name);
+    }
+    return this[PropertySymbol.itemsByName].get(name)?.[0] || null;
+};
 
 // A structured clone in the page's own realm, so a clone's objects are the page's objects. It is
 // evaluated in the page; it closes over nothing of this file.
@@ -903,7 +1270,8 @@ class Clock {
             else task.handler.apply(window, task.args);
         };
         try {
-            BOUNDED_TASK.runInContext(window, {timeout: TASK_BOUND_MS});
+            if (this.page.taskBound) BOUNDED_TASK.runInContext(window, {timeout: this.page.taskBound});
+            else window[TASK]();
         } catch (error) {
             if (error?.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") this.page.locked = true;
             else this.page.uncaught(error);
@@ -969,6 +1337,7 @@ class FakePage {
         // The state's recording the page replays (null: the door's defaults), the step it has
         // reached, and what it asked at each step, by expectation and key.
         this.recording = null;
+        this.taskBound = 0;
         this.reached = 0;
         this.asked = new Map();
         // Within a step: how many of a key's recorded box-sequence answers the page took, by key,
@@ -2111,6 +2480,7 @@ function installPopovers(window, page) {
     const hide = (element) => {
         if (!openPopovers.has(element)) return;
         openPopovers.delete(element);
+        changed(element);
         toggle(element, "open", "closed");
     };
     Object.defineProperty(prototype, "popover", {
@@ -2129,6 +2499,7 @@ function installPopovers(window, page) {
             }
         }
         openPopovers.add(this);
+        changed(this);
         toggle(this, "closed", "open");
     };
     prototype.hidePopover = function () { hide(this); };
@@ -3405,6 +3776,10 @@ const OPERATIONS = {
         page.epochs = new Set([""]);
         // An observed element whose recorded resize answer the new step changes is reported again.
         for (const each of page.observed) each.again();
+    },
+    // A test of a page that locks takes a shorter bound, so it need not spin for the whole of it.
+    async bound(page, request) {
+        page.taskBound = request.milliseconds;
     },
     // The test has taken the state's step it reached: within-step answers no longer apply.
     async end_step(page) {

@@ -13,6 +13,7 @@ import types
 import pytest
 
 import network_guard
+from browser import fake_page as fake_page_module
 from browser.fake_page import NOTE, FakeBrowserUnsupported, FakeTimeoutError, expect
 from conftest import FAKE_DEFAULTS_SECTION, fake_defaults
 
@@ -177,6 +178,7 @@ def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tm
         order.push("script");
     })""") == ["script", "message"]
     # A task whose loop never ends is stopped at the fake's bound; every later wait on the page goes unanswered.
+    page.bound_tasks(300)
     page.evaluate("""() => {
         const channel = new MessageChannel();
         channel.port1.onmessage = () => { for (;;) {} };
@@ -185,6 +187,18 @@ def test_a_posted_message_is_a_task_and_a_task_that_locks_the_page_is_stopped(tm
     }""")
     with pytest.raises(FakeTimeoutError):
         page.wait_for_function("window.after === true", timeout=60_000)
+
+
+def test_a_page_that_locks_without_a_bound_ends_its_host_and_says_so(tmp_path, monkeypatch) -> None:
+    browser = fake_page_module.FakeBrowser()
+    page = _open(tmp_path, browser.new_page(), "<p>Text</p>")
+    # The short bound holds for the locked request alone: a host's cold start may take longer.
+    with monkeypatch.context() as bounded, \
+            pytest.raises(fake_page_module.FakeBrowserError, match="main thread never ended"):
+        bounded.setattr(fake_page_module, "REQUEST_BOUND", 1)
+        page.evaluate("() => { for (;;) {} }")
+    assert _open(tmp_path, browser.new_page(), "<p>Text</p>").evaluate("() => 1 + 1") == 2  # The next page gets a fresh host.
+    browser.close()
 
 
 def test_the_history_api_fires_no_hashchange_and_a_fragment_navigation_fires_popstate_then_hashchange(
@@ -465,3 +479,39 @@ def test_a_history_write_fires_no_navigation_events_and_a_fragment_navigation_do
         await navigated;
         return seen;
     }""") == ["popstate #three", "hashchange #three"]
+
+
+@pytest.mark.parametrize(("body", "selector", "change", "after"), [
+    ("<ul><li id=a></li><li id=b></li></ul>", "li:last-child", "document.querySelector('ul').append(made)", ["made"]),
+    ("<ul><li id=a></li><li id=b></li></ul>", "li:nth-child(2)", "document.querySelector('ul').prepend(made)", ["a"]),
+    ("<ul><li id=a></li><li id=b></li></ul>", "li:only-child", "b.remove()", ["a"]),
+    ("<ul><li id=a></li><li id=b></li></ul>", "li + li", "document.querySelector('ul').prepend(made)", ["a", "b"]),
+    ("<ul id=u><li id=a></li></ul>", "ul:has(.x)", "a.className = 'x'", ["u"]),
+    ("<input type=radio name=n id=a><input type=radio name=n id=b checked>", "input:checked", "a.checked = true", ["a"]),
+])
+def test_a_query_asked_again_after_the_page_changed_answers_for_the_page_as_it_is(
+        tmp_path, fake_page, body, selector, change, after) -> None:
+    page = _open(tmp_path, fake_page, body)
+    asked = "[...document.querySelectorAll(%r)].map((element) => element.id)" % selector
+    assert page.evaluate(f"""() => {{
+        const [a, b] = ["a", "b"].map((id) => document.getElementById(id));
+        const made = Object.assign(document.createElement("li"), {{id: "made"}});
+        {asked};
+        {change};
+        return {asked};
+    }}""") == after
+
+
+def test_an_em_is_the_elements_own_font_size_and_a_rem_the_roots(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<div class=big><p>Text</p></div>", """<style>html {font-size: 20px}
+        .big {font-size: 30px} .big p {padding-left: 2em; margin-left: 1rem} .big p {font-size: 0.5em}
+        .big {padding-left: 2em}</style>""")
+    read = "(name) => getComputedStyle(document.querySelector(name[0]))[name[1]]"
+    assert [page.evaluate(read, each) for each in (["p", "marginLeft"], ["p", "fontSize"], [".big", "paddingLeft"])] == [
+        "20px", "15px", "60px"]
+
+
+def test_a_selector_no_browser_reads_is_refused(tmp_path, fake_page) -> None:
+    page = _open(tmp_path, fake_page, "<p>Text</p>")
+    for call in ("matches('#1a')", "closest('.1a')"):
+        assert page.evaluate(f"() => {{ try {{ document.body.{call}; }} catch (error) {{ return true; }} return false; }}")

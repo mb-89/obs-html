@@ -77,7 +77,14 @@ def test_a_page_that_locks_fails_its_sweep_naming_the_chapter_and_the_next_sweep
     locking, reporting = tmp_path / "locking.html", tmp_path / "reporting.html"
     locking.write_text(LOCKING, encoding="utf-8")
     reporting.write_text(REPORTING, encoding="utf-8")
-    swept = sweep(pages, locking, sweep_timeout(request), motions=("reduce",), viewports=("phone",), stall=STALL)
+
+
+    def bounded(name, size):
+        page = pages(name, size)
+        page.bound_tasks(300)
+        return page
+
+    swept = sweep(bounded, locking, sweep_timeout(request), motions=("reduce",), viewports=("phone",), stall=STALL)
     after = sweep(pages, reporting, sweep_timeout(request), motions=("reduce",), viewports=("desktop",))
     assert swept.chapters == {("phone", "reduce"): []}
     assert swept.failure.startswith("the page stopped answering at chapter 'locked' "
