@@ -17,11 +17,16 @@
     let printing = false;
     let exportPending = null;
     let liveNodes = [];
+    // The other chapters on the open chapter's sheet, by slug: their nodes, as live as its own. They keep
+    // them through every layout, and one becomes the open chapter in place (adopt).
+    let neighbours = new Map();
     let originalChildren = new Map();
     let measuredStarts = new Map();
     let measuredCounts = new Map();
     let measuredTableAllocations = new Map();
     let measuredTotal = 0;
+    // Each chapter that shares its sheet with others: its slug to that sheet's slugs, in reading order.
+    let sharedPages = new Map();
     // Current-chapter page slots measured synchronously while whole-artifact numbering is pending,
     // so the live screen gets its final layout at once and numbering later updates in place.
     let provisionalCounts = new Map();
@@ -134,6 +139,58 @@
             ...front,
             ...(includeChapters ? chapters.map((record) => ({slug: record.slug, source: sourceFor(record.slug)})) : []),
         ];
+    };
+
+    // Artifact-ui.md "Short chapters share a page": the chapters ``entries`` ({slug, source}) as the
+    // one source of the sheet they share, each in a section that names it.
+    const sharedSource = (entries) => {
+        const source = document.createElement("div");
+        source.append(...entries.map((entry) => {
+            const section = document.createElement("section");
+            section.className = "shared-chapter";
+            section.dataset.sharedChapter = entry.slug;
+            section.append(...entry.source.childNodes);
+            return section;
+        }));
+        return source;
+    };
+    // A chapter with a figure the page itself draws, such as a plot: its height is known only once
+    // drawn, and its controls belong to the open chapter.
+    const drawsFigure = (slug) => {
+        const template = document.createElement("template");
+        template.innerHTML = notesBySlug.get(slug)?.html || "";
+        return template.content.querySelector(".figure-live:first-child") !== null;
+    };
+    // Whether two neighbouring chapters may share a sheet: each is one a reader can open, neither asks for a
+    // bless, whose controls belong to the open chapter, or draws a figure, and one style class set applies to both.
+    const mayShare = (left, right) =>
+        ![left, right].some((slug) => !artifact.isDocument(notesBySlug.get(slug)) || notesBySlug.get(slug)?.bless ||
+            drawsFigure(slug)) &&
+        authorClasses(left).join(" ") === authorClasses(right).join(" ");
+    // Finds the chapters that share a sheet, asked one laid-out entry at a time in reading order.
+    const sheetSharing = () => {
+        const shared = new Map();
+        let open = null;
+        const onOneSheet = () => printed.children.length === 1 &&
+            printed.firstElementChild.dataset.pageOrientation === "portrait" &&
+            !printed.firstElementChild.classList.contains("paper-sheet-flexible");
+        // ``printed`` holds the entry's own layout; ``again`` gives an entry's source once more.
+        const add = (slug, again) => {
+            const alone = !onOneSheet() || slug.startsWith("@") || slug === "home";
+            if (!alone && open && mayShare(open.at(-1), slug)) {
+                const slugs = [...open, slug];
+                layout(printed, [{slug: slugs[0], source: sharedSource(slugs.map((each) =>
+                    ({slug: each, source: again(each)})))}], false, false, true);
+                // A section without a height is not laid out, so nothing shows that it fits.
+                if (onOneSheet() && printed.querySelector(".shared-chapter:last-child")?.getBoundingClientRect().height) {
+                    open = slugs;
+                    slugs.forEach((each) => shared.set(each, slugs));
+                    return;
+                }
+            }
+            open = alone ? null : [slug];
+        };
+        return {add, shared};
     };
 
     // Split overflowing containers recursively, retaining semantic wrappers on each sheet.
@@ -381,6 +438,15 @@
                 return;
             }
             if (expanded) newPage();
+            // A sheet's chapters are placed block by block, as a chapter alone on its sheet is.
+            if (node.nodeType === 1 && node.hasAttribute("data-shared-chapter")) {
+                const children = [...node.childNodes];
+                path.push(node);
+                parent();
+                placeChildren(children);
+                path.pop();
+                return;
+            }
             const copy = live ? node : node.cloneNode(true);
             parent().append(copy);
             // A figure whose kind draws its body in the page is drawn now, so its page holds its height;
@@ -683,7 +749,13 @@
             const tables = paginate(source, destination, slug, live, logical);
             if (logical) allocations?.set(slug, tables);
             const first = destination.children[start];
-            if (!live) first.id = slug;
+            if (!live) {
+                first.id = slug;
+                [...destination.children].slice(start).forEach((sheet) =>
+                    sheet.querySelectorAll("[data-shared-chapter]").forEach((section) => {
+                        if (section.dataset.sharedChapter !== slug) section.id = section.dataset.sharedChapter;
+                    }));
+            }
             if (slug === "@history") first.dataset.documentHistory = "";
             if (slug === "@metadata") first.dataset.documentMetadata = "";
         });
@@ -691,6 +763,9 @@
         const starts = new Map();
         [...destination.children].forEach((sheet, index) => {
             if (!starts.has(sheet.dataset.pageChapter)) starts.set(sheet.dataset.pageChapter, index + 1);
+            sheet.querySelectorAll("[data-shared-chapter]").forEach(({dataset}) => {
+                if (!starts.has(dataset.sharedChapter)) starts.set(dataset.sharedChapter, index + 1);
+            });
         });
         destination.querySelectorAll("[data-contents-chapter]").forEach((number) => {
             number.textContent = String((live ? measuredStarts : starts).get(number.dataset.contentsChapter) || "");
@@ -786,7 +861,15 @@
             node.replaceChildren(...children.map(current));
         });
         originalChildren.clear();
-        if (liveNodes.length) body.replaceChildren(...liveNodes.map(current));
+        // The neighbours wait in the page, out of sight: a table draws itself, and says so, only there.
+        const waiting = document.createElement("div");
+        waiting.dataset.sharedCopy = "";
+        waiting.hidden = true;
+        neighbours.forEach((nodes, slug) => {
+            neighbours.set(slug, nodes.map(current));
+            waiting.append(...neighbours.get(slug));
+        });
+        if (liveNodes.length) body.replaceChildren(...liveNodes.map(current), ...(neighbours.size ? [waiting] : []));
         liveNodes = [];
     };
     const refreshSheets = (reason = "") => {
@@ -809,6 +892,7 @@
     const invalidateMeasurements = () => {
         measuredStarts.clear();
         measuredTableAllocations.clear();
+        sharedPages = new Map();
         provisionalCounts = new Map();
         provisionalAllocations = new Map();
         measurementEpoch++;
@@ -825,6 +909,18 @@
             printed.classList.remove("measuring-pages");
         }
     };
+    const numberPages = (counts, allocations, shared) => {
+        measuredCounts = counts;
+        measuredTableAllocations = allocations;
+        sharedPages = shared;
+        let total = 0;
+        measuredCounts.forEach((count, slug) => {
+            const lead = sharedPages.get(slug)?.[0] ?? slug;
+            measuredStarts.set(slug, lead === slug ? total + 1 : measuredStarts.get(lead));
+            if (lead === slug) total += count;
+        });
+        measuredTotal = total;
+    };
     const scheduleMeasurements = () => {
         if (measurementScheduled || printing) return;
         measurementScheduled = true;
@@ -832,6 +928,7 @@
             const epoch = measurementEpoch;
             const counts = new Map();
             const allocations = new Map();
+            const sharing = sheetSharing();
             try {
                 const entries = groups(artifact.exportChapters(), null, false);
                 const chapters = artifact.exportChapters();
@@ -844,20 +941,14 @@
                             title: entry.title}],
                             false, false, true, allocations);
                         counts.set(entry.slug, printed.children.length);
+                        sharing.add(entry.slug, sourceFor);
                     } finally {
                         printed.replaceChildren();
                         printed.classList.remove("measuring-pages");
                     }
                 }
                 if (epoch !== measurementEpoch) return;
-                measuredCounts = counts;
-                measuredTableAllocations = allocations;
-                let total = 0;
-                measuredCounts.forEach((count, slug) => {
-                    measuredStarts.set(slug, total + 1);
-                    total += count;
-                });
-                measuredTotal = total;
+                numberPages(counts, allocations, sharing.shared);
                 renderScreen("measurement");
             } finally {
                 measurementScheduled = false;
@@ -885,7 +976,7 @@
         });
         for (const [slug, chapterSheets] of bySlug) {
             const basis = screenBasis.get(slug);
-            if (!basis || measuredCounts.get(slug) !== chapterSheets.length ||
+            if (!basis || basis.shared !== sharedPages.get(slug)?.join(" ") || measuredCounts.get(slug) !== chapterSheets.length ||
                     basis.count !== chapterSheets.length ||
                     basis.allocation !== allocationKey(measuredTableAllocations.get(slug))) return false;
         }
@@ -904,12 +995,105 @@
         }));
         return true;
     };
+    // A chapter has a review identity only while it is open, so comments and reviews reach its own content
+    // alone: a neighbour's blocks keep their ids under another name.
+    const identify = (root, open) => {
+        const [from, to] = open ? ["data-neighbour-node-id", "data-node-id"] : ["data-node-id", "data-neighbour-node-id"];
+        root.querySelectorAll(`[${from}]`).forEach((element) => {
+            element.setAttribute(to, element.getAttribute(from));
+            element.removeAttribute(from);
+        });
+    };
+    const showOpen = (section, open) => {
+        delete section.dataset[open ? "sharedCopy" : "sharedOpen"];
+        section.dataset[open ? "sharedOpen" : "sharedCopy"] = "";
+        identify(section, open);
+    };
+    // The open chapter's sheet: its content and, where it shares the sheet, its neighbours' in reading order.
+    const openSheet = (slug, live) => {
+        const shared = sharedPages.get(slug);
+        const kept = neighbours;
+        neighbours = new Map();
+        if (!shared) return live;
+        const source = sharedSource(shared.map((each) => {
+            if (each === slug) return {slug: each, source: live};
+            const content = document.createElement("div");
+            if (kept.has(each)) content.append(...kept.get(each));
+            else artifact.renderLive(each, content);
+            neighbours.set(each, [...content.childNodes]);
+            return {slug: each, source: content};
+        }));
+        [...source.children].forEach((section) => showOpen(section, section.dataset.sharedChapter === slug));
+        return source;
+    };
+    // Makes a neighbour the open chapter with every element of the sheet where it is, or says that it is none.
+    const adopt = (slug) => {
+        const before = screenSlug;
+        if (!paged || printing || !screen.isConnected || before !== chapter.dataset.chapter || !neighbours.has(slug)) return false;
+        const nodes = neighbours.get(slug);
+        neighbours.delete(slug);
+        neighbours.set(before, liveNodes);
+        liveNodes = nodes;
+        screenSlug = slug;
+        screenBasis = new Map([[slug, {count: measuredCounts.get(slug),
+            allocation: allocationKey(measuredTableAllocations.get(slug)), shared: sharedPages.get(slug)?.join(" ")}]]);
+        screen.querySelectorAll("[data-shared-chapter]").forEach((section) =>
+            showOpen(section, section.dataset.sharedChapter === slug));
+        screen.querySelectorAll(".paper-sheet").forEach((sheet) => { sheet.dataset.pageChapter = slug; });
+        return true;
+    };
+    // The reader keeps their place while a sheet gains or loses its neighbours, and where a click on
+    // a neighbour opens it: ``held`` is a chapter and how far down the reader its first line stood.
+    let held = null;
+    const openTop = () => (screen.querySelector("[data-shared-open]") || screen.querySelector(".paper-content"))
+        ?.getBoundingClientRect().top - reader.getBoundingClientRect().top;
+    const holdOpenChapter = () => {
+        if (held?.slug === chapter.dataset.chapter || !screen.isConnected || !screen.children.length ||
+                screenSlug !== chapter.dataset.chapter ||
+                !sharedPages.has(screenSlug) && !screen.querySelector("[data-shared-open]")) return;
+        held = {slug: screenSlug, top: openTop()};
+    };
+    // The open chapter stands where it was held; a chapter opened by a link or an arrow stands at its
+    // heading, or at the top of the sheet where it is the sheet's first.
+    const placeOpenChapter = () => {
+        const shared = sharedPages.get(chapter.dataset.chapter);
+        const hold = held?.slug === chapter.dataset.chapter ? held : null;
+        held = null;
+        if (!shared || !screen.querySelector("[data-shared-open]")) return;
+        if (hold) reader.scrollTop += openTop() - hold.top;
+        else if (shared[0] !== chapter.dataset.chapter) reader.scrollTop += openTop();
+    };
+    // The first thing a reader does in a neighbour, by pointer, key or a text mark, opens its chapter before
+    // the event reaches its target. The sheet stays as it is, so the event goes on at the element it was
+    // meant for. A finger may only scroll: its tap opens the chapter.
+    const enterNeighbour = (event) => {
+        const target = event.target.nodeType === 1 ? event.target : event.target.parentElement;
+        const section = target?.closest("[data-shared-copy]");
+        if (!section || event.type === "pointerdown" && event.pointerType === "touch") return;
+        artifact.activateChapter(section.dataset.sharedChapter, event.type === "focusin" ? "replace" : "push", true);
+    };
+    ["pointerdown", "mousedown", "click", "focusin"].forEach((type) => screen.addEventListener(type, enterNeighbour, true));
+    document.addEventListener("selectionchange", () => {
+        const selection = globalThis.getSelection();
+        if (selection?.rangeCount && !selection.isCollapsed && screen.contains(selection.anchorNode)) {
+            enterNeighbour({type: "selectionchange", target: selection.anchorNode});
+        }
+    }, true);
+    // A layout takes the element with the focus out of the page and puts it back: the focus follows.
+    let focusBefore = null;
+    const restoreFocus = (focused) => {
+        const element = focused || focusBefore;
+        focusBefore = null;
+        if (element && screen.contains(element) && document.activeElement !== element) element.focus({preventScroll: true});
+    };
     const renderScreen = (reason = "") => {
         if (!paged || printing) return;
         if (reason === "measurement" && renumberScreen()) {
             refreshSheets(reason);
             return;
         }
+        holdOpenChapter();
+        const focused = screen.contains(document.activeElement) ? document.activeElement : null;
         try {
             if (screen.isConnected) restoreLive();
             else {
@@ -924,15 +1108,15 @@
                 else {
                     printed.classList.add("measuring-pages");
                     try {
-                        measuredTableAllocations = new Map();
-                        measuredStarts = layout(printed, groups(selected), false, false, true,
-                            measuredTableAllocations);
-                        measuredCounts = new Map();
-                        [...printed.children].forEach(sheet => {
-                            const slug = sheet.dataset.pageChapter;
-                            measuredCounts.set(slug, (measuredCounts.get(slug) || 0) + 1);
+                        const counts = new Map();
+                        const allocations = new Map();
+                        const sharing = sheetSharing();
+                        groups(selected).forEach((entry) => {
+                            layout(printed, [entry], false, false, true, allocations);
+                            counts.set(entry.slug, printed.children.length);
+                            sharing.add(entry.slug, sourceFor);
                         });
-                        measuredTotal = printed.children.length;
+                        numberPages(counts, allocations, sharing.shared);
                     } finally {
                         printed.replaceChildren();
                         printed.classList.remove("measuring-pages");
@@ -940,11 +1124,12 @@
                 }
             }
             if (!measuredStarts.size && globalThis.obsStartup) measureProvisionally(slug);
-            liveNodes = [...body.childNodes].filter((node) => node !== screen);
+            liveNodes = [...body.childNodes].filter((node) =>
+                node !== screen && !(node.nodeType === 1 && node.hasAttribute("data-shared-copy")));
             const source = document.createElement("div");
             source.append(...liveNodes);
             const entries = slug === "home" ? groups(selected, source, false)
-                : [{slug, source}];
+                : [{slug, source: openSheet(slug, source)}];
             body.replaceChildren(screen);
             screen.classList.add("laying-out");
             screenBasis = new Map();
@@ -953,6 +1138,7 @@
             entries.forEach(entry => {
                 if (counts.has(entry.slug)) screenBasis.set(entry.slug, {
                     count: counts.get(entry.slug), allocation: allocationKey(allocations.get(entry.slug)),
+                    shared: sharedPages.get(entry.slug)?.join(" "),
                 });
             });
             try {
@@ -961,6 +1147,8 @@
                 screen.classList.remove("laying-out");
             }
             refreshSheets(reason);
+            if (reason !== "chapter") placeOpenChapter();
+            restoreFocus(focused);
         } catch (error) {
             showError(error);
             setPaged(false);
@@ -976,6 +1164,7 @@
         if (toggle) toggle.checked = enabled;
         if (enabled) renderScreen();
         else {
+            neighbours.clear();
             restoreLive();
             screen.replaceChildren();
         }
@@ -991,10 +1180,37 @@
         return [...(shown ? [{slug: "home", source: home}] : []),
             ...artifact.exportChapters().map((record) => ({slug: record.slug, source: sourceFor(record.slug)}))];
     };
+    // The print book's entries with short chapters joined onto the sheet they share: the paged view's
+    // sheets where it has measured them, else measured now from the entries' own content.
+    const shareSheets = (entries) => {
+        if (screens()) return entries;
+        const sources = new Map(entries.map(({slug, source}) => [slug, source]));
+        let shared = sharedPages;
+        if (!measuredStarts.size) {
+            const sharing = sheetSharing();
+            printed.classList.add("measuring-pages");
+            try {
+                entries.forEach((entry) => {
+                    layout(printed, [entry], false, false, true);
+                    sharing.add(entry.slug, (slug) => sources.get(slug).cloneNode(true));
+                });
+            } finally {
+                printed.replaceChildren();
+                printed.classList.remove("measuring-pages");
+            }
+            shared = sharing.shared;
+        }
+        return entries.flatMap((entry) => {
+            const slugs = shared.get(entry.slug);
+            if (!slugs) return [entry];
+            return slugs[0] !== entry.slug ? [] : [{slug: entry.slug,
+                source: sharedSource(slugs.map((slug) => ({slug, source: sources.get(slug)})))}];
+        });
+    };
     const preparePrint = () => {
         printing = true;
         root.classList.add("preparing-print");
-        layout(printed, printEntries(), true);
+        layout(printed, shareSheets(printEntries()), true);
     };
     const finishPrint = () => {
         printing = false;
@@ -1065,7 +1281,7 @@
                 const entries = printEntries();
                 printed.replaceChildren(...entries.map(({source}) => source));
                 await waitForPrintAssets(printed);
-                layout(printed, entries, true);
+                layout(printed, shareSheets(entries), true);
                 await waitForPrintAssets(printed);
                 await new Promise((resolve, reject) => {
                     requestAnimationFrame(() => {
@@ -1097,14 +1313,21 @@
         });
         return exportPending;
     };
-    document.addEventListener("obs-chapter-change", () => renderScreen());
+    // The reader scrolls to its top after this event and then places the open chapter (artifact.js).
+    document.addEventListener("obs-chapter-change", (event) => {
+        if (event.detail?.adopted) return;
+        neighbours.clear();
+        renderScreen("chapter");
+    });
     document.addEventListener("obs-chapter-content-changing", () => {
         if (!paged) return;
+        holdOpenChapter();
         restoreLive();
         screen.replaceChildren();
     });
     document.addEventListener("obs-chapter-content-ready", () => renderScreen());
     document.addEventListener("obs-artifact-filter", () => {
+        neighbours.clear();
         invalidateMeasurements();
         renderScreen();
     });
@@ -1112,6 +1335,8 @@
     document.addEventListener("obs-table-before-change", (event) => {
         if (!paged || !screen.contains(event.target)) return;
         tableLayoutRestored = true;
+        focusBefore = screen.contains(document.activeElement) ? document.activeElement : null;
+        holdOpenChapter();
         restoreLive();
         screen.replaceChildren();
     });
@@ -1164,7 +1389,10 @@
     });
     window.addEventListener("afterprint", finishPrint);
     globalThis.obsPages = {
-        setPaged, exportPDF,
+        setPaged, exportPDF, placeOpenChapter,
+        adopt,
+        // The chapters on the sheet of the chapter ``slug`` in the paged view, or nothing where it stands alone.
+        sharing: (slug) => paged ? sharedPages.get(slug) : undefined,
         get printMediaBoxes() {
             return printMediaBoxes.map((box) => ({...box}));
         },

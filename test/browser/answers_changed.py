@@ -1,29 +1,31 @@
 """Name each expectation whose recorded answer changed (test/browser/browser-door.md, When hot tests run).
 
-Reader: whoever reads why CI's job ``hot`` failed, on a landing or in its nightly run.
+Reader: whoever changes the page's code and asks what it moves in the browser.
 
-The job records every state anew with `uv run pytest -m hot --record`, then runs this script. It
-compares each recording in the tree with the one the commit holds (``git show HEAD:<path>``) and
-names, by state, step and expectation, each answer that differs, so a committed answer that is not
-the one Chromium gives, or a drift of the installed browser, fails the job. Numbers that differ by
-at most TOLERANCE pixels count as equal: Chromium's column widths jitter by up to 2 px between
-recordings of one tree. Exit status 1 when an answer changed, 0 otherwise.
+Copy test/browser/recordings before the change, or take the folder of another checkout, and record
+again after it (`uv run python test/browser/record.py`). It compares the two folders and names, by
+state, step and expectation, each answer that differs, so a changed page is told from a changed
+digest. Numbers that differ by at most TOLERANCE pixels count as equal: Chromium's column widths jitter by
+up to 2 px between recordings of one tree. It judges nothing, for a wanted change moves answers too: exit status
+0 where it compared, 2 where it could not, and then it says NOT COMPARED and why. CI's job ``moved`` runs it
+against main's answers, whose folder names in ``commit`` and ``image`` where they come from.
 
-    uv run python test/browser/answers_changed.py
+    uv run python test/browser/answers_changed.py BEFORE [IMAGE]
 """
 from __future__ import annotations
 
-import subprocess
+import json
 import sys
 from pathlib import Path
 
-import yaml
-
 BROWSER = Path(__file__).parent
 ROOT = BROWSER.parents[1]
+if str(ROOT / "test") not in sys.path:
+    sys.path.insert(0, str(ROOT / "test"))
 RECORDINGS = BROWSER / "recordings"
 # What is the browser's answer in a recording, by step; the rest says what was asked.
 SKIPPED = {"step", "asked"}
+# Chromium's column widths jitter by up to 2 px between two readings of one page.
 TOLERANCE = 2
 
 
@@ -53,35 +55,80 @@ def changed(name: str, before: dict | None, after: dict | None) -> list[str]:
         for expectation in sorted((answer.keys() | old.keys()) - SKIPPED):
             mine, theirs = old.get(expectation), answer.get(expectation)
             if isinstance(mine, dict) and isinstance(theirs, dict):
-                found += [f"state {name}, step {answer['step']}, {expectation}, key {key}: committed "
-                          f"{mine.get(key)!r}, Chromium answered {theirs.get(key)!r}"
-                          for key in sorted(mine.keys() | theirs.keys()) if not same(mine.get(key), theirs.get(key))]
+                found += [f"state {name}, step {answer['step']}, {expectation}, key {key}: before "
+                          f"{mine[key]!r}, Chromium answered {theirs[key]!r}"
+                          for key in sorted(mine.keys() & theirs.keys()) if not same(mine[key], theirs[key])]
+                # A key on one side only is an element that came or went, or one that only one page asked of.
+                if apart := mine.keys() ^ theirs.keys():
+                    found.append(f"state {name}, step {answer['step']}, {expectation}: {len(theirs.keys() - mine.keys())} "
+                                 f"keys are new and {len(mine.keys() - theirs.keys())} gone, such as {min(apart)}")
             elif not same(mine, theirs):
-                found.append(f"state {name}, step {answer['step']}, {expectation}: committed {mine!r}, "
+                found.append(f"state {name}, step {answer['step']}, {expectation}: before {mine!r}, "
                              f"Chromium answered {theirs!r}")
     found += [f"state {name}, step {step}: the step is gone" for step in sorted(steps)]
     return found
 
 
-def committed(path: Path) -> dict | None:
-    shown = subprocess.run(["git", "show", f"HEAD:{path.relative_to(ROOT).as_posix()}"], cwd=ROOT,
-                           capture_output=True, text=True, encoding="utf-8")
-    return yaml.safe_load(shown.stdout) if shown.returncode == 0 else None
+def report(before: dict[str, dict], after: dict[str, dict], most: int = 200) -> str:
+    """What moved between two sets of recordings, by state, as Markdown: the numbers first, then the first
+    ``most`` answers."""
+    found = {name: lines for name in sorted(before.keys() | after.keys())
+             if (lines := changed(name, before.get(name), after.get(name)))}
+    if not found:
+        return f"No answer of Chromium moved in {len(after)} states."
+    lines = [line for each in found.values() for line in each]
+    return "\n".join([f"{len(lines)} answers of Chromium moved in {len(found)} of {len(after)} states.", "",
+                      "| State | Answers |", "|---|---|",
+                      *(f"| {name} | {len(each)} |" for name, each in sorted(found.items(), key=lambda pair: -len(pair[1]))),
+                      "", f"The first {min(most, len(lines))}:", "", "```text", *(line[:300] for line in lines[:most]), "```"])
 
 
-def main() -> int:
-    found = []
-    for path in sorted(RECORDINGS.glob("*.yaml")):
-        found += changed(path.stem, committed(path), yaml.safe_load(path.read_text(encoding="utf-8")))
-    if found:
-        print("test/browser/answers_changed.py: these answers differ from the committed recordings:", *found,
-              "Remedy: where the page changed, commit the recordings `uv run pytest -m hot --record` wrote; "
-              "where Chromium drifted, make the fake and the expectations follow it "
-              "(test/browser/browser-door.md, When hot tests run).", sep="\n")
-        return 1
-    print("test/browser/answers_changed.py: every committed answer is the one Chromium gives.")
+def origin(folder: Path, image: str) -> str:
+    """Where the answers in ``folder`` come from, by its files ``commit`` and ``image``, as sentences: nothing
+    where it names no commit; ``image`` is this run's."""
+    commit, theirs = ((folder / name).read_text(encoding="utf-8").strip() if (folder / name).is_file() else ""
+                      for name in ("commit", "image"))
+    if not commit:
+        return ""
+    images = "" if not image else f" Both were taken on the image {image}." if theirs == image else (
+        f" They were taken on the image {theirs or 'of no known name'}, these on {image}: other fonts move answers too.")
+    return f"Compared with main at {commit}.{images}\n\n"
+
+
+def compared(folder: Path, image: str = "") -> str:
+    """The report on the recordings in ``folder`` beside this checkout's; a ValueError says why there is none."""
+    recordings = []
+    for each in (folder, RECORDINGS):
+        found = {}
+        for path in sorted(each.glob("*.json")):
+            try:
+                found[path.stem] = json.loads(path.read_bytes())
+            except ValueError as error:
+                raise ValueError(f"the recording {path} is cut or damaged: {error}") from None
+        if not found:
+            raise ValueError(f"no recordings are in {each}")
+        recordings.append(found)
+    before, after = recordings
+    recorders = [{each.get("recorderDigest") for each in side.values()} for side in recordings]
+    other = "" if recorders[0] == recorders[1] else (
+        "Another version of the recorder took them, so an answer can differ for that alone.\n\n")
+    try:
+        return origin(folder, image) + other + report(before, after)
+    except (AttributeError, KeyError, TypeError) as error:
+        raise ValueError(f"the recordings in {folder} have another form: {type(error).__name__}: {error}") from None
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) not in (1, 2):
+        print("NOT COMPARED: name the folder of the recordings from before the change")
+        return 2
+    try:
+        print(compared(Path(argv[0]), *argv[1:]))
+    except ValueError as error:
+        print(f"NOT COMPARED: {error}")
+        return 2
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

@@ -483,7 +483,7 @@
         if (annotation.target.chapter !== activeChapter?.dataset.chapter &&
                 annotation.target.node !== undefined && !keyedRow(annotation.target)) {
             const reveal = {note: annotation.target.chapter, details: true};
-            if ([...chapterBody.querySelectorAll("[data-data-table]")].some((table) => {
+            if ([...chapterBody.querySelectorAll("[data-data-table]:not([data-shared-copy] *)")].some((table) => {
                 table.dispatchEvent(new CustomEvent("obs-table-reveal-row", {detail: reveal}));
                 return reveal.revealed;
             })) {
@@ -683,7 +683,7 @@
     // (input-model.md, Comments and the core model).
     const detailSection = (target) => target.chapter === activeChapter?.dataset.chapter ? null :
         [...chapterBody.querySelectorAll("tr[data-detail-owner] section[data-reference-note]")].find((section) =>
-            section.dataset.referenceNote === target.chapter && !section.closest("[data-detail-column]")) || null;
+            section.dataset.referenceNote === target.chapter && !section.closest("[data-detail-column], [data-shared-copy]")) || null;
     // } part detail-comments
     // The keyed row, and the record field of its detail panel, an element is in; {} outside one.
     const tableScope = (element) => {
@@ -718,8 +718,8 @@
     };
     // The text a target's positions never count: the running page header and footer, and the review
     // gutter's controls, which the bar inserts only while it is open (spec/input-model.md, Comments
-    // and the core model).
-    const notCounted = ".paper-header, .paper-footer, [data-review-gutter]"/* part pipe-table-rows-one-line { */ +
+    // and the core model); nor the copies of the chapters that share the open one's sheet (pages.js).
+    const notCounted = ".paper-header, .paper-footer, [data-review-gutter], [data-shared-copy]"/* part pipe-table-rows-one-line { */ +
         ", [data-pipe-row-toggle]"/* } part pipe-table-rows-one-line */;
     const canonicalText = (node) => {
         const copy = node.cloneNode(true);
@@ -761,7 +761,7 @@
         if (!chapterBody.contains(range.commonAncestorContainer)) {
             return null;
         }
-        if (!rangeText(range).trim()) {
+        if (range.startContainer.parentElement?.closest("[data-shared-copy]") || !rangeText(range).trim()) {
             return null;
         }
         // part detail-comments {

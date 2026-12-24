@@ -137,7 +137,7 @@ def _theme(folder: Path, name: str, assets: dict | None = None, entry: str | Non
 
 PAIR = {"light": "#ffffff", "dark": "#000000"}
 BREAKS = {
-    "a-capital": ("Contrast", None, None, "themes/Contrast", "name"),
+    "a-capital": ("Capital", None, None, "themes/Capital", "name"),
     "default": ("default", None, None, "themes/default", "name"),
     "an-entry": ("plain", None, "notes.txt", "themes/plain", "notes.txt"),
     "an-icon": ("plain", {"color": {"children": {"canvas": {"type": "icon", "value": {"glyph": "x"}}}}}, None,

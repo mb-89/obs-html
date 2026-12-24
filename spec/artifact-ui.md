@@ -1599,7 +1599,25 @@ Implementation decisions (4 Nov 2026, worker, reversible):
   portrait/landscape page boxes, readable ID/title labels, contained columns and repeated table
   headers require native PDF verification.
 
-  Previous/next arrows still change chapters, not individual sheets.
+  **Short chapters share a page.** Consecutive chapters that together fit one configured paper
+  sheet share it, in reading order and at any depth, in the paged view and in the PDF alike.
+  Each sheet takes chapters until the next one would not fit. A chapter longer than a sheet, one with a
+  wide table, one with a figure the page itself draws (a plot, equations, a decision or a timeline),
+  one that asks for a bless and one whose style classes differ from its neighbour's have a sheet
+  of their own, and the chapter after a long one starts a new sheet too. The rule
+  applies once the page numbers are measured, and a changed global filter measures it again.
+
+  One chapter of a shared sheet is open: the breadcrumb, comments, reviews and search marks are its own.
+  Its neighbours are as live as it is. The first thing a reader does in one, by pointer, key, tap or a
+  text mark, opens that chapter where it stands, with no new layout, and then acts on what it was meant for: a
+  click on a table row's disclosure, a field, its label, a link or a figure's button does there
+  what it does in the open chapter, and the focus stays with it. A finger that scrolls opens nothing. A note that no
+  reader can open shares no sheet.
+  The contents menu and links open each chapter at its own heading on the shared sheet.
+  The continuous view and [[#Screens]] show one chapter at a time.
+
+  Previous/next arrows change chapters, not individual sheets; from a shared sheet they go to
+  the first chapter of the next or previous sheet, and their label says page in place of chapter.
 
   Page numbers are continuous across the filtered artifact, including title, abstract, and
   contents pages; they never restart when changing chapters.

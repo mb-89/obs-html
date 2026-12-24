@@ -1,0 +1,31 @@
+name: The browser's recorded answers
+description: >-
+  Has the answers of the real Chromium in obs-html/test/browser/recordings before the tests (test/browser/record.py):
+  from GitHub's cache what still holds, and records the rest anew. A nightly run records all of it.
+outputs:
+  image:
+    description: The runner's image, whose fonts the answers were taken with
+    value: ${{ steps.image.outputs.of }}
+runs:
+  using: composite
+  steps:
+    # The fonts are the image's, so another image starts anew. Else the newest answers of this branch or of main are
+    # taken, and record.py keeps each whose page, steps, recorder and browser are the same.
+    - id: image
+      shell: bash
+      run: echo "of=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+    - id: cache
+      if: github.event_name != 'schedule'
+      uses: actions/cache/restore@v5
+      with:
+        path: obs-html/test/browser/recordings
+        key: recordings-${{ steps.image.outputs.of }}-${{ hashFiles('obs-html/src/**', 'obs-html/test/**', 'obs-html/spec/**', 'obs-html/pyproject.toml') }}
+        restore-keys: recordings-${{ steps.image.outputs.of }}-
+    - shell: bash
+      working-directory: obs-html
+      run: uv run --upgrade python test/browser/record.py
+    - if: github.event_name != 'schedule' && steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: obs-html/test/browser/recordings
+        key: ${{ steps.cache.outputs.cache-primary-key }}

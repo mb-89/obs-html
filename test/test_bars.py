@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from artifacts import artifact_html
+from browser import door
 from documents import chapter, document, heading, paragraph
 from obs_html.errors import InputError
 from obs_html.bars import discover_bars
@@ -206,60 +207,43 @@ def test_dock_buttons_use_left_right_top_bottom_order() -> None:
     assert positions == sorted(positions)
 
 
-# Resolves once the dock has laid out what opening a bar changed: the bar's own frame callback and the
-# dock's ResizeObserver, which runs in that frame's rendering step, are both done by the next frame.
-DOCK_LAID_OUT = "() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
-
-
-@pytest.mark.hot("bars-dock-desktop")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("edge", ["left", "right", "top", "bottom"])
-def test_native_splitter_anchors_and_neighbor_only_geometry(tmp_path, reader_browser, edge):
-    artifact = tmp_path / "dock.html"
-    artifact.write_text(artifact_html(dock_document()), encoding="utf-8")
-    page = reader_browser.new_page(viewport={"width": 1800, "height": 1200})
+def test_native_splitter_anchors_and_neighbor_only_geometry(fake_page, door_artifact, edge):
+    """The dock's splitter in the state bars-dock-<edge>, whose steps open three bars, drag the first
+    divider 36 px, open a fourth, press a key on the second divider and reset the second and the first:
+    the boxes after each step are Chromium's, recorded there."""
+    name = f"bars-dock-{edge}"
     horizontal = edge in ("top", "bottom")
     axis, size = ("x", "width") if horizontal else ("y", "height")
-    page.goto(artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate("edge => ['toc','filter','search'].forEach(bar => obsArtifact.openBar(bar,edge))", edge)
-    region = page.locator(f"[data-dock-region='{edge}']")
-    dividers = region.locator(":scope > [data-bar-resize]")
-    panes = region.locator(":scope > .dock-bar")
-    page.evaluate(DOCK_LAID_OUT)
-    initial = [pane.bounding_box()[size] for pane in panes.all()]
+    read = f"""() => {{
+        const region = document.querySelector("[data-dock-region='{edge}']");
+        if (!region) return null;
+        const box = (element) => {{ const r = element.getBoundingClientRect(); return {{x: r.x, y: r.y, width: r.width, height: r.height}}; }};
+        return {{dividers: [...region.querySelectorAll(':scope > [data-bar-resize]')].map(box),
+                 panes: [...region.querySelectorAll(':scope > .dock-bar')].map(box)}};
+    }}"""
+    after: list = []
+    door.open_state(fake_page, name, door_artifact(name), door.load_recording(name),
+                    after_step=lambda index: after.append(fake_page.evaluate(read)))
+    opened, dragged, added_bar, keyed_step, local, everything = after[3], after[4], after[5], after[6], after[7], after[8]
+    initial = [pane[size] for pane in opened["panes"]]
     assert max(initial) - min(initial) < 1
-    before = [divider.bounding_box()[axis] for divider in dividers.all()]
-    bounds = dividers.first.bounding_box()
-    x, y = bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2
-    page.mouse.move(x, y)
-    page.mouse.down()
-    page.mouse.move(x + (36 if horizontal else 0), y + (0 if horizontal else 36), steps=3)
-    page.mouse.up()
-    moved = [divider.bounding_box()[axis] for divider in dividers.all()]
+    before = [divider[axis] for divider in opened["dividers"]]
+    moved = [divider[axis] for divider in dragged["dividers"]]
     assert moved[0] - before[0] == pytest.approx(36, abs=1)
     assert moved[1] == pytest.approx(before[1], abs=1)
-    page.evaluate("edge => obsArtifact.openBar('settings',edge)", edge)
-    page.evaluate(DOCK_LAID_OUT)
-    added = [divider.bounding_box()[axis] for divider in dividers.all()]
+    added = [divider[axis] for divider in added_bar["dividers"]]
     assert added[0] == pytest.approx(moved[0], abs=1)
-    tail = [pane.bounding_box()[size] for pane in panes.all()[1:]]
+    tail = [pane[size] for pane in added_bar["panes"][1:]]
     assert max(tail) - min(tail) < 1
-    dividers.nth(1).press("ArrowRight" if horizontal else "ArrowDown")
-    keyed = [divider.bounding_box()[axis] for divider in dividers.all()]
+    keyed = [divider[axis] for divider in keyed_step["dividers"]]
     assert keyed[0] == pytest.approx(added[0], abs=1)
     assert keyed[1] - added[1] == pytest.approx(16, abs=1)
     assert keyed[2] == pytest.approx(added[2], abs=1)
-    dividers.nth(1).dblclick()
-    reset = [divider.bounding_box()[axis] for divider in dividers.all()]
+    reset = [divider[axis] for divider in local["dividers"]]
     assert reset[0] == pytest.approx(keyed[0], abs=1)
-    tail = [pane.bounding_box()[size] for pane in panes.all()[1:]]
+    tail = [pane[size] for pane in local["panes"][1:]]
     assert max(tail) - min(tail) < 1
-    dividers.first.dblclick()
-    all_sizes = [pane.bounding_box()[size] for pane in panes.all()]
+    all_sizes = [pane[size] for pane in everything["panes"]]
     assert max(all_sizes) - min(all_sizes) < 1
-    page.screenshot(path=str(tmp_path / f"dock-{edge}.png"))
-    (tmp_path / f"dock-{edge}.json").write_text(json.dumps({
-        "edge": edge, "initialSizes": initial, "before": before, "pointer": moved,
-        "added": added, "keyboard": keyed, "localReset": reset, "allReset": all_sizes,
-    }, indent=2), encoding="utf-8")

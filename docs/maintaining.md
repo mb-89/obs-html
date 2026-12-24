@@ -17,15 +17,34 @@ checkout as the component `obs-html` of a machine folder of their own. With that
 (`uv run python test/suite.py --setup` in it), the tests run from here and test only the adapter:
 
 ```sh
-git clone --branch <the pinned tag> <obs's address> ../obs
-uv run pytest
+git clone -c core.autocrlf=input --branch <the pinned tag> <obs's address> ../obs
+uv run pytest -n auto --dist loadgroup
 ```
+
+The options run the tests side by side, one worker for each core, and keep a module's tests on one
+worker, so what they share is built once.
 
 Moving the pin is one change of that tag, made with `uv lock`. CI does the same
 (`.github/workflows/test.yml`).
 
 This page and the specification name a note of the core as obs's `<path>` and its section, a
 note of that checkout; no link of theirs leaves this repository (`test/structure/test_links.py`).
+
+## Work on obs-html
+
+A person says "let's continue working on obs-html" to a session of the agent `dispatcher`, started in the
+Claude app. It looks at the issues, starts the sessions that work them, and names what waits for the
+person's yes. Nothing starts before that sentence. Without that yes goes in only what the flow's setting `by_rule` lets
+through: a design that nobody would notice. `flow.yaml` holds the settings that differ from the tool's own.
+
+- The flow's tool is not in this repository: a session and a job take it from se-flow when they start.
+- `.mcp.json` gives the tool to the sessions, and `.claude/agents/` starts the three roles.
+- `.github/workflows/flow-merge.yml` merges an output that has its yes. No merge by the flow starts the
+  release; a push to main does. `flow-runner.yml` and `flow-sweep.yml` work issues on API credits, and only when
+  started; `.flow/setup.json` says `"sign_in": false`, so no session starts them. `flow-gate.yml` checks an issue when it changes.
+
+`se.yaml` holds the settings of `RUNME.cmd`, which starts obs-html. `se.toml` stays beside it
+while the release workflow and the core's component command read it.
 
 ## Release
 
@@ -64,6 +83,17 @@ This repository owns it; se does not regenerate it.
 
 To switch it off, disable it (Actions, clean-branches, the menu's Disable workflow), or delete the
 file.
+
+## Windows
+
+obs-html passes its suite on Windows as on Linux: CI's job `windows` runs it there.
+`.gitattributes` gives every text file LF on both, and CRLF to `*.cmd` and `*.bat`, which Windows'
+command shell needs, but for `RUNME.cmd`, which `sh` reads too. `test/structure/test_windows_parity.py` holds those lines, the committed line
+endings and the file names on either system. The core has no such file for its notes, so the clone command under
+[Core](#core) sets `core.autocrlf=input`, which keeps their LF. A Mermaid drawing's lengths come from
+the build machine's fonts, so the tests compare it without them (`test/browser/door.py`,
+`without_font_measures`). A test compares paths as `pathlib` paths, never as
+text joined with `/`.
 
 ## Adapter
 
@@ -188,20 +218,28 @@ remedy is to move the Base into a `.base` file and embed it.
 
 Reader: whoever writes a test that opens a page.
 
-The browser is an outside thing with one door. One real Chromium serves only the hot tests, which
-check what obs-html expects of the browser and record its answers; every other page test is to run
-on a fake browser that answers from those recordings. The design, which test file goes where and
-the packages that get there, is [test/browser/browser-door.md](../test/browser/browser-door.md).
+The browser is an outside thing with one door. The real Chromium answers once, before the first test of a
+run: `test/browser/record.py` opens each state of `test/browser/expectations.yaml` in it and
+records the answers. Every page test then runs on a fake browser that answers from those recordings. The
+design is [test/browser/browser-door.md](../test/browser/browser-door.md).
 
-- A test that takes a real-browser fixture is a hot test, marked `pytest.mark.hot` with the
-  recordings it visits; `test/structure/test_quality.py` refuses one outside the hot set.
-- Every page fixture leases from the one full Chromium of `test/conftest.py`: the phone and the
-  hidden scrollbars are contexts of it.
-- `uv run pytest` runs no hot test and starts no browser. It fails when a recording is stale, its
-  `artifactDigest` not the one its state's artifact builds to or its `chromium` taken with another
-  Playwright than `uv.lock` pins, naming each stale state with the remedy
-  `uv run pytest -m hot --record`. The digest leaves out obs-html's version, so a version bump
-  alone stales nothing.
-- CI's job `hot` records every state anew on a landing whose recordings, expectations or `uv.lock`
-  changed, and nightly against main, and fails naming each expectation whose answer is not the
-  committed one (`test/browser/answers_changed.py`, which tolerates 2 px of jitter).
+- The recordings are no source: Git ignores `test/browser/recordings`, and a run makes what is missing. On
+  4 cores that takes some 4 minutes the first time, less where only some pages carry a change, and seconds where
+  only tests changed. CI keeps them in GitHub's cache
+  (`.github/actions/browser-answers`); its nightly run and a new runner image record all of them.
+- A run of the whole suite records every state whose recording is missing or stale. A run of named tests
+  records only the missing ones, so it can read answers from before your change; `uv run python
+  test/browser/record.py` makes them current.
+- CI's job `moved` shows what a change moves in the browser: the summary of its run lists each answer that differs
+  from main's of the last green night, and names that commit and its runner image. Look there after each change of the page, for no test fails on a changed look alone. By hand, copy the
+  folder of the recordings before the change, record again and run `uv run python test/browser/answers_changed.py <the copy>`.
+- No test starts a browser but the contract test, `test/test_browser_contract.py`
+  (`test/conftest.py`, `refuse_browser_start`). CI's job `hot` runs it (`uv run pytest -m hot`) on a landing
+  that changes `test/browser` or `pyproject.toml`, and nightly against main: it opens every state in Chromium
+  again and names each answer that is not the recorded one.
+
+Dependency locks (`se.lock` and `uv.lock`) are ignored local caches, not source files. CI resolves
+Python dependencies afresh, excluding third-party releases less than seven days old. Playwright
+remains pinned exactly in `pyproject.toml`: moving it has the next run record every state again.
+The suite's setup command honors `OBS_CORE_ROOT`, just as its tests do, so an isolated pinned core
+checkout is used for both setup and validation.

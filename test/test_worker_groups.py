@@ -6,9 +6,5 @@ Reader: whoever changes how this adapter's tests are spread over the suite's wor
 
 
 def test_this_module_runs_in_its_own_modules_group(request) -> None:
-    """xdist names a test's group after its id ("…::test@group") when it collects; the module's
-    group must be on the test by then. In a run without loadgroup workers the id has no group."""
-    distributed = bool(request.config.getoption("loadgroup", False))
-    nodeid, _, group = request.node.nodeid.partition("@")
-
-    assert group == (nodeid.split("::")[0] if distributed else "")
+    """test/conftest.py marks each test with its group as it collects, which xdist then deals by."""
+    assert request.node.get_closest_marker("xdist_group").args == (request.node.nodeid.split("::")[0],)

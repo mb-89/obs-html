@@ -942,6 +942,10 @@ math {
     font-size: 24pt;
 }
 
+.shared-chapter + .shared-chapter {
+    margin-block-start: 2.5em;
+}
+
 .paper-content h2 {
     font-size: 18pt;
 }

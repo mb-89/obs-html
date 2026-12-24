@@ -1,15 +1,16 @@
-"""The core's comment and block-id functions, for the adapter's tests, each run in a process of its own.
+"""The core's comment and block-id functions, through the tests' in-process command-line door.
 
 Reader: a test of this adapter that checks its output against what the core decides.
 
-The adapter imports no module of the core (test/test_adapter_manifest.py); these calls cross the
-same boundary the adapter does, a process, so a test holds the adapter to the core's own resolver,
-schema check and build instead of a copy of them.
+The adapter imports no module of the core (test/test_adapter_manifest.py); the command-line fake
+runs these calls against the installed core without starting a process per assertion, so a test
+holds the adapter to the core's own resolver, schema check and build instead of a copy of them.
 """
 import json
-import subprocess
 import sys
 from pathlib import Path
+
+import command_line
 
 _CALL = """
 import json, sys
@@ -38,8 +39,8 @@ json.dump(result, sys.stdout)
 
 
 def _call(**request) -> object:
-    done = subprocess.run([sys.executable, "-c", _CALL], input=json.dumps(request), capture_output=True,
-                          text=True, encoding="utf-8")
+    done = command_line.run([sys.executable, "-c", _CALL], input=json.dumps(request), capture_output=True,
+                            text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
 

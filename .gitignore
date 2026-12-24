@@ -12,3 +12,8 @@ spec/design_output/
 /src/obs_html/vendor/maths/
 # The adapter's specification, copied into the package by its build (hatch_build.py)
 /src/obs_html/spec/
+# What a run of the tests makes and can make again is no source (AGENTS.md, Browser tests): the answers it
+# records from Chromium (test/browser/record.py), and reports, traces, pictures and films of a run
+/test/browser/recordings/
+test-results/
+playwright-report/
