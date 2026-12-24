@@ -5,6 +5,7 @@ name: test
 on:
   push:
   pull_request:
+  workflow_dispatch: # the flow starts it before a merge
   # Nightly: the hot tests against main, so a drift of the installed browser shows before a landing
   # meets it (test/browser/browser-door.md, When hot tests run).
   schedule:
