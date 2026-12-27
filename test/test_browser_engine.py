@@ -73,6 +73,7 @@ def test_a_missing_headless_shell_names_the_revision_the_folder_and_the_remedy(t
 
 def test_the_missing_pinned_browsers_are_installed_at_once_and_present_ones_are_not(tmp_path: Path,
                                                                                    monkeypatch) -> None:
+    monkeypatch.delenv(BROWSER_REVISION, raising=False)
     monkeypatch.setattr("conftest.pinned_revision", lambda _name: "1248")
     install(tmp_path, 1243)
     install(tmp_path, 1248, "chromium")
@@ -89,7 +90,21 @@ def test_the_missing_pinned_browsers_are_installed_at_once_and_present_ones_are_
     assert len(calls) == 1
 
 
+def test_a_named_other_revision_is_used_as_it_is_and_nothing_is_installed(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv(BROWSER_REVISION, "1243")
+    install(tmp_path, 1243)
+
+    def run(command, **_options):
+        raise AssertionError(f"{command} started")
+
+    with pytest.raises(BrowserEngineError):
+        install_pinned_browsers(tmp_path, run)
+    install(tmp_path, 1243, "chromium")
+    assert install_pinned_browsers(tmp_path, run) == []
+
+
 def test_a_failed_install_names_the_command_and_its_output(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv(BROWSER_REVISION, raising=False)
     monkeypatch.setattr("conftest.pinned_revision", lambda _name: "1248")
 
     def run(command, **_options):

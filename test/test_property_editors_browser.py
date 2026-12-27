@@ -139,3 +139,21 @@ def test_the_runtime_commits_only_the_fields_the_notes_editors_declare(tmp_path,
     assert page.evaluate("obsArtifact.commitProperty('one', 'explanation', '')") is True
     assert page.evaluate(f"({frontmatter})('one')") == {**fields, "status": "finding", "explanation": ""}
     assert errors == []
+
+
+def test_a_field_with_the_focus_shows_a_new_value_until_the_reader_types(tmp_path, fake_page) -> None:
+    """A value written elsewhere shows in a field that has the focus alone; what a reader types stays."""
+    page = fake_page
+    page.goto(_artifact(tmp_path / "artifact.html").as_uri() + "#one")
+    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
+    page.evaluate("obsPages.setPaged(false); obsArtifact.activateChapter('one')")
+    editor = page.locator("[data-active-chapter] [data-property-editor]")
+    editor.focus()
+    page.evaluate("obsArtifact.commitProperty('one', 'explanation', 'New')")
+    expect(editor).to_have_value("New")
+    page.evaluate("document.activeElement.value = 'New and typed'")
+    page.evaluate("obsArtifact.commitProperty('one', 'explanation', 'Newer')")
+    expect(editor).to_have_value("New and typed")
+    page.evaluate("document.activeElement.value = 'New'")
+    page.evaluate("document.activeElement.blur()")
+    expect(editor).to_have_value("Newer")

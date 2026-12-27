@@ -25,9 +25,11 @@ import style_component
 from browser import door
 from obs_html import git_door
 
-# The git door's fake answers every test's git query in-process; only test/test_git_door.py, its
-# contract, runs the real git (SE's guidance note tests-spawn-no-processes).
+# The git door's fake answers every test's git query in-process, obs-html's and the core's source
+# archive's; only test/test_git_door.py, its contract, runs the real git (SE's guidance note
+# tests-spawn-no-processes).
 git_door.output = git_fake.output
+command_line.answer_core_git(git_fake.run)
 
 network_guard.install()
 library_fakes.install()
@@ -103,12 +105,6 @@ def pytest_addoption(parser, pluginmanager):
         spawn_guard.register(pluginmanager)
     else:
         parser.addini("spawn_guard", "the spawn guard's level, read once SE is installed (SE_ROOT)")
-    parser.addoption("--record", action="store_true", default=False,
-                     help="the hot tests that record write the browser door's recordings, "
-                          "test/browser/recordings/<state>.yaml (test/browser/browser-door.md, Recording and replay); "
-                          "run as `uv run pytest -m hot --record`")
-
-
 @pytest.fixture(autouse=True)
 def _command_line_in_process():
     """The command-line door's fake (test/command_line.py) for every test: the core's adapter call
@@ -117,43 +113,51 @@ def _command_line_in_process():
         yield
 
 
-@pytest.fixture
-def recording(request) -> bool:
-    """Whether this run records the browser door's states (``--record``); a hot test that records
-    skips without it, so a run without it starts no browser for one (browser-door.md, When hot tests run)."""
-    if not request.config.getoption("--record"):
-        pytest.skip(f"records the browser door's states only with --record: run `{door.REMEDY}`")
-    return True
-
 
 # The xdist group of the hot tests: one worker, and so one Chromium, runs them all.
 HOT_GROUP = "hot"
-# Why a run without ``-m hot`` or --record skips the hot tests (browser-door.md, When hot tests run).
-HOT_SKIP = ("a hot test runs only when a recording is stale, when the browser changes, and nightly: "
+# Why a run without ``-m hot`` skips the hot tests (browser-door.md, When hot tests run).
+HOT_SKIP = ("a hot test runs only when the browser or its door changes, and nightly: "
             f"`{door.REMEDY}` records, `uv run pytest -m hot` checks (test/browser/browser-door.md, When hot tests run)")
 NOT_HOT = re.compile(r"\bnot\s+hot\b")
 
 
-def hot_runs(markexpr: str, record: bool) -> bool:
-    """Whether a run with the marker expression ``markexpr`` runs the hot tests: under --record, or
-    where the expression asks for them (``-m hot``). Every other run, a landing's among them,
-    starts no browser."""
-    return record or (re.search(r"\bhot\b", markexpr) is not None and NOT_HOT.search(markexpr) is None)
+def hot_runs(markexpr: str) -> bool:
+    """Whether a run with the marker expression ``markexpr`` runs the hot tests, the browser door's
+    contract test: where the expression asks for them (``-m hot``). Every other run, a landing's
+    among them, starts no browser."""
+    return re.search(r"\bhot\b", markexpr) is not None and NOT_HOT.search(markexpr) is None
+
+
+def install_test_packages() -> None:
+    """This repository's Node test package where it is missing or stale, as the core's suite installs
+    its own (test/suite.py, install_node_packages), and the browsers the installed Playwright pins
+    where they are missing (install_pinned_browsers), by one process at a time."""
+    with FileLock(Path(tempfile.gettempdir()) / "obs-html-node-setup.lock"):
+        suite.install_node_packages([NODE_PACKAGE])
+        install_pinned_browsers(suite.playwright_browsers())
+
+
+def record_states(whole: bool) -> None:
+    """Have test/browser/record.py record what the run needs, in a process of its own: a run of the whole
+    suite every state whose recording is missing or stale, a run of named tests only the missing ones."""
+    ran = subprocess.run([sys.executable, str(NODE_PACKAGE / "record.py"), *([] if whole else ["--missing"])],
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    if ran.returncode:
+        pytest.exit(f"test/browser/record.py could not record the browser's answers:\n{ran.stdout}{ran.stderr}", returncode=1)
 
 
 def pytest_sessionstart(session):
-    """A run installs this repository's Node test package where it is missing or stale, as the
-    core's suite installs its own (test/suite.py, install_node_packages), and the browsers the
-    installed Playwright pins where they are missing (install_pinned_browsers); the JUnit report, where the
-    run writes one, names the worker count (test/suite.py)."""
+    """A run installs what its tests need (install_test_packages); the JUnit report, where the run
+    writes one, names the worker count (test/suite.py). Before the first test and before a worker starts it
+    also has the browser's answers recorded that the fake browser gives (record_states)."""
     if not hasattr(session.config, "workerinput"):
-        lock = Path(tempfile.gettempdir()) / "obs-html-node-setup.lock"
         try:
-            with FileLock(lock):
-                suite.install_node_packages([NODE_PACKAGE])
-                install_pinned_browsers(suite.playwright_browsers())
+            install_test_packages()
         except (suite.InstallError, BrowserEngineError) as error:
             pytest.exit(str(error), returncode=1)
+        if not session.config.option.collectonly:
+            record_states(whole=session.config.args_source is not pytest.Config.ArgsSource.ARGS)
     suite.record_workers(session.config)
 
 
@@ -333,21 +337,13 @@ def pytest_collection_modifyitems(config, items):
     heaviest_first). It runs before
     xdist's own hook, which reads the groups as it collects."""
     bounds.mark(items)
-    record = config.getoption("--record")
-    runs = hot_runs(config.getoption("markexpr") or "", record)
+    runs = hot_runs(config.getoption("markexpr") or "")
     for item in items:
-        if not record and "recording" in getattr(item, "fixturenames", ()):
-            item.add_marker(pytest.mark.skip(
-                reason=f"records the browser door's states only with --record: run `{door.REMEDY}`"))
         if item.get_closest_marker("hot") is None:
             continue
         if not runs:
             item.add_marker(pytest.mark.skip(reason=HOT_SKIP))
         else:
-            if record and item.get_closest_marker("hot").kwargs.get("own_browser"):
-                item.add_marker(pytest.mark.skip(
-                    reason="its browser is its own, the subject of its test; the one Chromium of --record holds the "
-                           "hot tests that record (test/browser/browser-door.md, When hot tests run)"))
             # The hot tests share one xdist group, so one worker holds the one Chromium (HOT_GROUP);
             # prepended, so it is the closest group mark.
             item.add_marker(pytest.mark.xdist_group(HOT_GROUP), append=False)
@@ -447,7 +443,12 @@ def full_chromium(browsers: Path, revision: str | None = None) -> str:
 
 def install_pinned_browsers(browsers: Path, run=subprocess.run) -> list[str]:
     """Install each pinned browser (PINNED_BROWSERS) that ``browsers`` lacks, with one Playwright
-    install, beside any other revision there; the names it installed."""
+    install, beside any other revision there; the names it installed. Where BROWSER_REVISION names
+    another revision to run on, it installs nothing and fails where that one is missing."""
+    if chosen := os.environ.get(BROWSER_REVISION):
+        for name in PINNED_BROWSERS:
+            pinned_browser(browsers, name, chosen)
+        return []
     missing = []
     for name in PINNED_BROWSERS:
         try:
@@ -533,6 +534,9 @@ RELEASE_TIMEOUT_MS = 2_000
 
 class PagePool:
     """The test process's open pages, each in a browser context of its own, leased to one test at a time.
+
+    Only the browser door's contract test and the PDF path's browser use a pool now; most of what follows
+    served the many real-browser tests before, and can be cut down to those two.
 
     The pool launches its browser itself (``launch``). Where that browser has died, the pool forgets
     its pages and launches a fresh one for the next lease; a browser that dies while a test holds
@@ -855,17 +859,17 @@ def hide_scrollbars(page) -> None:
 
 # The pools whose pages are contexts of another pool's browser: pool -> (its engine, the pool whose
 # browser it shares, its pages' context, what each of its pages sets). The phone is a context of
-# the one full Chromium, and so are scrollbars that take no room under --record.
+# the one full Chromium, and so are scrollbars that take no room.
 SHARED_POOLS = {
     # Full Chromium whose pages are phones: the browser door records a phone's state there
-    # (test/test_door_recordings_browser.py), and the hot tests' phones lease it under --record.
+    # (test/browser/record.py), and the contract test's phones lease it.
     "full_phone_pool": (f"{FULL_CHROMIUM_ENGINE} (phone)", "full_page_pool", PHONE_CONTEXT, None),
     # Full Chromium whose pages are phones drawn at device scale 1: the chapter sweep's phone
     # (test/chapter_sweep.py, PHONE_SCALE), which looks for a page that stops answering, not at pixels.
     "sweep_phone_pool": (f"{FULL_CHROMIUM_ENGINE} (phone at scale 1)", "full_page_pool",
                          {**PHONE_CONTEXT, "device_scale_factor": 1}, None),
     # Full Chromium whose scrollbars take no room, for the hot tests of the overlay-scrollbar pool
-    # under --record.
+    # in the contract test.
     "full_overlay_scrollbar_pool": (f"{FULL_CHROMIUM_ENGINE} (hidden scrollbars)", "full_page_pool", None,
                                     hide_scrollbars),
 }
@@ -982,12 +986,45 @@ class PoolChromium:
         return BrowserLease(self._pool)
 
 
-@pytest.fixture(scope="session")
-def pdf_browser(full_page_pool):
-    """The PDF path's browser for the rest of the test process: a lease on the full-Chromium pool (PoolChromium)."""
+@pytest.fixture
+def chromium_pdf_browser(full_page_pool):
+    """The PDF path's real browser, for the browser door's contract test alone: a lease on the
+    full-Chromium pool (PoolChromium)."""
     from obs_html import pdf
 
     chromium = types.SimpleNamespace(chromium=PoolChromium(full_page_pool))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(pdf, "sync_playwright", lambda: contextlib.nullcontext(chromium))
+        yield
+
+
+class FakeChromium:
+    """``chromium`` of the PDF path's Playwright on the fake browser: its launch gives a browser whose
+    pages are fake pages, whose ``pdf`` test/browser/fake_pdf.py writes (browser-door.md, The fake
+    browser: printing). It starts no Chromium."""
+
+    def launch(self, executable_path: str | None = None):
+        pages = []
+
+        def new_page(**_):
+            page = FAKE_BROWSER.new_page()
+            FAKE_PAGES.append(page)
+            pages.append(page)
+            return page
+
+        def close():
+            for page in pages:
+                page.close()
+
+        return types.SimpleNamespace(new_page=new_page, close=close)
+
+
+@pytest.fixture
+def pdf_browser():
+    """The PDF path's browser for one test: the fake browser (FakeChromium)."""
+    from obs_html import pdf
+
+    chromium = types.SimpleNamespace(chromium=FakeChromium())
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(pdf, "sync_playwright", lambda: contextlib.nullcontext(chromium))
         yield
@@ -1128,6 +1165,26 @@ def fake_page(fake_browser):
         yield page
     finally:
         page.close()
+
+
+@pytest.fixture
+def fake_pages():
+    """What gives a test as many fake pages as it opens, each ``fake_pages(viewport=size)`` a new page
+    of the fake browser, all closed at its end: a test that opens a fresh page after closing one, as
+    the chapter sweep does after a page locks. It starts no Chromium."""
+    opened = []
+
+    def new_page(viewport: dict | None = None):
+        page = FAKE_BROWSER.new_page(viewport=viewport)
+        FAKE_PAGES.append(page)
+        opened.append(page)
+        return page
+
+    try:
+        yield new_page
+    finally:
+        for page in opened:
+            page.close()
 
 
 def fake_defaults(report) -> None:

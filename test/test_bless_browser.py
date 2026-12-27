@@ -11,8 +11,11 @@ to the real obs-html serve (test/serving.py); the answers it writes build the an
 shows each verdict read-only.
 
 The logic tests run on the fake browser (test/browser/browser-door.md) from the recorded states
-bless-deck-desktop, bless-deck-phone and bless-plain-phone (test/browser/expectations.yaml); the
-band's and the pill's fits, the screens on a phone and their print stay hot in the real browser.
+bless-deck-desktop, bless-deck-phone and bless-plain-phone (test/browser/expectations.yaml). The
+band's fits read Chromium's boxes on the fake, from states whose steps take the reader's actions:
+bless-band-phone, bless-notices-phone-360 and -390, bless-pill-text-desktop, bless-screens-phone-360
+and -390, bless-nested-phone and bless-pill-<width>; the pill's font size, which bless.css computes
+from container query units, is the fake's cascade at the band's recorded box.
 """
 import json
 import re
@@ -97,17 +100,6 @@ def deck(built) -> Path:
     return built / "deck.html"
 
 
-def _open(reader_browser, url: str, viewport: dict | None = None, chapter: str = "record"):
-    page = reader_browser.new_page(viewport=viewport)
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("dialog", lambda dialog: errors.append(f"dialog: {dialog.message}"))
-    page.goto(f"{url}#{chapter}")
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate("obsPages.setPaged(false)")
-    return page, errors
-
-
 def _opened(fake_page, door_artifact, state: str, url: str | None = None, paged: bool | None = False,
             through: int | None = None):
     """The fake page with the state opened from its recording (``url`` in place of its artifact's
@@ -120,6 +112,17 @@ def _opened(fake_page, door_artifact, state: str, url: str | None = None, paged:
     if paged is not None:
         fake_page.evaluate(f"obsPages.setPaged({str(paged).lower()})")
     return fake_page, errors
+
+
+def _checked(fake_page, door_artifact, state: str, checks: dict) -> list[str]:
+    """Open the state on the fake from its recording and, after each step whose index ``checks``
+    holds, run its check on the page; returns the page errors and dialogs it collected."""
+    errors: list[str] = []
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    fake_page.on("dialog", lambda dialog: errors.append(f"dialog: {dialog.message}"))
+    door.open_state(fake_page, state, door_artifact(state), door.load_recording(state),
+                    after_step=lambda index: checks[index](fake_page) if index in checks else None)
+    return errors
 
 
 def _active(page) -> str:
@@ -171,62 +174,63 @@ SWIPE = """([selector, across]) => {
 """A touch swipe of ``across`` pixels from the middle of the first ``selector``: its pointer and its touch events."""
 
 
-@pytest.mark.hot("bless-deck-phone", "bless-deck-desktop")
-@pytest.mark.browser
-def test_the_pill_and_keys_show_only_on_asking_chapters_and_the_page_fits_a_phone(deck, reader_browser) -> None:
-    from playwright.sync_api import expect
+@pytest.mark.dom
+def test_the_pill_and_keys_show_only_on_asking_chapters_and_the_page_fits_a_phone(door_artifact, fake_page) -> None:
+    """The state bless-band-phone: the deck on its first bless chapter at 390 px, the pages view off
+    (step 2), then screens on Home (steps 3 to 5)."""
+    def asking(page) -> None:
+        expect(page.locator("[data-bless-pill]")).to_have_text("Bless pending")
+        assert page.locator("[data-bless-key]:visible").evaluate_all(
+            "keys => keys.map(key => key.getAttribute('aria-label'))") == ["Bless", "Decline", "Ask", "Pick"]
+        expect(page.locator("[data-bless-send]")).to_have_text("Send 0/2")
+        expect(page.locator("[data-bless-send]")).to_be_disabled()
+        _fits(page)
 
-    page, errors = _open(reader_browser, deck.as_uri(), PHONE)
-    expect(page.locator("[data-bless-pill]")).to_have_text("Bless pending")
-    assert page.locator("[data-bless-key]:visible").evaluate_all(
-        "keys => keys.map(key => key.getAttribute('aria-label'))") == ["Bless", "Decline", "Ask", "Pick"]
-    expect(page.locator("[data-bless-send]")).to_have_text("Send 0/2")
-    expect(page.locator("[data-bless-send]")).to_be_disabled()
-    _fits(page)
+    def home(page) -> None:  # Screens have no Home.
+        expect(page.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "home")
+        expect(page.locator("[data-bless-pill]")).to_be_hidden()
+        expect(page.locator("[data-bless-key]:visible")).to_have_count(0)
+        expect(page.locator("[data-bless-send]")).to_be_visible()
+        _fits(page)
 
-    page.evaluate("obsPages.setPaged(true); obsArtifact.activateChapter('home')")  # Screens have no Home.
-    expect(page.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "home")
-    expect(page.locator("[data-bless-pill]")).to_be_hidden()
-    expect(page.locator("[data-bless-key]:visible")).to_have_count(0)
-    expect(page.locator("[data-bless-send]")).to_be_visible()
-    _fits(page)
-    assert errors == []
+    assert _checked(fake_page, door_artifact, "bless-band-phone", {2: asking, 5: home}) == []
 
 
-@pytest.mark.hot("bless-deck-phone")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", [360, 390])
-def test_the_band_holds_every_key_in_one_row_at_phone_width_with_the_notices_shown(deck, reader_browser,
+def test_the_band_holds_every_key_in_one_row_at_phone_width_with_the_notices_shown(door_artifact, fake_page,
                                                                                    width: int) -> None:
-    """The band of a chapter with a decision figure, all three notice icons shown, as in a real deck."""
-    page, errors = _open(reader_browser, deck.as_uri(), {"width": width, "height": 800})
-    page.evaluate("""() => obsNotices.severities.forEach(severity =>
-        obsNotices.post({id: severity, severity, title: severity}))""")
-    names = [item["name"] for item in _fits(page)]
-    assert names == ["Home", "Choose chapter", PENDING, "Bless", "Decline", "Ask", "Pick", "Comment",
-                     "Send 0 of 2 verdicts",
-                     "Errors: 1 notice", "Warnings: 1 notice", "Information: 1 notice", "Open bars menu"]
-    # Short of space, the breadcrumb has shrunk and the pill is a square of the band's size showing
-    # only its state colour, its label its tooltip and accessible name.
-    pill = page.locator("[data-bless-pill]")
-    assert pill.get_attribute("title") == PENDING
-    box, menu = pill.bounding_box(), page.locator("[data-menu-button]").bounding_box()
-    assert (round(box["width"]), round(box["height"])) == (round(menu["width"]), round(menu["height"]))
-    assert pill.evaluate("node => parseFloat(getComputedStyle(node).fontSize)") == 0
-    assert errors == []
+    """The band of a chapter with a decision figure, all three notice icons shown, as in a real deck.
+    The state bless-notices-phone-<width>: the deck's first bless chapter, the pages view off (step 2)
+    and a notice of each severity posted (step 3)."""
+    def shown(page) -> None:
+        names = [item["name"] for item in _fits(page)]
+        assert names == ["Home", "Choose chapter", PENDING, "Bless", "Decline", "Ask", "Pick", "Comment",
+                         "Send 0 of 2 verdicts",
+                         "Errors: 1 notice", "Warnings: 1 notice", "Information: 1 notice", "Open bars menu"]
+        # Short of space, the breadcrumb has shrunk and the pill is a square of the band's size showing
+        # only its state colour, its label its tooltip and accessible name.
+        pill = page.locator("[data-bless-pill]")
+        assert pill.get_attribute("title") == PENDING
+        box, menu = pill.bounding_box(), page.locator("[data-menu-button]").bounding_box()
+        assert (round(box["width"]), round(box["height"])) == (round(menu["width"]), round(menu["height"]))
+        assert pill.evaluate("node => parseFloat(getComputedStyle(node).fontSize)") == 0
+
+    assert _checked(fake_page, door_artifact, f"bless-notices-phone-{width}", {3: shown}) == []
 
 
-@pytest.mark.hot("bless-deck-desktop")
-@pytest.mark.browser
-def test_the_pill_keeps_its_text_while_the_band_has_room(deck, reader_browser) -> None:
-    """The breadcrumb shrinks first: on a wide band the pill shows its label."""
-    page, errors = _open(reader_browser, deck.as_uri(), {"width": 1100, "height": 800})
-    pill = page.locator("[data-bless-pill]")
-    assert pill.evaluate(
-        "node => node.scrollWidth <= node.clientWidth && parseFloat(getComputedStyle(node).fontSize) > 0")
-    assert pill.bounding_box()["width"] > page.locator("[data-menu-button]").bounding_box()["width"] * 1.5
-    _fits(page)
-    assert errors == []
+@pytest.mark.dom
+def test_the_pill_keeps_its_text_while_the_band_has_room(door_artifact, fake_page) -> None:
+    """The breadcrumb shrinks first: on a wide band the pill shows its label. The state
+    bless-pill-text-desktop: the deck's first bless chapter at 1100 px, the pages view off (step 2)."""
+    def wide(page) -> None:
+        pill = page.locator("[data-bless-pill]")
+        assert pill.evaluate(
+            "node => node.scrollWidth <= node.clientWidth && parseFloat(getComputedStyle(node).fontSize) > 0")
+        assert pill.bounding_box()["width"] > page.locator("[data-menu-button]").bounding_box()["width"] * 1.5
+        _fits(page)
+
+    assert _checked(fake_page, door_artifact, "bless-pill-text-desktop", {2: wide}) == []
 
 
 @pytest.mark.dom
@@ -377,56 +381,51 @@ PAGE_FRAME = """() => [...document.querySelectorAll(
     .filter(node => node.checkVisibility()).length"""
 
 
-@pytest.mark.hot("bless-deck-phone")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", [360, 390])
-def test_the_deck_opens_in_screens_on_a_phone_that_fit_and_walk_by_swipe_and_keys(deck, phone_browser,
+def test_the_deck_opens_in_screens_on_a_phone_that_fit_and_walk_by_swipe_and_keys(door_artifact, fake_page,
                                                                                   width: int) -> None:
     """artifact-ui.md, Screens: no sideways scroll, no page frame, the band's title and no counter, and the
     band fits (Reading shell, the top band); swipe and the keys walk, the arrows are hidden on touch, and
-    the walk has no Home."""
-    from playwright.sync_api import expect
+    the walk has no Home. The state bless-screens-phone-<width>: the deck on its first bless chapter,
+    then swiped to the next (step 2) and back (step 3)."""
+    def opened(page) -> None:
+        assert page.evaluate("[matchMedia('(pointer: coarse)').matches, innerWidth]") == [True, width]
+        assert page.evaluate("document.documentElement.className.split(' ').filter(name => name.endsWith('-mode'))") \
+            == ["screens-mode"]
+        # No chapter counter: the band shows no "1 / 2", as a document shows none.
+        expect(page.locator(".screens-position, [data-screens-position]")).to_have_count(0)
+        assert not re.search(r"\d+ / \d+", page.locator("[data-top-band]").inner_text())
+        expect(page.locator("[data-screens-title]")).to_have_attribute("title", "Bless verdicts, two decisions")
+        assert page.evaluate(PAGE_FRAME) == 0
+        assert not any(re.fullmatch(r"Chapter \d+ of \d+", item["name"]) for item in _fits(page))
+        # The chapter takes the reader's width; on touch the arrows are hidden.
+        body = page.locator("[data-chapter-body]").bounding_box()
+        assert body["width"] >= width - 2 * 32
+        expect(page.locator("[data-step]")).to_have_count(2)
+        assert page.locator("[data-step]").evaluate_all("steps => steps.filter(step => step.getClientRects().length)") == []
 
-    page = phone_browser.new_page(viewport={"width": width, "height": 780})
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(f"{deck.as_uri()}#record")
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    assert page.evaluate("[matchMedia('(pointer: coarse)').matches, innerWidth]") == [True, width]
-    assert page.evaluate("document.documentElement.className.split(' ').filter(name => name.endsWith('-mode'))") \
-        == ["screens-mode"]
-    # No chapter counter: the band shows no "1 / 2", as a document shows none.
-    expect(page.locator(".screens-position, [data-screens-position]")).to_have_count(0)
-    assert not re.search(r"\d+ / \d+", page.locator("[data-top-band]").inner_text())
-    expect(page.locator("[data-screens-title]")).to_have_attribute("title", "Bless verdicts, two decisions")
-    assert page.evaluate(PAGE_FRAME) == 0
-    assert not any(re.fullmatch(r"Chapter \d+ of \d+", item["name"]) for item in _fits(page))
-    # The chapter takes the reader's width; on touch the arrows are hidden.
-    body = page.locator("[data-chapter-body]").bounding_box()
-    assert body["width"] >= width - 2 * 32
-    expect(page.locator("[data-step]")).to_have_count(2)
-    assert page.locator("[data-step]").evaluate_all("steps => steps.filter(step => step.getClientRects().length)") == []
+    def swiped(page) -> None:
+        expect(page.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "swipe")
+        _fits(page)
 
-    page.evaluate(SWIPE, ["[data-chapter-body] h1", -120])
-    expect(page.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "swipe")
-    _fits(page)
-    page.evaluate(SWIPE, ["[data-chapter-body] h1", 120])
-    expect(page.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "record")
-    page.evaluate("obsArtifact.whenChapterReady()")
-    page.keyboard.press("ArrowLeft")  # The walk has no Home: chapter 1 is its first screen.
-    page.evaluate("obsArtifact.whenChapterReady()")
-    assert _active(page) == "record"
-    assert page.evaluate(PAGE_FRAME) == 0
-    _fits(page)
-    assert errors == []
+    def back(page) -> None:
+        expect(page.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "record")
+        page.evaluate("obsArtifact.whenChapterReady()")
+        page.keyboard.press("ArrowLeft")  # The walk has no Home: chapter 1 is its first screen.
+        page.evaluate("obsArtifact.whenChapterReady()")
+        assert _active(page) == "record"
+        assert page.evaluate(PAGE_FRAME) == 0
+        _fits(page)
+
+    assert _checked(fake_page, door_artifact, f"bless-screens-phone-{width}", {1: opened, 2: swiped, 3: back}) == []
 
 
-@pytest.mark.hot("bless-deck-phone")
-@pytest.mark.browser
-def test_printing_from_screens_prints_each_screen_from_a_new_page_without_a_page_frame(deck, reader_browser) -> None:
+@pytest.mark.dom
+def test_printing_from_screens_prints_each_screen_from_a_new_page_without_a_page_frame(door_artifact, fake_page) -> None:
     """artifact-ui.md, Screens: the print projection holds Home without its cover, then each chapter
     from a new sheet, with no front pages, running header, footer or page number."""
-    page, errors = _open(reader_browser, deck.as_uri(), PHONE)
+    page, errors = _opened(fake_page, door_artifact, PHONE_STATE)
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     sheets = page.evaluate("""() => [...document.querySelectorAll('.print-book > .paper-sheet')].map(sheet => ({
         chapter: sheet.dataset.pageChapter, id: sheet.id,
@@ -453,29 +452,29 @@ def _nested_deck() -> str:
     return artifact_html(source)
 
 
-@pytest.mark.hot("bless-deck-phone")
-@pytest.mark.browser
-def test_the_band_of_a_nested_bless_chapter_fits_at_360_px(phone_browser, tmp_path: Path) -> None:
-    """Both breadcrumb choosers, the pill and every key in one row, none under another."""
-    from playwright.sync_api import expect
+def nested_deck_html() -> str:
+    """The nested deck: the artifact of the state bless-nested-phone (test/browser/expectations.yaml)."""
+    return _nested_deck()
 
-    (tmp_path / "nested.html").write_text(_nested_deck(), encoding="utf-8")
-    page = phone_browser.new_page(viewport={"width": 360, "height": 780})
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(f"{(tmp_path / 'nested.html').as_uri()}#child")
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    expect(page.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "child")
-    names = [item["name"] for item in _fits(page)]
-    assert names == ["Home", "Choose chapter", "Choose subchapter", PENDING,
-                     "Bless", "Decline", "Ask", "Pick", "Comment",
-                     "Send 0 of 2 verdicts", "Open bars menu"]
-    # A pick names its option by the figure's short name; the band still fits.
-    page.locator('[data-bless-key="pick"]').click()
-    page.locator("[data-bless-pick]:not([data-bless-pick$=':none'])").last.click()
-    assert re.fullmatch(r"Picked [A-Z] · \S.* · needs a comment", page.locator("[data-bless-pill]").get_attribute("title"))
-    _fits(page)
-    assert errors == []
+
+@pytest.mark.dom
+def test_the_band_of_a_nested_bless_chapter_fits_at_360_px(door_artifact, fake_page) -> None:
+    """Both breadcrumb choosers, the pill and every key in one row, none under another. The state
+    bless-nested-phone: the nested deck's child chapter at 360 px, then Pick (step 2) and its last
+    option picked (step 3)."""
+    def opened(page) -> None:
+        expect(page.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "child")
+        names = [item["name"] for item in _fits(page)]
+        assert names == ["Home", "Choose chapter", "Choose subchapter", PENDING,
+                         "Bless", "Decline", "Ask", "Pick", "Comment",
+                         "Send 0 of 2 verdicts", "Open bars menu"]
+
+    def picked(page) -> None:  # A pick names its option by the figure's short name; the band still fits.
+        assert re.fullmatch(r"Picked [A-Z] · \S.* · needs a comment",
+                            page.locator("[data-bless-pill]").get_attribute("title"))
+        _fits(page)
+
+    assert _checked(fake_page, door_artifact, "bless-nested-phone", {1: opened, 3: picked}) == []
 
 
 # What the pill shows: its parts on its one visible line (bless.css, the pill), and its label.
@@ -487,24 +486,19 @@ PILL = """() => { const pill = document.querySelector('[data-bless-pill]'), box 
 SHORT = "Picked C · Answers file alone"
 
 
-@pytest.mark.hot("bless-deck-phone")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize(("width", "shown"), [(360, ""), (390, ""), (520, "Picked C"), (660, SHORT), (1100, SHORT)])
-def test_the_pill_names_the_pick_by_its_short_name_where_the_band_has_room(deck, phone_browser, width: int,
+def test_the_pill_names_the_pick_by_its_short_name_where_the_band_has_room(door_artifact, fake_page, width: int,
                                                                          shown: str) -> None:
     """artifact-ui.md, Bless verdicts: "Picked C · <short name>" where the band has room; short of it,
     the details drop whole ("Picked C"), and on a phone's bless band the pill is a square, its label
-    its tooltip. The short name is the decision figure's own (obsPugh.options)."""
-    page = phone_browser.new_page(viewport={"width": width, "height": 780})
-    errors: list[str] = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(f"{deck.as_uri()}#record")
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.locator('[data-bless-key="pick"]').click()
-    page.locator(f'[data-bless-pick="{FIGURE}:C"]').click()
-    assert page.evaluate(PILL) == {"label": f"{SHORT} · needs a comment", "shown": shown}
-    _fits(page)
-    assert errors == []
+    its tooltip. The short name is the decision figure's own (obsPugh.options). The state
+    bless-pill-<width>: the deck's first bless chapter, Pick (step 2) and C picked (step 3)."""
+    def picked(page) -> None:
+        assert page.evaluate(PILL) == {"label": f"{SHORT} · needs a comment", "shown": shown}
+        _fits(page)
+
+    assert _checked(fake_page, door_artifact, f"bless-pill-{width}", {3: picked}) == []
 
 
 @pytest.mark.dom

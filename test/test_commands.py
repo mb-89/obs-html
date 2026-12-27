@@ -81,3 +81,39 @@ def test_the_exposure_check_finds_the_user_name(monkeypatch) -> None:
         assert (failure.value.source, failure.value.field) == ("obs-html artifact", field)
         assert "'builder'" in failure.value.problem  # The exposed user name itself.
     exposure.check_artifact("<p>builder https://example.com/builder/x</p>")
+
+
+def test_the_shared_spec_build_uses_the_command_fake_before_function_fixtures(
+        tmp_path, tmp_path_factory, monkeypatch) -> None:
+    import subprocess
+    import sys
+    import spec_artifact
+    from conftest import spec_build
+
+    def refuse(*_arguments, **_options):
+        raise AssertionError("The shared spec build must not start a process.")
+
+    def build(_run, kind):
+        assert kind == "document"
+        result = spec_build.subprocess.run(
+            [sys.executable, "-c", "print('session build')"], capture_output=True, text=True)
+        assert (result.returncode, result.stdout) == (0, "session build\n")
+        (tmp_path / spec_build.DOCUMENT).write_text(FIXTURE.read_text(encoding="utf-8"), encoding="utf-8")
+        return tmp_path
+
+    def render_once(_factory, name, render):
+        assert name == "spec-artifact"
+        folder = tmp_path / "rendered"
+        folder.mkdir()
+        render(folder)
+        return folder
+
+    monkeypatch.setattr(subprocess, "run", refuse)
+    monkeypatch.setattr(spec_build, "subprocess", subprocess)
+    monkeypatch.setattr(spec_build, "built", build)
+    monkeypatch.setattr(spec_artifact, "built_once", render_once)
+
+    artifact = spec_artifact.spec_artifact(tmp_path_factory)
+
+    assert artifact.is_file()
+    assert spec_build.subprocess is subprocess

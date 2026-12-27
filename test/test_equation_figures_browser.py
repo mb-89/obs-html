@@ -3,12 +3,14 @@ artifact-ui.md, Equation figures).
 
 Reader: whoever changes how an equation figure is evaluated, sampled, solved or explored.
 
-One artifact of the equations fixture Document (fixtures/build_documents.py, equations) serves
-every test, and the checks that only read what it plotted share one page of it: the torque family over a quantity note's range with a second axis, the saturated
-oscillator the core leaves as a differential system, and the quintic it leaves for Newton's
-method; in a second chapter, which computes only where a test opens it, a step response swept
-over a grid with computed axes and a grid of 8000 combinations above the parallel plot's cap.
-Every page runs with every request outside the artifact refused and recorded.
+One artifact of the equations fixture Document (fixtures/build_documents.py, equations), built with
+the real math.js and Plotly as the browser door's state equations-sweeps builds it, serves every
+test, each on its own page of the fake browser: the torque family over a quantity note's range with
+a second axis, the saturated oscillator the core leaves as a differential system, and the quintic
+it leaves for Newton's method; in a second chapter, which computes only where a test opens it, a
+step response swept over a grid with computed axes and a grid of 8000 combinations above the
+parallel plot's cap, whose plots' boxes are Chromium's, recorded in that state. Every page runs
+with every request outside the artifact refused and recorded.
 """
 import cmath
 import json
@@ -18,7 +20,8 @@ from pathlib import Path
 import pytest
 
 import library_fakes
-from conftest import CORE_ROOT, ROOT, built_once
+from browser import door
+from conftest import CORE_ROOT, ROOT
 from obs_html import cli
 
 
@@ -28,30 +31,36 @@ TORQUE, SATURATED, QUINTIC = "curves--block-torque", "curves--block-saturated", 
 
 
 
-@pytest.fixture(scope="module")
-def artifact(tmp_path_factory) -> Path:
-    def build(folder: Path) -> None:
-        assert cli.main([str(EQUATIONS), str(folder / "artifact.html")]) == 0
+SWEEPS = "equations-sweeps"
+"""The browser door's state of the real libraries' artifact (test/browser/expectations.yaml): its
+sweeps chapter at 1200 by 1000 once its parallel plot has drawn, then the capped figure scrolled
+to, its menu opened, its parallel plot drawn from the menu and the menu closed."""
 
+
+def real_equations() -> str:
+    """The artifact of the state equations-sweeps: the equations fixture Document with the real
+    libraries, built in the current folder."""
     with library_fakes.real():  # Its subject is what math.js and Plotly compute and draw.
-        return built_once(tmp_path_factory, "equations-artifact", build) / "artifact.html"
+        assert cli.main([str(EQUATIONS), "artifact.html"]) == 0
+    return Path("artifact.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def artifact(door_artifact) -> Path:
+    return door_artifact(SWEEPS)
 
 
 class Reader:
-    """A page of the artifact whose requests beyond the file itself are refused and recorded, opened
-    on ``chapter`` once its figures ``anchors`` have plotted; a chapter computes only once opened."""
+    """A page of the artifact on the fake browser, whose requests beyond the file itself are recorded,
+    opened on ``chapter`` once its figures ``anchors`` have plotted; a chapter computes only once opened."""
 
-    def __init__(self, reader_browser, artifact: Path, chapter: str = "curves",
+    def __init__(self, fake_page, artifact: Path, chapter: str = "curves",
                  anchors: tuple[str, ...] = (TORQUE, SATURATED, QUINTIC)):
-        self.page = reader_browser.new_page(viewport={"width": 1200, "height": 1000})
+        self.page = fake_page
+        self.page.set_viewport_size({"width": 1200, "height": 1000})
         self.requests: list[str] = []
-
-        def refuse(route):
-            self.requests.append(route.request.url)
-            route.abort()
-
-        self.page.route("**/*", lambda route: route.continue_()
-                        if route.request.url.startswith(("file:", "data:", "blob:")) else refuse(route))
+        self.page.on("request", lambda request: None if request.url.startswith(("file:", "data:", "blob:"))
+                     else self.requests.append(request.url))
         self.errors: list[str] = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.page.goto(artifact.as_uri())
@@ -91,20 +100,26 @@ class Reader:
         assert self.errors == []
 
 
-@pytest.fixture(scope="module")
-def shared_reader(artifact, shared_reader_browser) -> Reader:
-    """One page of the artifact for the module's checks that only read what it plotted and computed."""
-    return Reader(shared_reader_browser, artifact)
+def _field(menu, label: str):
+    """The menu's control a reader finds by its label: each control carries its label as its name."""
+    return menu.locator(f'[aria-label="{label}"]:is(input, select)')
+
+
+def _button(menu, name: str):
+    return menu.locator("button").filter(has_text=name)
+
+
+def _alert(menu):
+    return menu.locator("[role=alert]:not([hidden])")
 
 
 def _torque(speed_rpm: float, throttle: float) -> float:
     return 250 * throttle * (1 - (speed_rpm / 6000) ** 2)
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_the_torque_family_renders_from_the_document_with_the_network_blocked(shared_reader) -> None:
-    reader = shared_reader
+@pytest.mark.dom
+def test_the_torque_family_renders_from_the_document_with_the_network_blocked(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
 
     traces = reader.traces(TORQUE)
     layout = reader.layout(TORQUE)
@@ -130,10 +145,9 @@ def _inside(trace: dict, low: float, high: float) -> int:
     return sum(low <= x <= high for x, y in zip(trace["x"], trace["y"]) if y is not None)
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_zooming_in_samples_the_visible_range_again(artifact, reader_browser) -> None:
-    reader = Reader(reader_browser, artifact)
+@pytest.mark.dom
+def test_zooming_in_samples_the_visible_range_again(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
     before = _inside(reader.traces(TORQUE)[0], 2000, 2500)
     draws = reader.draws(TORQUE)
 
@@ -172,10 +186,9 @@ def _saturated(times: list[float], zeta=0.3, w=2.0, u=1.5, step=1e-3) -> list[fl
     return values
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_the_numeric_systems_plot_through_the_integrator_and_newtons_method(shared_reader) -> None:
-    reader = shared_reader
+@pytest.mark.dom
+def test_the_numeric_systems_plot_through_the_integrator_and_newtons_method(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
 
     [oscillator] = reader.traces(SATURATED)
     [quintic] = reader.traces(QUINTIC)
@@ -189,11 +202,10 @@ def test_the_numeric_systems_plot_through_the_integrator_and_newtons_method(shar
     reader.clean()
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_the_shared_test_vectors_pass_in_the_browser(shared_reader) -> None:
+@pytest.mark.dom
+def test_the_shared_test_vectors_pass_in_the_browser(artifact, fake_page) -> None:
     vectors = json.loads(VECTORS.read_text(encoding="utf-8"))
-    reader = shared_reader
+    reader = Reader(fake_page, artifact)
 
     results = reader.page.evaluate("""vectors => vectors.map(vector =>
         obsEquations.evaluate(vector.tree, vector.values, vector.derivatives || []))""", vectors["vectors"])
@@ -207,18 +219,17 @@ def test_the_shared_test_vectors_pass_in_the_browser(shared_reader) -> None:
     reader.clean()
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_the_menu_adds_a_trace_over_the_figures_variables(artifact, reader_browser) -> None:
-    reader = Reader(reader_browser, artifact)
+@pytest.mark.dom
+def test_the_menu_adds_a_trace_over_the_figures_variables(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
     menu = reader.menu(QUINTIC)
     draws = reader.draws(QUINTIC)
 
-    menu.get_by_label("Expression").fill("frobnicate(y)")
-    menu.get_by_role("button", name="Add trace").click()
-    refused = menu.get_by_role("alert").inner_text()
-    menu.get_by_label("Expression").fill("2*y - a/10")
-    menu.get_by_role("button", name="Add trace").click()
+    _field(menu, "Expression").fill("frobnicate(y)")
+    _button(menu, "Add trace").click()
+    refused = _alert(menu).inner_text()
+    _field(menu, "Expression").fill("2*y - a/10")
+    _button(menu, "Add trace").click()
     reader.wait_for_draw(QUINTIC, draws)
     traces = reader.traces(QUINTIC)
 
@@ -230,18 +241,17 @@ def test_the_menu_adds_a_trace_over_the_figures_variables(artifact, reader_brows
     reader.clean()
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_the_menu_puts_the_second_y_axis_on_the_left_or_a_trace_on_it(artifact, reader_browser) -> None:
-    reader = Reader(reader_browser, artifact)
+@pytest.mark.dom
+def test_the_menu_puts_the_second_y_axis_on_the_left_or_a_trace_on_it(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
     menu = reader.menu(TORQUE)
     draws = reader.draws(TORQUE)
 
-    menu.get_by_label("Second y axis", exact=True).select_option("left")
+    _field(menu, "Second y axis").select_option("left")
     reader.wait_for_draw(TORQUE, draws)
     sides = reader.layout(TORQUE)
     draws = reader.draws(TORQUE)
-    menu.get_by_label("T*n on y axis", exact=True).select_option("primary")
+    _field(menu, "T*n on y axis").select_option("primary")
     reader.wait_for_draw(TORQUE, draws)
 
     assert (sides["yaxis2"]["side"], sides["yaxis"]["side"]) == ("left", "right")
@@ -250,14 +260,13 @@ def test_the_menu_puts_the_second_y_axis_on_the_left_or_a_trace_on_it(artifact, 
     reader.clean()
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_the_menu_swaps_x_and_y(artifact, reader_browser) -> None:
-    reader = Reader(reader_browser, artifact)
+@pytest.mark.dom
+def test_the_menu_swaps_x_and_y(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
     [before] = reader.traces(QUINTIC)
     draws = reader.draws(QUINTIC)
 
-    reader.menu(QUINTIC).get_by_role("button", name="Swap x and y").click()
+    _button(reader.menu(QUINTIC), "Swap x and y").click()
     reader.wait_for_draw(QUINTIC, draws)
     [after] = reader.traces(QUINTIC)
 
@@ -266,10 +275,9 @@ def test_the_menu_swaps_x_and_y(artifact, reader_browser) -> None:
     reader.clean()
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_the_menu_draws_a_family_over_a_third_variable_with_progress(artifact, reader_browser) -> None:
-    reader = Reader(reader_browser, artifact)
+@pytest.mark.dom
+def test_the_menu_draws_a_family_over_a_third_variable_with_progress(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
     menu = reader.menu(SATURATED)
     draws = reader.draws(SATURATED)
     reader.page.evaluate("""() => {
@@ -281,10 +289,10 @@ def test_the_menu_draws_a_family_over_a_third_variable_with_progress(artifact, r
                    {subtree: true, childList: true, characterData: true, attributes: true});
     }""")
 
-    menu.get_by_label("Family over").select_option("zeta")
-    menu.get_by_label("By", exact=True).select_option("steps")
-    menu.get_by_label("Steps or values").fill("8")
-    menu.get_by_role("button", name="Apply family").click()
+    _field(menu, "Family over").select_option("zeta")
+    _field(menu, "By").select_option("steps")
+    _field(menu, "Steps or values").fill("8")
+    _button(menu, "Apply family").click()
     reader.wait_for_draw(SATURATED, draws)
     traces = reader.traces(SATURATED)
     seen = reader.page.evaluate("window.progressSeen")
@@ -297,12 +305,11 @@ def test_the_menu_draws_a_family_over_a_third_variable_with_progress(artifact, r
     reader.clean()
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_print_shows_the_readers_view_with_a_note_where_it_changed(artifact, reader_browser) -> None:
-    reader = Reader(reader_browser, artifact)
+@pytest.mark.dom
+def test_print_shows_the_readers_view_with_a_note_where_it_changed(artifact, fake_page) -> None:
+    reader = Reader(fake_page, artifact)
     draws = reader.draws(QUINTIC)
-    reader.menu(QUINTIC).get_by_role("button", name="Swap x and y").click()
+    _button(reader.menu(QUINTIC), "Swap x and y").click()
     reader.wait_for_draw(QUINTIC, draws)
 
     reader.page.evaluate("window.print = () => {}; obsPages.exportPDF()")
@@ -371,71 +378,85 @@ def _drawn(reader: Reader, anchor: str) -> set[str]:
         .querySelector('.figure-chart').data.map(trace => trace.text || [])""", anchor) for text in trace if text}
 
 
-@pytest.mark.hot("equations-desktop")
-@pytest.mark.browser
-def test_parallel_coordinates_select_curves_by_computed_axes_and_cap_the_grid(artifact, reader_browser) -> None:
-    reader = Reader(reader_browser, artifact, "sweeps", (STEP,))
+@pytest.mark.dom
+def test_parallel_coordinates_select_curves_by_computed_axes_and_cap_the_grid(fake_page, door_artifact) -> None:
+    """The plots' boxes, where the drags press, are Chromium's, recorded in the state equations-sweeps;
+    its steps after the step's plot has drawn open the capped plot from the figure's menu."""
+    reader = Reader.__new__(Reader)
+    reader.page, reader.requests, reader.errors = fake_page, [], []
     page = reader.page
+    page.on("request", lambda request: None if request.url.startswith(("file:", "data:", "blob:"))
+            else reader.requests.append(request.url))
+    page.on("pageerror", lambda error: reader.errors.append(str(error)))
     times = [10 * index / 240 for index in range(241)]
     zetas, ws = (0.2, 0.5, 0.8, 1.3), (1, 1.5, 2, 2.5, 3)
     combinations = {f"zeta = {zeta:g}, w = {w:g} 1/s": _step_response(zeta, w, times) for zeta in zetas for w in ws}
     settling = {label: _settling(times, values, 0.02) for label, values in combinations.items()}
     error = {label: _absolute_area(times, [1 - value for value in values]) for label, values in combinations.items()}
-
-    # The fence shows the plot: the 20 combinations, below the cap, each drawn as a curve.
-    shown = _plot(reader, STEP)
-    rows = page.evaluate(f"obsEquations.parallelTable(document.getElementById('{STEP}'))")
-    assert (shown["hidden"], shown["combinations"], shown["warning"]) == (False, 20, False)
-    assert shown["labels"] == ["zeta", "w", "settling", "error area"]
-    assert _drawn(reader, STEP) == set(combinations)
-    # The computed axes hold each combination's settling time and error area.
-    assert {row["label"]: row["values"][2] for row in rows} == pytest.approx(settling, abs=1e-9)
-    assert {row["label"]: row["values"][3] for row in rows} == pytest.approx(error, rel=1e-6)
-    # Every axis shows a histogram of the combinations' values.
-    for label in shown["labels"]:
-        assert sum(_axis(reader, STEP, label)["bins"]) == 20, label
-
-    # Dragging along the settling axis from its bottom selects the shortest settling times.
-    ordered = sorted(settling.values())
-    gap = max(range(3, 11), key=lambda index: ordered[index] - ordered[index - 1])
-    axis = _axis(reader, STEP, "settling")
-    height = axis["bottom"] - axis["top"]
-    threshold = (ordered[gap] + ordered[gap - 1]) / 2
-    assert (ordered[gap] - ordered[gap - 1]) / (axis["max"] - axis["min"]) * height > 6
-    draws = reader.draws(STEP)
-    page.mouse.move(axis["x"], axis["bottom"] + 4)
-    page.mouse.down()
-    page.mouse.move(axis["x"], axis["bottom"] - (threshold - axis["min"]) / (axis["max"] - axis["min"]) * height,
-                    steps=4)
-    page.mouse.up()
-    reader.wait_for_draw(STEP, draws)
-    shortest = {label for label, value in settling.items() if value < threshold}
-    assert len(shortest) == gap
-    assert _drawn(reader, STEP) == shortest
-
-    # Above the cap: 3 axes of 20 values; the plot opens from the menu and warns, thinning the rightmost axis.
     cap = json.loads(CFG.read_text(encoding="utf-8"))["artifact"]["figures"]["parallelCoordinatesCap"]
-    assert _plot(reader, CAP)["hidden"] is True
-    draws = reader.draws(CAP)
-    page.evaluate(f"document.getElementById('{CAP}').scrollIntoView({{block: 'start'}})")
-    reader.menu(CAP).get_by_role("button", name="Parallel coordinates").click()
-    reader.wait_for_draw(CAP, draws)
-    capped = _plot(reader, CAP)
-    assert (capped["hidden"], capped["total"], capped["cap"]) == (False, 8000, cap)
-    assert capped["warning"] and capped["combinations"] <= cap
-    assert [_axis(reader, CAP, label)["distinct"] for label in "abc"] == [20, 20, cap // 400]
-    for label in "abc":
-        assert sum(_axis(reader, CAP, label)["bins"]) == capped["combinations"], label
-    # Dragging axis a to the right of c makes a the axis the cap thins.
-    page.keyboard.press("Escape")
-    a, c = _axis(reader, CAP, "a"), _axis(reader, CAP, "c")
-    draws = reader.draws(CAP)
-    page.mouse.move(a["label"]["x"], a["label"]["y"])
-    page.mouse.down()
-    page.mouse.move(c["label"]["x"] + 40, a["label"]["y"], steps=6)
-    page.mouse.up()
-    reader.wait_for_draw(CAP, draws)
-    assert _plot(reader, CAP)["labels"] == ["b", "c", "a"]
-    assert [_axis(reader, CAP, label)["distinct"] for label in "abc"] == [cap // 400, 20, 20]
+    draws: dict[str, int] = {}
+
+    def chapter() -> None:
+        page.wait_for_selector(f"#{STEP}.figure-plot-ready")
+        # The fence shows the plot: the 20 combinations, below the cap, each drawn as a curve.
+        shown = _plot(reader, STEP)
+        rows = page.evaluate(f"obsEquations.parallelTable(document.getElementById('{STEP}'))")
+        assert (shown["hidden"], shown["combinations"], shown["warning"]) == (False, 20, False)
+        assert shown["labels"] == ["zeta", "w", "settling", "error area"]
+        assert _drawn(reader, STEP) == set(combinations)
+        # The computed axes hold each combination's settling time and error area.
+        assert {row["label"]: row["values"][2] for row in rows} == pytest.approx(settling, abs=1e-9)
+        assert {row["label"]: row["values"][3] for row in rows} == pytest.approx(error, rel=1e-6)
+        # Every axis shows a histogram of the combinations' values.
+        for label in shown["labels"]:
+            assert sum(_axis(reader, STEP, label)["bins"]) == 20, label
+
+        # Dragging along the settling axis from its bottom selects the shortest settling times.
+        ordered = sorted(settling.values())
+        gap = max(range(3, 11), key=lambda index: ordered[index] - ordered[index - 1])
+        axis = _axis(reader, STEP, "settling")
+        height = axis["bottom"] - axis["top"]
+        threshold = (ordered[gap] + ordered[gap - 1]) / 2
+        assert (ordered[gap] - ordered[gap - 1]) / (axis["max"] - axis["min"]) * height > 6
+        drawn = reader.draws(STEP)
+        page.mouse.move(axis["x"], axis["bottom"] + 4)
+        page.mouse.down()
+        page.mouse.move(axis["x"], axis["bottom"] - (threshold - axis["min"]) / (axis["max"] - axis["min"]) * height,
+                        steps=4)
+        page.mouse.up()
+        reader.wait_for_draw(STEP, drawn)
+        shortest = {label for label, value in settling.items() if value < threshold}
+        assert len(shortest) == gap
+        assert _drawn(reader, STEP) == shortest
+
+        # Above the cap: 3 axes of 20 values; the plot opens from the menu and warns, thinning the rightmost axis.
+        assert _plot(reader, CAP)["hidden"] is True
+        draws[CAP] = reader.draws(CAP)
+
+    def capped() -> None:
+        reader.wait_for_draw(CAP, draws[CAP])
+        shown = _plot(reader, CAP)
+        assert (shown["hidden"], shown["total"], shown["cap"]) == (False, 8000, cap)
+        assert shown["warning"] and shown["combinations"] <= cap
+        assert [_axis(reader, CAP, label)["distinct"] for label in "abc"] == [20, 20, cap // 400]
+        for label in "abc":
+            assert sum(_axis(reader, CAP, label)["bins"]) == shown["combinations"], label
+
+    def reordered() -> None:
+        # Dragging axis a to the right of c makes a the axis the cap thins.
+        a, c = _axis(reader, CAP, "a"), _axis(reader, CAP, "c")
+        drawn = reader.draws(CAP)
+        page.mouse.move(a["label"]["x"], a["label"]["y"])
+        page.mouse.down()
+        page.mouse.move(c["label"]["x"] + 40, a["label"]["y"], steps=6)
+        page.mouse.up()
+        reader.wait_for_draw(CAP, drawn)
+        assert _plot(reader, CAP)["labels"] == ["b", "c", "a"]
+        assert [_axis(reader, CAP, label)["distinct"] for label in "abc"] == [cap // 400, 20, 20]
+
+    phases = {1: chapter, 4: capped, 5: reordered}
+    door.open_state(page, SWEEPS, door_artifact(SWEEPS), door.load_recording(SWEEPS),
+                    after_step=lambda index: phases.get(index, lambda: None)())
+
     assert reader.page.evaluate("JSON.stringify(Object.entries(localStorage).sort())").count("parallel") == 0
     reader.clean()

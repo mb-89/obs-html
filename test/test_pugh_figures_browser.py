@@ -7,9 +7,8 @@ One artifact of the pugh fixture Document (fixtures/build_documents.py, pugh) se
 The upstream project's test matrix with a fourth option, a chosen runner-up and a checklist, and a matrix of ten
 options with a Checklist row. The computed verdict's tests read a second, of the decision-verdict
 fixture, whose vault turns artifact.figures.decisionVerdict on and adds the upstream project's matrix with a gate; the printed
-verdict's test reads a third, the same Document with an answer to its decisions chapter. The read-only checks share one page; the tests that change the
-reader's view or the viewport lease their own. Every page runs with every request outside the
-artifact refused and recorded.
+verdict's test reads a third, the same Document with an answer to its decisions chapter. Every test opens its own page on the fake browser at a
+recorded state, with every request outside the artifact refused and recorded.
 """
 from __future__ import annotations
 
@@ -36,10 +35,12 @@ whose options the fence lists D, A, B, C: their letters."""
 
 
 
-STATES = {"plain": "pugh-figures-desktop", "verdict": "pugh-verdict-desktop", "answered": "pugh-verdict-answered-desktop"}
+STATES = {"plain": "pugh-figures-desktop", "verdict": "pugh-verdict-desktop", "answered": "pugh-verdict-answered-desktop",
+          "phone": "pugh-figures-phone", "900": "pugh-figures-900"}
 """The browser door's states the logic tests open (test/browser/expectations.yaml): the pugh fixture's,
 the decision-verdict fixture's and the answered decision-verdict Document's decisions chapter at
-desktop size, each built by a function below."""
+desktop size, each built by a function below; and the pugh fixture's at 390 and at 900 px, the
+second scrolling its wide matrix to its end."""
 
 
 def _built(document: Path) -> str:
@@ -195,29 +196,6 @@ class Reader:
     def clean(self) -> None:
         assert self.requests == []
         assert self.errors == []
-
-
-class BrowserReader(Reader):
-    """A page of the artifact in the real browser, for the hot test, whose requests beyond the file
-    itself are refused and recorded."""
-
-    def __init__(self, browser, artifact: Path, width: int = 1200, anchors: tuple[str, ...] = (OPTION, WIDE)):
-        self.page = browser.new_page(viewport={"width": width, "height": 900})
-        self.requests: list[str] = []
-        self.errors: list[str] = []
-
-        def refuse(route):
-            self.requests.append(route.request.url)
-            route.abort()
-
-        self.page.route("**/*", lambda route: route.continue_()
-                        if route.request.url.startswith(("file:", "data:", "blob:")) else refuse(route))
-        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
-        self.page.goto(artifact.as_uri())
-        self.page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-        self.page.evaluate("obsPages.setPaged(false); obsArtifact.activateChapter('decisions')")
-        for anchor in anchors:
-            self.page.wait_for_selector(f"#{anchor}.figure-pugh-ready")
 
 
 @pytest.mark.dom
@@ -393,10 +371,21 @@ def test_a_print_reads_the_readers_view_and_never_writes_it(fake_page, door_arti
     reader.clean()
 
 
-@pytest.mark.hot("pugh-figures-desktop")
-@pytest.mark.browser
-def test_at_phone_width_the_matrix_is_rows_and_a_wide_table_scrolls_with_its_criteria_held(door_artifact, reader_browser) -> None:
-    reader = BrowserReader(reader_browser, door_artifact(STATES["plain"]), width=390)
+# The wide matrix's scroll box at 900 px: where its first criterion's name stands, the page's and the
+# box's widths, and whether the box scrolls.
+SCROLL_BOX = """anchor => {
+    const box = document.querySelector(`#${anchor} .pugh-scroll`);
+    const name = box.querySelector('tbody .pugh-criterion');
+    return {left: name.getBoundingClientRect().left, page: document.scrollingElement.scrollWidth, viewport: innerWidth,
+            right: box.getBoundingClientRect().right, scrolls: box.scrollWidth > box.clientWidth};
+}"""
+
+
+@pytest.mark.dom
+def test_at_phone_width_the_matrix_is_rows_and_a_wide_table_scrolls_with_its_criteria_held(fake_page, door_artifact) -> None:
+    """The boxes are Chromium's, recorded in the states pugh-figures-phone and pugh-figures-900, the
+    second before and after its wide matrix scrolls to its end."""
+    reader = Reader.opened(fake_page, door_artifact, "phone")
 
     phone = reader.page.evaluate("""anchor => {
         const rows = document.querySelector(`#${anchor} [data-pugh-form="rows"]`), cells = rows.querySelector('.pugh-row-cells');
@@ -404,17 +393,18 @@ def test_at_phone_width_the_matrix_is_rows_and_a_wide_table_scrolls_with_its_cri
                 lines: new Set([...cells.children].map(cell => Math.round(cell.getBoundingClientRect().bottom))).size,
                 letters: [...cells.querySelectorAll('[data-pugh-head]')].map(head => head.textContent)};
     }""", WIDE)
-    reader.page.set_viewport_size({"width": 900, "height": 900})
-    reader.page.wait_for_selector(f'#{WIDE} [data-pugh-form="table"]')
-    layout = reader.page.evaluate("""anchor => {
-        const box = document.querySelector(`#${anchor} .pugh-scroll`);
-        const name = box.querySelector('tbody .pugh-criterion');
-        const before = name.getBoundingClientRect().left;
-        box.scrollLeft = box.scrollWidth;
-        return {page: document.scrollingElement.scrollWidth, viewport: innerWidth,
-                right: box.getBoundingClientRect().right, scrolls: box.scrollWidth > box.clientWidth,
-                held: Math.abs(name.getBoundingClientRect().left - before) < 1};
-    }""", WIDE)
+    reader.clean()
+    taken: list[dict] = []
+
+    def read(index: int) -> None:
+        if index:
+            reader.page.wait_for_selector(f'#{WIDE} [data-pugh-form="table"]')
+            taken.append(reader.page.evaluate(SCROLL_BOX, WIDE))
+
+    state = STATES["900"]
+    door.open_state(reader.page, state, door_artifact(state), door.load_recording(state), after_step=read)
+    before, scrolled = taken
+    layout = {**scrolled, "held": abs(scrolled["left"] - before["left"]) < 1}
     view = reader.view(WIDE)
 
     # Ten options: the rows wrap their cells to a further line rather than scroll.

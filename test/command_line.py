@@ -9,7 +9,8 @@ that does so through ``subprocess.run`` (the core's adapter call, ``obs-html --b
 - ``python -m <module> ...``, ``python -c <code> ...`` and ``python <script> ...``, where ``python``
   is this interpreter;
 - ``uv run [options] <program> ...``, where the project uv would run in is this checkout or the
-  core's (``CORE_ROOT``), both of which this environment installs;
+  core's (``CORE_ROOT``), both of which this environment installs, or none named and none found,
+  where uv runs the program as it finds it, from this environment;
 - ``<program> ...``, a console script of this environment (``obs-html``, ``obs-document``).
 
 The code runs in this process with the command's arguments, working folder, environment and
@@ -18,8 +19,11 @@ all four are put back. A program's exit, ``SystemExit`` or a raised error, becom
 as the process would end. Any other command fails the test: it is another door's.
 
 ``installed`` is the fixture-free form the tests use: it patches the core's adapter call
-(``obs.document.run_adapter``) and obs-html's own call of the core, so a build that crosses from
-the core to the adapter and back stays in this process. The door's contract test,
+(``obs.document.run_adapter``), the core's command-fence shell (``obs.commands.run_shell``),
+obs-html's own call of the core and the shared spec builder's commands, so a build that crosses
+from the core to the adapter and back stays in this process.
+Session builds enter it explicitly in ``spec_artifact`` before function fixtures run.
+The door's contract test,
 ``test/test_cli.py``'s ``test_installed_command_renders_through_the_adapter_contract``, runs the
 real command once and holds it to what this fake assumes: the exit code, stdout and stderr.
 """
@@ -30,6 +34,7 @@ import importlib
 import io
 import os
 import runpy
+import shlex
 import subprocess
 import sys
 import threading
@@ -128,8 +133,9 @@ def _python(executable: str) -> bool:
         Path(executable).resolve() == Path(sys.executable).resolve() or Path(executable).name in ("python", "python3"))
 
 
-def _uv_project(arguments: list[str], cwd: Path, environment: dict[str, str]) -> tuple[Path | None, list[str]]:
-    """The project of ``uv run <arguments>`` and the command after its options."""
+def _uv_project(arguments: list[str], cwd: Path, environment: dict[str, str]) -> tuple[Path | None, list[str], bool]:
+    """The project of ``uv run <arguments>``, the command after its options and whether the options
+    or UV_PROJECT named the project."""
     project, at = None, 0
     while at < len(arguments) and arguments[at].startswith("-"):
         option, _, value = arguments[at].partition("=")
@@ -138,23 +144,24 @@ def _uv_project(arguments: list[str], cwd: Path, environment: dict[str, str]) ->
         if option in ("--project", "--directory"):
             project = Path(value)
         at += 1
+    named = project is not None or bool(environment.get("UV_PROJECT"))
     project = project or (Path(environment["UV_PROJECT"]) if environment.get("UV_PROJECT") else cwd)
     project = (cwd / project).resolve()
     for folder in (project, *project.parents):
         if (folder / "pyproject.toml").is_file():
-            return folder, arguments[at:]
-    return None, arguments[at:]
+            return folder, arguments[at:], named
+    return None, arguments[at:], named
 
 
 def _target(command: list[str], cwd: Path, environment: dict[str, str]):
     """What ``command`` runs: a callable of no arguments that returns the exit code, and the argv
     the code sees; AssertionError for a command that is another door's."""
     head, *rest = command
-    if Path(head).name == "uv" and rest[:1] == ["run"]:
-        project, rest = _uv_project(rest[1:], cwd, environment)
-        if project is None:
+    if Path(head).stem.lower() == "uv" and rest[:1] == ["run"]:
+        project, rest, named = _uv_project(rest[1:], cwd, environment)
+        if project is None and named:
             return (lambda: _refuse(f"error: No `pyproject.toml` found in `{cwd}` or any parent directory")), command
-        if project not in PROJECTS:
+        if project is not None and project not in PROJECTS:
             raise AssertionError(f"test/command_line.py: uv run in {project}, a project this environment does not "
                                  f"install; the fake runs only the code of {ROOT} and {CORE_ROOT}")
         return _target(rest, cwd, environment)
@@ -251,18 +258,42 @@ def run_adapter(command: list[str], cwd: Path, capture: bool) -> subprocess.Comp
     return run(command, cwd=cwd, capture_output=capture, text=capture or None)
 
 
+def run_shell(command: str, cwd: Path, environment: dict[str, str] | None,
+              timeout_seconds: int) -> subprocess.CompletedProcess:
+    """The core's command-fence shell (``obs.commands.run_shell``) through this door: the fence's
+    command line, split as the shell splits it, runs here with its stdout and stderr together."""
+    return run(shlex.split(command), cwd=cwd, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+               text=True)
+
+
+def answer_core_git(run_git) -> None:
+    """The core's source-archive git queries (``obs.sources.run_git``) answered by ``run_git``."""
+    from obs import sources
+    sources.run_git = run_git
+
+
+def core_lockfiles() -> tuple[str, ...]:
+    """The lock files the core's source archive asks git about (``obs.sources.LOCKFILES``)."""
+    from obs import sources
+    return tuple(sources.LOCKFILES)
+
+
 @contextlib.contextmanager
 def installed():
-    """The core's adapter call and obs-html's call of the core run in this process while the block runs."""
-    from obs import document
+    """Core, adapter and shared spec-build commands, and the core's command fences, run in this
+    process while the block runs."""
+    from conftest import spec_build
+    from obs import commands, document
     from obs_html import cli
-    real = (document.run_adapter, cli.subprocess)
+    real = (document.run_adapter, commands.run_shell, cli.subprocess, spec_build.subprocess)
     document.run_adapter = run_adapter
+    commands.run_shell = run_shell
     cli.subprocess = _Subprocess()
+    spec_build.subprocess = _Subprocess()
     try:
         yield
     finally:
-        document.run_adapter, cli.subprocess = real
+        document.run_adapter, commands.run_shell, cli.subprocess, spec_build.subprocess = real
 
 
 class _Subprocess:

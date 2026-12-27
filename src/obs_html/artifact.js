@@ -564,15 +564,15 @@
         }
     };
 
-    const initializeHeadingSections = () => {
-        const headings = [...chapterBody.querySelectorAll("h2, h3, h4, h5, h6")]/* part shown-copy { */
+    const initializeHeadingSections = (root, slug) => {
+        const headings = [...root.querySelectorAll("h2, h3, h4, h5, h6")]/* part shown-copy { */
             // A heading in a shown copy is no section of the embedding chapter (artifact-ui.md, Content sections).
             .filter((heading) => !heading.closest("div.embed"))/* } part shown-copy */;
         [...headings].reverse().forEach((heading) => {
             const level = Number(heading.tagName.slice(1));
             const section = document.createElement("div");
             section.className = "heading-section-body";
-            section.dataset.headingSection = heading.id || `section-${headings.indexOf(heading)}`;
+            section.dataset.headingSection = heading.id || `section-${slug}-${headings.indexOf(heading)}`;
             while (heading.nextSibling) {
                 const next = heading.nextSibling;
                 const nextHeading = next.matches?.(".collapsible-heading")
@@ -623,11 +623,15 @@
     };
     const stepTarget = (step) => {
         if (activeIndex < 0) return undefined;
-        const targets = [
-            ...walkIndices().map((index) => ({type: "chapter", index})),
-        ];
+        // Chapters that share a sheet of the paged view are one step, at the sheet's first chapter.
+        const sheetIndex = (index) => {
+            const first = globalThis.obsPages?.sharing(chapters[index].slug)?.[0];
+            return first === undefined ? index : chapters.findIndex((chapter) => chapter.slug === first);
+        };
+        const targets = walkIndices().filter((index) => sheetIndex(index) === index)
+            .map((index) => ({type: "chapter", index}));
         let position = targets.findIndex(
-            (target) => target.type === "chapter" && target.index === activeIndex,
+            (target) => target.type === "chapter" && target.index === sheetIndex(activeIndex),
         );
         if (position < 0) {
             position = step < 0
@@ -639,7 +643,12 @@
 
     const updateStepButtons = () => {
         stepButtons.forEach((button) => {
-            button.disabled = stepTarget(Number(button.dataset.step)) === undefined;
+            const step = Number(button.dataset.step), target = stepTarget(step);
+            button.disabled = target === undefined;
+            // Where chapters share a sheet an arrow turns the page, and can pass over chapters.
+            const shared = [activeIndex, target?.index].some((index) => globalThis.obsPages?.sharing(chapters[index]?.slug));
+            button.title = `${step < 0 ? "Previous" : "Next"} ${shared ? "page" : "chapter"}`;
+            button.setAttribute("aria-label", button.title);
             if (button.disabled) {
                 delete button.dataset.scrollBoundary;
                 stopPing(button.querySelector(".chapter-nav-icon"));
@@ -1425,7 +1434,9 @@
     let pendingNavigation = null;
     let pendingStep = 0;
     let navigationReady = Promise.resolve();
-    const activateChapter = (slug, historyMode = "push") => {
+    // ``inPlace``: the reader is already at work in the chapter, a neighbour on the open sheet, so neither the
+    // scroll position nor the focus moves.
+    const activateChapter = (slug, historyMode = "push", inPlace = false) => {
         if (pendingNavigation === slug) return navigationReady;
         const [path, parameters = ""] = slug.split("?", 2);
         const [noteSlug, heading] = decodeURIComponent(path).split("/", 2);
@@ -1456,8 +1467,10 @@
         const generation = ++navigationGeneration;
         pendingNavigation = null;
         pendingStep = 0;
+        // A chapter on the open sheet is live there already and only becomes the open one (pages.js, adopt).
+        const adopted = tableFilter === null && Boolean(globalThis.obsPages?.adopt(record.slug));
         document.dispatchEvent(new CustomEvent("obs-chapter-changing", {
-            detail: {slug: record.slug},
+            detail: {slug: record.slug, adopted},
         }));
         const nextIndex = chapters.findIndex((chapter) => chapter.slug === noteSlug);
 
@@ -1471,9 +1484,10 @@
         activeChapter.dataset.tableFilter = tableFilter || "";
         activeChapter.dataset.tableProjection = tableProjection;
         activeChapter.className = ["chapter", ...record.cssClasses].join(" ");
-        replaceTrustedHtml(chapterBody, record.html);
+        if (adopted) clearSearchHighlights();
+        else replaceTrustedHtml(chapterBody, record.html);
         const deferred = [];
-        if (globalThis.obsStartup && globalThis.obsArtifact) {
+        if (!adopted && globalThis.obsStartup && globalThis.obsArtifact) {
             chapterBody.querySelectorAll("[data-base-table], [data-artifact-figure]").forEach(node => {
                 if (node.parentElement.closest("[data-artifact-figure]")) return;
                 const placeholder = document.createElement("div");
@@ -1502,10 +1516,12 @@
                 }));
             }
         };
-        if (!deferred.length) completeTables();
-        initializeHeadingSections();
+        if (!adopted) {
+            if (!deferred.length) completeTables();
+            initializeHeadingSections(chapterBody, record.slug);
+        }
         document.dispatchEvent(new CustomEvent("obs-chapter-change", {
-            detail: {slug: record.slug},
+            detail: {slug: record.slug, adopted},
         }));
         tocLinks.forEach((link) => {
             if (link.dataset.tocLink === noteSlug) {
@@ -1518,13 +1534,16 @@
         updateStepButtons();
         // The chapter opens at its heading: at its top and its start, also where the reader had
         // scrolled a wide (review-mode) body sideways.
-        chapterScroll.scrollTop = 0;
-        chapterScroll.scrollLeft = 0;
-        previousScrollTop = 0;
+        if (!inPlace) {
+            chapterScroll.scrollTop = 0;
+            chapterScroll.scrollLeft = 0;
+            globalThis.obsPages?.placeOpenChapter();
+        }
+        previousScrollTop = chapterScroll.scrollTop;
         // The chapter takes keyboard focus only once the reader has acted on the page: a startup
         // focus() in a sandboxed frame is a permissions-policy violation on Chrome 158
         // (focus-without-user-activation, obs-html#74); focusChapterOnFirstGesture covers the start.
-        if (navigator.userActivation?.hasBeenActive) chapterScroll.focus({ preventScroll: true });
+        if (!inPlace && navigator.userActivation?.hasBeenActive) chapterScroll.focus({ preventScroll: true });
         const revealHeading = () => {
             if (!heading) return;
             const target = heading.startsWith("@") ? heading.slice(1)
@@ -1537,13 +1556,28 @@
                 : null);
             revealSource(element, "start");
         };
+        // An image above the heading that decodes after the reveal grows the chapter and pushes the
+        // heading down: the reader landed as far off it as the image was tall, by timing alone (the
+        // browser door's contract caught it, obs-html#98 field report). Once the chapter's images
+        // are in, the heading is revealed again, unless the reader scrolled or navigated since.
+        const revealOnceImagesSettle = () => {
+            if (!heading) return;
+            const pending = [...chapterBody.querySelectorAll("img")].filter((image) => !image.complete);
+            if (!pending.length) return;
+            const scrolled = chapterScroll.scrollTop;
+            Promise.all(pending.map((image) => image.decode().catch(() => {}))).then(() => {
+                if (generation !== navigationGeneration || chapterScroll.scrollTop !== scrolled) return;
+                revealHeading();
+            });
+        };
         revealHeading();
+        revealOnceImagesSettle();
         const sourceLine = new URLSearchParams(parameters).get("sourceLine");
         const sourceCell = new URLSearchParams(parameters).get("sourceCell");
         const sourceField = new URLSearchParams(parameters).get("sourceField");
         if (sourceLine !== null) {
             revealSource([...chapterBody.querySelectorAll("[data-source-line]")].find(
-                (element) => element.dataset.sourceLine === sourceLine &&
+                (element) => !element.closest("[data-shared-copy]") && element.dataset.sourceLine === sourceLine &&
                     (sourceCell === null || element.dataset.sourceCell === sourceCell),
             ));
         }
@@ -1577,6 +1611,7 @@
                     detail: {slug: record.slug},
                 }));
                 revealHeading();
+                revealOnceImagesSettle();
                 return true;
             })().catch(error => {
                 if (generation !== navigationGeneration) return false;
@@ -1901,6 +1936,7 @@
     };
     document.addEventListener("obs-pages-layout", reanchor);
     document.addEventListener("obs-pages-layout", leaveHome);
+    document.addEventListener("obs-pages-layout", updateStepButtons);
     const releaseAnchor = () => {
         anchoredHit = null;
         anchorObserver?.disconnect();
@@ -1911,7 +1947,9 @@
 
     const highlight = (query) => {
         clearSearchHighlights();
-        markMatches(chapterBody, (node) => node.parentElement.closest("h1") ? "title" : "text", query);
+        // On a sheet that chapters share, only the open one's text is marked (pages.js, openSheet).
+        markMatches(chapterBody.querySelector("[data-shared-open]") || chapterBody,
+            (node) => node.parentElement.closest("h1") ? "title" : "text", query);
         // part pipe-table-rows-one-line {
         // A pipe table's row whose cut cell holds a highlight opens first, so it shows (generic-tables.md, Pipe tables).
         globalThis.obsPipeTables?.reveal(chapterBody.querySelectorAll(".search-highlight"));
@@ -2180,7 +2218,7 @@
             button.setAttribute("aria-label", `${expanded ? "Collapse" : "Expand"} ${button.dataset.label}`);
             button.title = `${expanded ? "Collapse" : "Expand"} ${button.dataset.label}`;
             globalThis.obsAssets.set(button.querySelector("[data-icon]"), expanded ? "expanded" : "collapsed");
-            chapterBody.querySelectorAll("[data-heading-section]").forEach((section) => {
+            (button.closest("[data-shared-chapter]") || chapterBody).querySelectorAll("[data-heading-section]").forEach((section) => {
                 if (section.dataset.headingSection === button.dataset.headingSectionTarget) {
                     section.hidden = !expanded;
                 }
@@ -2866,6 +2904,14 @@
         },
         activateChapter,
         activateSearchResult,
+        // A chapter as the reader opens it, into a root of its own: a neighbour on the open chapter's sheet.
+        renderLive: (slug, root) => {
+            const record = recordsBySlug.get(slug);
+            replaceTrustedHtml(root, record.html);
+            // The headings first, for a table brings some of its own, in its options.
+            initializeHeadingSections(root, slug);
+            tables?.render(record, root);
+        },
         renderStatic: (slug, root, respectFilter = true, firstTableFilter = "", firstTableProjection = "") => {
             const record = recordsBySlug.get(slug);
             const signature = JSON.stringify([canonicalRevision, record.html,

@@ -7,10 +7,9 @@ The design owner is spec/artifact-ui.md (Styling, and What counts as a change). 
 made-up fixture theme (test/fixtures/local-themes) or a copy of it whose local.json names it; the
 choice logic's pure core is style-choice.test.js's.
 
-The select's width and the printed theme are hot: they open the viewer fixture
-(test/browser/viewer.py) in the real Chromium. The others run on the fake browser
+The tests run on the fake browser
 (test/browser/browser-door.md), each page from the recording of its state
-(test/browser/expectations.yaml) at desktop size; the fake has no frames, so the artifact is the
+(test/browser/expectations.yaml) at its viewport; the fake has no frames, so the artifact is the
 top-level page, as it is in the viewer's frame. Where a theme lays the page out again, they check
 that the runtime measured again in the theme's styles, from what the page asked the fake after the
 choice, not the recorded sizes.
@@ -23,7 +22,6 @@ import pytest
 from artifacts import artifact_html
 from browser import door
 from browser.fake_page import expect
-from browser.viewer import open_viewer
 from documents import chapter, document, heading, node, paragraph
 from test_appearance_browser import choose, rgba
 from test_features import with_context_note
@@ -271,13 +269,13 @@ def test_choosing_a_theme_measures_the_table_columns_again(door_artifact, fake_p
     assert errors == []
 
 
-@pytest.mark.hot("theme-choice-text")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", [390, 1180])
-def test_the_theme_select_is_as_wide_as_its_options_as_the_appearance_select_is(tmp_path, reader_browser, width) -> None:
+def test_the_theme_select_is_as_wide_as_its_options_as_the_appearance_select_is(door_artifact, fake_page, width) -> None:
+    """The boxes are Chromium's, recorded in the states theme-choice-settings-phone and -desktop."""
     errors: list[str] = []
-    _page, frame = open_viewer(tmp_path, reader_browser, errors, text_page(), "light", width=width)
-    frame.evaluate("() => obsArtifact.openBar('settings')")
+    frame = opened(fake_page, door_artifact, {390: "theme-choice-settings-phone", 1180: "theme-choice-settings-desktop"}[width],
+                   errors)
     frame.locator(SELECT).wait_for()
     for placed in frame.evaluate(SELECTS):
         assert placed["parent"] == "settings-appearance-control", placed
@@ -368,15 +366,16 @@ def test_a_guided_card_window_follows_the_theme(door_artifact, fake_page) -> Non
     assert errors == []
 
 
-@pytest.mark.hot("theme-choice-text")
-@pytest.mark.browser
-def test_export_to_pdf_prints_the_chosen_theme_in_light(tmp_path, reader_browser) -> None:
+@pytest.mark.dom
+def test_export_to_pdf_prints_the_chosen_theme_in_light(door_artifact, fake_page) -> None:
+    """In a dark host, from the state theme-choice-text-dark; the fake's cascade is held to Chromium's
+    painted colours (browser-door.md, light-dark())."""
     errors: list[str] = []
-    page, frame = open_viewer(tmp_path, reader_browser, errors, text_page(), "dark")
+    frame = opened(fake_page, door_artifact, "theme-choice-text-dark", errors)
     choose(frame, "dark")
     pick(frame, "contrast")
-    page.emulate_media(media="print")
+    frame.emulate_media(media="print")
     painted = frame.evaluate(PAINTED, "body")
-    assert rgba(painted["background"]) == rgb(THEME["surface"]["light"]), painted
-    assert rgba(painted["color"]) == rgb(THEME["text"]["light"]), painted
+    assert colour(painted["background"]) == rgb(THEME["surface"]["light"]), painted
+    assert colour(painted["color"]) == rgb(THEME["text"]["light"]), painted
     assert errors == []

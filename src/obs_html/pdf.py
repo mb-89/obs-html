@@ -14,7 +14,7 @@ from pypdf import PdfReader, PdfWriter
 
 from obs_html.artifact_data import decode_artifact_data
 from obs_html.errors import InputError
-from obs_html.live_source import origin, web_origins
+from obs_html.live_source import web_origins
 from obs_html.timings import stage
 
 
@@ -63,8 +63,8 @@ def _browser_page(operation: str, html: Path) -> Iterator[Page]:
             try:
                 page = browser.new_page()
                 page.add_init_script(LIVE_OFF)
-                if origins:
-                    page.route(lambda url: origin(url) in origins, lambda route: route.abort())
+                for each in sorted(origins):
+                    page.route(f"{each}/**", lambda route: route.abort())
                 yield page
             finally:
                 browser.close()

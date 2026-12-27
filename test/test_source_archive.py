@@ -255,11 +255,16 @@ def test_a_rebuild_whose_recorded_component_is_absent_fails_naming_it(tmp_path: 
     assert not (tmp_path / "archive" / "report.html").exists()
 
 
-def test_a_failed_clone_names_the_commit_and_the_remedy(tmp_path: Path) -> None:
-    """The extracted reproduce.py on a repository that does not exist: git fails at once, offline."""
+def test_a_failed_clone_names_the_commit_and_the_remedy(tmp_path: Path, monkeypatch) -> None:
+    """The extracted reproduce.py reports a failed Git clone with its commit and remedy."""
     here = extracted(tmp_path / "archive")
     missing = tmp_path / "no-such-repository"
 
+    def clone(command, **_options):
+        assert command == ["git", "clone", "--quiet", "--no-checkout", str(missing), str(here / "obs")]
+        return subprocess.CompletedProcess(command, 128, stdout="", stderr=f"fatal: repository '{missing}' does not exist")
+
+    monkeypatch.setattr(subprocess, "run", clone)
     result = command_line.run([sys.executable, "-I", str(here / "reproduce.py"), "--repository", str(missing)],
                             capture_output=True, text=True, cwd=tmp_path)
 

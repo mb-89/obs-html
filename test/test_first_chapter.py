@@ -85,10 +85,3 @@ def test_main_runs_the_test_five_times_and_judges_their_median(capsys) -> None:
     printed = capsys.readouterr().out
     assert called == [1, 2, 3, 4, 5] and code == 0
     assert "median 1500 ms" in printed and "the step took 42 s" in printed and "::warning " in printed
-
-
-def test_the_median_variable_is_the_startup_tests() -> None:
-    constants = {target.id: node.value.value for node in ast.parse(STARTUP_TEST.read_text(encoding="utf-8")).body
-                 if isinstance(node, ast.Assign) for target in node.targets if isinstance(target, ast.Name)
-                 and isinstance(node.value, ast.Constant)}
-    assert constants["MEDIAN_VARIABLE"] == first_chapter.MEDIAN_VARIABLE

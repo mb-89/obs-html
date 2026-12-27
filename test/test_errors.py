@@ -190,7 +190,7 @@ def test_the_vault_root_the_core_passes_prefixes_the_vault_relative_paths_of_a_m
     with pytest.raises(SystemExit):
         cli.main([str(build(tmp_path)), str(tmp_path / "out.html"), *arguments])
 
-    assert capsys.readouterr().err.splitlines()[-1].startswith(f"{source.format(root + 'manifest.md')}: ")
+    assert capsys.readouterr().err.splitlines()[-1].startswith(f"{source.format(Path(root) / 'manifest.md')}: ")
 
 
 def _dropped_import_document(tmp_path: Path) -> Path:
@@ -215,7 +215,7 @@ def test_the_vault_root_the_core_passes_prefixes_the_note_a_warning_names(tmp_pa
     cli.main([str(_dropped_import_document(tmp_path)), "--check", *arguments])
 
     warnings = [line for line in capsys.readouterr().err.splitlines() if line.startswith("Warning: ")]
-    assert [line.split(": ")[1:3] for line in warnings] == [[f"{root}chapter.md", "figure.style"]]
+    assert [line.split(": ")[1:3] for line in warnings] == [[str(Path(root) / "chapter.md"), "figure.style"]]
 
 
 def test_a_one_call_build_prints_a_core_warning_once_by_the_core(tmp_path, core_root) -> None:

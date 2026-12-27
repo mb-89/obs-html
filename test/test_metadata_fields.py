@@ -136,7 +136,7 @@ def test_no_callout_or_card_renderer_parses_a_title_or_label_out_of_a_string() -
     found = [f"render.py {name}: {match[0]!r}" for name in TITLE_RENDERERS
              for match in PYTHON_PARSING.finditer(inspect.getsource(getattr(module, name)))]
     cards = files("obs_html").joinpath("cards.js").read_text(encoding="utf-8")
-    slot = cards[cards.index("const slot = card.querySelector("):cards.index("slot.append(")]
+    slot = cards[cards.index("const slot = card.querySelector("):cards.index("slot.replaceChildren(")]
     found += [f"cards.js metric slot: {match[0]!r}" for match in JS_PARSING.finditer(slot)]
     assert not found, ("adapters/html/src/obs_html: a callout or card renderer parses a string; render the "
                        f"title's or label's inline nodes instead (obs capabilities/markdown.md, Document nodes): {found}")

@@ -10,6 +10,7 @@ the core's own cases are obs's test/test_templates.py.
 """
 import json
 import re
+import tomllib
 
 import pytest
 
@@ -32,12 +33,20 @@ def _notes(source: dict) -> dict[str, dict]:
     return {note["slug"]: note for note in decode_artifact_data(artifact_html(source))["notes"]}
 
 
+def _wanted_core() -> str:
+    return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["uv"]["sources"]["obs"]["tag"]
+
+
 def test_the_fixture_vaults_are_the_worked_example_of_the_core_note() -> None:
     note = (CORE_ROOT / build_documents.TEMPLATE_NOTE).read_text(encoding="utf-8")
     example = {match["file"]: match["body"] for match in FENCE.finditer(note)}
 
     assert {f"template/{name}": text for name, text in build_documents.TEMPLATE.items()} | {
-        f"document/{name}": text for name, text in build_documents.FILLED.items()} == example
+        f"document/{name}": text for name, text in build_documents.FILLED.items()} == example, (
+        f"test/fixtures/build_documents.py: the example vaults differ from {build_documents.TEMPLATE_NOTE} of the obs in "
+        f"{CORE_ROOT}. This suite asks for obs {_wanted_core()}, the tag pyproject.toml names. Remedy: check out that tag "
+        "there, or name such a checkout in OBS_CORE_ROOT (docs/maintaining.md, Core); where the tag was moved, "
+        "take the note's example into the fixture.")
 
 
 def test_each_template_node_shows_its_guidance_apart_from_its_empty_slot() -> None:
