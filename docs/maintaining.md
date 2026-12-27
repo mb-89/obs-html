@@ -24,8 +24,14 @@ uv run pytest -n auto --dist loadgroup
 The options run the tests side by side, one worker for each core, and keep a module's tests on one
 worker, so what they share is built once.
 
-Moving the pin is one change of that tag, made with `uv lock`. CI does the same
-(`.github/workflows/test.yml`).
+Moving the pin is one change of that tag, made with `uv lock`. The release's tests do the same
+(`.github/workflows/release-tests.yml`).
+
+**What runs when.** GitHub proves no change: the job `check` (`.github/workflows/test.yml`), which the rules of main
+ask for, passes at once and runs no test. The gate is the tests that a change touches, run before the push by whoever
+made it, who says which ones ran. The whole battery, on Linux and on Windows, runs for a release: on a push to the
+branch `release`, or when a person starts the workflow. Where this page or
+[browser-door.md](../test/browser/browser-door.md) speaks of CI, it means that battery, and its nightly run rests.
 
 This page and the specification name a note of the core as obs's `<path>` and its section, a
 note of that checkout; no link of theirs leaves this repository (`test/structure/test_links.py`).

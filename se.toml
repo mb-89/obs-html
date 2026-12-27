@@ -24,7 +24,7 @@ readme = ["uv", "run", "--no-project", "python", "test/readme_check.py"]
 
 [tests]
 # The complete suite, with the core checked out beside as ../obs at the pinned tag (docs/maintaining.md "Core",
-# .github/workflows/test.yml); setup installs the core's test packages and browser there.
+# .github/workflows/release-tests.yml); setup installs the core's test packages and browser there.
 # Use the same core override as conftest, without setting up a different sibling checkout.
 setup = ["uv", "run", "python", "-c", '''
 import os, runpy, sys

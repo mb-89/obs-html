@@ -1,7 +1,7 @@
 """Judge the spec artifact's first chapter on CI: the median of RUNS runs alone against its second.
 
 Reader: whoever reads or changes how CI checks that obs's spec artifact shows its first chapter
-within a second (spec/artifact-ui.md), and CI's `first chapter` job (.github/workflows/test.yml),
+within a second (spec/artifact-ui.md), and CI's `first chapter` job (.github/workflows/release-tests.yml),
 which runs it outside the suite.
 
 It measures the spec artifact itself, in the one real Chromium, as no test does (the suite's tests
