@@ -94,6 +94,8 @@
     }
     return metrics;
   }
+  // What each metric of a card shows, as it was built.
+  const shown = new WeakMap();
   function update(container = document) {
     if (!initialized) return;
     inclusive(container, "[data-record-card]").forEach(card => {
@@ -129,7 +131,6 @@
         slot.removeAttribute("aria-busy");
         const lines = slot.parentElement.classList.contains("record-metrics--lines");
         slot.className = `record-metric record-metric--${tone}`;
-        slot.replaceChildren();
         // An authored label is the HTML of its inline nodes; a series label is its frontmatter text.
         const label = document.createElement("span");
         label.className = "record-metric-label";
@@ -149,7 +150,12 @@
           if (metric.link) references[0].href = metric.link;
           if (metric.secondaryLink) references[1].href = metric.secondaryLink;
         } else valueNode.append(strong);
-        slot.append(...(lines ? [label, valueNode] : [valueNode, label]));
+        // A card that shows the same stays as it is: a reader may be pressing its link.
+        const parts = lines ? [label, valueNode] : [valueNode, label];
+        const content = parts.map(part => part.outerHTML).join("");
+        if (shown.get(slot) === content) return;
+        shown.set(slot, content);
+        slot.replaceChildren(...parts);
       });
     });
     inclusive(container, "[data-quantity-reference]").forEach(link => {
@@ -158,7 +164,8 @@
         throw new Error(`Missing quantity query: ${link.dataset.quantityReference}`);
       }
       const unit = note.frontmatter.unit;
-      link.textContent = `${evaluate(note.frontmatter.query)}${unit ? ` ${unit.trim()}` : ""}`;
+      const text = `${evaluate(note.frontmatter.query)}${unit ? ` ${unit.trim()}` : ""}`;
+      if (link.textContent !== text) link.textContent = text;
       link.removeAttribute("aria-busy");
     });
   }

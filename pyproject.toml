@@ -37,7 +37,9 @@ dev = [
 ]
 
 [tool.uv]
-# Move the recorded browser pin together with regenerated hot recordings.
+# A third-party release counts once it is 7 days old; uv reads such a span since 0.9.17.
+exclude-newer = "7 days"
+required-version = ">=0.9.17"
 # Build the adapter again when what hatch_build.py generates or copies from changes.
 cache-keys = [{ file = "pyproject.toml" }, { file = "hatch_build.py" }, { file = "maths/package-lock.json" },
               { file = "spec/**" }]
@@ -60,6 +62,6 @@ spawn_guard = "warn"
 markers = [
     "dom: runs the embedded artifact runtime in Node (needs `npm --prefix test/browser ci`).",
     "browser: opens a real Chromium through Playwright.",
-    "hot(*recordings, own_browser=False): a hot test of the browser door (test/browser/browser-door.md): it checks in the one real Chromium what obs-html expects of the browser. Its arguments name the recordings of the pages it visits, which --record writes; own_browser marks one whose browser is its own subject, which --record skips.",
+    "hot(*recordings): the browser door's contract test (test/test_browser_contract.py), which starts the one real Chromium; it runs only with `-m hot` (test/browser/browser-door.md, When hot tests run).",
     "build: builds a whole Document, artifact or package from inputs it does not make itself (the tier rule: the core's spec/design_input/quality.md, Testing boundaries).",
 ]

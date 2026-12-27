@@ -5,15 +5,16 @@ reverses a further level, headers expose their sort state accessibly and carry n
 tap on a phone sorts and opens no card. The card is the artifact's one hover card (artifact-ui.md,
 Overlays); it shows a trigger's text after its configured delay.
 
-The desktop test runs on the fake browser. The phone test stays on a real browser's emulated phone:
-the fake emulates no touch device, whose coarse pointer and touch tap it asks for
-(test/browser/browser-door.md, Classification).
+Both tests run on the fake browser (test/browser/browser-door.md). The phone test opens the browser
+door's state table-headers-phone (test/browser/expectations.yaml), a touch device, from its
+recording, so the fake's pointer is coarse as Chromium's emulated phone's is.
 """
 import json
 
 import pytest
 
 from artifacts import artifact_html
+from browser import door
 from documents import chapter, document as build, heading, node
 
 CARD = "#hover-card"
@@ -30,6 +31,11 @@ TABLE = build(
 # that shows no card leaves neither, so no test waits out the delay.
 CARD_SHOWN = f"""(() => {{ const card = document.querySelector('{CARD}');
     return !card.hidden || 'pending' in card.dataset; }})()"""
+
+
+def headers_document() -> dict:
+    """The Document of the browser door's state table-headers-phone (test/browser/expectations.yaml)."""
+    return TABLE
 
 
 @pytest.fixture(scope="module")
@@ -91,11 +97,15 @@ def test_on_a_desktop_a_header_hover_shows_no_card_and_click_shift_click_and_ent
     assert errors == []
 
 
-@pytest.mark.hot
-@pytest.mark.browser
-def test_on_a_phone_a_tap_on_a_header_sorts_and_opens_no_card(phone_browser, artifact):
-    viewport = {"width": 390, "height": 844}
-    page, errors = _open(phone_browser.new_page(viewport=viewport), artifact, viewport)
+@pytest.mark.dom
+def test_on_a_phone_a_tap_on_a_header_sorts_and_opens_no_card(fake_page, door_artifact):
+    errors: list[str] = []
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    door.open_recorded(fake_page, "table-headers-phone", door_artifact("table-headers-phone"))
+    page = fake_page
+    page.evaluate("obsPages.setPaged(false)")
+    page.evaluate("obsArtifact.activateChapter('register')")
+    page.locator("[data-active-chapter] .data-table-shell").wait_for()
     header = page.locator(f"{HEADERS}[data-column-key='label']")
 
     header.tap()

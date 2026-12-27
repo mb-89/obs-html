@@ -3,11 +3,12 @@
 The design owners are spec/artifact-ui.md (Reading shell: the one-row top band;
 Paged view: no text twice in one view; chapter navigation: a link to a whole note opens it at its
 heading) and obs's spec/design_input/input-model.md (chapters: the table of contents and
-previous/next walk the same non-hidden manifest lines). The band's and the self-link's checks are
-hot: they open the artifact in the viewer fixture (test/browser/viewer.py) in the real Chromium,
-since what they check is layout. The others run on the fake browser (test/browser/browser-door.md),
-each from the recording of its state (test/browser/expectations.yaml) at desktop size; the fake has
-no frames, so the artifact is the top-level page, as it is in the viewer's frame.
+previous/next walk the same non-hidden manifest lines). The self-link's check is hot: it opens the
+artifact in the viewer fixture (test/browser/viewer.py) in the real Chromium, since it reads the
+heading text's box through a Range and the reader's scroll position after a click, which the fake
+does not replay. The others run on the fake browser (test/browser/browser-door.md), each from the
+recording of its state (test/browser/expectations.yaml) at its viewport, the band's boxes among them;
+the fake has no frames, so the artifact is the top-level page, as it is in the viewer's frame.
 """
 import json
 import sys
@@ -68,6 +69,8 @@ def assert_contents_and_walk(fake_page, door_artifact, state: str, chapters: lis
     """The contents list exactly ``chapters``, and previous/next walk them both ways from Home."""
     errors: list[str] = []
     frame = open_state(fake_page, door_artifact, state, errors)
+    # The continuous view shows one chapter at a time; paged, short ones share a page (test_shared_pages_browser.py).
+    frame.evaluate("globalThis.obsPages.setPaged(false)")
     contents = frame.evaluate("""() => [...document.querySelectorAll("[data-toc-tree] [data-toc-link]")]
         .map((link) => link.getAttribute("href").slice(1))""")
     walk = []
@@ -100,19 +103,14 @@ def band_artifact() -> str:
     ))
 
 
-@pytest.mark.hot("reading-shell-walk")
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("width", WIDTHS)
-def test_every_top_control_is_one_square_size_in_one_row(tmp_path: Path, reader_browser, width: str) -> None:
-    from playwright.sync_api import expect
-
+def test_every_top_control_is_one_square_size_in_one_row(door_artifact, fake_page, width: str) -> None:
+    """At one-a with an error, a warning and an information notice posted; the boxes are Chromium's,
+    recorded in the states reading-shell-band-desktop and reading-shell-band-narrow, at 1100 and 390 px."""
     errors: list[str] = []
-    _page, frame = open_viewer(tmp_path, reader_browser, errors, band_artifact(), "light",
-                               width=WIDTHS[width])
-    frame.evaluate("location.hash = '#one-a'")
+    frame = open_state(fake_page, door_artifact, f"reading-shell-band-{width}", errors)
     expect(frame.locator("[data-active-chapter]")).to_have_attribute("data-chapter", "one-a")
-    frame.evaluate("""() => ["error", "warning", "information"].forEach((severity) =>
-        globalThis.obsNotices.post({id: severity, severity, title: severity}))""")
     band = frame.evaluate(TOP_BAND)
 
     squares = [band["home"], *band["notices"], band["menu"]]
@@ -255,34 +253,26 @@ HEADING_IN_VIEW = """() => {
 }"""
 
 
-@pytest.mark.hot("reading-shell-walk")
-@pytest.mark.browser
-def test_a_whole_note_self_link_scrolls_back_to_its_heading(tmp_path: Path, reader_browser) -> None:
+@pytest.mark.dom
+def test_a_whole_note_self_link_scrolls_back_to_its_heading(door_artifact, fake_page) -> None:
     """The self-link fixture with the Comments bar docked right: review mode makes the body wider
-    than the reader, so the reader scrolls down and sideways to the note's link to itself. Clicking it shows the heading; activating it again at the top moves nothing."""
-    artifact = artifact_html(json.loads((ROOT / "test" / "fixtures" / "documents" / "self-link.json")
-                                 .read_text(encoding="utf-8")))
+    than the reader, so the reader scrolls down and sideways to the note's link to itself. Clicking it shows the heading; activating it again at the top moves nothing.
+    The state reading-shell-self-link takes those steps; its boxes, the heading's text rects and the
+    scroll positions within each step are Chromium's."""
     errors: list[str] = []
-    page, frame = open_viewer(tmp_path, reader_browser, errors, artifact, "light")
-    frame.evaluate("""async () => {
-        obsPages.setPaged(false);
-        await obsArtifact.activateChapter("long");
-        await obsArtifact.whenChapterReady();
-        obsArtifact.openBar("comments", "right");
-    }""")
-    link = frame.locator('[data-chapter-body] a.internal-link[href="#long"]')
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    fake_page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+    taken: list = []
+    name = "reading-shell-self-link"
+    door.open_state(fake_page, name, door_artifact(name), door.load_recording(name),
+                    after_step=lambda index: taken.append(fake_page.evaluate(HEADING_IN_VIEW) if index >= 1 else None))
+    scrolled, clicked, again = taken[2], taken[3], taken[4]
     # Scrolled down and sideways to the link, past the heading's start.
-    link.evaluate("""(link) => link.scrollIntoView({block: "center", inline: "center", behavior: "instant"})""")
-    assert frame.evaluate(HEADING_IN_VIEW)["scrollLeft"] > 0, "the fixture no longer makes the reader scroll sideways"
-    box = link.bounding_box()
-    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-    frame.evaluate("globalThis.obsArtifact.whenChapterReady()")
+    assert scrolled["scrollLeft"] > 0, "the fixture no longer makes the reader scroll sideways"
     at_heading = {"chapter": "long", "scrollTop": 0, "scrollLeft": 0, "inView": True}
-    assert frame.evaluate(HEADING_IN_VIEW) == at_heading
-    link.evaluate("(link) => link.click()")
-    frame.evaluate("globalThis.obsArtifact.whenChapterReady()")
-    assert frame.evaluate(HEADING_IN_VIEW) == at_heading
-    assert frame.locator("[data-floating-window]:visible").count() == 0
+    assert clicked == at_heading
+    assert again == at_heading
+    assert fake_page.locator("[data-floating-window]:visible").count() == 0
     assert errors == []
 
 
@@ -338,3 +328,49 @@ def test_a_shown_section_adds_no_heading_to_its_embedding_chapter(door_artifact,
     assert without["copies"] == [] and shown["copies"] == ["Pitch For owners. Detail Detail of the pitch. Vision"]
     assert shown["contents"] == without["contents"] == ["#m1/own", "#m1/next"]
     assert shown["collapsible"] == without["collapsible"] == ["Own", "Next"]
+
+
+# A link to a heading below an image that has not loaded: how often the heading is brought into view before the
+# image is in, and after it; ``scrolls`` says whether the reader scrolls in between.
+LATE_IMAGE = """async (scrolls) => {
+    // Put back at the end: the pages of one fake browser share these prototypes.
+    const image = HTMLImageElement.prototype, own = ["complete", "decode"].map((name) => [name, Object.getOwnPropertyDescriptor(image, name)]);
+    const reveal = Element.prototype.scrollIntoView, seen = [];
+    let load;
+    const loaded = new Promise((resolve) => { load = resolve; });
+    Object.defineProperty(image, "complete", {configurable: true, get: () => false});
+    Object.defineProperty(image, "decode", {configurable: true, writable: true, value: () => loaded});
+    Element.prototype.scrollIntoView = function (...options) { seen.push(this.id); return reveal.apply(this, options); };
+    await obsArtifact.activateChapter("home");
+    await obsArtifact.whenChapterReady();
+    seen.length = 0;
+    await obsArtifact.activateChapter("pictures/detail");
+    await obsArtifact.whenChapterReady();
+    const before = [...seen];
+    seen.length = 0;
+    if (scrolls) document.querySelector("[data-chapter-scroll]").scrollTop = 40;
+    load();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    Element.prototype.scrollIntoView = reveal;
+    own.forEach(([name, was]) => was ? Object.defineProperty(image, name, was) : delete image[name]);
+    return {before: [...new Set(before)], after: [...new Set(seen)]};
+}"""
+
+
+@pytest.mark.dom
+@pytest.mark.parametrize("scrolls", [False, True])
+def test_a_link_to_a_heading_lands_on_it_when_an_image_above_it_loads_late(fake_page, tmp_path, scrolls) -> None:
+    """An image that comes in after the reveal pushes the heading down, so it is revealed again, but not for a
+    reader who has scrolled since."""
+    from test_images_from_assets import remote_document
+
+    source = remote_document()
+    source["chapters"] = [chapter("pictures", "Pictures", heading(1, "Pictures"), *source["chapters"][0]["content"],
+                                  heading(2, "Detail"), paragraph("Below the picture."))]
+    artifact = tmp_path / "pictures.html"
+    artifact.write_text(artifact_html(source), encoding="utf-8")
+    fake_page.goto(artifact.as_uri())
+    fake_page.wait_for_function(door.READY)
+    fake_page.evaluate("() => obsPages.setPaged(false)")
+    found = fake_page.evaluate(LATE_IMAGE, scrolls)
+    assert found == {"before": ["pictures--detail"], "after": [] if scrolls else ["pictures--detail"]}

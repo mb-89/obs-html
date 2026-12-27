@@ -629,6 +629,10 @@
         const explicitWidth = (column) => column.fixed ? column.width : resizedWidths.get(column.key);
         const equalSizing = columnSizing === "equal";
         const syncContinuationWidths = () => {
+            // A table out of the document fits with no width to fit to (a copy the paged reader
+            // keeps aside): its widths are no measure for the projections a reader sees, which
+            // would otherwise take whichever fit came last (obs-html#98, the field report).
+            if (!shell.isConnected) return;
             const widths = [...columnGroup.children].map(element => element.style.width);
             document.querySelectorAll("[data-data-table]").forEach(projection => {
                 if (projection.dataset.dataTable !== key || projection === shell) return;

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+# RUNME is one file for cmd and for sh, and sh needs LF.
+/RUNME.cmd text eol=lf

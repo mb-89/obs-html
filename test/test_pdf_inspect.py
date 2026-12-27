@@ -1,4 +1,4 @@
-"""The PDF inspection tools, run on the fixture Document's printed PDF as test_pdf.py recorded it
+"""The PDF inspection tools, run on the fixture Document's printed PDF as test/browser/record.py recorded it
 (test/browser/browser-door.md: the print expectation's supplied answer); no test here prints."""
 import json
 from pathlib import Path
@@ -17,13 +17,13 @@ LETTER = (612, 792)  # The fixture's paper, in PDF points.
 
 @pytest.fixture(scope="module")
 def printed(tmp_path_factory) -> Path:
-    """The fixture Document's printed PDF as test_pdf.py recorded it (browser/door.py, PRINTED_PDF),
+    """The fixture Document's printed PDF as test/browser/record.py recorded it (browser/door.py, PRINTED_PDF),
     copied into a folder of the module's own, so a tool's output lands beside a copy and no test
     prints."""
     recorded = door.PRINTED_PDF
     assert recorded.is_file(), (f"test/test_pdf_inspect.py: the fixture's printed PDF "
                                 f"{recorded.relative_to(door.ROOT).as_posix()} is not recorded. Remedy: run "
-                                f"`{door.REMEDY}` and commit it")
+                                f"`{door.REMEDY} print`")
     pdf = tmp_path_factory.mktemp("printed") / "artifact.pdf"
     pdf.write_bytes(recorded.read_bytes())
     return pdf
@@ -159,14 +159,15 @@ def test_raster_tools_need_an_output(printed, capsys) -> None:
 
 
 @pytest.mark.parametrize("arguments, source, field", [
-    (["text", "{tmp}/missing.pdf", "--page", "1"], "{tmp}/missing.pdf", "PDF"),
-    (["render", "{pdf}", "--page", "1", "--output", "{tmp}/absent/page.png"], "{tmp}/absent/page.png", "--output"),
-    (["render", "{pdf}", "--page", "1", "--output", "{tmp}/page.raster"], "{tmp}/page.raster", "--output"),
+    (["text", Path("{tmp}") / "missing.pdf", "--page", "1"], Path("{tmp}") / "missing.pdf", "PDF"),
+    (["render", "{pdf}", "--page", "1", "--output", Path("{tmp}") / "absent" / "page.png"],
+     Path("{tmp}") / "absent" / "page.png", "--output"),
+    (["render", "{pdf}", "--page", "1", "--output", Path("{tmp}") / "page.raster"], Path("{tmp}") / "page.raster", "--output"),
     (["paths", "{pdf}", "--page", "1", "--output", "{pdf}"], "{pdf}", "--output"),
 ])
 def test_paths_are_explicit_and_checked(printed, tmp_path, capsys, arguments, source, field) -> None:
-    def fill(text: str) -> str:
-        return text.format(tmp=tmp_path, pdf=printed)
+    def fill(text: str | Path) -> str:
+        return str(Path(str(text).format(tmp=tmp_path, pdf=printed)))
 
     with pytest.raises(SystemExit) as exit_info:
         pdf_inspect.main([fill(argument) for argument in arguments])

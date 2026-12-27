@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from artifacts import artifact_html
+from browser import door
 from conftest import FIXTURE, ROOT, built_once
 from core_calls import unresolved_targets, with_ids
 from documents import chapter, document as build_document, heading, node, paragraph
@@ -50,11 +51,6 @@ def _open(page, path):
     return page, errors
 
 
-def _open_real(reader_browser, path):
-    """Open ``path`` in a new page of the real browser (PAGED_FIGURES)."""
-    return _open(reader_browser.new_page(viewport={"width": 1200, "height": 900}), path)
-
-
 def _artifact(tmp_path, document: dict):
     artifact = tmp_path / "artifact.html"
     artifact.write_text(artifact_html(document), encoding="utf-8")
@@ -71,13 +67,11 @@ def test_every_review_item_of_a_fixture_is_a_block_of_its_chapter(path, tmp_path
     _review_items_are_blocks(path, tmp_path, lambda artifact: _open(fake_page, artifact))
 
 
-@pytest.mark.browser
 @pytest.mark.parametrize("path", [path for path in DOCUMENTS if path.stem in PAGED_FIGURES],
                          ids=lambda path: path.stem)
-@pytest.mark.hot
 def test_every_review_item_of_a_paged_figure_fixture_is_a_block_of_its_chapter(path, tmp_path,
-                                                                               reader_browser) -> None:
-    _review_items_are_blocks(path, tmp_path, lambda artifact: _open_real(reader_browser, artifact))
+                                                                               fake_page) -> None:
+    _review_items_are_blocks(path, tmp_path, lambda artifact: _open(fake_page, artifact))
 
 
 def _review_items_are_blocks(path, tmp_path, open_) -> None:
@@ -127,19 +121,17 @@ STATES = """async () => {
 }"""
 
 
-@pytest.mark.hot
-@pytest.mark.browser
-def test_the_bar_shows_the_resolved_model_and_a_reviewed_copy_shows_the_same_states(tmp_path, reader_browser) -> None:
+def test_the_bar_shows_the_resolved_model_and_a_reviewed_copy_shows_the_same_states(tmp_path, fake_page) -> None:
     document = _reviewed(json.loads(FIXTURE.read_text(encoding="utf-8")))
     artifact = tmp_path / "artifact.html"
     artifact.write_text(artifact_html(document), encoding="utf-8")
-    page, errors = _open_real(reader_browser, artifact)
+    page, errors = _open(fake_page, artifact)
     shown = page.evaluate(STATES)
     assert (shown["paragraph"], shown["row"], shown["threads"]) == ("rejected", "accepted", ["c1", "c2"])
     assert shown["island"] == {**document["comments"], "names": ["Reviewer"]}
     copy_path = tmp_path / "reviewed.html"
     copy_path.write_text(page.evaluate("obsComments.reviewedHtml()"), encoding="utf-8")
-    reopened, reopened_errors = _open_real(reader_browser, copy_path)
+    reopened, reopened_errors = _open(fake_page, copy_path)
     assert reopened.evaluate(STATES) == shown
     assert errors == reopened_errors == []
 
@@ -168,13 +160,11 @@ SELECT_ACROSS = """async () => {
 }"""
 
 
-@pytest.mark.hot
-@pytest.mark.browser
-def test_a_selection_across_blocks_targets_the_block_it_starts_in(tmp_path, reader_browser) -> None:
+def test_a_selection_across_blocks_targets_the_block_it_starts_in(tmp_path, fake_page) -> None:
     """Nothing targets a chapter and a quote: the heading the selection starts in is its target, and
     the positions, counted from the heading's start, find the selected text again; the quote is the
     selection's own text, without the review gutter it crosses."""
-    page, errors = _open_real(reader_browser, _artifact(tmp_path, json.loads(FIXTURE.read_text(encoding="utf-8"))))
+    page, errors = _open(fake_page, _artifact(tmp_path, json.loads(FIXTURE.read_text(encoding="utf-8"))))
     shown = page.evaluate(SELECT_ACROSS)
     assert shown["target"]["node"] == shown["heading"] == "section-36539243"
     assert (shown["target"]["start"], shown["target"]["quote"]) == (0, shown["own"])
@@ -202,14 +192,12 @@ RESOLVE_AS_BOB = """async () => {
 }"""
 
 
-@pytest.mark.hot
-@pytest.mark.browser
 def test_a_readers_resolve_of_anothers_comment_is_their_own_state_entry_and_only_own_bodies_edit(
-        tmp_path, reader_browser) -> None:
+        tmp_path, fake_page) -> None:
     """Only the reader's own comment edits and deletes; the island the reader saves carries the reader's
     name as its names."""
     document = _reviewed(json.loads(FIXTURE.read_text(encoding="utf-8")))
-    page, errors = _open_real(reader_browser, _artifact(tmp_path, document))
+    page, errors = _open(fake_page, _artifact(tmp_path, document))
     shown = page.evaluate(RESOLVE_AS_BOB)
     assert shown["editable"] == {"c1": True, "c2": False}
     assert shown["deletable"] == {"c1": False, "c2": True}
@@ -255,16 +243,14 @@ PAINTED = """async ({chapter, bar}) => {
 }"""
 
 
-@pytest.mark.browser
 @pytest.mark.parametrize(("chapter", "node", "quote"), [
     ("intro", "paragraph-957766ff", "the de"),
     ("appendix", None, "heading he"),
 ], ids=["marked paragraph", "unmarked paragraph"])
-@pytest.mark.hot
-def test_a_reopened_reviewed_copy_paints_a_comment_on_its_quote(chapter, node, quote, tmp_path, reader_browser) -> None:
+def test_a_reopened_reviewed_copy_paints_a_comment_on_its_quote(chapter, node, quote, tmp_path, fake_page) -> None:
     """A comment's positions count the block's own text, not the review gutter's controls, so the copy
     reopens with its highlight on the quoted characters, with the Comments bar closed and open."""
-    page, errors = _open_real(reader_browser, _artifact(tmp_path, json.loads(FIXTURE.read_text(encoding="utf-8"))))
+    page, errors = _open(fake_page, _artifact(tmp_path, json.loads(FIXTURE.read_text(encoding="utf-8"))))
     if node is None:
         node = page.evaluate("""async (chapter) => { await obsArtifact.activateChapter(chapter);
             await obsArtifact.whenChapterReady();
@@ -274,7 +260,7 @@ def test_a_reopened_reviewed_copy_paints_a_comment_on_its_quote(chapter, node, q
     assert page.evaluate(PAINTED, {"chapter": chapter, "bar": True}) == [quote]
     copy_path = tmp_path / "reviewed.html"
     copy_path.write_text(page.evaluate("obsComments.reviewedHtml()"), encoding="utf-8")
-    reopened, reopened_errors = _open_real(reader_browser, copy_path)
+    reopened, reopened_errors = _open(fake_page, copy_path)
     assert reopened.evaluate(PAINTED, {"chapter": chapter, "bar": False}) == [quote]
     assert reopened.evaluate(PAINTED, {"chapter": chapter, "bar": True}) == [quote]
     assert errors == reopened_errors == []
@@ -288,9 +274,7 @@ def _old_island() -> dict:
     return json.loads(text.split("data-comment-island>", 1)[1].rsplit("</script>", 1)[0])
 
 
-@pytest.mark.hot
-@pytest.mark.browser
-def test_a_copy_saved_by_3_9_0_reopens_with_each_highlight_on_its_quote(tmp_path, reader_browser) -> None:
+def test_a_copy_saved_by_3_9_0_reopens_with_each_highlight_on_its_quote(tmp_path, fake_page) -> None:
     """Release 3.9.0's positions counted the open bar's review gutter: its copy, rebuilt with its
     comments or loaded into a built artifact, paints each comment on its quote in its block."""
     old = _old_island()
@@ -304,9 +288,9 @@ def test_a_copy_saved_by_3_9_0_reopens_with_each_highlight_on_its_quote(tmp_path
             assert page.evaluate(PAINTED, {"chapter": chapter, "bar": False}) == [quote], chapter
             assert page.evaluate(PAINTED, {"chapter": chapter, "bar": True}) == [quote], chapter
 
-    rebuilt, errors = _open_real(reader_browser, _artifact(tmp_path, {**document, "comments": old}))
+    rebuilt, errors = _open(fake_page, _artifact(tmp_path, {**document, "comments": old}))
     painted(rebuilt)
-    loaded, loaded_errors = _open_real(reader_browser, _artifact(tmp_path, document))
+    loaded, loaded_errors = _open(fake_page, _artifact(tmp_path, document))
     loaded.set_input_files("[data-comment-files]", str(SAVED_BY_3_9_0))
     loaded.wait_for_function("obsComments.data.annotations.length === 2")
     painted(loaded)
@@ -466,6 +450,23 @@ def _fields_vault(folder: Path, core_root: Path) -> None:
         artifact_html(json.loads((folder / "document.json").read_text(encoding="utf-8"))), encoding="utf-8")
 
 
+def fields_page() -> dict:
+    """The block-fields Document the core builds in the current folder, in the scrolling layout: the
+    browser door's state comments-fields-cards. Its chapter is one scroll box, so the fake holds the
+    same elements as Chromium. In the paged layout pages.js cuts a sheet where its content's
+    scrollHeight passes its clientHeight, read as it fills a measuring sheet that is gone before the
+    step ends, so the recording holds no such read and the fake cuts nowhere."""
+    from conftest import CORE_ROOT
+
+    _fields_vault(Path.cwd(), CORE_ROOT)
+    document = json.loads((Path.cwd() / "document.json").read_text(encoding="utf-8"))
+    document["manifest"].setdefault("metadata", {})["obsHtml"] = {"layout": "scrolling"}
+    return document
+
+
+CARDS_STATE = "comments-fields-cards"
+
+
 @pytest.fixture(scope="module")
 def fields_artifact(tmp_path_factory, core_root) -> Path:
     """The block-fields Document the core builds, rendered once per run."""
@@ -505,33 +506,33 @@ def test_each_block_with_fields_has_a_card_in_order_with_its_path_and_its_click_
     assert errors == []
 
 
-@pytest.mark.hot
-@pytest.mark.browser
 def test_a_cards_click_scrolls_its_block_into_view_and_scrolling_marks_the_cards_on_screen(
-        fields_artifact, reader_browser) -> None:
+        door_artifact, fake_page) -> None:
     """What is on screen is layout: the block a card's click scrolls to lies inside the chapter's
-    scroll box, and the cards of what the scroll box shows are marked (browser/browser-door.md,
-    Classification: it stays on the real browser)."""
-    page = reader_browser.new_page(viewport={"width": 1200, "height": 900})
+    scroll box, and the cards of what the scroll box shows are marked. The boxes are Chromium's,
+    recorded in the state comments-fields-cards: the bar opened, the card's click, the scroll to the top."""
     errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("console", lambda message: message.type == "error" and errors.append(message.text))
-    page.goto(fields_artifact.as_uri())
-    page.wait_for_function("document.documentElement.dataset.artifactStatus === 'ready'")
-    page.evaluate("obsArtifact.whenChapterReady()")
-    _bar(page)
-    # Home is open: only its card marks what is on screen.
-    assert [card["onScreen"] for card in page.evaluate(CARD_STATE)] == [True, False, False, False, False, False]
-    page.locator(f"{CARDS}[data-metadata-kind='block'] .metadata-target").nth(1).click()
-    page.wait_for_function("document.querySelector('[data-active-chapter]').dataset.chapter === 'chapter'")
-    page.evaluate(SETTLED)
-    assert page.evaluate("""() => { const block = document.querySelector('[data-chapter-body] p:has(+ ul)');
+    fake_page.on("pageerror", lambda error: errors.append(str(error)))
+    fake_page.on("console", lambda message: message.type == "error" and errors.append(message.text))
+    taken = {}
+
+    def read(index: int) -> None:
+        fake_page.evaluate(SETTLED)
+        taken[index] = {"cards": [card["onScreen"] for card in fake_page.evaluate(CARD_STATE)],
+                        "chapter": fake_page.evaluate("document.querySelector('[data-active-chapter]').dataset.chapter"),
+                        "inside": fake_page.evaluate("""() => { const block = document.querySelector('[data-chapter-body] p:has(+ ul)');
         const view = document.querySelector('[data-chapter-scroll]').getBoundingClientRect();
-        const box = block.getBoundingClientRect(); return box.top >= view.top && box.bottom <= view.bottom; }""")
+        const box = block?.getBoundingClientRect(); return Boolean(box) && box.top >= view.top && box.bottom <= view.bottom; }""")}
+
+    door.open_state(fake_page, CARDS_STATE, door_artifact(CARDS_STATE), door.load_recording(CARDS_STATE),
+                    after_step=read)
+    # Home is open: only its card marks what is on screen.
+    assert taken[1]["cards"] == [True, False, False, False, False, False]
+    assert taken[2]["chapter"] == "chapter"
+    assert taken[2]["inside"], taken
     # Scrolling marks the cards of what is on screen: the section start and the list are near the paragraph.
-    assert [card["onScreen"] for card in page.evaluate(CARD_STATE)] == [False, True, True, True, True, False]
-    page.evaluate(f"""async () => {{ document.querySelector('[data-chapter-scroll]').scrollTop = 0; await {SETTLED}; }}""")
-    assert [card["onScreen"] for card in page.evaluate(CARD_STATE)] == [False, True, False, False, False, False]
+    assert taken[2]["cards"] == [False, True, True, True, True, False]
+    assert taken[3]["cards"] == [False, True, False, False, False, False]
     assert errors == []
 
 

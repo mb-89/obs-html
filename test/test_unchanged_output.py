@@ -163,7 +163,9 @@ def test_a_side_builds_with_its_checkout_installed_as_obs_html_as_the_tests_inst
     machine = machine_folder(CHECKOUT, tmp_path / "head")
     assert machine == tmp_path / "head" / unchanged_output.MACHINE
     assert sorted(path.name for path in (machine / "components").iterdir()) == ["obs-html", "obs-html-style-generic"]
-    assert (machine / "components" / "obs-html").resolve() == CHECKOUT.resolve()
+    assert not (machine / "components" / "obs-html").is_symlink()
+    installed = json.loads((machine / "components" / "obs-html" / "adapter.json").read_text(encoding="utf-8"))
+    assert installed["command"][:4] == ["uv", "run", "--project", str(CHECKOUT.resolve())]
     listed = json.loads((machine / "components.json").read_text(encoding="utf-8"))
     assert listed == json.loads((conftest.MACHINE / "components.json").read_text(encoding="utf-8"))
     assert machine_folder(CHECKOUT, tmp_path / "head") == machine

@@ -22,34 +22,54 @@ from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DictionaryObject, NameObject
 
 import library_fakes
+from browser import door
 from obs_html import libraries
 
 
 MODES = ("real", "fake")
 
 
-@pytest.fixture(scope="module")
-def door_pages(tmp_path_factory, shared_reader_browser):
-    """``door_page(key, mode)``: the module's one page per library and mode, holding only the door
-    of the library ``key``: the library and its door, or its fake. A test draws on charts of its own."""
-    pages = {}
+def door_page_html(key: str, mode: str) -> str:
+    """A page holding only the door of the library ``key``: the real library and its door, or its
+    fake, with the host of a chart 600 px wide, so its state's recording holds the host's box."""
+    if mode == "real":
+        with library_fakes.real():
+            element = libraries.element(key)
+    else:
+        element = library_fakes.fake(key)
+    return ('<!doctype html><html data-artifact-status="ready"><body style="margin: 0">'
+            f'<div id="hosts"><div style="width: 600px"><div></div></div></div>{element}</body></html>')
 
-    def door_page(key: str, mode: str):
-        if (key, mode) not in pages:
-            if mode == "real":
-                with library_fakes.real():
-                    element = libraries.element(key)
-            else:
-                element = library_fakes.fake(key)
-            page_file = tmp_path_factory.mktemp("doors") / f"{key}-{mode}.html"
-            page_file.write_text('<!doctype html><html><body style="margin: 0">'
-                                 f'<div id="hosts"></div>{element}</body></html>', encoding="utf-8")
-            page = shared_reader_browser.new_page()
-            errors: list[str] = []
-            page.on("pageerror", lambda error: errors.append(str(error)))
-            page.goto(page_file.as_uri())
-            pages[key, mode] = page, errors
-        return pages[key, mode]
+
+def plotting_real() -> str:
+    """The plotting door's page with the real library: the browser door's state library-door-plotting-real."""
+    return door_page_html("plotting", "real")
+
+
+def plotting_fake() -> str:
+    """The plotting door's page with the door's fake: the browser door's state library-door-plotting-fake."""
+    return door_page_html("plotting", "fake")
+
+
+@pytest.fixture
+def door_pages(tmp_path, fake_page, door_artifact):
+    """``door_page(key, mode, after_step=None)``: the test's fake page, opened on a page holding only
+    the door of the library ``key``. The plotting door's page is the browser door's state
+    library-door-plotting-<mode>, opened with its recording, which answers its chart's host's box:
+    ``after_step(index)`` runs after each of its steps (the host 600 px wide, then 400 px). A test
+    draws on charts of its own."""
+    def door_page(key: str, mode: str, after_step=None):
+        errors: list[str] = []
+        fake_page.on("pageerror", lambda error: errors.append(str(error)))
+        if key == "plotting":
+            name = f"library-door-plotting-{mode}"
+            door.open_state(fake_page, name, door_artifact(name), door.load_recording(name),
+                            through=None if after_step else 0, after_step=after_step)
+            return fake_page, errors
+        page_file = tmp_path / f"{key}-{mode}.html"
+        page_file.write_text(door_page_html(key, mode), encoding="utf-8")
+        fake_page.goto(page_file.as_uri())
+        return fake_page, errors
     return door_page
 
 
@@ -63,8 +83,7 @@ TRACES = [{"type": "scatter", "x": [0, 1, 2], "y": [0, 1, 4], "name": "a"},
           {"type": "scatter", "x": [0, 1, 2], "y": [1, 2, 3], "name": "b"}]
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("mode", MODES)
 def test_the_plotting_door_draws_a_chart_of_its_size_with_its_legend_and_traces(door_pages, mode):
     page, errors = door_pages( "plotting", mode)
@@ -86,8 +105,7 @@ def test_the_plotting_door_draws_a_chart_of_its_size_with_its_legend_and_traces(
     assert errors == []
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("mode", MODES)
 def test_the_plotting_door_relayouts_and_says_so_through_its_events(door_pages, mode):
     page, errors = door_pages( "plotting", mode)
@@ -113,22 +131,30 @@ def test_the_plotting_door_relayouts_and_says_so_through_its_events(door_pages, 
     assert errors == []
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("mode", MODES)
-def test_the_plotting_door_redraws_resizes_draws_an_image_and_purges(door_pages, mode):
-    page, errors = door_pages( "plotting", mode)
-    done = page.evaluate("async (traces) => {\n" + CHART + """
-        await door.plot(chart, traces, {height: 450, autosize: true}, {responsive: true});
-        await door.react(chart, traces.slice(0, 1), {height: 450, autosize: true, showlegend: true}, {responsive: true});
-        const redrawn = chart.querySelectorAll(".scatterlayer .trace").length;
-        host.style.width = "400px";
-        await door.resize(chart);
-        const resized = door.layout(chart).width;
-        const image = await door.image(chart, {width: 900, height: 450});
-        door.purge(chart);
-        return {redrawn, resized, image: decodeURIComponent(image), purged: [door.layout(chart), door.legend(chart)]};
-    }""", TRACES)
+def test_the_plotting_door_redraws_resizes_draws_an_image_and_purges(door_pages, fake_page, mode):
+    """The host narrows to 400 px by the state's second step; the boxes are Chromium's, recorded."""
+    done = {}
+
+    def step(index: int) -> None:
+        if index == 0:
+            done.update(fake_page.evaluate("async (traces) => {\n" + CHART + """
+                await door.plot(chart, traces, {height: 450, autosize: true}, {responsive: true});
+                await door.react(chart, traces.slice(0, 1), {height: 450, autosize: true, showlegend: true}, {responsive: true});
+                return {redrawn: chart.querySelectorAll(".scatterlayer .trace").length};
+            }""", TRACES))
+        else:
+            done.update(fake_page.evaluate("""async () => {
+                const door = obsPlotly, chart = document.querySelector("#hosts > div > div");
+                await door.resize(chart);
+                const resized = door.layout(chart).width;
+                const image = await door.image(chart, {width: 900, height: 450});
+                door.purge(chart);
+                return {resized, image: decodeURIComponent(image), purged: [door.layout(chart), door.legend(chart)]};
+            }"""))
+
+    _page, errors = door_pages("plotting", mode, after_step=step)
     assert done["redrawn"] == 1 and done["resized"] == 400, done
     assert done["image"].startswith("data:image/svg+xml,<svg"), done["image"][:80]
     assert 'width="900"' in done["image"] and 'height="450"' in done["image"]
@@ -158,8 +184,7 @@ def close(value: complex, expected: complex) -> bool:
     return abs(value - expected) <= 1e-9 * max(1, abs(expected))
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("mode", MODES)
 def test_the_maths_door_computes_in_complex_numbers_on_principal_branches(door_pages, mode):
     page, errors = door_pages( "maths", mode)
@@ -207,8 +232,7 @@ EXPRESSIONS = {
 UNPARSABLE = ["2 *", "(x", "sin(x,", ")"]
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("mode", MODES)
 def test_the_maths_door_parses_a_readers_expression_into_its_syntax_tree(door_pages, mode):
     page, errors = door_pages( "maths", mode)
@@ -233,8 +257,7 @@ def blank_pdf(signed: bool = False) -> bytes:
     return output.getvalue()
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("mode", MODES)
 def test_the_pdf_door_attaches_a_file_it_finds_again_and_refuses_a_signed_or_attached_pdf(
         door_pages, mode):
@@ -265,8 +288,7 @@ def test_the_pdf_door_attaches_a_file_it_finds_again_and_refuses_a_signed_or_att
     assert errors == []
 
 
-@pytest.mark.hot
-@pytest.mark.browser
+@pytest.mark.dom
 @pytest.mark.parametrize("key", sorted(libraries.LIBRARIES))
 def test_each_doors_fake_answers_every_call_of_its_door_and_no_other(door_pages, key):
     """A fake without its contract does not count: each library's door has its fake in test/fakes,

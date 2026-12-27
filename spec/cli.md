@@ -307,5 +307,7 @@ The project's PowerShell scripts and wrappers follow this rule for every native 
 
 ## Setup
 
-obs's `spec/design_input/cli.md`, Setup, owns obs's RUNME pair and what it installs; this adapter
-adds nothing to it.
+`RUNME.cmd` in a checkout of obs-html installs what the machine lacks and the default style, then hands
+every argument to `obs-html` in the caller's folder. In a terminal it asks GitHub once a day, in the background, for
+a newer version and says so at the next start; it takes none by itself, and `RUNME_NO_CHECK=1` switches the question off. The section `runme:` of `se.yaml` declares it, and
+the head of `RUNME.cmd` owns the format. obs has its own (its `spec/design_input/cli.md`, Setup).

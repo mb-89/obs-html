@@ -95,6 +95,9 @@ def test_a_payload_over_the_settings_limit_is_refused(tmp_path: Path) -> None:
         status, answer = serving.post(served.url, b'{"a": "' + b"x" * limit + b'"}')
         assert status == 413
         assert answer["error"].startswith(f"{SOURCE}: body: ") and "execution.serveAnswersMaxBytes" in answer["error"]
+        # It still waits: the next payload is taken and ends the wait.
+        assert serving.post(served.url, b'{"a": 1}')[0] == 200
+        assert served.finished()[0] == 0
     finally:
         served.stop()
 
