@@ -1564,11 +1564,28 @@
     window.addEventListener("resize", positionReviewRails);
     window.addEventListener("resize", scheduleMark);
 
-    document.addEventListener("obs-chapter-change", () => {
+    // A press that opens a neighbour on the sheet marks its text or acts on it first: the review controls would
+    // come between the press and what it is meant for (artifact-ui.md, Short chapters share a page).
+    let pressed = false;
+    document.addEventListener("pointerdown", () => { pressed = true; }, true);
+    ["pointerup", "pointercancel"].forEach((type) =>
+        document.addEventListener(type, () => { pressed = false; }, true));
+    const showReview = () => {
         updateReviewMode();
         repaintHighlights();
         paintMetadata(null);
         scheduleMark();
+    };
+    document.addEventListener("obs-chapter-change", ({detail}) => {
+        if (!detail?.adopted || !pressed) {
+            showReview();
+            return;
+        }
+        const released = () => {
+            ["pointerup", "pointercancel"].forEach((type) => document.removeEventListener(type, released, true));
+            requestAnimationFrame(showReview);
+        };
+        ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, released, true));
     });
     document.addEventListener("obs-chapter-content-ready", () => {
         updateReviewMode();

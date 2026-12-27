@@ -107,16 +107,23 @@ jobs:
       - name: What moved in the browser
         env:
           IMAGE: ${{ steps.answers.outputs.image }}
+          BASE: ${{ steps.base.outputs.commit }}
+          EVENT: ${{ github.event_name }}
         run: |
           mkdir -p main-answers
           status=0
-          (cd obs-html && uv run python test/browser/answers_changed.py ../main-answers "$IMAGE") > moved.md 2> moved.err || status=$?
+          (cd obs-html && uv run python test/browser/answers_changed.py ../main-answers "$IMAGE" "$BASE") > moved.md 2> moved.err || status=$?
           cat moved.err
           { echo "### What this change moves in the browser"; echo; cat moved.md
             if [ "$status" != 0 ] && ! grep -q "^NOT COMPARED" moved.md; then
               echo "NOT COMPARED: test/browser/answers_changed.py ended with status $status:"; echo; tail -n 5 moved.err
             fi
           } | tee "$GITHUB_STEP_SUMMARY"
+          # The same commit in another browser or with other fonts: a drift that nobody asked for.
+          moved=$(grep -m 1 "^[0-9]* answers of Chromium moved" moved.md || true)
+          if [ "$EVENT" = schedule ] && [ -n "$moved" ] && [ "$(cat main-answers/commit)" = "$GITHUB_SHA" ]; then
+            echo "::warning title=The browser drifted::On the same commit as the last green night, $moved See the summary of this run."
+          fi
       - name: Take the night's answers of main, where its suite is green
         if: github.event_name == 'schedule' && needs.check.result == 'success'
         env:

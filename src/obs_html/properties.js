@@ -1,7 +1,9 @@
 (() => {
     "use strict";
-    const editors = () => document.querySelectorAll("[data-property-editor]");
-    const refresh = () => editors().forEach(editor => {
+    const editors = root => [...(root.matches?.("[data-property-editor]") ? [root] : []),
+        ...root.querySelectorAll("[data-property-editor]")];
+    // Shows the note's value in each field of ``root``, but in none that a reader is typing in.
+    const refresh = root => editors(root).filter(editor => editor !== document.activeElement).forEach(editor => {
         const note = globalThis.obsArtifact.records.find(record => record.slug === editor.dataset.propertyNote);
         if (note && note.editableProperties?.[editor.dataset.propertyField]) {
             editor.value = note.frontmatter[editor.dataset.propertyField];
@@ -29,10 +31,9 @@
             event.target.blur();
         }
     });
-    document.addEventListener("obs-canonical-property-change", refresh);
-    new MutationObserver(mutations => {
-        if (mutations.some(mutation => [...mutation.addedNodes].some(node => node.nodeType === 1 &&
-            (node.matches("[data-property-editor]") || node.querySelector("[data-property-editor]"))))) refresh();
-    }).observe(document.body, {childList: true, subtree: true});
-    refresh();
+    document.addEventListener("obs-canonical-property-change", () => refresh(document));
+    new MutationObserver(mutations => mutations.forEach(mutation => mutation.addedNodes.forEach(node => {
+        if (node.nodeType === 1) refresh(node);
+    }))).observe(document.body, {childList: true, subtree: true});
+    refresh(document);
 })();

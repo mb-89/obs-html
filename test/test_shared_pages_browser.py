@@ -129,7 +129,7 @@ def neighbour_controls() -> str:
     note in the contents that is no chapter to open."""
     return artifact_html(document(
         "Neighbours", _short("plain"),
-        chapter("busy", "Busy", heading(1, "Busy"), {**paragraph("Mark these words, not those."), "id": "busy-text"},
+        chapter("busy", "The busy chapter", heading(1, "Busy"), {**paragraph("Mark these words, not those."), "id": "busy-text"},
                 _pipe("busy-table", _row("busy-head", _cell("Key", header=True), _cell("Meaning", header=True)),
                       _row("busy-row", _cell("long"), _cell(PIPE_TEXT))),
                 heading(2, "Field"), EDITOR, metadata={"explanation": "As it was."}),
@@ -177,6 +177,65 @@ MARK = "async () => {" + FRESH + """
     await until(() => !add.disabled);
     return {open: open(), marked: String(getSelection()), sheets: sheets(), disabled: add.disabled};
 }"""
+
+
+def _numbered(target, slug: str, **context):
+    """The state's artifact at the chapter ``slug``, its pages numbered, in a context of its own."""
+    page = target.context.browser.new_context(**{"viewport": target.viewport_size, **context}).new_page()
+    page.goto(target.url.split("#")[0] + f"#{slug}")
+    page.wait_for_function("""() => /^Page/.test(document.querySelector(".paged-reader .paper-page-number")?.textContent || "")""")
+    page.evaluate(door.SETTLED)
+    return page
+
+
+# How far below the reader's top the open chapter begins, and what the window around it says of it.
+PLACE = """() => {
+    const reader = document.querySelector("[data-chapter-scroll]").getBoundingClientRect();
+    const heading = [...document.querySelectorAll("[data-active-chapter] h1")]
+        .find((each) => !each.closest("[data-shared-copy]") && each.getClientRects().length);
+    return {top: Math.round((heading.closest("[data-shared-open]") || heading).getBoundingClientRect().top - reader.top),
+        heading: heading.textContent, header: document.querySelector(".paged-reader .paper-header span + span")?.textContent ?? null,
+        breadcrumb: document.querySelector("[data-top-band-path]").textContent.trim(), hash: location.hash};
+}"""
+
+
+def arriving(target, _argument) -> dict:
+    """In a low window, where a chapter in the middle of its sheet can stand at the top: a link to it, then
+    its pages switched off and on again."""
+    page = _numbered(target, "three", viewport={"width": 1280, "height": 400})
+    found = {"arrived": page.evaluate(PLACE)}
+    for act, paged in (("unpaged", "false"), ("paged", "true")):
+        page.evaluate(f"() => obsPages.setPaged({paged})")
+        page.evaluate(door.SETTLED)
+        found[act] = page.evaluate(PLACE)
+    page.context.close()
+    return found
+
+
+def entering(target, _argument) -> dict:
+    """Enter on the row arrow of the neighbour, then on the same again; then a comment on its text."""
+    page = _numbered(target, "plain")
+    before = page.evaluate(PLACE)
+    page.locator("[data-shared-copy] [data-pipe-row-toggle]:visible").focus()
+    held = "() => [document.activeElement.matches('[data-pipe-row-toggle]'), document.querySelectorAll('tr[data-pipe-row-open]').length]"
+    found = {}
+    for act in ("opened", "closed"):
+        page.keyboard.press("Enter")
+        page.evaluate(door.SETTLED)
+        found[act] = page.evaluate(held)
+    found |= {"before": before, "after": page.evaluate(PLACE)}
+    page.evaluate("() => { obsArtifact.activateChapter('plain'); obsArtifact.openBar('comments', 'right'); }")
+    page.evaluate(door.SETTLED)
+    page.locator("[data-shared-copy] p", has_text="Mark these").click(click_count=3)
+    page.evaluate(door.SETTLED)
+    page.locator("[data-comment-add]").click()
+    page.evaluate(door.SETTLED)
+    found["comment"] = page.evaluate("""() => {
+        const {chapter, node, quote} = obsComments.data.annotations.at(-1).target;
+        return {chapter, node, quote: quote.trim()};
+    }""")
+    page.context.close()
+    return found
 
 
 def tap(target, _argument) -> dict:
@@ -258,6 +317,28 @@ def test_a_control_of_a_neighbour_acts_in_its_chapter() -> None:
 
 def test_a_finger_opens_a_neighbour_by_a_tap_and_not_by_a_scroll() -> None:
     assert door.probed(CONTROLS)["tap"] == {"touched": "plain", "tapped": "busy", "rows": 1, "back": "plain"}
+
+
+def test_the_window_names_the_chapter_that_a_key_opened_and_the_focus_stays_on_its_control() -> None:
+    found = door.probed(CONTROLS)["entering"]
+    assert (found["opened"], found["closed"]) == ([True, 1], [True, 0])
+    assert (found["before"]["header"], found["after"]["header"]) == ("", "The busy chapter")
+    assert (found["before"]["hash"], found["after"]["hash"]) == ("#plain", "#busy")
+    assert found["before"]["breadcrumb"].endswith("Chapter plain")
+    assert found["after"]["breadcrumb"].endswith("The busy chapter")
+
+
+def test_a_comment_on_a_neighbours_text_is_the_neighbours() -> None:
+    assert door.probed(CONTROLS)["entering"]["comment"] == {
+        "chapter": "busy", "node": "busy-text", "quote": "Mark these words, not those."}
+
+
+def test_a_chapter_in_the_middle_of_its_sheet_stands_at_the_top_when_a_link_opens_it() -> None:
+    """When its neighbours come with the page numbers, and when the pages are switched off and on."""
+    for act, found in door.probed(STATE)["arriving"].items():
+        assert (found["heading"], found["hash"]) == ("Chapter three", "#three"), act
+        # At the reader's top, or below the head of a sheet, where it stood alone before its neighbours came.
+        assert -1 <= found["top"] <= 92, (act, found)
 
 
 def test_text_marked_in_a_neighbour_can_be_commented() -> None:

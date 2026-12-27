@@ -1139,6 +1139,7 @@ states:
       - {probe: contents, script: 'test/test_shared_pages_browser.py::CONTENTS'}
       - {probe: click, script: 'test/test_shared_pages_browser.py::CLICK'}
       - {probe: print, script: 'test/test_shared_pages_browser.py::PRINT'}
+      - {probe: arriving, script: 'test/test_shared_pages_browser.py::arriving'}
   shared-controls:
     artifact: test/test_shared_pages_browser.py::neighbour_controls
     context: {viewport: [1280, 900], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
@@ -1149,6 +1150,40 @@ states:
       - {probe: field, script: 'test/test_shared_pages_browser.py::FIELD'}
       - {probe: mark, script: 'test/test_shared_pages_browser.py::MARK'}
       - {probe: tap, script: 'test/test_shared_pages_browser.py::tap'}
+      - {probe: entering, script: 'test/test_shared_pages_browser.py::entering'}
+  sheet-at-work:
+    artifact: test/test_sheet_at_work_browser.py::edited_chapters
+    context: {viewport: [1280, 1300], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    replay: false
+    steps:
+      - {open: page}
+      - {probe: typing, script: 'test/test_sheet_at_work_browser.py::typing', arg: first}
+      - {probe: typing-long, script: 'test/test_sheet_at_work_browser.py::typing', arg: long}
+      - {probe: marking, script: 'test/test_sheet_at_work_browser.py::marking'}
+      - {probe: menu, script: 'test/test_sheet_at_work_browser.py::menu'}
+      - {probe: tabbing, script: 'test/test_sheet_at_work_browser.py::tabbing'}
+      - {probe: tapping, script: 'test/test_sheet_at_work_browser.py::tapping'}
+  sheet-events-shared:
+    artifact: test/test_sheet_at_work_browser.py::edited_chapters
+    context: {viewport: [1280, 1300], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    replay: false
+    steps:
+      - {open: page}
+      - {probe: matrix, script: 'test/test_sheet_at_work_browser.py::matrix', arg: table}
+  sheet-events-several:
+    artifact: test/test_sheet_at_work_browser.py::edited_chapters
+    context: {viewport: [1280, 1300], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    replay: false
+    steps:
+      - {open: page}
+      - {probe: matrix, script: 'test/test_sheet_at_work_browser.py::matrix', arg: long}
+  sheet-pictures:
+    artifact: test/test_sheet_at_work_browser.py::pictures
+    context: {viewport: [1280, 1300], scale: 1, touch: false, scheme: light, motion: no-preference, media: screen, frame: top}
+    replay: false
+    steps:
+      - {open: page}
+      - {probe: printed, script: 'test/test_sheet_at_work_browser.py::printed'}
   # Every block kind in a neighbour chapter, with a real mouse and keyboard.
   neighbours-features:
     artifact: test/test_neighbour_blocks_browser.py::features

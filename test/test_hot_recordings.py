@@ -170,6 +170,8 @@ def test_the_comparison_names_where_the_answers_come_from_and_why_it_could_not_c
     (before / "commit").write_text("abc123\n", encoding="utf-8")
     (before / "image").write_text("ubuntu-2\n", encoding="utf-8")
     assert told(0).startswith("Compared with main at abc123. Both were taken on the image ubuntu-2.\n")
+    assert answers_changed.origin(before, "ubuntu-2", "abc123") == answers_changed.origin(before, "ubuntu-2")
+    assert "stands on main at def456, so what main changed" in answers_changed.origin(before, "ubuntu-2", "def456")
     (before / "image").write_text("ubuntu-1\n", encoding="utf-8")
     assert "on the image ubuntu-1, these on ubuntu-2" in told(0)
     (before / "one.json").write_text(recording.replace("sha256:one", "sha256:two"), encoding="utf-8")

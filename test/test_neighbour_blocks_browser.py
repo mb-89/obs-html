@@ -1,13 +1,14 @@
-"""Every kind of block the product has works in a neighbour chapter as it does in the open one
-(spec/artifact-ui.md, Short chapters share a page; pages.js, adopt).
+"""Every kind of block the fixture Documents hold is the same in a neighbour chapter as in the open one, and
+what a reader does with it does the same (spec/artifact-ui.md, Short chapters share a page; pages.js, adopt).
 
 Reader: whoever changes how the paged reader puts neighbour chapters on the open chapter's sheet, or
 adds a block kind: a kind the fixture Documents hold is checked here by itself.
 
 Each artifact is a fixture Document with one more pair of chapters for each block kind, the block in one
 and a plain text in the other. A pair has a style class of its own, so it shares a sheet with nobody else.
-Chromium takes a real mouse and keyboard to each control of the block twice: once with the block's chapter
-open, once with the plain one open. What the reader then finds has to be the same.
+Chromium looks at each block twice, once with its chapter open and once with the plain one open, and both times
+takes a real mouse and keyboard to its controls and marks its longest text. What the reader finds has to be
+the same. A kind that shows nothing (SILENT), and one whose chapter stands alone (ALONE), is named here.
 """
 import copy
 import functools
@@ -27,6 +28,9 @@ DOCUMENTS = [*FIRST, *sorted(path.stem for path in FIXTURES.glob("*.json") if pa
 # These draw their figure on the page (pages.js, drawsFigure) or, the table Items, are longer than a sheet: the
 # chapter stands alone.
 ALONE = {"figures:equations", "figures:plot", "figures:pugh", "figures:timeline", "bases:Items"}
+# These show nothing of their own in a chapter that holds nothing else: they are its title or its metadata, or
+# they say what the build did.
+SILENT = {"chapter-inclusion", "markdown", "profiles", "references", "quantities", "queries", "count-query", "templates:slot"}
 STATES = {"artifact-change": "neighbours-artifact-change", "features": "neighbours-features", "structural": "neighbours-structural", "figures": "neighbours-figures",
           "document": "neighbours-document", "template": "neighbours-template", "callouts": "neighbours-callouts"}
 CONTROLS = "button, summary, input, select, textarea, [role='button'], label, th, a[href^='#']"
@@ -146,19 +150,21 @@ FOCUS = "([section, controls, at]) => {" + OWN + """
     each?.focus();
     return Boolean(each) && document.activeElement === each;
 }"""
-# Eight letters of the block's own text, from their start to their end.
+# The longest text of the block that a reader can mark: where it starts and where it ends, and how long it is.
 WORDS = """(section) => {
     const walker = document.createTreeWalker(document.querySelector(section), NodeFilter.SHOW_TEXT);
+    let longest = null;
     while (walker.nextNode()) {
-        const node = walker.currentNode, from = node.data.search(/\\S/);
-        if (node.data.trim().length < 9 || node.parentElement.closest("h1, button, th, label, a, svg, summary")) continue;
+        const node = walker.currentNode, text = node.data.trim();
+        if (text.length < 2 || text.length <= longest?.[4] || node.parentElement.closest("h1, button, th, label, a, svg, summary, textarea")) continue;
         const range = document.createRange();
-        range.setStart(node, from);
-        range.setEnd(node, from + 8);
-        const box = range.getClientRects()[0];
-        if (box?.width > 20 && box.top > 60 && box.bottom < innerHeight - 20) return [box.x + 1, box.y + box.height / 2, box.right - 1];
+        range.setStart(node, node.data.search(/\\S/));
+        range.setEnd(node, node.data.trimEnd().length);
+        const boxes = [...range.getClientRects()].filter((box) => box.width && box.height), first = boxes[0], last = boxes.at(-1);
+        if (!first || first.top < 60 || last.bottom > innerHeight - 20 || getComputedStyle(node.parentElement).userSelect === "none") continue;
+        longest = [first.x + 0.5, first.y + first.height / 2, last.right - 0.5, last.y + last.height / 2, text.length];
     }
-    return null;
+    return longest;
 }"""
 # What the reader has before them, whichever chapter was open before: the block's section as it stands
 # without what names the open chapter or changes with each opening, the open chapter, the fields' values, the focus and the marked text.
@@ -175,6 +181,8 @@ FOUND = """(section) => {
     }));
     return {open: document.querySelector("[data-active-chapter]").dataset.chapter,
         sheets: document.querySelectorAll(".paged-reader .paper-sheet").length,
+        shows: [...(root?.children || [])].filter((each) => own(each) && each !== root.querySelector("h1"))
+            .some((each) => each.checkVisibility() && (each.innerText.trim() || each.querySelector("img, svg, input, hr") || each.localName === "hr")),
         overlays: document.querySelectorAll("dialog[open], .figure-overlay, :popover-open").length,
         focus: path(active), marked: String(getSelection()),
         values: [...(root?.querySelectorAll("input, select, textarea") || [])].map((each) => `${each.value} ${each.checked}`),
@@ -219,6 +227,9 @@ def _walk(page, at: int, start: str, keys: bool) -> dict:
         found[act] = page.evaluate(FOUND, section)
 
     fresh()
+    note("untouched")
+    for name in ("open", "focus"):  # Which chapter is open is what the two walks differ in.
+        found["untouched"].pop(name)
     shown = page.evaluate(SHOWN, [section, CONTROLS])
     for place, name in shown:
         fresh()
@@ -240,9 +251,10 @@ def _walk(page, at: int, start: str, keys: bool) -> dict:
     if words := page.evaluate(WORDS, section):
         page.mouse.move(words[0], words[1])
         page.mouse.down()
-        page.mouse.move(words[2], words[1], steps=4)
+        page.mouse.move(words[2], words[3], steps=4)
         page.mouse.up()
         note("mark")
+        found["mark"]["whole"] = len(found["mark"]["marked"].strip()) >= words[4] or [found["mark"]["marked"], words]
     return found
 
 
@@ -293,7 +305,9 @@ def acts(target, asked: dict) -> dict:
             if page.evaluate("(section) => Boolean(document.querySelector(section))", _section(at)):
                 found.setdefault(str(at), {})[kind] = _walk(page, at, f"{kind}-{at}", keys=not asked["bar"])
     errors = [error for page in ready.values() for error in page.heard]
-    return {"errors": errors, "blocks": {at: {"acts": sorted(both["block"]), "differs": _difference(both["block"], both["plain"])}
+    return {"errors": errors, "blocks": {at: {"acts": sorted(both["block"]), "differs": _difference(both["block"], both["plain"]),
+                                              "shows": both["block"]["untouched"]["shows"],
+                                              "whole": both["plain"].get("mark", {}).get("whole", True)}
                                          for at, both in found.items()}}
 
 
@@ -318,8 +332,15 @@ def test_every_block_kind_works_in_a_neighbour_as_in_the_open_chapter(name: str)
     assert {", ".join(kinds[int(at)]): each["sheets"] for at, each in still.items() if each["sheets"]} == {}
     assert [", ".join(kinds[int(at)]) for at, each in still.items() if each["beside"] == bool(ALONE & {*kinds[int(at)]})] == []
     assert [error for each in still.values() for error in each["errors"]] == []
+    beside = {", ".join(new) for new in kinds if not ALONE & {*new}}
     for probe in ("acts", "acts-reviewed"):
         taken = probed[probe]
+        # Every block that is beside another was looked at, and what shows nothing is known.
+        assert {", ".join(kinds[int(at)]) for at in taken["blocks"]} == beside
+        assert [", ".join(kinds[int(at)]) for at, each in taken["blocks"].items() if "untouched" not in each["acts"]] == []
+        assert {kind for at, each in taken["blocks"].items() if not each["shows"] for kind in kinds[int(at)]} == {
+            kind for new in kinds if SILENT & {*new} for kind in new}
+        assert [", ".join(kinds[int(at)]) for at, each in taken["blocks"].items() if not each["whole"]] == []
         assert {", ".join(kinds[int(at)]): each["differs"] for at, each in taken["blocks"].items() if each["differs"]} == {}
         assert taken["errors"] == []
 

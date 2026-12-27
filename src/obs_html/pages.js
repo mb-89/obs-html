@@ -57,7 +57,35 @@
         artifact.renderStatic(slug, source, true,
             ...(chapter.dataset.chapter === slug
                 ? [chapter.dataset.tableFilter || "", chapter.dataset.tableProjection || ""] : []));
+        // At once, not when the page next sees it: a copy is measured in the same turn.
+        globalThis.obsPayload?.hydrate(source);
         return source;
+    };
+    // The pictures whose size is known, by address: a copy of one has its height at once. Each is kept, for a
+    // browser gives a copy the size at once only while a loaded picture of that address exists.
+    const pictures = new Map();
+    const picturesIn = (source) => [...source.querySelectorAll("img")].filter((image) => !image.closest(".resource-icon"));
+    const sized = (image) => Boolean(pictures.get(image.src)?.settled || image.naturalWidth);
+    const load = (address) => {
+        if (!pictures.has(address)) {
+            const image = new Image();
+            const picture = {image, settled: false};
+            pictures.set(address, picture);
+            image.src = address;
+            // A picture that cannot load has its last size too, that of its label.
+            picture.loaded = Promise.resolve(image.decode?.()).catch(() => {}).then(() => { picture.settled = true; });
+        }
+        return pictures.get(address).loaded;
+    };
+    // Waits for the pictures the file holds. One from the web may never come: its chapter stands alone
+    // until it does, and then the pages are measured again.
+    const awaitPictures = async (source) => {
+        await globalThis.obsPayload?.ready().catch(() => {});
+        const missing = picturesIn(source).filter((image) => image.src && !sized(image));
+        const held = missing.filter((image) => /^(?:data|blob):/i.test(image.src));
+        missing.filter((image) => !held.includes(image) && !pictures.has(image.src)).forEach((image) =>
+            load(image.src).then(measureAgain));
+        await Promise.all(held.map((image) => load(image.src)));
     };
     // Front-page groups ("@abstract", "@contents", ...) are projections of the manifest note.
     const notesBySlug = new Map(data.notes.map((record) => [record.slug, record]));
@@ -161,36 +189,72 @@
         template.innerHTML = notesBySlug.get(slug)?.html || "";
         return template.content.querySelector(".figure-live:first-child") !== null;
     };
-    // Whether two neighbouring chapters may share a sheet: each is one a reader can open, neither asks for a
-    // bless, whose controls belong to the open chapter, or draws a figure, and one style class set applies to both.
-    const mayShare = (left, right) =>
-        ![left, right].some((slug) => !artifact.isDocument(notesBySlug.get(slug)) || notesBySlug.get(slug)?.bless ||
-            drawsFigure(slug)) &&
+    // Whether a chapter may share a sheet at all: a reader can open it, and it neither asks for a bless, whose
+    // controls belong to the open chapter, nor draws a figure.
+    const shareable = (slug) => notesBySlug.has(slug) && slug !== "home" && artifact.isDocument(notesBySlug.get(slug)) &&
+        !notesBySlug.get(slug).bless && !drawsFigure(slug);
+    // Whether two neighbouring chapters may share a sheet: one style class set applies to both, too.
+    const mayShare = (left, right) => shareable(left) && shareable(right) &&
         authorClasses(left).join(" ") === authorClasses(right).join(" ");
     // Finds the chapters that share a sheet, asked one laid-out entry at a time in reading order.
     const sheetSharing = () => {
         const shared = new Map();
         let open = null;
+        // How high the open chapters are together, at least and at most: the space between two of them is
+        // known only once they are laid out.
+        let least = 0;
+        let most = 0;
+        // How much of its sheet the content laid out last takes, without the margin after it.
+        const height = () => {
+            const content = printed.firstElementChild.querySelector(".paper-content");
+            const last = content.lastElementChild;
+            return last ? last.getBoundingClientRect().bottom - content.getBoundingClientRect().top : 0;
+        };
         const onOneSheet = () => printed.children.length === 1 &&
             printed.firstElementChild.dataset.pageOrientation === "portrait" &&
-            !printed.firstElementChild.classList.contains("paper-sheet-flexible");
+            !printed.firstElementChild.classList.contains("paper-sheet-flexible") &&
+            picturesIn(printed).every(sized);
         // ``printed`` holds the entry's own layout; ``again`` gives an entry's source once more.
         const add = (slug, again) => {
             const alone = !onOneSheet() || slug.startsWith("@") || slug === "home";
-            if (!alone && open && mayShare(open.at(-1), slug)) {
+            const own = alone ? 0 : height();
+            const content = printed.firstElementChild.querySelector(".paper-content");
+            const room = content.clientHeight + 1;
+            if (!alone && open && least + own <= room && mayShare(open.at(-1), slug)) {
                 const slugs = [...open, slug];
-                layout(printed, [{slug: slugs[0], source: sharedSource(slugs.map((each) =>
-                    ({slug: each, source: again(each)})))}], false, false, true);
-                // A section without a height is not laid out, so nothing shows that it fits.
-                if (onOneSheet() && printed.querySelector(".shared-chapter:last-child")?.getBoundingClientRect().height) {
+                const between = 6 * parseFloat(getComputedStyle(content).fontSize);
+                // Only a pair that may or may not fit is laid out together. A chapter without a height is not
+                // laid out, so nothing shows that it fits.
+                const certain = own > 0 && most + between + own <= room;
+                if (!certain) {
+                    layout(printed, [{slug: slugs[0], source: sharedSource(slugs.map((each) =>
+                        ({slug: each, source: again(each)})))}], false, false, true);
+                }
+                if (certain || onOneSheet() && printed.querySelector(".shared-chapter:last-child")?.getBoundingClientRect().height) {
                     open = slugs;
+                    least = certain ? least + own : height();
+                    most = certain ? most + between + own : least;
                     slugs.forEach((each) => shared.set(each, slugs));
                     return;
                 }
             }
             open = alone ? null : [slug];
+            least = most = own;
         };
         return {add, shared};
+    };
+
+    // Limits a figure's picture to the height its caption leaves on the sheet of ``content``.
+    const fitFigure = (figure, content) => {
+        const image = figure.querySelector(":scope > img, :scope > svg.figure-visual");
+        if (!image || getComputedStyle(image).display === "none") return;
+        const style = getComputedStyle(figure);
+        const chrome = figure.getBoundingClientRect().height -
+            image.getBoundingClientRect().height +
+            parseFloat(style.marginBlockStart) + parseFloat(style.marginBlockEnd);
+        const available = content.clientHeight - chrome - 1;
+        if (available <= 0) throw new Error("Figure caption cannot fit the configured paper area.");
+        figure.style.setProperty("--figure-paper-image-height", `${available}px`);
     };
 
     // Split overflowing containers recursively, retaining semantic wrappers on each sheet.
@@ -452,18 +516,7 @@
             // A figure whose kind draws its body in the page is drawn now, so its page holds its height;
             // so are a decision figure's details (pugh-figure.js, placeDetails).
             if (copy.nodeType === 1 && copy.matches("figure, [data-pugh-details]")) globalThis.obsFigures?.place(copy);
-            if (copy.nodeType === 1 && copy.matches("figure")) {
-                const image = copy.querySelector(":scope > img, :scope > svg.figure-visual");
-                if (image && getComputedStyle(image).display !== "none") {
-                    const style = getComputedStyle(copy);
-                    const chrome = copy.getBoundingClientRect().height -
-                        image.getBoundingClientRect().height +
-                        parseFloat(style.marginBlockStart) + parseFloat(style.marginBlockEnd);
-                    const available = content.clientHeight - chrome - 1;
-                    if (available <= 0) throw new Error("Figure caption cannot fit the configured paper area.");
-                    copy.style.setProperty("--figure-paper-image-height", `${available}px`);
-                }
-            }
+            if (copy.nodeType === 1 && copy.matches("figure")) fitFigure(copy, content);
             if (!live && node.nodeName === "PRE" && copy.scrollWidth > copy.clientWidth) {
                 copy.style.fontSize = `${parseFloat(getComputedStyle(copy).fontSize) *
                     copy.clientWidth / copy.scrollWidth}px`;
@@ -739,6 +792,20 @@
             }
         });
     };
+    // No text twice in one view: the title sheet's cover already shows the identity,
+    // confidentiality and legal lines, and a sheet that shows its section's heading
+    // leaves the section out of its running header.
+    const writeHeader = (header, sheet, title = "") => {
+        const slug = sheet.dataset.pageChapter;
+        if (slug === "home") return;
+        const sectionTitle = data.notes.find((record) => record.slug === slug)?.title || title;
+        const headings = new Set([...sheet.querySelectorAll("h1, h2, h3, h4, h5, h6")]
+            .map((heading) => heading.textContent.trim()));
+        [...header.children].forEach((line, index) => {
+            line.innerHTML = globalThis.obsRunningHeader.content(data.document.metadataHtml, slug, sectionTitle)[index];
+            if (headings.has(line.textContent.trim())) line.replaceChildren();
+        });
+    };
     const layout = (destination, entries, forPrint, live = false, logical = false, allocations = null) => {
         destination.replaceChildren();
         destination.classList.toggle("logical-pages", logical);
@@ -774,25 +841,11 @@
             if (forPrint && screens()) return;
             const metadataHtml = data.document.metadataHtml;
             const joined = (...keys) => keys.map((key) => metadataHtml[key]).filter(Boolean).join(" · ");
+            const slug = sheet.dataset.pageChapter;
             const header = document.createElement("header");
             header.className = "paper-header";
-            const identity = document.createElement("span");
-            const section = document.createElement("span");
-            const slug = sheet.dataset.pageChapter;
-            const sectionTitle = data.notes.find((record) => record.slug === slug)?.title ||
-                sectionTitles.get(slug) || "";
-            // No text twice in one view: the title sheet's cover already shows the identity,
-            // confidentiality and legal lines, and a sheet that shows its section's heading
-            // leaves the section out of its running header.
-            if (slug !== "home") {
-                const headings = new Set([...sheet.querySelectorAll("h1, h2, h3, h4, h5, h6")]
-                    .map((heading) => heading.textContent.trim()));
-                [identity, section].forEach((line, index) => {
-                    line.innerHTML = globalThis.obsRunningHeader.content(metadataHtml, slug, sectionTitle)[index];
-                    if (headings.has(line.textContent.trim())) line.replaceChildren();
-                });
-            }
-            header.append(identity, section);
+            header.append(document.createElement("span"), document.createElement("span"));
+            writeHeader(header, sheet, sectionTitles.get(slug) || "");
             const footer = document.createElement("footer");
             footer.className = "paper-footer";
             const legal = document.createElement("div");
@@ -843,6 +896,12 @@
         // Ctrl+P has no visible control; a limited host's notice entry carries the reason instead.
         if (globalThis.obsCapabilities?.limit("printing")) globalThis.obsNotices.reveal("capability-printing");
     };
+    // Where the open chapter stands on one sheet, alone or with others: its section there, else nothing.
+    // Such a sheet is arranged around the chapter, whose nodes stay in the page (arrange).
+    const wholeSection = () => screen.children.length === 1 && screenSlug !== null &&
+        screen.querySelector(":scope > .paper-sheet > .paper-content > [data-shared-open]") || null;
+    const sectionOf = (slug) => [...screen.querySelectorAll("[data-shared-chapter]")]
+        .find((section) => section.dataset.sharedChapter === slug);
     const restoreLive = () => {
         const tables = new Map([...screen.querySelectorAll(
             "[data-data-table]:not([data-page-continuation])",
@@ -851,6 +910,13 @@
         ));
         const current = (node) => tables.get(node.dataset?.dataTable) ||
             globalThis.obsFigures?.pageNode(node) || node;
+        // One sheet holds its chapters whole, and what they hold now is what they hold (arrange).
+        const section = wholeSection();
+        if (section) {
+            originalChildren.clear();
+            liveNodes = [...section.childNodes];
+            neighbours.forEach((_nodes, slug) => neighbours.set(slug, [...sectionOf(slug).childNodes]));
+        }
         [...originalChildren].reverse().forEach(([node, children]) => {
             if (node.dataset?.headingSection) {
                 const fragment = [...screen.querySelectorAll("[data-heading-section]")].find(
@@ -876,6 +942,8 @@
         if (!paged) return;
         const hasVisibleContent = (node) => {
             if (node.nodeType === 3) return Boolean(node.textContent.trim());
+            // The section around a chapter shows what the chapter shows.
+            if (node.nodeType === 1 && node.hasAttribute("data-shared-chapter")) return [...node.childNodes].some(hasVisibleContent);
             if (node.nodeType !== 1 || node.hidden ||
                     getComputedStyle(node).display === "none" ||
                     node.matches("[data-review-gutter]")) return false;
@@ -889,10 +957,18 @@
             detail: reason ? {reason} : null,
         }));
     };
+    // The sheets a reader sees stay as they are until the new numbers are known, without the chapters
+    // that a filter has hidden.
     const invalidateMeasurements = () => {
         measuredStarts.clear();
         measuredTableAllocations.clear();
-        sharedPages = new Map();
+        const visible = new Set(artifact.exportChapters().map(({slug}) => slug));
+        const kept = new Map();
+        new Set(sharedPages.values()).forEach((slugs) => {
+            const left = slugs.filter((slug) => visible.has(slug));
+            if (left.length > 1) left.forEach((slug) => kept.set(slug, left));
+        });
+        sharedPages = kept;
         provisionalCounts = new Map();
         provisionalAllocations = new Map();
         measurementEpoch++;
@@ -935,9 +1011,12 @@
                 for (const entry of [...entries, ...chapters.map(record => ({slug: record.slug}))]) {
                     await globalThis.obsStartup.yield();
                     if (printing || epoch !== measurementEpoch) return;
+                    const source = entry.source || sourceFor(entry.slug);
+                    if (picturesIn(source).length) await awaitPictures(source);
+                    if (printing || epoch !== measurementEpoch) return;
                     printed.classList.add("measuring-pages");
                     try {
-                        layout(printed, [{slug: entry.slug, source: entry.source || sourceFor(entry.slug),
+                        layout(printed, [{slug: entry.slug, source,
                             title: entry.title}],
                             false, false, true, allocations);
                         counts.set(entry.slug, printed.children.length);
@@ -964,35 +1043,46 @@
     // Measurement only changes the live layout when its page counts or wide-table slots differ
     // from those the shown sheets were laid out with; otherwise renumber in place so live
     // tables stay attached.
-    const renumberScreen = () => {
-        if (!screen.isConnected || screenSlug !== chapter.dataset.chapter) return false;
-        const sheets = [...screen.children].filter(sheet => sheet.matches(".paper-sheet"));
-        if (!sheets.length) return false;
+    const chapterSheets = () => {
         const bySlug = new Map();
-        sheets.forEach(sheet => {
+        [...screen.children].filter((sheet) => sheet.matches(".paper-sheet")).forEach((sheet) => {
             const slug = sheet.dataset.pageChapter;
             if (!bySlug.has(slug)) bySlug.set(slug, []);
             bySlug.get(slug).push(sheet);
         });
-        for (const [slug, chapterSheets] of bySlug) {
-            const basis = screenBasis.get(slug);
-            if (!basis || basis.shared !== sharedPages.get(slug)?.join(" ") || measuredCounts.get(slug) !== chapterSheets.length ||
-                    basis.count !== chapterSheets.length ||
-                    basis.allocation !== allocationKey(measuredTableAllocations.get(slug))) return false;
-        }
+        return bySlug;
+    };
+    const writeNumbers = () => {
         screen.querySelectorAll("[data-contents-chapter]").forEach(number => {
             number.textContent = String(measuredStarts.get(number.dataset.contentsChapter) || "");
         });
-        bySlug.forEach((chapterSheets, slug) => chapterSheets.forEach((sheet, previous) => {
+        chapterSheets().forEach((sheets, slug) => sheets.forEach((sheet, previous) => {
             const pageIndex = (measuredStarts.get(slug) || 1) + previous - 1;
             const number = sheet.querySelector(":scope > .paper-footer .paper-page-number");
             if (number) {
-                number.textContent = `Page ${pageIndex + 1} of ${measuredTotal}`;
-                number.removeAttribute("role");
-                number.removeAttribute("aria-busy");
+                number.textContent = measuredStarts.size ? `Page ${pageIndex + 1} of ${measuredTotal}` : "Calculating pages…";
+                if (measuredStarts.size) {
+                    number.removeAttribute("role");
+                    number.removeAttribute("aria-busy");
+                } else {
+                    number.setAttribute("role", "status");
+                    number.setAttribute("aria-busy", "true");
+                }
             }
             sheet.dataset.pageSide = pageIndex % 2 ? "even" : "odd";
         }));
+    };
+    const renumberScreen = () => {
+        if (!screen.isConnected || screenSlug !== chapter.dataset.chapter) return false;
+        const bySlug = chapterSheets();
+        if (!bySlug.size) return false;
+        for (const [slug, sheets] of bySlug) {
+            const basis = screenBasis.get(slug);
+            if (!basis || basis.shared !== sharedPages.get(slug)?.join(" ") || measuredCounts.get(slug) !== sheets.length ||
+                    basis.count !== sheets.length ||
+                    basis.allocation !== allocationKey(measuredTableAllocations.get(slug))) return false;
+        }
+        writeNumbers();
         return true;
     };
     // A chapter has a review identity only while it is open, so comments and reviews reach its own content
@@ -1009,37 +1099,92 @@
         section.dataset[open ? "sharedOpen" : "sharedCopy"] = "";
         identify(section, open);
     };
-    // The open chapter's sheet: its content and, where it shares the sheet, its neighbours' in reading order.
+    // The page count and wide-table slots of a chapter as far as they are known.
+    const known = (slug) => {
+        const measured = measuredStarts.size > 0;
+        return {count: (measured ? measuredCounts : provisionalCounts).get(slug),
+            allocation: (measured ? measuredTableAllocations : provisionalAllocations).get(slug)};
+    };
+    const basisOf = (slug) => ({count: known(slug).count, allocation: allocationKey(known(slug).allocation),
+        shared: sharedPages.get(slug)?.join(" ")});
+    // Whether the chapter stands whole on one upright sheet, which others may share.
+    const isOneSheet = (slug) => known(slug).count === 1 && !known(slug).allocation?.size && shareable(slug);
+    // A neighbour's section, live as the open chapter's.
+    const neighbourSection = (slug) => {
+        const content = document.createElement("div");
+        if (neighbours.has(slug)) content.append(...neighbours.get(slug));
+        else artifact.renderLive(slug, content);
+        neighbours.set(slug, [...content.childNodes]);
+        const section = sharedSource([{slug, source: content}]).firstElementChild;
+        showOpen(section, false);
+        return section;
+    };
+    // The open chapter's sheet: its content, in a section where it is one sheet, and there its neighbours' in
+    // reading order.
     const openSheet = (slug, live) => {
-        const shared = sharedPages.get(slug);
-        const kept = neighbours;
-        neighbours = new Map();
-        if (!shared) return live;
-        const source = sharedSource(shared.map((each) => {
-            if (each === slug) return {slug: each, source: live};
-            const content = document.createElement("div");
-            if (kept.has(each)) content.append(...kept.get(each));
-            else artifact.renderLive(each, content);
-            neighbours.set(each, [...content.childNodes]);
-            return {slug: each, source: content};
-        }));
-        [...source.children].forEach((section) => showOpen(section, section.dataset.sharedChapter === slug));
+        if (!isOneSheet(slug)) {
+            neighbours.clear();
+            return live;
+        }
+        const shared = sharedPages.get(slug) || [slug];
+        [...neighbours.keys()].filter((each) => !shared.includes(each)).forEach((each) => neighbours.delete(each));
+        const source = sharedSource([{slug, source: live}]);
+        const section = source.firstElementChild;
+        showOpen(section, true);
+        source.replaceChildren(...shared.map((each) => each === slug ? section : neighbourSection(each)));
         return source;
+    };
+    // Brings the sheet of a chapter that is whole on it up to date around that chapter: neighbours come and
+    // go, pictures and numbers follow, and no node of the open chapter leaves the page, so the field a reader
+    // types in, the text they marked and the menu they opened stay. False where a layout has to move nodes.
+    const arrange = (reason) => {
+        const slug = chapter.dataset.chapter;
+        const section = wholeSection();
+        if (!section || screenSlug !== slug || section.dataset.sharedChapter !== slug) return false;
+        ensureMeasured(slug);
+        if (!isOneSheet(slug) || screen.querySelector('[data-table-wide="true"]')) return false;
+        holdOpenChapter();
+        const content = section.parentElement;
+        const shared = sharedPages.get(slug) || [slug];
+        [...content.children].forEach((each) => {
+            if (each === section || shared.includes(each.dataset.sharedChapter)) return;
+            neighbours.delete(each.dataset.sharedChapter);
+            each.remove();
+        });
+        let next = null;
+        [...shared].reverse().forEach((each) => {
+            const present = each === slug ? section : sectionOf(each);
+            const placed = present || neighbourSection(each);
+            if (!present) content.insertBefore(placed, next);
+            next = placed;
+        });
+        screen.classList.add("laying-out");
+        try {
+            [...content.children].forEach((each) => [...each.children].filter((node) => node.matches("figure"))
+                .forEach((figure) => fitFigure(figure, content)));
+        } finally {
+            screen.classList.remove("laying-out");
+        }
+        screenBasis = new Map([[slug, basisOf(slug)]]);
+        writeNumbers();
+        refreshSheets(reason);
+        placeOpenChapter();
+        return true;
     };
     // Makes a neighbour the open chapter with every element of the sheet where it is, or says that it is none.
     const adopt = (slug) => {
         const before = screenSlug;
         if (!paged || printing || !screen.isConnected || before !== chapter.dataset.chapter || !neighbours.has(slug)) return false;
-        const nodes = neighbours.get(slug);
         neighbours.delete(slug);
         neighbours.set(before, liveNodes);
-        liveNodes = nodes;
         screenSlug = slug;
-        screenBasis = new Map([[slug, {count: measuredCounts.get(slug),
-            allocation: allocationKey(measuredTableAllocations.get(slug)), shared: sharedPages.get(slug)?.join(" ")}]]);
+        screenBasis = new Map([[slug, basisOf(slug)]]);
         screen.querySelectorAll("[data-shared-chapter]").forEach((section) =>
             showOpen(section, section.dataset.sharedChapter === slug));
-        screen.querySelectorAll(".paper-sheet").forEach((sheet) => { sheet.dataset.pageChapter = slug; });
+        screen.querySelectorAll(".paper-sheet").forEach((sheet) => {
+            sheet.dataset.pageChapter = slug;
+            writeHeader(sheet.querySelector(":scope > .paper-header"), sheet);
+        });
         return true;
     };
     // The reader keeps their place while a sheet gains or loses its neighbours, and where a click on
@@ -1059,9 +1204,9 @@
         const shared = sharedPages.get(chapter.dataset.chapter);
         const hold = held?.slug === chapter.dataset.chapter ? held : null;
         held = null;
-        if (!shared || !screen.querySelector("[data-shared-open]")) return;
+        if (!screen.querySelector("[data-shared-open]")) return;
         if (hold) reader.scrollTop += openTop() - hold.top;
-        else if (shared[0] !== chapter.dataset.chapter) reader.scrollTop += openTop();
+        else if (shared && shared[0] !== chapter.dataset.chapter) reader.scrollTop += openTop();
     };
     // The first thing a reader does in a neighbour, by pointer, key or a text mark, opens its chapter before
     // the event reaches its target. The sheet stays as it is, so the event goes on at the element it was
@@ -1086,75 +1231,151 @@
         focusBefore = null;
         if (element && screen.contains(element) && document.activeElement !== element) element.focus({preventScroll: true});
     };
-    const renderScreen = (reason = "") => {
+    // Measures the pages where no numbers are known, or starts to, and then the chapter ``slug`` at once.
+    const ensureMeasured = (slug) => {
+        if (measuredStarts.size) return;
+        if (globalThis.obsStartup) {
+            scheduleMeasurements();
+            measureProvisionally(slug);
+            return;
+        }
+        printed.classList.add("measuring-pages");
+        try {
+            const counts = new Map();
+            const allocations = new Map();
+            const sharing = sheetSharing();
+            groups(artifact.exportChapters()).forEach((entry) => {
+                layout(printed, [entry], false, false, true, allocations);
+                counts.set(entry.slug, printed.children.length);
+                sharing.add(entry.slug, sourceFor);
+            });
+            numberPages(counts, allocations, sharing.shared);
+        } finally {
+            printed.replaceChildren();
+            printed.classList.remove("measuring-pages");
+        }
+    };
+    // Whether a reader is at work on the sheet, so that taking its nodes out of the page would lose
+    // something: a field with the focus, marked text, an open menu or a pressed pointer.
+    let pressed = false;
+    const atWork = () => {
+        const selection = globalThis.getSelection();
+        return pressed || screen.contains(document.activeElement) && document.activeElement.matches("input, textarea, select") ||
+            Boolean(selection?.rangeCount && !selection.isCollapsed && screen.contains(selection.anchorNode)) ||
+            Boolean(screen.querySelector(".options-menu:not([hidden])"));
+    };
+    // A layout that nobody asked for waits until the reader is done (atWork).
+    let waiting = null;
+    const resume = () => requestAnimationFrame(() => {
+        if (waiting === null || atWork()) return;
+        const reason = waiting;
+        waiting = null;
+        renderScreen(reason, true);
+    });
+    ["focusout", "selectionchange", "click", "keyup"].forEach((type) =>
+        document.addEventListener(type, () => { if (waiting !== null) resume(); }));
+    document.addEventListener("pointerdown", () => { pressed = true; }, true);
+    ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, () => {
+        pressed = false;
+        if (waiting !== null) resume();
+    }, true));
+    // Taking a field out of the page gives its edit to the page in the midst of that (a ``change`` event), and
+    // the edit asks for a layout of its own. So the edit is given before, and what is asked for
+    // while nodes are on their way waits for the end.
+    let moving = false;
+    let asked = null;
+    const move = (work) => {
+        const focused = screen.contains(document.activeElement) ? document.activeElement : null;
+        if (focused?.matches("[data-property-editor]")) focused.blur();
+        moving = true;
+        asked = null;
+        try {
+            work();
+        } finally {
+            moving = false;
+        }
+        const later = asked;
+        asked = null;
+        later?.();
+        return focused;
+    };
+    const renderScreen = (reason = "", patient = false) => {
         if (!paged || printing) return;
+        if (moving) {
+            asked = () => renderScreen(reason, patient);
+            return;
+        }
         if (reason === "measurement" && renumberScreen()) {
             refreshSheets(reason);
             return;
         }
-        holdOpenChapter();
-        const focused = screen.contains(document.activeElement) ? document.activeElement : null;
         try {
-            if (screen.isConnected) restoreLive();
-            else {
-                originalChildren.clear();
-                liveNodes = [];
-            }
-            const slug = chapter.dataset.chapter;
-            screenSlug = slug;
-            const selected = artifact.exportChapters();
-            if (!measuredStarts.size) {
-                if (globalThis.obsStartup) scheduleMeasurements();
-                else {
-                    printed.classList.add("measuring-pages");
-                    try {
-                        const counts = new Map();
-                        const allocations = new Map();
-                        const sharing = sheetSharing();
-                        groups(selected).forEach((entry) => {
-                            layout(printed, [entry], false, false, true, allocations);
-                            counts.set(entry.slug, printed.children.length);
-                            sharing.add(entry.slug, sourceFor);
-                        });
-                        numberPages(counts, allocations, sharing.shared);
-                    } finally {
-                        printed.replaceChildren();
-                        printed.classList.remove("measuring-pages");
-                    }
-                }
-            }
-            if (!measuredStarts.size && globalThis.obsStartup) measureProvisionally(slug);
-            liveNodes = [...body.childNodes].filter((node) =>
-                node !== screen && !(node.nodeType === 1 && node.hasAttribute("data-shared-copy")));
-            const source = document.createElement("div");
-            source.append(...liveNodes);
-            const entries = slug === "home" ? groups(selected, source, false)
-                : [{slug, source: openSheet(slug, source)}];
-            body.replaceChildren(screen);
-            screen.classList.add("laying-out");
-            screenBasis = new Map();
-            const counts = measuredStarts.size ? measuredCounts : provisionalCounts;
-            const allocations = measuredStarts.size ? measuredTableAllocations : provisionalAllocations;
-            entries.forEach(entry => {
-                if (counts.has(entry.slug)) screenBasis.set(entry.slug, {
-                    count: counts.get(entry.slug), allocation: allocationKey(allocations.get(entry.slug)),
-                    shared: sharedPages.get(entry.slug)?.join(" "),
-                });
-            });
-            try {
-                layout(screen, entries, false, true);
-            } finally {
-                screen.classList.remove("laying-out");
-            }
-            refreshSheets(reason);
-            if (reason !== "chapter") placeOpenChapter();
-            restoreFocus(focused);
+            if (reason !== "chapter" && arrange(reason)) return;
         } catch (error) {
             showError(error);
             setPaged(false);
+            return;
         }
+        const slug = chapter.dataset.chapter;
+        if (patient && screenSlug === slug && screen.children.length && atWork()) {
+            ensureMeasured(slug);
+            waiting = reason;
+            refreshSheets(reason);
+            return;
+        }
+        waiting = null;
+        holdOpenChapter();
+        let focused;
+        try {
+            focused = move(() => {
+                if (screen.isConnected) restoreLive();
+                else {
+                    originalChildren.clear();
+                    liveNodes = [];
+                }
+                screenSlug = slug;
+                const selected = artifact.exportChapters();
+                ensureMeasured(slug);
+                liveNodes = [...body.childNodes].filter((node) =>
+                    node !== screen && !(node.nodeType === 1 && node.hasAttribute("data-shared-copy")));
+                const source = document.createElement("div");
+                source.append(...liveNodes);
+                const entries = slug === "home" ? groups(selected, source, false)
+                    : [{slug, source: openSheet(slug, source)}];
+                body.replaceChildren(screen);
+                screen.classList.add("laying-out");
+                screenBasis = new Map();
+                entries.forEach(entry => {
+                    if (known(entry.slug).count !== undefined) screenBasis.set(entry.slug, basisOf(entry.slug));
+                });
+                try {
+                    layout(screen, entries, false, true);
+                } finally {
+                    screen.classList.remove("laying-out");
+                }
+            });
+        } catch (error) {
+            showError(error);
+            setPaged(false);
+            return;
+        }
+        refreshSheets(reason);
+        if (reason !== "chapter") placeOpenChapter();
+        restoreFocus(focused);
+    };
+    // Numbers that hold no more are measured again, and the sheets follow.
+    const measureAgain = () => {
+        if (moving) {
+            asked = measureAgain;
+            return;
+        }
+        invalidateMeasurements();
+        renderScreen("", true);
     };
     const setPaged = (enabled) => {
+        // The reader stays where they are in the chapter as its neighbours come or go.
+        const top = () => body.getBoundingClientRect().top - reader.getBoundingClientRect().top;
+        const was = paged && wholeSection() ? openTop() : !paged && enabled && reader.scrollTop ? top() : null;
         paged = enabled;
         chapter.hidden = false;
         screen.hidden = !enabled;
@@ -1162,11 +1383,16 @@
         root.classList.toggle("screens-mode", !enabled && data.reading.layout === "screens");
         const toggle = document.querySelector("[data-pages-toggle]");
         if (toggle) toggle.checked = enabled;
-        if (enabled) renderScreen();
-        else {
+        if (enabled) {
+            renderScreen();
+            if (was !== null && wholeSection()) reader.scrollTop += openTop() - was;
+        } else {
             neighbours.clear();
-            restoreLive();
-            screen.replaceChildren();
+            move(() => {
+                restoreLive();
+                screen.replaceChildren();
+            });
+            if (was !== null) reader.scrollTop += top() - was;
         }
         document.dispatchEvent(new CustomEvent("obs-pages-layout"));
     };
@@ -1180,28 +1406,24 @@
         return [...(shown ? [{slug: "home", source: home}] : []),
             ...artifact.exportChapters().map((record) => ({slug: record.slug, source: sourceFor(record.slug)}))];
     };
-    // The print book's entries with short chapters joined onto the sheet they share: the paged view's
-    // sheets where it has measured them, else measured now from the entries' own content.
+    // The print book's entries with short chapters joined onto the sheet they share, measured now from the
+    // entries' own content, whose pictures are loaded.
     const shareSheets = (entries) => {
         if (screens()) return entries;
         const sources = new Map(entries.map(({slug, source}) => [slug, source]));
-        let shared = sharedPages;
-        if (!measuredStarts.size) {
-            const sharing = sheetSharing();
-            printed.classList.add("measuring-pages");
-            try {
-                entries.forEach((entry) => {
-                    layout(printed, [entry], false, false, true);
-                    sharing.add(entry.slug, (slug) => sources.get(slug).cloneNode(true));
-                });
-            } finally {
-                printed.replaceChildren();
-                printed.classList.remove("measuring-pages");
-            }
-            shared = sharing.shared;
+        const sharing = sheetSharing();
+        printed.classList.add("measuring-pages");
+        try {
+            entries.forEach((entry) => {
+                layout(printed, [entry], false, false, true);
+                sharing.add(entry.slug, (slug) => sources.get(slug).cloneNode(true));
+            });
+        } finally {
+            printed.replaceChildren();
+            printed.classList.remove("measuring-pages");
         }
         return entries.flatMap((entry) => {
-            const slugs = shared.get(entry.slug);
+            const slugs = sharing.shared.get(entry.slug);
             if (!slugs) return [entry];
             return slugs[0] !== entry.slug ? [] : [{slug: entry.slug,
                 source: sharedSource(slugs.map((slug) => ({slug, source: sources.get(slug)})))}];
@@ -1216,7 +1438,7 @@
         printing = false;
         root.classList.remove("preparing-print");
         printed.replaceChildren();
-        renderScreen();
+        renderScreen("", true);
     };
     const waitForPrintAssets = async (container) => {
         const controller = new AbortController();
@@ -1322,29 +1544,30 @@
     document.addEventListener("obs-chapter-content-changing", () => {
         if (!paged) return;
         holdOpenChapter();
-        restoreLive();
-        screen.replaceChildren();
+        move(() => {
+            restoreLive();
+            screen.replaceChildren();
+        });
     });
     document.addEventListener("obs-chapter-content-ready", () => renderScreen());
-    document.addEventListener("obs-artifact-filter", () => {
-        neighbours.clear();
-        invalidateMeasurements();
-        renderScreen();
-    });
+    document.addEventListener("obs-artifact-filter", measureAgain);
     let tableLayoutRestored = false;
     document.addEventListener("obs-table-before-change", (event) => {
-        if (!paged || !screen.contains(event.target)) return;
+        if (!paged || moving || !screen.contains(event.target)) return;
+        // A table that is whole on its sheet changes where it stands.
         tableLayoutRestored = true;
-        focusBefore = screen.contains(document.activeElement) ? document.activeElement : null;
+        if (wholeSection() || ![...originalChildren.keys()].some((node) => event.target.contains(node))) return;
         holdOpenChapter();
-        restoreLive();
-        screen.replaceChildren();
+        focusBefore = move(() => {
+            restoreLive();
+            screen.replaceChildren();
+        });
     });
     document.addEventListener("obs-table-change", (event) => {
         if (event.detail?.reason === "detail-selection") return;
         if (tableLayoutRestored) {
             tableLayoutRestored = false;
-            renderScreen(event.detail?.reason === "row-details" ? "row-details" : "");
+            renderScreen(event.detail?.reason === "row-details" ? "row-details" : "", true);
         } else refreshSheets("table-change");
     });
     // part live-source {
@@ -1360,17 +1583,14 @@
     document.addEventListener("obs-section-toggle", refreshSheets);
     reader.addEventListener("load", (event) => {
         if (event.target.tagName === "IMG" && !event.target.closest(".resource-icon") && paged) {
-            renderScreen();
+            renderScreen("", true);
         }
     }, true);
     window.addEventListener("resize", refreshSheets);
     // part style-relayout {
     // A theme the reader chooses lays the sheets out again in its fonts and spacing, its page
     // numbers measured again (artifact-ui.md, Styling).
-    new MutationObserver(() => {
-        invalidateMeasurements();
-        renderScreen();
-    }).observe(root, {attributes: true, attributeFilter: ["data-style"]});
+    new MutationObserver(measureAgain).observe(root, {attributes: true, attributeFilter: ["data-style"]});
     // } part style-relayout
     document.addEventListener("keydown", event => {
         if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "p") return;

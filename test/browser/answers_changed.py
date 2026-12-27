@@ -10,7 +10,7 @@ up to 2 px between recordings of one tree. It judges nothing, for a wanted chang
 0 where it compared, 2 where it could not, and then it says NOT COMPARED and why. CI's job ``moved`` runs it
 against main's answers, whose folder names in ``commit`` and ``image`` where they come from.
 
-    uv run python test/browser/answers_changed.py BEFORE [IMAGE]
+    uv run python test/browser/answers_changed.py BEFORE [IMAGE [COMMIT OF MAIN BELOW]]
 """
 from __future__ import annotations
 
@@ -83,19 +83,21 @@ def report(before: dict[str, dict], after: dict[str, dict], most: int = 200) -> 
                       "", f"The first {min(most, len(lines))}:", "", "```text", *(line[:300] for line in lines[:most]), "```"])
 
 
-def origin(folder: Path, image: str) -> str:
+def origin(folder: Path, image: str, below: str = "") -> str:
     """Where the answers in ``folder`` come from, by its files ``commit`` and ``image``, as sentences: nothing
-    where it names no commit; ``image`` is this run's."""
+    where it names no commit; ``image`` is this run's, and ``below`` the commit of main that it stands on."""
     commit, theirs = ((folder / name).read_text(encoding="utf-8").strip() if (folder / name).is_file() else ""
                       for name in ("commit", "image"))
     if not commit:
         return ""
     images = "" if not image else f" Both were taken on the image {image}." if theirs == image else (
         f" They were taken on the image {theirs or 'of no known name'}, these on {image}: other fonts move answers too.")
-    return f"Compared with main at {commit}.{images}\n\n"
+    apart = "" if below in ("", commit) else (
+        f" This commit stands on main at {below}, so what main changed between the two shows below too.")
+    return f"Compared with main at {commit}.{apart}{images}\n\n"
 
 
-def compared(folder: Path, image: str = "") -> str:
+def compared(folder: Path, image: str = "", below: str = "") -> str:
     """The report on the recordings in ``folder`` beside this checkout's; a ValueError says why there is none."""
     recordings = []
     for each in (folder, RECORDINGS):
@@ -113,13 +115,13 @@ def compared(folder: Path, image: str = "") -> str:
     other = "" if recorders[0] == recorders[1] else (
         "Another version of the recorder took them, so an answer can differ for that alone.\n\n")
     try:
-        return origin(folder, image) + other + report(before, after)
+        return origin(folder, image, below) + other + report(before, after)
     except (AttributeError, KeyError, TypeError) as error:
         raise ValueError(f"the recordings in {folder} have another form: {type(error).__name__}: {error}") from None
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) not in (1, 2):
+    if not 1 <= len(argv) <= 3:
         print("NOT COMPARED: name the folder of the recordings from before the change")
         return 2
     try:

@@ -24,6 +24,7 @@ import inspect
 import json
 import os
 import re
+import traceback
 from importlib import metadata
 from pathlib import Path
 
@@ -587,6 +588,10 @@ def steps_digest(name: str) -> str:
     return "sha256:" + hashlib.sha256(json.dumps(states()[name]["steps"]).encode("utf-8")).hexdigest()
 
 
+# What a recording holds in place of a probe's answer where the probe broke.
+FAILED = "the probe failed"
+
+
 def probed(name: str) -> dict:
     """The recorded answers of the state's ``probe`` steps, by probe name: what Chromium answered,
     which a test asserts on without opening a page (browser-door.md, Probes)."""
@@ -594,7 +599,10 @@ def probed(name: str) -> dict:
     assert recording is not None, f"{OWNER}: the state {name} has no recording; run `{REMEDY} {name}`"
     steps = states()[name]["steps"]
     found = {answer_step: answer for answer_step, answer in ((each["step"], each) for each in recording["answers"])}
-    return {step["probe"]: found[index].get("probe") for index, step in enumerate(steps) if "probe" in step}
+    answers = {step["probe"]: found[index].get("probe") for index, step in enumerate(steps) if "probe" in step}
+    broken = [f"{probe}:\n{answer[FAILED]}" for probe, answer in answers.items() if isinstance(answer, dict) and FAILED in answer]
+    assert not broken, f"{OWNER}: probes of the state {name} broke in Chromium. " + "\n".join(broken)
+    return answers
 
 
 def page_errors(name: str) -> list[str]:
@@ -752,7 +760,13 @@ def take_step(target, state: dict, index: int, step: dict, asked: dict) -> dict:
     logged = bool(index and state.get("within"))
     if logged:
         target.evaluate(page_function(WITHIN_INSTALL), state.get("within"))
-    value = run_step(target, step)
+    try:
+        value = run_step(target, step)
+    except Exception:
+        # A check that breaks fails the tests that read it (``probed``), not the recording of all states.
+        if "probe" not in step:
+            raise
+        value = {FAILED: traceback.format_exc()}
     within = target.evaluate(page_function(WITHIN_COLLECT), {}) if logged else {}
     answer = {"step": index, "asked": asked,
               **(measure(target, state, index, asked) if state.get("replay", True) else {})}
