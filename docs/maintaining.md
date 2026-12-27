@@ -231,7 +231,8 @@ design is [test/browser/browser-door.md](../test/browser/browser-door.md).
   records only the missing ones, so it can read answers from before your change; `uv run python
   test/browser/record.py` makes them current.
 - CI's job `moved` shows what a change moves in the browser: the summary of its run lists each answer that differs
-  from main's of the last green night, and names that commit and its runner image. Look there after each change of the page, for no test fails on a changed look alone. By hand, copy the
+  from main's of the last green night, and names that commit, the commit of main below where it is another one, and its runner image. The nightly
+  run warns where answers moved on the same commit, for then the browser or its fonts drifted. Look there after each change of the page, for no test fails on a changed look alone. By hand, copy the
   folder of the recordings before the change, record again and run `uv run python test/browser/answers_changed.py <the copy>`.
 - No test starts a browser but the contract test, `test/test_browser_contract.py`
   (`test/conftest.py`, `refuse_browser_start`). CI's job `hot` runs it (`uv run pytest -m hot`) on a landing

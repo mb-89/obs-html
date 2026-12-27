@@ -642,7 +642,8 @@ the test that asserts on it, named by a `probe` step (`{probe: <name>, script: '
 or a script file, with `arg`). Where the check needs the real mouse and keyboard, the name is a Python function of
 that module, which gets the page and `arg` (`test_neighbour_blocks_browser.py`). The recorder runs it in Chromium after the steps before it and the
 recording keeps its answer. The test reads `door.probed(<state>)[<name>]` and asserts on it, opening
-no page. A state whose tests read only its probes says `replay: false`: its recording holds the
+no page. A probe that breaks is recorded as broken, with its error, and fails the tests that read it, not the
+recording of the other states. A state whose tests read only its probes says `replay: false`: its recording holds the
 probes' answers and Chromium's page errors (`door.page_errors`), no answers for the fake, and the
 conformance check skips it. Where a test asks only what a page function answers of a page nobody
 changed, a probe is the way: the feature fixture's covered-control sweep replayed 34 MB of layout to

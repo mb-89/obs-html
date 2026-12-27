@@ -1613,6 +1613,14 @@ Implementation decisions (4 Nov 2026, worker, reversible):
   click on a table row's disclosure, a field, its label, a link or a figure's button does there
   what it does in the open chapter, and the focus stays with it. A finger that scrolls opens nothing. A note that no
   reader can open shares no sheet.
+  What a reader has under their hands stays through a new layout. The pages are measured again after each
+  edit, filter, theme or loaded picture, and the sheet is then brought up to date around the open chapter: its
+  neighbours come and go, the numbers follow, and a field being typed in, marked text, an open menu, a
+  press, a drag and the focus stay. Where a new layout has to move the chapter itself, as on several sheets,
+  it waits until the reader is done. The pictures the file holds have their size before chapters are joined; a
+  chapter with a picture from the web stands alone until that has loaded. The print joins chapters by its own
+  measure of its complete content. The running header names the open chapter, and changing between pages and
+  the continuous view keeps the reader's place.
   The contents menu and links open each chapter at its own heading on the shared sheet.
   The continuous view and [[#Screens]] show one chapter at a time.
 
